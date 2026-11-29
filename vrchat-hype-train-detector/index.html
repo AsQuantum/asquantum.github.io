@@ -2,53 +2,38 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Hype Train Detector</title>
+<meta name="description" content="Hype Train Detector — Windows 本地 VRChat Hype Train 监控工具。">
+<title>Hype Train Detector · 下载</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
 </head>
 <body>
-<div class="shell" id="app" inert>
-<header class="top">
-  <a class="brand" href="./index.html"><span class="brand-icon">◈</span><span>HYPE TRAIN <small>DETECTOR</small></span></a>
-  <nav aria-label="主导航"><button class="tab selected" data-tab="live">实时列表</button><button class="tab" data-tab="settings">设置</button></nav>
-  <div class="account"><span class="status-dot" id="account-dot"></span><span id="account-name">未连接</span><button class="icon-btn" id="disconnect" title="返回登录">退出</button></div>
-</header>
-<main>
-<div id="preview-banner" class="preview-banner" hidden>演示模式 · 所有列车均为模拟数据，不会访问 VRChat 或发送系统通知。 <button class="text-btn" id="exit-preview">返回登录</button></div>
-<section id="live-panel">
-  <div class="heading"><div><div class="eyebrow">LIVE MONITOR / VRCHAT</div><h1>实时列车</h1><p>查看正在进行的 Hype Train 与预热实例。</p></div><button id="monitor" class="primary">开始监控</button></div>
-  <div class="stats">
-    <article><span>正在进行</span><strong id="active-count">0</strong><small>Current trains</small></article>
-    <article><span>预热中</span><strong id="potential-count">0</strong><small>Potential trains</small></article>
-    <article><span>监控世界</span><strong id="world-count">0</strong><small>Worlds tracked</small></article>
-  </div>
-  <div class="list-heading"><h2>活动实例 <span class="count" id="total-count">0</span></h2><span id="scan-status" class="muted">等待连接</span></div>
-  <div id="train-list" class="train-list"></div>
-  <div class="empty" id="empty"><div class="empty-icon">◈</div><h3>暂无活动列车</h3><p>配置监控世界并开始扫描，发现列车后将在这里显示。</p></div>
-</section>
-<section id="settings-panel" hidden>
-  <div class="heading"><div><div class="eyebrow">PREFERENCES</div><h1>设置</h1><p>监控范围、请求频率及网页通知。</p></div></div>
-  <div class="settings-grid">
-    <article class="setting-card"><h2>监控目标</h2><p>每行填写一个 World ID，仅保存在本浏览器。</p><label for="world-ids">World IDs</label><textarea id="world-ids" rows="5" spellcheck="false" placeholder="wrld_..."></textarea><div class="fields"><label>普通请求间隔（秒）<input id="request-interval" type="number" min="1" max="60" step="1" value="1"></label><label>列车刷新间隔（秒）<input id="hype-interval" type="number" min="1" max="60" step="1" value="1"></label><label>普通扫描轮间隔（秒）<input id="round-interval" type="number" min="5" max="3600" value="30"></label></div><button class="primary" id="save-settings">保存设置</button><span class="muted" id="settings-status" role="status"></span></article>
-    <article class="setting-card"><h2>系统通知</h2><p>发现列车或阶段变化时发送普通通知。实时进度和倒计时显示在网页内。</p><button class="secondary" id="notify">申请通知权限</button><p id="notify-status" class="muted" role="status"></p><hr><h2>VRChat 会话</h2><p>仅尝试由浏览器携带官方会话，不读取或保存 Cookie、密码。</p><button id="recheck" class="secondary">重新验证会话</button></article>
+<header class="top"><div class="wrap nav"><a class="brand" href="./"><span class="mark">◈</span><span>HYPE TRAIN<small>DETECTOR</small></span></a><a class="nav-link" href="#guide">使用说明</a></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="hero-copy"><div class="eyebrow">LOCAL MONITOR / WINDOWS</div><h1>不错过下一班<br><span>Hype Train.</span></h1><p>在本机持续监控 VRChat 列车与预热实例，查看实时进度，在活动开始时收到通知。</p>
+  <div class="download-row"><a class="primary" href="downloads/HypeTrainDetector-v0.0.1.zip" download>↓ 下载 Windows 版</a><span class="version">v0.0.1 · x64 · 14.18 MiB</span></div>
+  <p class="small">便携版 ZIP · 无需安装 Python · 解压后运行</p></div>
+  <div class="dashboard" aria-label="程序界面示意">
+    <div class="dash-top"><span><i></i> 本地监控</span><small>界面示意</small></div>
+    <div class="stats"><div><small>正在进行</small><strong>2</strong></div><div><small>预热中</small><strong>1</strong></div><div><small>监控世界</small><strong>1</strong></div></div>
+    <div class="train"><div><b>Cozy Christmas</b><span>进行中 · 04:32</span></div><small>公开实例 · 27 / 30</small><div class="track"><i style="width:90%"></i></div></div>
+    <div class="train potential"><div><b>Sample World</b><span>预热中 · 01:52</span></div><small>公开实例 · 3 / 10</small><div class="track"><i style="width:30%"></i></div></div>
+    <p class="small">示例数据 · 非实时监控</p>
   </div>
 </section>
-</main>
-<footer><span>Hype Train Detector · Web</span><span>网页需保持运行 · 暂不支持后台推送</span></footer>
-</div>
-<div class="overlay" id="login-overlay">
-  <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
-    <div class="login-mark">◈</div><div class="eyebrow">HYPE TRAIN DETECTOR</div>
-    <h1 id="login-title">连接 VRChat</h1>
-    <p>请先在 VRChat 官方网站登录。成功验证会话后即可进入实时监控。</p>
-    <a class="primary full" id="official-login" href="https://vrchat.com/home/login" target="_blank" rel="noopener noreferrer">在 VRChat 登录 <span>↗</span></a>
-    <button id="verify" class="secondary full">检查登录状态</button>
-    <div class="auth-status" id="auth-status" role="status" aria-live="polite"><span class="status-dot"></span><span>等待验证</span></div>
-    <details><summary>无法连接？</summary><p>GitHub Pages 与本地文件无法直接读取其他网站的 Cookie。若官方 API 未允许跨域访问，即使你已登录也无法验证。</p><a href="https://api.vrchat.cloud/api/1/auth/user" target="_blank" rel="noopener noreferrer">在官方 API 页面检查 ↗</a><p>不要复制任何 Cookie、密码或 API 返回内容。</p></details>
-    <div class="login-bottom"><button id="preview" class="text-btn">预览界面（模拟数据）</button><a href="https://hello.vrchat.com/creator-guidelines" target="_blank" rel="noopener noreferrer">API 使用指南 ↗</a></div>
-  </section>
-</div>
-</body>
-</html>
+<section class="features" aria-label="主要功能">
+  <article><div class="symbol teal">◎</div><h2>实时追踪</h2><p>世界与群组扫描，独立追踪活动列车，查看进度与剩余时间。</p></article>
+  <article><div class="symbol gold">◉</div><h2>本地通知</h2><p>支持 Windows 与 Bark 通知。关闭网页后，Python 后端仍可持续监控。</p></article>
+  <article><div class="symbol blue">↔</div><h2>配置热更新</h2><p>网页设置与本地 YAML 双向同步，无需重启正在追踪的列车。</p></article>
+</section>
+<section class="guide" id="guide"><div class="eyebrow">GETTING STARTED</div><h2>三步开始</h2><div class="steps">
+  <article><span>01</span><h3>下载并解压</h3><p>将 ZIP 解压到有写入权限的目录，保留 EXE 和配置文件。</p></article>
+  <article><span>02</span><h3>运行 EXE</h3><p>程序会自动创建缺失的配置并打开本地管理页面。默认地址为 <code>127.0.0.1:8765</code>。</p></article>
+  <article><span>03</span><h3>连接并监控</h3><p>按照本地程序提示连接 VRChat，设置需要监控的世界。连接成功后自动监控。</p></article>
+</div></section>
+<section class="release"><div><div class="eyebrow">RELEASE / 0.0.1</div><h2>首个公开版本</h2><p>Windows x64 · ZIP 内含程序与干净默认配置。未进行代码签名。</p></div><a class="secondary" href="downloads/HypeTrainDetector-v0.0.1.zip.sha256" download>SHA-256 校验文件</a><details><summary>查看文件 SHA-256</summary><code class="hash">118ec6bb190af37fdccafa3181df4ed378effae04118ee55beefa1fb36ce5111</code></details></section>
+<aside class="notice"><b>本地运行说明</b><p>此站点仅提供下载，不负责登录、扫描或接收账号数据。程序为非官方第三方工具，使用时请遵守 VRChat 的相关规则；真实账号兼容性仍需实际验证。</p><a href="https://hello.vrchat.com/creator-guidelines" rel="noopener noreferrer">VRChat 使用指南 ↗</a></aside>
+</main><footer class="wrap">Hype Train Detector · v0.0.1 <span>非 VRChat 官方产品</span></footer>
+</body></html>
