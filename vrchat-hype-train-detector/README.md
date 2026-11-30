@@ -2,6 +2,8 @@
 
 Windows x64 portable download, v0.0.4.
 
+[版本更新记录](releases/)（新增、修复与历史下载）
+
 - [下载 v0.0.4](downloads/HypeTrainDetector-v0.0.4.zip)
 - [SHA-256](downloads/HypeTrainDetector-v0.0.4.zip.sha256)
 - [历史版本 v0.0.3](downloads/HypeTrainDetector-v0.0.3.zip)

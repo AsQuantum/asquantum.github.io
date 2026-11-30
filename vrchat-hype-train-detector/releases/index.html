@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Hype Train Detector 版本更新记录、新增功能、修复与历史版本下载。">
+<title>版本更新 · Hype Train Detector</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="../"><span class="mark">◈</span><span>HYPE TRAIN<small>DETECTOR</small></span></a><nav class="nav-links" aria-label="网站导航"><a class="nav-link" href="../#guide">使用说明</a><a class="nav-link" href="./" aria-current="page">版本更新</a></nav></div></header>
+<main class="wrap release-page">
+  <section class="release-heading"><a class="back-link" href="../">← 返回下载首页</a><div class="eyebrow">RELEASE NOTES / WINDOWS</div><h1>版本更新</h1><p>查看每个版本的新增功能、修复与优化，或下载历史版本。</p><nav class="version-nav" aria-label="版本索引"><a href="#v0.0.4">v0.0.4</a><a href="#v0.0.3">v0.0.3</a><a href="#v0.0.2">v0.0.2</a><a href="#v0.0.1">v0.0.1</a></nav></section>
+  <div class="release-timeline" aria-label="版本记录">
+<article class="release-entry latest" id="v0.0.4">
+    <div class="release-date"><time datetime="2026-11-30">2026-11-30</time><a class="version-anchor" href="#v0.0.4">v0.0.4</a></div>
+    <div class="release-content">
+      <div class="release-title"><h2>扩大实例扫描范围</h2><span class="latest-tag">最新版本</span></div>
+      <p class="release-intro">更灵活地寻找活动实例，同时减少本地网页的数据处理开销。</p>
+      <section class="change-section"><h3>新增功能</h3><ul><li>指定世界扫描增加 Active 活动实例补充，可发现部分原世界列表未显示的实例。</li><li>新增仅扫描活动实例列表的全局模式，默认关闭；每页 50 个实例，可设置最大扫描页数（最小 1）。</li><li>指定世界模式按最低推荐容量或页数上限提前结束；全局模式不限页数时持续扫描至末页。</li></ul></section><section class="change-section"><h3>修复与优化</h3><ul><li>修复旧版配置缺失字段不能自动写回的问题；首次启动自动创建配置，升级时补齐缺失字段并保留已有有效设置。</li><li>统一实例发现去重与列车接管：普通扫描不重复查询已由列车轮询接管的实例。</li><li>精简本地网页传输字段与历史统计，减少重复数据处理；不增加网页端 VRChat API 请求。</li></ul></section><section class="change-section"><h3>升级说明</h3><ul><li>ZIP 仅含 EXE。替换旧程序即可，保留同目录 config.yaml 与 runtime 文件夹。</li><li>全局不限页数扫描可能显著增加请求量；建议合理设置页数与扫描间隔。仍可能遇到 HTTP 429。</li></ul></section>
+      <div class="release-download"><a class="primary" href="../downloads/HypeTrainDetector-v0.0.4.zip" download>↓ 下载 v0.0.4</a><span class="version">Windows x64 · 14.22 MiB</span><a class="checksum-link" href="../downloads/HypeTrainDetector-v0.0.4.zip.sha256" download>SHA-256 校验文件</a></div>
+      <details class="release-checksum"><summary>查看 SHA-256</summary><code class="hash">ba73bdefe0539b006d6f2b0ac7831ec0332ede70e9f9bd649c9157ab24bffbd1</code></details>
+    </div>
+  </article>
+<article class="release-entry" id="v0.0.3">
+    <div class="release-date"><time datetime="2026-11-29">2026-11-29</time><a class="version-anchor" href="#v0.0.3">v0.0.3</a></div>
+    <div class="release-content">
+      <div class="release-title"><h2>实时实例列表与排序</h2></div>
+      <p class="release-intro">除了活动列车，也能查看当前扫描发现的普通实例。</p>
+      <section class="change-section"><h3>新增功能</h3><ul><li>新增实时实例列表，显示实例人数、容量、地区、访问类型、排队状态与历史列车统计。</li><li>列车与普通实例支持独立排序，可按开始时间、礼物数量、实例人数、创建时间、历史赠送及成功次数排序。</li><li>实例列表复用已有世界、群组和列车详情查询，不为网页额外请求 VRChat API。</li></ul></section><section class="change-section"><h3>修复与优化</h3><ul><li>11 月 30 日补充普通扫描和列车轮询的 HTTP 429 风险提示，提醒避免过短的刷新间隔。</li></ul></section>
+      <div class="release-download"><a class="secondary" href="../downloads/HypeTrainDetector-v0.0.3.zip" download>↓ 下载 v0.0.3</a><span class="version">Windows x64 · 14.21 MiB</span><a class="checksum-link" href="../downloads/HypeTrainDetector-v0.0.3.zip.sha256" download>SHA-256 校验文件</a></div>
+      <details class="release-checksum"><summary>查看 SHA-256</summary><code class="hash">e827fab30a089cd1d11fa7e2411487a27624a2ac778d0e146d0d890ec7d71d80</code></details>
+    </div>
+  </article>
+<article class="release-entry" id="v0.0.2">
+    <div class="release-date"><time datetime="2026-11-29">2026-11-29</time><a class="version-anchor" href="#v0.0.2">v0.0.2</a></div>
+    <div class="release-content">
+      <div class="release-title"><h2>代理配置与热切换</h2></div>
+      <p class="release-intro">更方便地在不同本地网络环境中连接 VRChat。</p>
+      <section class="change-section"><h3>新增功能</h3><ul><li>登录页与设置页支持配置本机 HTTP/Mixed 代理端口，留空时自动检测。</li><li>支持运行时检测代理变更与热切换，无需重启程序。</li></ul></section><section class="change-section"><h3>连接优化</h3><ul><li>切换代理后使用已有 Cookie 验证会话，减少不必要的重新登录。</li><li>连接异常时保留会话，等待网络恢复；明确认证失败时再进入登录流程。</li></ul></section>
+      <div class="release-download"><a class="secondary" href="../downloads/HypeTrainDetector-v0.0.2.zip" download>↓ 下载 v0.0.2</a><span class="version">Windows x64 · 14.19 MiB</span><a class="checksum-link" href="../downloads/HypeTrainDetector-v0.0.2.zip.sha256" download>SHA-256 校验文件</a></div>
+      <details class="release-checksum"><summary>查看 SHA-256</summary><code class="hash">e5783e89c76758be6dc82a8fb2ad914769f17290327a13f28a56cab67beb7405</code></details>
+    </div>
+  </article>
+<article class="release-entry" id="v0.0.1">
+    <div class="release-date"><time datetime="2026-11-29">2026-11-29</time><a class="version-anchor" href="#v0.0.1">v0.0.1</a></div>
+    <div class="release-content">
+      <div class="release-title"><h2>首个公开版本</h2></div>
+      <p class="release-intro">Windows 便携式 Hype Train 本地监控工具。</p>
+      <section class="change-section"><h3>主要功能</h3><ul><li>本地网页登录、验证码验证与实时列车进度展示。</li><li>支持世界与群组扫描，以及独立的活动列车追踪。</li><li>支持 Windows 与 Bark 通知；关闭网页不停止后端监控。</li><li>网页设置与本地 YAML 同步，提供免安装的 Windows x64 ZIP。</li></ul></section>
+      <div class="release-download"><a class="secondary" href="../downloads/HypeTrainDetector-v0.0.1.zip" download>↓ 下载 v0.0.1</a><span class="version">Windows x64 · 14.18 MiB</span><a class="checksum-link" href="../downloads/HypeTrainDetector-v0.0.1.zip.sha256" download>SHA-256 校验文件</a></div>
+      <details class="release-checksum"><summary>查看 SHA-256</summary><code class="hash">118ec6bb190af37fdccafa3181df4ed378effae04118ee55beefa1fb36ce5111</code></details>
+    </div>
+  </article>
+  </div>
+  <aside class="notice"><b>升级提示</b><p>建议使用最新版本。升级时保留原有 config.yaml 和 runtime 目录；历史版本 ZIP 可能附带默认配置，不要用它覆盖自己的设置。程序未进行代码签名，为非官方第三方工具。</p><a href="../#guide">查看使用说明 →</a></aside>
+</main>
+<footer class="wrap">Hype Train Detector <span>非 VRChat 官方产品</span></footer>
+</body></html>
