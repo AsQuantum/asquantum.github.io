@@ -71,3 +71,19 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 [aria-pressed=true] .og-switch-indicator,.sn-game-switch:has(input:checked:not(:disabled)) .og-switch-indicator{background:#256b64!important;border-color:#65c6b6!important}.og-switch-indicator:after{background:#bdc9d8}.og-auto-switch[aria-pressed=true] .og-switch-indicator:after,.og-auto-collapse[aria-pressed=true] .og-switch-indicator:after,.sn-game-switch:has(input:checked) .og-switch-indicator:after{transform:translateX(14px);background:#d5fff4!important}
 .og-auto-collapse[aria-pressed=mixed] .og-switch-indicator:after{transform:translateX(7px)}
 .og-auto-switch:disabled .og-switch-indicator,.sn-game-switch:has(input:disabled) .og-switch-indicator{background:#41495e!important;border-color:#626b7e!important}.og-auto-switch:disabled .og-switch-indicator:after,.sn-game-switch:has(input:disabled) .og-switch-indicator:after{background:#b9c5d8!important}
+
+#starResults>div:nth-child(1),#starResults>div:nth-child(2),#snOutputs>div:nth-child(1),#snOutputs>div:nth-child(2){--metric-color:#79f4e8}#starResults>div:nth-child(3),#starResults>div:nth-child(6),#starResults>div:nth-child(7),#starResults>div:nth-child(8){--metric-color:#f6d08a}#starResults>div:nth-child(5){--metric-color:#edf4ff}#snOutputs>div:nth-child(3){--metric-color:#ffad86}
+
+#starResults>div:nth-child(3),#snOutputs>div:nth-child(3){--metric-color:#c9adfc}#starResults>div:nth-child(4),#starResults>div:nth-child(5),#starResults>div:nth-child(6){--metric-color:#f6d08a}#starResults>div:nth-child(7),#snOutputs>div:nth-child(6){--metric-color:#edf4ff}#snOutputs>div:nth-child(4),#snOutputs>div:nth-child(5){--metric-color:#ffad86}
+/* Shared seven-metric layout: four equal cards, then three equal cards. */
+#starResults,#snOutputs{grid-template-columns:repeat(12,minmax(0,1fr))}
+#starResults>div,#snOutputs>div{grid-column:span 3;min-width:0}
+#starResults>div:nth-child(n+5),#snOutputs>div:nth-child(n+5){grid-column:span 4}
+#starResults>div b,#snOutputs>div b{overflow-wrap:anywhere}
+@media(max-width:900px){
+ #starResults,#snOutputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #starResults>div,#snOutputs>div,#starResults>div:nth-child(n+5),#snOutputs>div:nth-child(n+5){grid-column:span 1}
+ #starResults>div:last-child,#snOutputs>div:last-child{grid-column:1/-1}
+}
+
+#snOutputs>div:nth-child(6){--metric-color:#ffad86}#snOutputs>div:nth-child(7){--metric-color:#edf4ff}.sn-start-switch.og-simulation-locked{opacity:.55;cursor:not-allowed}

@@ -1,11 +1,14 @@
-/* Latest-only prediction queue; local file URLs keep the bounded synchronous fallback. */
+/* Latest-only prediction queue; HTTP and local file URLs use independent workers. */
 (function(){
 globalThis.OGForecastRunner=function(kind){
- let worker=null,version=0;
- const cancel=()=>{version++;if(worker){worker.terminate();worker=null}};
- function submit(options,done,failed){cancel();if(!/^https?:$/.test(location.protocol)||typeof Worker==='undefined')return false;
- const id=version;try{worker=new Worker(new URL('scripts/models/forecast-worker.js',document.baseURI));const current=worker;
- const finish=(value,error)=>{if(id!==version)return;current.terminate();worker=null;if(error)failed(error);else done(value)};
+ let worker=null,version=0,busy=false;
+ const cancel=()=>{version++;busy=false;if(worker){worker.terminate();worker=null}};
+ function submit(options,done,failed){if(busy)cancel();if(typeof Worker==='undefined')return false;
+ const id=++version;try{if(!worker){if(location.protocol==='file:'){
+ const script='globalThis.OG_STAR_DATA='+JSON.stringify(globalThis.OG_STAR_DATA)+';('+globalThis.OGInstallOrbital.toString()+')();('+globalThis.OGInstallSupernova.toString()+')();self.onmessage=({data})=>{try{const result=data.kind==="nova"?SupernovaModel.simulate(data.options):OrbitalModel.simulateFactory(data.options);self.postMessage({result})}catch(e){self.postMessage({error:String(e)})}};';
+ const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ }else worker=new Worker(new URL('scripts/models/forecast-worker.js',document.baseURI));}const current=worker;busy=true;
+ const finish=(value,error)=>{if(id!==version)return;busy=false;if(error){cancel();failed(error)}else done(value)};
  current.onmessage=({data})=>finish(data.result,data.error);current.onerror=e=>{e.preventDefault();finish(null,e.message||'worker failed')};current.postMessage({kind,options});return true}catch{cancel();return false}
  }
  return {submit,cancel};

@@ -1,5 +1,5 @@
 /* III: research model; cap gates and independently resumable lower production. */
-(function(){
+globalThis.OGInstallSupernova=function(){
 'use strict';
 const W=OGWide;
 const milestones=[40,45,58,78,110,174,206,270,290],gates=[50,82,114,146,178,210,242,274],unlocks=[40,66,98,130,162,194,226,258],goals=[42,61,84,162,127,257,181,210];
@@ -83,4 +83,5 @@ function simulate({seconds=300,timeFlow=2.53,capStart=40,growth=1.02,achievement
  return {points,events,elapsed:time,limit,halt};
 }
 globalThis.SupernovaModel={milestones,gates,unlocks,goals,nextGate,capAt,coreFactor,rewardAt,coreBoost,startingDust,costs,effects,simulate,maxLevel,elementLock};
-})();
+};
+globalThis.OGInstallSupernova();
