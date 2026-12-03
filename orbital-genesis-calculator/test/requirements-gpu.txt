@@ -1,0 +1,3 @@
+-r requirements.txt
+numba-cuda[cu12]==0.30.4
+cupy-cuda12x==14.2.0

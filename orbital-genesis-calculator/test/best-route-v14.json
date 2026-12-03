@@ -1,0 +1,109 @@
+{
+  "model": "V5-reset-corrected-dt0.1",
+  "objective": "earliest-37-stars",
+  "best": [
+    620.3339920948617,
+    [
+      {
+        "kind": "collapse",
+        "time": 314.90118577075106,
+        "dust": 9.0,
+        "energy": 2.8049321793478528e+17,
+        "before": 9.0,
+        "after": 2.0,
+        "bought": [
+          0,
+          15,
+          22,
+          29
+        ],
+        "mask": 541097985,
+        "reset_mask": 0,
+        "retained_upgrades": 0
+      },
+      {
+        "kind": "collapse",
+        "time": 205.29644268774703,
+        "dust": 313.0,
+        "energy": 6.063137325744113e+27,
+        "before": 315.0,
+        "after": 30.0,
+        "bought": [
+          1,
+          2,
+          16,
+          17,
+          19,
+          23,
+          24,
+          25,
+          30,
+          32
+        ],
+        "mask": 5969248263,
+        "reset_mask": 541097985,
+        "retained_upgrades": 0
+      },
+      {
+        "kind": "collapse",
+        "time": 70.07905138339922,
+        "dust": 3294.0,
+        "energy": 4.5895668714673695e+31,
+        "before": 3324.0,
+        "after": 398.0,
+        "bought": [
+          3,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          18,
+          20,
+          21,
+          26,
+          27,
+          28,
+          31,
+          33
+        ],
+        "mask": 17179840319,
+        "reset_mask": 5969248263,
+        "retained_upgrades": 0
+      },
+      {
+        "kind": "collapse",
+        "time": 7.5573122529644285,
+        "dust": 4869.0,
+        "energy": 6.11356163363169e+32,
+        "before": 5267.0,
+        "after": 37.0,
+        "bought": [
+          6,
+          7,
+          12,
+          13,
+          14,
+          34,
+          35,
+          36
+        ],
+        "mask": 137438953471,
+        "reset_mask": 17179840319,
+        "retained_upgrades": 0
+      }
+    ]
+  ],
+  "stats": {
+    "trials": 185728,
+    "complete": 98759,
+    "fail": 86969,
+    "updates": 34,
+    "cache": 281845,
+    "new": 54397,
+    "extend": 8141,
+    "merged": 332923,
+    "batches": 29606
+  }
+}

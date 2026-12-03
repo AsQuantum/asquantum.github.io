@@ -1,0 +1,699 @@
+
+/* Keep the mode selector on its own row; parameters appear on the next row. */
+#autoGenesisSection .auto-genesis-fields > .field:first-child{grid-column:1/-1}
+/* Keep related formulas on the same line on desktop, scroll only if space is tight. */
+.eqstep .eqrow{flex-wrap:nowrap;overflow-x:auto}
+.eqstep .eqrow > math{flex-shrink:0}
+
+
+/* Full-page readability pass: all sections, not just Debuff tables */
+html{font-size:19px}body{font-size:19px!important;line-height:1.65!important}
+.wrap{max-width:1580px!important;padding:30px 28px 90px!important}
+.logo{font-size:17px!important}.eyebrow{font-size:16px!important}
+.hero h1{font-size:clamp(40px,5vw,66px)!important}.hero p{font-size:21px!important;max-width:1100px!important}
+.section-title h2{font-size:28px!important}.card{padding:26px!important}.card h3,.eqstep .step-head{font-size:24px!important}
+.sub,.note,.mini,.status,.footer,.db-legend,.db-per-level,.db-model-note,.db-custom-rule,.db-custom-summary{font-size:17px!important;line-height:1.6!important}
+.field label,.db-level-cell label,label{font-size:18px!important}.hint{width:23px!important;height:23px!important;font-size:15px!important;flex-basis:23px!important}
+.field input,.field select,input,select,button{font-size:19px!important;min-height:48px!important}
+.formula,.formula-pretty,.math-panel,.eqrow,.eqstep{font-size:19px!important}
+.eqrow math,.math-panel math,.db-table math{font-size:1.45rem!important}
+.derived{font-size:20px!important}.metric{font-size:34px!important}.pill,.tag{font-size:16px!important}
+table:not(.db-table){font-size:18px!important}th,td{padding:15px!important}.db-table{font-size:19px!important;min-width:1000px}.db-table th{font-size:20px!important}.db-table td{font-size:19px!important;padding:18px 16px!important}
+.db-table td:first-child{min-width:225px}.db-table td:nth-child(2){min-width:280px}.db-table td:nth-child(3){min-width:330px}
+.db-table tr{background:linear-gradient(90deg,color-mix(in srgb,var(--db-row,#5a8dbf) 9%,#0d1a2a),#0d1a2a 62%)!important}
+.db-table td:first-child{border-left:4px solid var(--db-row,#4e779f)}
+.db-table td:last-child strong{font-size:25px;color:#86e7ce}
+.db-badge{--db-accent:#86cfff;display:inline-flex;align-items:center;gap:11px;max-width:100%;padding:9px 12px;border:1px solid color-mix(in srgb,var(--db-accent) 65%,#182b3d);border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--db-accent) 19%,#071321),#071321);color:var(--db-accent);font-size:19px;font-weight:800;line-height:1.35;box-shadow:inset 0 0 12px color-mix(in srgb,var(--db-accent) 8%,transparent)}
+.db-glyph{display:inline-grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:50%;border:2px solid var(--db-accent);font-size:24px;color:var(--db-accent);text-shadow:0 0 10px var(--db-accent);box-shadow:0 0 13px color-mix(in srgb,var(--db-accent) 60%,transparent),inset 0 0 9px color-mix(in srgb,var(--db-accent) 30%,transparent)}
+.db-badge-name small{font-size:14px;white-space:nowrap;color:#dceaff}.db-combo-title{border-radius:11px;padding:12px;background:linear-gradient(125deg,color-mix(in srgb,var(--db-a) 23%,#071321),color-mix(in srgb,var(--db-b) 15%,#071321));border:1px solid color-mix(in srgb,var(--db-a) 45%,#152b3e)}
+.db-combo-title>strong{font-size:20px;display:block;margin-bottom:9px}.db-combo-badges{display:flex;gap:7px;flex-wrap:wrap}.db-combo-badges .db-badge{font-size:15px;padding:5px 7px;gap:6px}.db-combo-badges .db-glyph{width:25px;height:25px;flex-basis:25px;font-size:16px}.db-combo-badges .db-badge-name small{font-size:12px}
+.db-custom-grid{max-width:none!important}.db-custom-item{border-left:4px solid var(--db-row)!important;background:linear-gradient(90deg,color-mix(in srgb,var(--db-row) 13%,#0a1727),#0a1727)!important;min-height:90px;padding:17px 20px!important}
+.db-custom-name{font-size:19px!important}.db-custom-x{font-size:20px!important;color:#8fe5d0}.db-custom-item label{font-size:19px!important}
+.db-custom-summary{font-size:20px!important;margin:12px 0}.math-panel p{font-size:19px!important}.math-panel .db-combo-title{display:inline-block;margin:6px}
+@media(max-width:800px){.wrap{padding:20px 14px 60px!important}.card{padding:17px!important}.db-custom-item{grid-template-columns:1fr 1fr!important}.db-custom-name{grid-column:1/-1}.db-table{min-width:1050px}}
+
+
+.db-pair-levels{display:flex;flex-direction:column;gap:12px}.db-pair-level{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid #31526b;border-radius:10px;background:#0c2133}.db-level-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.db-level-controls b{color:#85e6cf}.db-reward{display:flex;gap:13px;align-items:center;padding:12px 14px;border:1px solid #456178;border-radius:10px;background:linear-gradient(115deg,#1a3345,#0c1d2d);min-width:205px}.db-reward-icon{font-size:25px;font-weight:800;color:#ffe4a1;text-shadow:0 0 10px #f9bc6380;border:1px solid #bd9967;border-radius:50%;min-width:52px;height:52px;display:grid;place-items:center}.db-reward strong{display:block;font-size:18px}.db-reward small{display:block;font-size:16px;line-height:1.5;color:#bed8e8}.db-constant-list{margin-top:25px;padding:20px;border:1px solid #41657c;border-radius:14px}.db-constant-list summary{font-size:23px;font-weight:700;cursor:pointer}.db-constant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px;margin-top:18px}.db-constant-grid>div{display:flex;flex-direction:column;gap:8px;border:1px solid #2a4b62;padding:12px;border-radius:12px}.db-custom-constants{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:20px 0}.db-custom-constants h3{grid-column:1/-1;margin:10px 0 0}.db-table td:nth-child(3){min-width:270px}.db-table td:nth-child(4){min-width:280px}.db-table td{vertical-align:top}.db-pair-level .db-badge{max-width:max-content}
+
+
+.db-name-picker,.db-combo-badges .db-name-picker{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.db-title-level{width:95px!important;min-width:95px!important;min-height:44px!important;font-size:18px!important;background:#152d42!important;border:1px solid #527b9b!important;color:#e8f6ff!important;border-radius:9px!important;padding:5px 8px!important}
+.db-combo-badges .db-name-picker{border:1px solid #35536c;border-radius:10px;padding:4px}
+.db-custom-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.db-custom-item{grid-template-columns:minmax(310px,1.2fr) minmax(280px,1.4fr) minmax(140px,.6fr)!important}
+#freezePanel>.grid{grid-template-columns:1fr!important}
+#freezePanel .card{grid-column:1/-1!important}
+#freezeAssumptionsText math{font-size:1.5em;vertical-align:middle}
+@media(max-width:850px){.db-custom-item{grid-template-columns:1fr!important}}
+
+
+.db-inline-name{background:linear-gradient(90deg,color-mix(in srgb,var(--db-accent) 15%,#06172a),#071b31);border:1px solid color-mix(in srgb,var(--db-accent) 35%,#18344c);border-radius:9px;padding:7px 10px;gap:7px}
+.db-combo-badges .db-inline-name{background:linear-gradient(90deg,color-mix(in srgb,var(--db-accent) 15%,#06172a),#071b31)!important;border:1px solid color-mix(in srgb,var(--db-accent) 30%,#18344c)!important;padding:6px 9px!important}
+.db-inline-name .db-glyph{background:none;border:0;box-shadow:none;width:auto;height:auto;flex-basis:auto;font-size:27px;text-shadow:0 0 7px var(--db-accent),0 0 18px var(--db-accent)}
+.db-inline-name .db-title-level,.db-custom-name .db-title-level{background:#0a2338!important;color:#eff8ff!important;border:1px solid #6d9db9!important;appearance:auto!important;min-width:55px!important;width:55px!important;box-shadow:none!important}
+.db-title-level option{background:#0b253b!important;color:#eff8ff!important}
+.db-reward{--constant-color:#7be8ff;align-items:center}.db-reward-icon{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--constant-color)!important;text-shadow:0 0 8px var(--constant-color),0 0 20px var(--constant-color)!important;font-size:31px!important;min-width:55px;text-align:center}
+
+.db-constant-grid>div{--constant-color:#7be8ff}.db-constant-grid>div .db-reward{--constant-color:inherit}
+.freeze-chart-wrap{margin-top:22px;border-top:1px solid #2b4d65;padding-top:16px}.freeze-chart-wrap canvas{display:block;width:100%;height:310px;max-height:none;background:#061a2a;border-radius:12px}
+
+
+/* v0.28: pair-constant glyphs align with the reward text; no circle decoration. */
+.db-reward{display:grid!important;grid-template-columns:56px minmax(0,1fr);align-items:center!important;gap:12px!important;}
+.db-reward-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:56px!important;min-width:56px!important;height:60px!important;line-height:1!important;margin:0!important;padding:0!important;vertical-align:middle!important;}
+.db-reward>div{min-width:0;align-self:center;}
+.db-reward strong,.db-reward small{overflow-wrap:anywhere;}
+.db-quad-caveat{font-size:15px;color:#a8c4d5;margin-top:8px;line-height:1.5;}
+
+
+/* v33: always-visible navigation and responsive formula viewport */
+.top{position:sticky;top:0;z-index:1000;padding:12px 16px;margin:0 -16px;background:rgba(9,18,32,.97);border:1px solid #29445c;border-radius:0 0 12px 12px;backdrop-filter:blur(12px);box-shadow:0 7px 22px #0007}
+.top .logo{font-size:clamp(12px,1.5vw,17px);letter-spacing:.07em;overflow-wrap:anywhere}
+.top #language{flex-shrink:0}
+.db-table{width:100%;table-layout:fixed;min-width:0!important}
+.db-table th,.db-table td{min-width:0!important;max-width:100%;overflow-wrap:anywhere}
+.db-table td .db-math{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;padding:8px 2px}
+.db-table td .db-math math{display:inline-block;max-width:none;font-size:clamp(.86rem,1.15vw,1.22rem)!important;white-space:nowrap}
+.db-table td .db-math math *{white-space:nowrap}
+.db-table th:nth-child(1){width:23%}.db-table th:nth-child(2){width:20%}.db-table th:nth-child(3){width:20%}.db-table th:nth-child(4){width:27%}.db-table th:nth-child(5){width:10%}
+.db-table td:last-child strong{font-size:clamp(17px,1.8vw,25px)}
+.math-panel,.eqrow,.formula,.eqstep{max-width:100%;min-width:0;overflow-x:auto}
+@media(max-width:900px){.db-table{min-width:760px!important}.db-table td .db-math math{font-size:1rem!important}.top{margin:0 -8px}}
+
+.db-table-page-1 th:nth-child(1){width:29%}.db-table-page-1 th:nth-child(2){width:21%}.db-table-page-1 th:nth-child(3){width:38%}.db-table-page-1 th:nth-child(4){width:12%}.db-table-page-2 th:nth-child(1){width:32%}.db-table-page-2 th:nth-child(2){width:54%}.db-table-page-2 th:nth-child(3){width:14%}
+
+.db-x-definition{display:block;margin-top:5px;max-width:100%;min-width:0;overflow:visible;white-space:normal;overflow-wrap:anywhere;font-size:16px!important;line-height:1.5!important;color:#bed8e8;font-variant-numeric:tabular-nums}
+
+
+
+
+/* Theoretical equation cells: proportional, compact MathML rather than internal scrolling. */
+.db-table{width:100%!important;table-layout:fixed!important;min-width:0!important}
+.db-table th,.db-table td{box-sizing:border-box;min-width:0!important;overflow-wrap:break-word}
+.db-table th{font-size:clamp(12px,1.18vw,18px)!important;line-height:1.3!important;word-break:normal;hyphens:auto;padding:12px 7px!important}
+.db-table td{padding:12px 7px!important}
+.db-table td .db-math{display:block;box-sizing:border-box;width:100%;max-width:100%;overflow:visible!important;white-space:normal!important;padding:3px 0!important;min-width:0}
+.db-table td .db-math math{display:inline-block;max-width:100%;font-size:clamp(9px,.88vw,15px)!important;white-space:normal!important}
+.db-table td .db-math math *{white-space:normal!important}
+.db-table-page-0 th:nth-child(1){width:22%}.db-table-page-0 th:nth-child(2){width:20%}.db-table-page-0 th:nth-child(3){width:20%}.db-table-page-0 th:nth-child(4){width:29%}.db-table-page-0 th:nth-child(5){width:9%}
+.db-table-page-1 th:nth-child(1){width:27%}.db-table-page-1 th:nth-child(2){width:21%}.db-table-page-1 th:nth-child(3){width:41%}.db-table-page-1 th:nth-child(4){width:11%}
+@media(max-width:900px){.db-table{min-width:0!important}.db-table th{font-size:clamp(10px,1.6vw,13px)!important;padding:8px 3px!important}.db-table td{padding:9px 3px!important}.db-table td .db-math math{font-size:clamp(8px,1.5vw,12px)!important}}
+@media(max-width:600px){.db-table{min-width:620px!important}.db-table td .db-math math{font-size:11px!important}}
+
+.db-custom-model-ratio{display:inline-block;color:#7de3ca!important;font-weight:800;font-size:clamp(21px,2vw,27px);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #4acaa544}.db-inherit-toggle{display:flex;align-items:center;gap:10px;margin:14px 0;padding:10px 12px;border:1px solid #40516a;border-radius:10px;font-size:14px;color:#a9bdd2;cursor:pointer}.db-inherit-toggle input{width:17px;height:17px;flex-shrink:0;accent-color:#66c8ef}.db-inherit-toggle span{min-width:0}
+
+html{scroll-behavior:smooth;scroll-padding-top:95px}
+#parametersAnchor,#calculatorsAnchor{scroll-margin-top:95px}
+.section-rail{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:1200;display:flex;flex-direction:column;gap:10px;padding:9px;background:#0c192bf0;border:1px solid #34506e;border-radius:14px;box-shadow:0 12px 30px #0007}
+.rail-link{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;min-width:126px;border-radius:9px;font-size:12px}
+.rail-number{color:#7ce2d1;font-weight:800}.rail-caption{font-weight:600}
+.rail-link.active{border-color:#83b9f4;background:#233e60}
+.global-tooltip{position:fixed;z-index:2147483000;pointer-events:none;max-width:min(330px,calc(100vw - 24px));padding:10px 12px;border:1px solid #82a8d7;border-radius:9px;background:#263d59;color:#f0f6ff;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;box-shadow:0 12px 30px #000a;white-space:normal;overflow-wrap:anywhere}
+/* Tooltip is rendered in document.body instead of inside a clipped or sticky section. */
+.hint[data-tooltip]:hover::after,.hint[data-tooltip]:focus-visible::after{content:none!important;display:none!important}
+@media(max-width:1430px){.section-rail{left:4px}.rail-link{min-width:0;padding:9px}.rail-caption{display:none}}
+@media(max-width:700px){.section-rail{top:auto;bottom:12px;left:50%;transform:translateX(-50%);flex-direction:row;padding:5px;gap:5px}.rail-link{padding:7px 12px}.rail-caption{display:inline}.wrap{padding-bottom:100px}}
+/* v71: unobtrusive two-number navigation beneath the upper-right header */
+.section-rail{position:fixed!important;top:86px!important;right:clamp(14px,3vw,48px)!important;left:auto!important;bottom:auto!important;transform:none!important;flex-direction:row!important;gap:3px!important;padding:3px!important;background:rgba(12,25,43,.52)!important;border:1px solid rgba(100,135,170,.20)!important;border-radius:9px!important;box-shadow:none!important;z-index:1200}
+.section-rail .rail-link{min-width:0!important;min-height:0!important;padding:4px 9px!important;font-size:12px!important;line-height:1.3!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;color:#8395aa!important;opacity:.65;transition:opacity .15s,background .15s}
+.section-rail .rail-number{font-size:12px!important;color:inherit!important;font-weight:600!important}
+.section-rail .rail-link:hover,.section-rail .rail-link:focus-visible{opacity:1;background:rgba(65,100,135,.25)!important;color:#d0e3f5!important}
+.section-rail .rail-link.active{opacity:.9;background:rgba(70,105,140,.22)!important;color:#b3cde6!important;border-color:transparent!important}
+@media(max-width:700px){.section-rail{top:76px!important;right:14px!important;left:auto!important;bottom:auto!important;transform:none!important;flex-direction:row!important;padding:2px!important}.section-rail .rail-link{padding:3px 7px!important}}
+
+/* v72: 01/02 are part of the sticky header, immediately before language. */
+.top .section-rail{position:static!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;transform:none!important;display:flex!important;flex-direction:row!important;align-items:center;gap:2px!important;margin-left:auto;margin-right:9px;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:auto!important;flex-shrink:0}
+.top .section-rail .rail-link{padding:4px 7px!important;min-width:0!important;font-size:12px!important;opacity:.52;border:0!important;background:transparent!important;color:#96a8bf!important;box-shadow:none!important}
+.top .section-rail .rail-link.active{opacity:.82;color:#b9cbe0!important;background:rgba(70,105,140,.13)!important}
+.top .section-rail .rail-link:hover,.top .section-rail .rail-link:focus-visible{opacity:1;color:#e0edff!important;background:rgba(70,105,140,.22)!important}
+@media(max-width:700px){.top .section-rail{margin-right:5px!important}.top .section-rail .rail-link{padding:3px 5px!important}}
+
+
+/* Keep the Debuff table readable on narrow iPhone viewports. Scroll the table,
+   not the entire page, and never compress columns to fit the phone width. */
+#debuffPanel,#dbContent,#debuffPanel .card{min-width:0;max-width:100%}
+#dbContent>.table-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;border:1px solid #29465a;border-radius:12px}
+#dbContent .db-table{table-layout:fixed;width:max-content;max-width:none;border-collapse:separate;border-spacing:0;min-width:0!important}
+#dbContent .db-table th,#dbContent .db-table td{box-sizing:border-box;min-width:0!important;max-width:none;padding:17px 20px!important;vertical-align:top;overflow-wrap:break-word;word-break:normal}
+#dbContent .db-table th{white-space:normal;line-height:1.45}
+#dbContent .db-table-page-0 th:nth-child(1),#dbContent .db-table-page-0 td:nth-child(1){width:265px}
+#dbContent .db-table-page-0 th:nth-child(2),#dbContent .db-table-page-0 td:nth-child(2){width:290px}
+#dbContent .db-table-page-0 th:nth-child(3),#dbContent .db-table-page-0 td:nth-child(3){width:275px}
+#dbContent .db-table-page-0 th:nth-child(4),#dbContent .db-table-page-0 td:nth-child(4){width:395px}
+#dbContent .db-table-page-0 th:nth-child(5),#dbContent .db-table-page-0 td:nth-child(5){width:155px}
+#dbContent .db-table-page-1 th:nth-child(1),#dbContent .db-table-page-1 td:nth-child(1){width:345px}
+#dbContent .db-table-page-1 th:nth-child(2),#dbContent .db-table-page-1 td:nth-child(2){width:300px}
+#dbContent .db-table-page-1 th:nth-child(3),#dbContent .db-table-page-1 td:nth-child(3){width:445px}
+#dbContent .db-table-page-1 th:nth-child(4),#dbContent .db-table-page-1 td:nth-child(4){width:155px}
+#dbContent .db-table-page-2 th:nth-child(1),#dbContent .db-table-page-2 td:nth-child(1){width:370px}
+#dbContent .db-table-page-2 th:nth-child(2),#dbContent .db-table-page-2 td:nth-child(2){width:480px}
+#dbContent .db-table-page-2 th:nth-child(3),#dbContent .db-table-page-2 td:nth-child(3){width:155px}
+#dbContent .db-table .db-combo-badges{gap:10px}
+#dbContent .db-table .db-inline-name{max-width:100%;min-width:0;flex-wrap:wrap;row-gap:7px}
+#dbContent .db-table .db-combo-title{max-width:100%}
+#dbContent .db-table .db-math{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .wrap{width:100%;max-width:100%;overflow-x:clip}
+ #debuffPanel .card{padding:12px!important}
+ #dbContent .db-table th,#dbContent .db-table td{padding:16px 18px!important;font-size:16px!important;line-height:1.55!important}
+ #dbContent .db-table th{font-size:17px!important}
+ #dbContent .db-table math{font-size:1.12rem!important}
+ #dbContent .db-table .db-badge{font-size:16px}
+ #dbContent .db-table .db-combo-title>strong{font-size:18px}
+ #dbContent .db-table .db-model-note{font-size:13px!important}
+ #dbContent .db-table .db-title-level{font-size:16px!important}
+ #dbContent>.table-scroll{scrollbar-width:thin;scrollbar-color:#6a9ac5 #102136}
+}
+
+
+#dbContent .db-scroll-shell{position:relative;min-width:0;max-width:100%}
+#dbContent .db-scroll-top{overflow-x:auto;overflow-y:hidden;height:17px;margin:4px 0 8px;scrollbar-width:auto;scrollbar-color:#7dafff #20344b}
+#dbContent .db-scroll-top-track{height:1px;pointer-events:none}
+#dbContent .db-scroll-shell>.table-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#dbContent .db-scroll-shell::before,#dbContent .db-scroll-shell::after{content:"";position:absolute;top:25px;bottom:0;width:24px;pointer-events:none;z-index:8;opacity:0;transition:opacity .15s}
+#dbContent .db-scroll-shell::before{left:0;background:linear-gradient(to right,rgba(9,18,32,.9),transparent)}
+#dbContent .db-scroll-shell::after{right:0;background:linear-gradient(to left,rgba(9,18,32,.9),transparent)}
+#dbContent .db-scroll-shell.can-left::before,#dbContent .db-scroll-shell.can-right::after{opacity:1}
+#dbContent .db-table th:first-child,#dbContent .db-table td:first-child{position:sticky;left:0;z-index:3;background:#101e30;box-shadow:1px 0 0 #36506a}
+#dbContent .db-table th:first-child{z-index:5;background:#172a40}
+#dbContent .db-table td:first-child{background:linear-gradient(90deg,#101e30,#14263a)}
+
+
+#dbContent .db-table{table-layout:auto!important;width:max-content!important;min-width:100%!important;max-width:none!important}
+#dbContent .db-table th,#dbContent .db-table td{width:auto!important;min-width:135px!important;max-width:none!important}
+#dbContent .db-table th:first-child,#dbContent .db-table td:first-child{min-width:235px!important}
+#dbContent .db-table .db-math{overflow-wrap:normal!important;word-break:normal!important;white-space:nowrap!important}
+#dbContent .db-table .db-math math{white-space:nowrap!important}
+#dbContent .db-columns-bar{display:flex;justify-content:flex-end;align-items:center;position:relative;margin:8px 0}
+#dbContent .db-columns-toggle{cursor:pointer;background:#18344b;border:1px solid #4a6980;color:#e4f0fa;border-radius:7px;padding:7px 12px;font:inherit}
+#dbContent .db-columns-panel{position:absolute;right:0;top:100%;z-index:20;background:#15293c;border:1px solid #4a6980;border-radius:9px;padding:12px;box-shadow:0 10px 26px #0008;min-width:175px}
+#dbContent .db-columns-panel[hidden]{display:none}
+#dbContent .db-columns-panel label{display:flex;align-items:center;gap:8px;padding:5px 0;white-space:nowrap;cursor:pointer}
+#dbContent .db-table .db-col-hidden{display:none!important}
+
+
+/* A sticky first cell needs its own opaque background; reproduce the
+   row tint in columns 1 and 2 rather than beginning the fade at column 2. */
+#dbContent .db-table tbody td:first-child{
+ background:linear-gradient(90deg,
+   color-mix(in srgb,var(--db-row,#5a8dbf) 9%,#0d1a2a) 0%,
+   color-mix(in srgb,var(--db-row,#5a8dbf) 5%,#0d1a2a) 100%)!important;
+}
+#dbContent .db-table tbody td:nth-child(2){
+ background:linear-gradient(90deg,
+   color-mix(in srgb,var(--db-row,#5a8dbf) 5%,#0d1a2a) 0%,
+   #0d1a2a 100%)!important;
+}
+/* Explicit vertical rules remain visible with border-collapse:separate,
+   sticky cells, and content-sized columns. */
+#dbContent .db-table{border-collapse:separate!important;border-spacing:0!important}
+#dbContent .db-table th,#dbContent .db-table td{
+ border-right:1px solid #36536a!important;
+ border-bottom:1px solid #29465a!important;
+}
+#dbContent .db-table th:last-child,#dbContent .db-table td:last-child{border-right:0!important}
+#dbContent .db-table th:first-child,#dbContent .db-table td:first-child{
+ box-shadow:1px 0 0 #36536a!important;
+}
+
+
+/* One continuous gradient across the *visible* width of each row. */
+#dbContent .db-table tbody td:not(.db-col-hidden){
+ background-image:linear-gradient(90deg,color-mix(in srgb,var(--db-row,#5a8dbf) 9%,#0d1a2a),#0d1a2a 62%)!important;
+ background-color:#0d1a2a!important;
+ background-repeat:no-repeat!important;
+ background-size:var(--db-row-width,100%) 100%!important;
+ background-position:calc(-1 * var(--db-cell-offset,0px)) 0!important;
+}
+#dbContent .db-table th:first-child,#dbContent .db-table td:first-child{
+ box-shadow:none!important;
+}
+#dbContent .db-table th:not(:last-child),#dbContent .db-table td:not(:last-child){
+ border-right:1px solid #36536a!important;
+}
+
+
+/* Horizontal alpha falloff (as single Debuff), vertical member-color interpolation. */
+#dbContent .db-table-page-1 tbody td:not(.db-col-hidden),#dbContent .db-table-page-2 tbody td:not(.db-col-hidden){
+ background-image:linear-gradient(to right,transparent 0%,#0d1a2a 62%),linear-gradient(to bottom,var(--db-combo-tint-stops))!important;
+ background-color:#0d1a2a!important;
+ background-repeat:no-repeat!important;
+ background-size:var(--db-row-width,100%) 100%!important;
+ background-position:calc(-1 * var(--db-cell-offset,0px)) 0!important;
+}
+#dbContent .db-table-page-1 tbody td:first-child,#dbContent .db-table-page-2 tbody td:first-child{position:sticky;left:0}
+#dbContent .db-table-page-1 tbody td:first-child::before,#dbContent .db-table-page-2 tbody td:first-child::before{
+ content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+ background:linear-gradient(to bottom,var(--db-combo-color-stops));pointer-events:none;
+}
+#dbContent .db-table-page-1 .db-combo-title,#dbContent .db-table-page-2 .db-combo-title,
+#dbContent .db-table-page-1 .db-reward,#dbContent .db-table-page-2 .db-reward{
+ background:linear-gradient(to bottom,var(--db-combo-tint-stops))!important;
+ border-color:color-mix(in srgb,var(--db-combo-first) 40%,#29465a)!important;
+}
+#dbContent .db-table-page-1 .db-combo-title>strong,#dbContent .db-table-page-2 .db-combo-title>strong,
+#dbContent .db-table-page-1 .db-reward strong,#dbContent .db-table-page-2 .db-reward strong,
+#dbContent .db-table-page-1 .db-reward-icon,#dbContent .db-table-page-2 .db-reward-icon{
+ background:linear-gradient(to bottom,var(--db-combo-color-stops))!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;text-shadow:none!important;
+}
+
+
+/* Same neutral constant cards and title typography as singles: only row wash and row marker use member colors. */
+#dbContent .db-table-page-1 .db-combo-title,#dbContent .db-table-page-2 .db-combo-title{background:#102337!important;border-color:#31526b!important}
+#dbContent .db-table-page-1 .db-combo-title>strong,#dbContent .db-table-page-2 .db-combo-title>strong{background:none!important;-webkit-text-fill-color:currentColor!important;color:#e9f3ff!important;text-shadow:none!important}
+#dbContent .db-table-page-1 .db-reward,#dbContent .db-table-page-2 .db-reward{background:linear-gradient(115deg,#1a3345,#0c1d2d)!important;border-color:#456178!important}
+#dbContent .db-table-page-1 .db-reward strong,#dbContent .db-table-page-2 .db-reward strong,
+#dbContent .db-table-page-1 .db-reward-icon,#dbContent .db-table-page-2 .db-reward-icon{
+ background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;
+ -webkit-text-fill-color:var(--constant-color)!important;color:var(--constant-color)!important;
+ text-shadow:0 0 6px var(--constant-color),0 0 14px var(--constant-color)!important;
+}
+/* H₀ is narrower than R∞ at 44px Georgia. A fixed 56px grid track clips R∞ ink. */
+#dbContent .db-reward{grid-template-columns:max-content minmax(0,1fr)!important}
+#dbContent .db-reward-icon{width:max-content!important;min-width:56px!important;max-width:none!important;
+ padding-inline:6px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:visible!important;
+ flex-shrink:0!important}
+/* Keep all original single-debuff colors. */
+
+
+/* Pair/quad title cards follow the single Debuff's horizontal fade, while
+   their member hues blend vertically. Preserve ordinary non-glowing text. */
+#dbContent .db-table-page-1 .db-combo-title,
+#dbContent .db-table-page-2 .db-combo-title{
+ position:relative;isolation:isolate;
+ background:linear-gradient(to right,transparent 0%,#102337 95%),linear-gradient(to bottom,var(--db-combo-tint-stops))!important;
+ border:1px solid transparent!important;
+ background-origin:padding-box!important;
+ background-clip:padding-box!important;
+}
+#dbContent .db-table-page-1 .db-combo-title::before,
+#dbContent .db-table-page-2 .db-combo-title::before{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+ background:linear-gradient(to bottom,var(--db-combo-color-stops));
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ pointer-events:none;z-index:-1;
+}
+#dbContent .db-table-page-1 .db-combo-title>strong,
+#dbContent .db-table-page-2 .db-combo-title>strong{
+ color:#e9f3ff!important;-webkit-text-fill-color:#e9f3ff!important;
+ background:none!important;text-shadow:none!important;filter:none!important;
+}
+/* Constant labels use their single-Debuff palette without any luminous halo. */
+#dbContent .db-table-page-1 .db-reward strong,
+#dbContent .db-table-page-2 .db-reward strong{
+ color:var(--constant-color)!important;-webkit-text-fill-color:var(--constant-color)!important;
+ text-shadow:none!important;filter:none!important;
+}
+/* Constant icon itself keeps the original single-Debuff icon treatment. */
+#dbContent .db-table-page-1 .db-reward-icon,
+#dbContent .db-table-page-2 .db-reward-icon{
+ text-shadow:0 0 6px var(--constant-color),0 0 14px var(--constant-color),0 0 26px var(--constant-color)!important;
+}
+
+
+/* Match the two synchronized scrollbar surfaces in Chromium/Safari and Firefox. */
+#dbContent .db-scroll-top,
+#dbContent .db-scroll-shell > .table-scroll{
+  scrollbar-color:#3a5367 #101e2c!important;
+  scrollbar-width:thin!important;
+  color-scheme:dark;
+}
+#dbContent .db-scroll-top::-webkit-scrollbar,
+#dbContent .db-scroll-shell > .table-scroll::-webkit-scrollbar{height:10px!important}
+#dbContent .db-scroll-top::-webkit-scrollbar-track,
+#dbContent .db-scroll-shell > .table-scroll::-webkit-scrollbar-track{
+  background:#101e2c!important;border-radius:9px!important;
+}
+#dbContent .db-scroll-top::-webkit-scrollbar-thumb,
+#dbContent .db-scroll-shell > .table-scroll::-webkit-scrollbar-thumb{
+  background:#3a5367!important;border:2px solid #101e2c!important;border-radius:9px!important;
+}
+#dbContent .db-scroll-top::-webkit-scrollbar-thumb:hover,
+#dbContent .db-scroll-shell > .table-scroll::-webkit-scrollbar-thumb:hover{background:#516a7e!important}
+/* Original combo frame was 100% saturated member color.  Use the same
+   subtle border strength as the single Debuff's tinted surface. */
+#dbContent .db-table-page-1 .db-combo-title::before,
+#dbContent .db-table-page-2 .db-combo-title::before{
+ background:linear-gradient(to bottom,var(--db-combo-soft-border-stops))!important;
+}
+
+
+/* Single Debuff retains its native colored border. Pair/quad use only
+   the vertical gradient pseudo-element, not the old blue fallback border. */
+#dbContent .db-table-page-1 tbody td:first-child,
+#dbContent .db-table-page-2 tbody td:first-child{
+  border-left:0!important;
+}
+#dbContent .db-table-page-1 tbody td:first-child::before,
+#dbContent .db-table-page-2 tbody td:first-child::before{
+  left:0;width:4px;
+}
+
+
+/* Pair/quad member colors run vertically; preserve the neutral card design. */
+#dbContent .db-table-page-1 .db-reward,
+#dbContent .db-table-page-2 .db-reward{
+ background:linear-gradient(90deg,transparent 0%,#0c1d2d 96%),linear-gradient(180deg,var(--db-combo-tint-stops))!important;
+ border-color:#456178!important;
+}
+/* A gradient-clipped glyph must not use solid text-fill or text-shadow.
+   Drop-shadow follows the actual multi-color glyph instead. */
+#dbContent .db-table-page-1 .db-reward-icon,
+#dbContent .db-table-page-2 .db-reward-icon{
+ color:transparent!important;
+ background:linear-gradient(180deg,var(--db-combo-color-stops))!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ text-shadow:none!important;
+ filter:drop-shadow(0 0 5px color-mix(in srgb,var(--db-combo-first) 45%,transparent))
+        drop-shadow(0 0 12px color-mix(in srgb,var(--db-combo-last) 38%,transparent))!important;
+}
+/* Constant name takes the same vertical color order, without fluorescence. */
+#dbContent .db-table-page-1 .db-reward strong,
+#dbContent .db-table-page-2 .db-reward strong{
+ color:transparent!important;
+ background:linear-gradient(180deg,var(--db-combo-color-stops))!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ text-shadow:none!important;filter:none!important;
+}
+/* Combination heading text intentionally stays normal, non-glowing. */
+#dbContent .db-table-page-1 .db-combo-title>strong,
+#dbContent .db-table-page-2 .db-combo-title>strong{
+ background:none!important;color:#e9f3ff!important;
+ -webkit-text-fill-color:#e9f3ff!important;text-shadow:none!important;
+}
+
+
+/* Keep constant cards exactly neutral, as in the single-Debuff design.
+   Only constant glyph/name can carry the member-color gradient. */
+#dbContent .db-table-page-1 .db-reward,
+#dbContent .db-table-page-2 .db-reward {
+  background:linear-gradient(115deg,#1a3345,#0c1d2d)!important;
+  border:1px solid #456178!important;
+}
+
+
+/* Mobile cards only: desktop table and its original gradients are unchanged. */
+.db-mobile-cards{display:none}
+@media(max-width:640px){
+ #dbContent{min-width:0;max-width:100%}
+ #dbContent .db-scroll-shell{display:none!important}
+ #dbContent .db-mobile-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;min-width:0;width:100%}
+ #dbContent .db-mobile-card{box-sizing:border-box;min-width:0;max-width:100%;width:100%;padding:13px;border-radius:12px;border:1px solid #35485b;background:#101e2d;overflow:hidden}
+ #dbContent .db-mobile-field{min-width:0;max-width:100%;padding:11px 0;border-bottom:1px solid #293c4d}
+ #dbContent .db-mobile-field[hidden]{display:none!important}
+ #dbContent .db-mobile-field:last-child{border-bottom:0;padding-bottom:0}
+ #dbContent .db-mobile-field:first-child{padding-top:0}
+ #dbContent .db-mobile-label{font-size:12px;color:#9aafc4;margin-bottom:8px;font-weight:600}
+ #dbContent .db-mobile-value{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #dbContent .db-mobile-field:first-child .db-mobile-value{overflow:visible}
+ #dbContent .db-mobile-field .db-math,#dbContent .db-mobile-field .katex-display,#dbContent .db-mobile-field .math-display{max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ #dbContent .db-mobile-field .db-math{display:block!important;box-sizing:border-box;width:100%!important;white-space:nowrap!important;overflow-wrap:normal!important}
+ #dbContent .db-mobile-field .db-math math{display:inline-block!important;max-width:none!important;white-space:nowrap!important;font-size:1rem!important}
+ #dbContent .db-mobile-field .db-math math *{white-space:nowrap!important}
+ #dbContent .db-mobile-field .db-math>*{width:max-content;max-width:none}
+ #dbContent .db-mobile-field .db-combo-title{max-width:100%;box-sizing:border-box}
+ #dbContent .db-mobile-field .db-combo-badges{flex-wrap:wrap;min-width:0}
+ #dbContent .db-mobile-field .db-inline-name{max-width:100%}
+ /* Restore desktop model-ratio mint styling in mobile cards. */
+ #dbContent .db-mobile-card .db-mobile-field:last-child .db-mobile-value>strong{font-size:25px!important;color:#86e7ce!important;font-weight:700;font-variant-numeric:tabular-nums}
+ #dbContent .db-columns-toggle{max-width:100%}
+}
+
+
+@media (max-width:640px){
+ /* Keep cards and formula scrollports independent of intrinsic MathML width. */
+ #dbContent .db-mobile-card,#dbContent .db-mobile-field,#dbContent .db-mobile-value{min-width:0!important;max-width:100%!important}
+ #dbContent .db-mobile-formula-scroll,
+ #dbContent .db-custom-formula-scroll{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+ #dbContent .db-mobile-formula-content,
+ #dbContent .db-custom-formula-content{display:table!important;width:max-content!important;min-width:0!important;max-width:none!important;white-space:nowrap!important}
+ #dbContent .db-mobile-formula-content math,
+ #dbContent .db-custom-formula-content math{display:inline-block!important;width:max-content!important;max-width:none!important;min-width:max-content!important;font-size:1.16rem!important;white-space:nowrap!important}
+ #dbContent .db-mobile-formula-content math *,
+ #dbContent .db-custom-formula-content math *{white-space:nowrap!important}
+ #dbContent .db-custom-summary,#dbContent .db-custom-summary>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #dbContent .db-custom-formula-scroll{margin-top:7px}
+}
+
+
+/* Use the same muted blue-gray scrollbar palette as the Columns table. */
+#dbContent .db-mobile-formula-scroll,
+#dbContent .db-custom-formula-scroll,
+#dbContent .db-mobile-field .db-math,
+#dbContent .db-mobile-field .katex-display,
+#dbContent .db-mobile-field .math-display {
+ scrollbar-width:thin!important;
+ scrollbar-color:#3a5367 #101e2c!important;
+ color-scheme:dark;
+}
+#dbContent .db-mobile-formula-scroll::-webkit-scrollbar,
+#dbContent .db-custom-formula-scroll::-webkit-scrollbar,
+#dbContent .db-mobile-field .db-math::-webkit-scrollbar,
+#dbContent .db-mobile-field .katex-display::-webkit-scrollbar,
+#dbContent .db-mobile-field .math-display::-webkit-scrollbar {height:10px!important}
+#dbContent .db-mobile-formula-scroll::-webkit-scrollbar-track,
+#dbContent .db-custom-formula-scroll::-webkit-scrollbar-track,
+#dbContent .db-mobile-field .db-math::-webkit-scrollbar-track,
+#dbContent .db-mobile-field .katex-display::-webkit-scrollbar-track,
+#dbContent .db-mobile-field .math-display::-webkit-scrollbar-track {background:#101e2c!important;border-radius:9px!important}
+#dbContent .db-mobile-formula-scroll::-webkit-scrollbar-thumb,
+#dbContent .db-custom-formula-scroll::-webkit-scrollbar-thumb,
+#dbContent .db-mobile-field .db-math::-webkit-scrollbar-thumb,
+#dbContent .db-mobile-field .katex-display::-webkit-scrollbar-thumb,
+#dbContent .db-mobile-field .math-display::-webkit-scrollbar-thumb {background:#3a5367!important;border:2px solid #101e2c!important;border-radius:9px!important}
+#dbContent .db-mobile-formula-scroll::-webkit-scrollbar-thumb:hover,
+#dbContent .db-custom-formula-scroll::-webkit-scrollbar-thumb:hover,
+#dbContent .db-mobile-field .db-math::-webkit-scrollbar-thumb:hover,
+#dbContent .db-mobile-field .katex-display::-webkit-scrollbar-thumb:hover,
+#dbContent .db-mobile-field .math-display::-webkit-scrollbar-thumb:hover {background:#516a7e!important}
+
+
+/* Mobile pair cards retain the exact member-color order of desktop pair rows. */
+@media(max-width:640px){
+ #dbContent .db-mobile-card .db-reward-icon{
+  color:transparent!important;
+  background:linear-gradient(180deg,var(--db-combo-color-stops))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:none!important;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--db-combo-first) 45%,transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--db-combo-last) 38%,transparent))!important;
+ }
+ #dbContent .db-mobile-card .db-reward strong{
+  color:transparent!important;
+  background:linear-gradient(180deg,var(--db-combo-color-stops))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:none!important;filter:none!important;
+ }
+ /* The member-color treatment is for pair rewards only, not single rewards. */
+ #dbContent .db-mobile-card:not([data-db-pair]) .db-reward-icon{
+  background:none!important;-webkit-text-fill-color:var(--constant-color)!important;color:var(--constant-color)!important;
+  filter:drop-shadow(0 0 5px var(--constant-color)) drop-shadow(0 0 12px color-mix(in srgb,var(--constant-color) 55%,transparent))!important;
+  text-shadow:0 0 7px var(--constant-color)!important;
+ }
+ /* Match desktop: only the large symbol glows, never the constant name. */
+ #dbContent .db-mobile-card:not([data-db-pair]) .db-reward strong,
+ #dbContent .db-mobile-card:not([data-db-pair]) .db-reward strong .db-constant-symbol{
+  background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;
+  -webkit-text-fill-color:var(--constant-color)!important;color:var(--constant-color)!important;
+  filter:none!important;text-shadow:none!important;
+ }
+}
+#dbContent .db-custom-clear-row{display:flex;justify-content:flex-end;margin-top:12px}
+#dbContent .db-custom-clear{background:#182b3e;color:#c9dbea;border:1px solid #486077;border-radius:8px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer}
+#dbContent .db-custom-clear:hover{background:#243d53;border-color:#69859d}
+#dbContent .db-custom-clear:focus-visible{outline:2px solid #78b8e0;outline-offset:2px}
+
+
+/* Match desktop pair/quad combination title treatment, not the neutral outer card. */
+@media (max-width:640px){
+ #dbContent .db-mobile-card[data-db-pair] .db-combo-title{
+  position:relative!important;isolation:isolate!important;
+  background:linear-gradient(to right,transparent 0%,#102337 95%),linear-gradient(to bottom,var(--db-combo-tint-stops))!important;
+  border:1px solid transparent!important;
+  background-origin:padding-box!important;background-clip:padding-box!important;
+ }
+ #dbContent .db-mobile-card[data-db-pair] .db-combo-title::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+  background:linear-gradient(to bottom,var(--db-combo-soft-border-stops))!important;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  pointer-events:none;z-index:-1;
+ }
+ #dbContent .db-mobile-card[data-db-pair] .db-combo-title>strong{
+  background:none!important;color:#e9f3ff!important;-webkit-text-fill-color:#e9f3ff!important;
+  text-shadow:none!important;filter:none!important;
+ }
+}
+
+
+/* Pair and quad cards share the exact same title treatment. */
+@media(max-width:640px){
+ #dbContent .db-mobile-card[data-db-quad] .db-combo-title{
+  position:relative!important;isolation:isolate!important;
+  background:linear-gradient(to right,transparent 0%,#102337 95%),linear-gradient(to bottom,var(--db-combo-tint-stops))!important;
+  border:1px solid transparent!important;background-origin:padding-box!important;background-clip:padding-box!important;
+ }
+ #dbContent .db-mobile-card[data-db-quad] .db-combo-title::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;
+  background:linear-gradient(to bottom,var(--db-combo-soft-border-stops))!important;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:-1;
+ }
+ #dbContent .db-mobile-card[data-db-quad] .db-combo-title>strong{
+  background:none!important;color:#e9f3ff!important;-webkit-text-fill-color:#e9f3ff!important;text-shadow:none!important;filter:none!important;
+ }
+}
+/* Native option hover is painted by the OS/browser on some platforms.
+   Set the requested dark palette where the engine allows CSS styling. */
+#dbContent select.db-title-level{color-scheme:dark!important;accent-color:#3a5367!important}
+#dbContent select.db-title-level option{background:#0a2338!important;color:#eff8ff!important}
+#dbContent select.db-title-level option:hover,
+#dbContent select.db-title-level option:focus,
+#dbContent select.db-title-level option:checked{background:#29465e!important;color:#fff!important}
+
+
+/* Combo frame uses a reduced color blend (45%) to visually balance the single-buff frame while preserving vertical member gradients. */
+#dbContent .db-combo-title::before{background:linear-gradient(to bottom,var(--db-combo-soft-border-stops))!important}
+/* Native <option> hover is OS-painted; use HTML menu items for controllable colors. */
+#dbContent .db-level-native-hidden{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip-path:inset(50%)!important}
+#dbContent .db-level-menu-wrap{display:inline-flex;position:relative;vertical-align:middle;min-width:0}
+#dbContent .db-level-menu-trigger{min-width:55px;min-height:34px;padding:3px 8px;border:1px solid #6d9db9;border-radius:5px;background:#0a2338;color:#eff8ff;font-size:16px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:space-between;font-family:inherit}
+#dbContent .db-level-menu-trigger:hover,#dbContent .db-level-menu-trigger:focus-visible{background:#15354b;border-color:#9bcbe2;color:#fff}
+#dbContent .db-level-menu-popup{position:absolute;z-index:9999;top:calc(100% + 3px);left:0;min-width:100%;padding:3px;background:#0a2338;border:1px solid #527b9b;border-radius:7px;box-shadow:0 9px 22px #0009;display:flex;flex-direction:column;gap:2px}
+#dbContent .db-level-menu-popup[hidden]{display:none!important}
+#dbContent .db-level-menu-item{display:block;width:100%;min-width:50px;text-align:left;padding:7px 10px;border:0;border-radius:4px;background:#0a2338!important;color:#eff8ff!important;font:inherit;font-size:16px;cursor:pointer}
+#dbContent .db-level-menu-item:hover,#dbContent .db-level-menu-item:focus-visible{background:#29465e!important;color:#fff!important;outline:none}
+#dbContent .db-level-menu-item[aria-selected="true"]{background:#1a3c52!important;color:#a8f3df!important}
+#dbContent .db-level-menu-item:disabled{opacity:.4;cursor:not-allowed}
+
+
+/* Keep original member hues; soften only the 1px gradient frame, not the card background or text. */
+#dbContent .db-table-page-1 .db-combo-title::before,
+#dbContent .db-table-page-2 .db-combo-title::before,
+#dbContent .db-mobile-card[data-db-pair] .db-combo-title::before,
+#dbContent .db-mobile-card[data-db-quad] .db-combo-title::before{
+ background:linear-gradient(to bottom,var(--db-combo-color-stops))!important;
+ opacity:.55!important;
+}
+
+
+/* Portaled menus are outside #dbContent and outside the horizontally clipped table. */
+body > .db-level-menu-portal{position:fixed!important;z-index:2147482000!important;display:flex;flex-direction:column;gap:2px;width:max-content;padding:3px;background:#0a2338;border:1px solid #527b9b;border-radius:7px;box-shadow:0 9px 22px #0009}
+body > .db-level-menu-portal[hidden]{display:none!important}
+body > .db-level-menu-portal .db-level-menu-item{display:block;width:100%;min-width:50px;text-align:left;padding:7px 10px;border:0;border-radius:4px;background:#0a2338!important;color:#eff8ff!important;font:inherit;font-size:16px;cursor:pointer}
+body > .db-level-menu-portal .db-level-menu-item:hover,body > .db-level-menu-portal .db-level-menu-item:focus-visible{background:#29465e!important;color:#fff!important;outline:none}
+body > .db-level-menu-portal .db-level-menu-item[aria-selected="true"]{background:#1a3c52!important;color:#a8f3df!important}
+body > .db-level-menu-portal .db-level-menu-item:disabled{opacity:.4;cursor:not-allowed}
+
+#dbContent .db-custom-item:last-child .db-custom-name{gap:9px;min-width:0}#dbContent .db-custom-item:last-child .db-custom-clear{margin-left:6px;white-space:normal;text-align:center;max-width:100%}@media(max-width:640px){#dbContent .db-custom-item:last-child .db-custom-clear{margin-left:0}}
+
+.v128-subhead{font-size:15px;font-weight:700;color:#b9d7eb;margin:14px 0 5px}
+.v128-current{margin-top:20px;padding-top:14px;border-top:1px solid #334b67}
+.v128-measured-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v128-measured-row .derived{min-width:0}
+
+
+/* Measurement equations share a single row and scroll horizontally when space is insufficient. */
+.eqstep .eqrow{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;gap:20px!important;-webkit-overflow-scrolling:touch}
+.eqstep .eqrow>.eq-formula-item{flex:0 0 auto;min-width:0;white-space:nowrap}
+/* Match the muted blue-gray Columns scrollbar across measurement formula containers. */
+.eqstep .eqrow,.eqstep .math-panel,.eqstep .formula,.math-panel,.formula{
+ scrollbar-color:#3a5367 #101e2c!important;scrollbar-width:thin!important;
+}
+.eqstep .eqrow::-webkit-scrollbar,.eqstep .math-panel::-webkit-scrollbar,.eqstep .formula::-webkit-scrollbar,.math-panel::-webkit-scrollbar,.formula::-webkit-scrollbar{height:10px!important;width:10px!important}
+.eqstep .eqrow::-webkit-scrollbar-track,.eqstep .math-panel::-webkit-scrollbar-track,.eqstep .formula::-webkit-scrollbar-track,.math-panel::-webkit-scrollbar-track,.formula::-webkit-scrollbar-track{background:#101e2c!important;border-radius:9px!important}
+.eqstep .eqrow::-webkit-scrollbar-thumb,.eqstep .math-panel::-webkit-scrollbar-thumb,.eqstep .formula::-webkit-scrollbar-thumb,.math-panel::-webkit-scrollbar-thumb,.formula::-webkit-scrollbar-thumb{background:#3a5367!important;border-radius:9px!important}
+.eqstep .eqrow::-webkit-scrollbar-thumb:hover,.eqstep .math-panel::-webkit-scrollbar-thumb:hover,.eqstep .formula::-webkit-scrollbar-thumb:hover,.math-panel::-webkit-scrollbar-thumb:hover,.formula::-webkit-scrollbar-thumb:hover{background:#516a7e!important}
+
+
+/* Do not override MathML display: it breaks native fractions and scripts. */
+.eqstep .eqrow>.eq-formula-item{display:block;flex:0 0 auto;min-width:0;max-width:none;white-space:nowrap}
+.eqstep .eqrow>.eq-formula-item>math{font-family:"Cambria Math","STIX Two Math",serif;white-space:normal}
+/* Only the three formulas in section ③ wrap as independent units. */
+.eqstep .eqrow:has(>.eq-formula-item:nth-child(3)){flex-wrap:wrap!important;overflow-x:auto!important;align-content:flex-start!important}
+.eqstep .eqrow:has(>.eq-formula-item:nth-child(3))>.eq-formula-item{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-color:#3a5367 #101e2c;scrollbar-width:thin}
+.eqstep .eqrow:has(>.eq-formula-item:nth-child(3))>.eq-formula-item::-webkit-scrollbar{height:10px}
+.eqstep .eqrow:has(>.eq-formula-item:nth-child(3))>.eq-formula-item::-webkit-scrollbar-track{background:#101e2c}
+.eqstep .eqrow:has(>.eq-formula-item:nth-child(3))>.eq-formula-item::-webkit-scrollbar-thumb{background:#3a5367;border-radius:9px}
+.eqstep .eqrow:has(>.eq-formula-item:nth-child(3))>.eq-formula-item::-webkit-scrollbar-thumb:hover{background:#516a7e}
+
+#dbContent .db-custom-clear-row{display:flex;justify-content:flex-end;margin:0 0 14px;padding:0 4px}#dbContent .db-custom-clear-row .db-custom-clear{max-width:100%}
+
+#autoGenesisSection .og-mode-menu-wrap{display:block;position:relative;width:100%}
+#autoGenesisSection select.og-mode-native-hidden{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important}
+#autoGenesisSection .og-mode-menu-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;text-align:left;background:#0b1424;border:1px solid #33455d;border-radius:10px;color:#fff;padding:10px 11px;font:inherit;cursor:pointer}
+#autoGenesisSection .og-mode-menu-trigger:hover,#autoGenesisSection .og-mode-menu-trigger:focus-visible{background:#15354b;border-color:#80b3ff;outline:none}
+body>.og-mode-menu-popup{position:fixed;z-index:2147482001;display:flex;flex-direction:column;gap:2px;padding:4px;background:#0a2338;border:1px solid #527b9b;border-radius:9px;box-shadow:0 9px 22px #0009}
+body>.og-mode-menu-popup[hidden]{display:none!important}
+body>.og-mode-menu-popup .og-mode-menu-item{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:5px;background:#0a2338!important;color:#eff8ff!important;font:inherit;cursor:pointer}
+body>.og-mode-menu-popup .og-mode-menu-item:hover,body>.og-mode-menu-popup .og-mode-menu-item:focus-visible{background:#29465e!important;color:#fff!important;outline:none}
+body>.og-mode-menu-popup .og-mode-menu-item[aria-selected="true"]{color:#a8f3df!important}
+
+
+.top .reset-data-btn{position:relative;overflow:hidden;flex-shrink:0;margin:0 10px 0 4px;padding:8px 13px;border:1px solid #b95057;background:#4b1822;color:#ffb9bc;border-radius:9px;cursor:pointer;font-weight:700;font-size:12px;white-space:nowrap}
+.reset-data-btn #resetDataText{position:relative;z-index:2}.reset-data-btn #resetDataFill{position:absolute;inset:0;background:#d94b52;transform:scaleX(0);transform-origin:right;pointer-events:none}
+.reset-data-btn.armed{color:white;border-color:#ff8989}.reset-data-btn.armed #resetDataFill{animation:resetCountdown 1s linear forwards}
+@keyframes resetCountdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.db-stage-switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-5px 0 16px}.db-stage-switch button{border:1px solid #43576c;background:#142436;color:#b4c9da;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:700}.db-stage-switch button.active{border-color:#62c7ed;background:#183f56;color:#d8f5ff}.db-stage-switch span{font-size:.85rem;color:#94aabd}.db-inherit-choice{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.db-inherit-choice button{border:1px solid #43576c;background:#142436;color:#b4c9da;border-radius:9px;padding:10px 14px;cursor:pointer}.db-inherit-choice button.active{border-color:#62c7ed;background:#183f56;color:#d8f5ff;box-shadow:inset 0 0 0 1px #4aa9d066}
+.freeze-table-heading{display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:#bed6e6;font-weight:600}.freeze-table-heading button{min-width:40px;border:1px solid #44657a;background:#142d40;color:#c4e7f4;border-radius:7px;padding:4px 12px;cursor:pointer}
+#freezeTableContainer[hidden]{display:none!important}
+@media(max-width:700px){.top .reset-data-btn{padding:7px 8px;margin:0 5px;font-size:10px}.top .logo{font-size:clamp(10px,2.3vw,15px)}}
+
+
+.top .reset-data-btn{background:#261c29!important;border:1px solid #66434b!important;color:#c79da5!important;box-shadow:none!important;font-weight:600!important;opacity:.86;transition:opacity .2s,border-color .2s}
+.top .reset-data-btn:hover,.top .reset-data-btn:focus-visible{opacity:1;border-color:#aa6571!important;color:#ffe1e5!important}
+.top .reset-data-btn.armed{opacity:1;color:#fff!important;border-color:#cf6b73!important}
+#freezePanel .freeze-chart-wrap,#freezePanel .freeze-table-heading,#freezePanel #freezeTableContainer{border-left:1px solid #35516a;border-right:1px solid #35516a}
+#freezePanel .freeze-chart-wrap{border-top:1px solid #35516a;border-radius:10px 10px 0 0;padding:17px 16px 14px}
+#freezePanel .freeze-table-heading{margin-top:0;padding:12px 16px;border-top:1px solid #35516a;background:#11283b}
+#freezePanel #freezeTableContainer{margin-top:0!important;border-bottom:1px solid #35516a;border-radius:0 0 10px 10px}
+#freezePanel #freezeTableContainer table{border-collapse:collapse;width:100%}
+#freezePanel #freezeTableContainer th,#freezePanel #freezeTableContainer td{border:1px solid #35516a!important;padding:12px 15px!important}
+#freezePanel #freezeTableContainer th{background:#173248;color:#d3e6f6}
+#freezePanel #freezeTableContainer tbody tr:nth-child(even){background:#0e2235}
+#freezePanel #freezeTableContainer tbody tr:hover{background:#1b3b50}
+
+
+#freezePanel .freeze-scroll-shell{min-width:0;max-width:100%;overflow:hidden;border-left:1px solid #35516a;border-right:1px solid #35516a;border-bottom:1px solid #35516a;border-radius:0 0 10px 10px}
+#freezePanel .freeze-table-viewport{overflow-x:auto;overflow-y:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-color:#3a5367 #101e2c;scrollbar-width:thin}
+#freezePanel .freeze-scroll-top{overflow-x:auto;overflow-y:hidden;height:13px;background:#101e2c;scrollbar-color:#3a5367 #101e2c;scrollbar-width:thin}
+#freezePanel .freeze-scroll-top-track{height:1px}
+#freezePanel .freeze-scroll-top::-webkit-scrollbar,#freezePanel .freeze-table-viewport::-webkit-scrollbar{height:10px}
+#freezePanel .freeze-scroll-top::-webkit-scrollbar-thumb,#freezePanel .freeze-table-viewport::-webkit-scrollbar-thumb{background:#3a5367;border-radius:9px}
+#freezePanel .freeze-scroll-shell table{border-collapse:collapse;width:100%;min-width:580px;background:#101e2c;color:#d2e5f5}
+#freezePanel .freeze-scroll-shell th,#freezePanel .freeze-scroll-shell td{border:1px solid #35516a!important;padding:12px 15px!important;white-space:nowrap}
+#freezePanel .freeze-scroll-shell th{background:#173248;color:#d3e6f6}
+#freezePanel .freeze-scroll-shell tbody tr:nth-child(even){background:#0e2235}
+@media(min-width:740px){#freezePanel .freeze-scroll-shell table{min-width:0}}
+
+
+#freezePanel .freeze-combo-box{border:1px solid #3b617b;border-radius:12px;padding:16px 18px;margin-bottom:20px;background:linear-gradient(115deg,#102d42,#0b1b2e)}
+#freezePanel .freeze-combo-heading{font-size:20px;font-weight:750;margin-bottom:12px;color:#d8f0ff}
+#freezePanel .freeze-combo-badges{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 15px;min-height:25px}
+#freezePanel .freeze-combo-stats{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;color:#bcd7e9;margin:10px 0 15px;font-size:16px}
+#freezePanel #freezeComboRatio{color:#83e9d1;font-weight:700}
+#freezePanel .freeze-go-custom{border:1px solid #547c99;border-radius:8px;background:#19374d;color:#dff3ff;padding:10px 15px;font:inherit;cursor:pointer}
+#freezePanel .freeze-go-custom:hover{background:#244d68;border-color:#78a8c8}
+@media(max-width:640px){#freezePanel .freeze-combo-stats{flex-direction:column;align-items:flex-start;gap:7px}#freezePanel .freeze-go-custom{width:100%}}
+
+
+#freezeInlineCustom[hidden]{display:none!important}
+#freezeInlineCustom{margin-top:12px;padding:14px;border:1px solid #345773;border-radius:10px;background:#0b1b2c}
+.freeze-inline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.freeze-inline-item{border:1px solid #34536a;border-left:3px solid var(--db-row);border-radius:8px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.freeze-inline-item select{background:#0c2437;color:#eff9ff;border:1px solid #386785;border-radius:6px;padding:5px}
+@media(max-width:700px){.freeze-inline-grid{grid-template-columns:1fr}.freeze-inline-item{flex-wrap:wrap}}
+.db-lv4-preview{display:inline-block;margin-left:.35rem;font-size:.82em;opacity:.85;white-space:nowrap;font-weight:500}
+
+/* v27: original poster constant palette and accessible dark native level menus */
+.db-reward-icon {color:var(--constant-color)!important;text-shadow:0 0 6px var(--constant-color),0 0 14px var(--constant-color),0 0 26px var(--constant-color)!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-family:Georgia,'Times New Roman',serif!important;font-size:44px!important;}
+.db-reward strong {color:var(--constant-color)!important;text-shadow:0 0 10px color-mix(in srgb,var(--constant-color) 35%,transparent)}
+.db-title-level {color-scheme:dark!important;background-color:#0a2338!important;color:#eff8ff!important;cursor:pointer!important;}
+.db-title-level:hover,.db-title-level:focus-visible {background-color:#15354b!important;color:#fff!important;border-color:#9bcbe2!important;}
+.db-title-level option,.db-title-level option:hover,.db-title-level option:checked,.db-title-level option:focus {background-color:#0a2338!important;color:#eff8ff!important;}

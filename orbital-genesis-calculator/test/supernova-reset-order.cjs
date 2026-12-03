@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict');
+require('../scripts/models/star-data.js');
+require('../scripts/models/orbital.js');
+require('../scripts/models/supernova.js');
+const m=globalThis.SupernovaModel;
+const a=m.simulate({seconds:180,autoChallenges:false,autoElements:false,gameNova:false,policy:'cap'});
+const n=a.events.findIndex(e=>e.kind==='supernova');
+console.log(a.events.slice(0,8));
+assert(n>0,'must produce a supernova');
+assert(a.events.slice(0,n).some(e=>e.kind==='wait'),'wait appears before first supernova');
+assert.equal(a.events[n-1].kind,'collapse');
+assert.equal(a.events[n-1].time,a.events[n].time);
+assert(a.events[n-1].beforeSupernova);
+assert(a.events[n].gain>0);
+const b=m.simulate({seconds:120,autoChallenges:false,autoElements:false,gameNova:false,policy:'none'});
+assert(!b.events.some(e=>e.kind==='wait'||e.kind==='supernova'));
+assert(b.events.some(e=>e.kind==='collapse'));
+console.log('reset-order regression passed');
+
+const unlocked=m.simulate({seconds:1,autoChallenges:true,autoElements:false});
+assert.equal(unlocked.events[0].kind,'challengeStart');
+assert.equal(unlocked.events[0].time,0);
+assert(unlocked.points[0].cap<m.gates[0]);
+assert.equal(m.elementLock('K',{Ar:1},[]).kind,'challenge');
+assert.equal(m.elementLock('K',{},[3]).kind,'element');
+assert.equal(m.elementLock('K',{Ar:1},[3]),null);
+assert.equal(m.elementLock('O',{C:1},[]),null);
+console.log('challenge unlock and two-layer element lock verified');
