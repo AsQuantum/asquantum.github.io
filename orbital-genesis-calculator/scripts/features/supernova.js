@@ -53,20 +53,13 @@ function paintElements(){
 function paintAnomalySelection(){
  for(const b of $n('snAnomalies').querySelectorAll('.sn-anomaly-select')){const on=Number(b.dataset.anomaly)===pickedAnomaly;b.setAttribute('aria-pressed',String(on));b.closest('.sn-anomaly').classList.toggle('picked',on)}
 }
-const anomalyMath=[
- ['L_{\\mathrm{well}}=0','\\Delta v_{\\mathrm{well}}=0.03'],
- ['N_i=0\\quad(i>4)','M_i=2\\quad(i\\le4)'],
- ['g_i\\mapsto g_i^2','g_i\\mapsto g_i^{0.95}'],
- ['M_{\\mathrm{conj}}=1,\\quad M_{\\mathrm{overdrive}}=1','M_{\\mathrm{conj}}\\mapsto2M_{\\mathrm{conj}}'],
- ['M_i\\mapsto M_i^{0.75}','M_{\\mathrm{total}}\\mapsto M_{\\mathrm{total}}^{1.05}'],
- ['E(t+1)=0.9E(t)\\quad(\\text{decay only})','M_t=1.2'],
- ['\\Delta M_{\\mathrm{tier}}\\mapsto\\tfrac12\\Delta M_{\\mathrm{tier}}','\\Delta M_{\\mathrm{tier}}=0.1'],
- ['M_{\\mathrm{stars}}=1','M_E=1.2^{N_{\\mathrm{stars}}}']
-];
 function anomalyDetail(){
- const i=pickedAnomaly,f=$n('snElementFormula');text('snFormulaTitle',t('SN_A'+i));text('snFormulaDescription','');text('snFormulaStats','');f.hidden=false;
- renderOrbitalEquations(f,anomalyMath[i]);
-
+ const i=pickedAnomaly,f=$n('snElementFormula'),done=!!frame?.completedChallenges?.includes(i);
+ const label=(zh,en,ja)=>'\\text{'+({zh,en,ja})[lang]+'}';
+ const well=label('重力井每级加速','Gravity Well speed per level','重力井のレベル加速'),prod=label('轨道产出倍率','Orbit production multiplier','リング生産倍率'),cost=label('轨道价格增长率','Orbit cost growth','リング価格上昇率'),conj=label('行星连珠倍率','Syzygy multiplier','惑星直列倍率'),energy=label('能量产出倍率','Energy production multiplier','エネルギー生産倍率'),flow=label('时间流速','Time flow','時間の流れ'),tier=label('阶层加成倍率','Tier bonus multiplier','階層ボーナス倍率'),stars=label('已获得星数','Owned stars','取得済みの星数');
+ const rewards=[well+'\\mapsto '+well+'+0.03',prod+'\\mapsto 2\\times '+prod+'\\quad('+label('火花至恒星','Spark to Star','火花から恒星')+')',cost+'\\mapsto '+cost+'^{0.95}',conj+'\\mapsto 2\\times '+conj,energy+'\\mapsto '+energy+'^{1.05}',flow+'\\mapsto 1.2\\times '+flow,tier+'\\mapsto '+tier+'+0.1',energy+'\\mapsto '+energy+'\\times 1.2^{'+stars+'}'];
+ text('snFormulaTitle',t('SN_A'+i));text('snFormulaDescription',t('SN_ANOMALY_RULE')+' · '+t('SN_A'+i+'_RULE')+' / '+t('SN_ANOMALY_REWARD')+' · '+t('SN_A'+i+'_REWARD'));text('snFormulaStats',t('SN_A'+i+'_GATE')+' · '+({zh:done?'已完成':'未完成',en:done?'Complete':'Incomplete',ja:done?'達成':'未達成'})[lang]);f.hidden=false;
+ renderOrbitalEquations(f,i===7?[rewards[i], '1.2^{'+(frame?.starNodes?.length??0)+'}='+fmt(1.2**(frame?.starNodes?.length??0))]:[rewards[i]]);
 }
 function elementValue(symbol,l){
  const c=frame?.cores||0,r=frame?.record||40,a=Number($n('snAchievements').value)||0;
@@ -102,7 +95,7 @@ function renderResearch(){
 }
 
 const novaChart=OGTimelineChart($n('snChart'),$n('snChartLegend'),[['energy','#7ce4e9','STAR_ENERGY'],['gameRate','#ad9cff','OR_GAME_RATE'],['cores','#ffad86','SN_CORES'],['novaReward','#d591ed','SN_CURRENT_REWARD']]);
-let lastChartDraw=0;function plot(){if(!result||$n('view-supernova').hidden)return;if(playing&&performance.now()-lastChartDraw<1500){novaChart.update(cursor);return}lastChartDraw=performance.now();novaChart.draw(result.points,result.elapsed,cursor,pos=>{if(novaPending)novaPending.want=false;pause(true);seek(pos)});}
+let lastChartDraw=0,novaPlotTimer=0;function plot(){if(!result||$n('view-supernova').hidden)return;if(performance.now()-lastChartDraw<250&&result.points.length>1){novaChart.update(cursor,result.points[0].time,result.elapsed);return}lastChartDraw=performance.now();novaChart.draw(result.points,result.elapsed,cursor,pos=>{if(novaPending)novaPending.want=false;pause(true);seek(pos)});}
 const capPosition=x=>Math.max(0,Math.min(100,(x-40)/266*100));
 function paintCap(){
  text('snBarRecord',frame.record?'e'+frame.record.toFixed(1):'—');$n('snReadyBar').style.width=capPosition(frame.cap)+'%';const track=$n('snReadyBar').parentElement;let reserve=track.querySelector('.sn-cap-reserve-fill');if(!reserve){reserve=document.createElement('span');reserve.className='sn-cap-reserve-fill';track.append(reserve)}reserve.style.left=capPosition(frame.cap)+'%';reserve.style.width=(capPosition(frame.cap+Math.max(0,frame.capReserve||0))-capPosition(frame.cap))+'%';
@@ -134,32 +127,38 @@ function paint(){
  text('snTimelineEvent',frame.challenge!==null&&frame.challenge!==undefined?t('SN_A'+frame.challenge):t('SN_NOVA_ROUND',{COUNT:frame.novaCount}));
  text('snTimelineLabel',stamp(cursor)+' / '+stamp(result.elapsed));$n('snTimeline').value=Math.round(cursor*1000);$n('snTimeline').style.setProperty('--timeline-progress',((cursor-result.points[0].time)/Math.max(.001,result.elapsed-result.points[0].time)*100)+'%');
 }
-function seek(t0){if(!result)return;cursor=Math.max(result.points[0].time,Math.min(t0,result.elapsed));if(cursor>0)started=true;if(cursor-result.points[0].time>3600){const cutoff=cursor-3570;let n=0;while(n<result.points.length-1&&result.points[n].time<cutoff)n++;if(n){result.points=result.points.slice(n);result.events=result.events.filter(e=>e.time>=result.points[0].time);$n('snTimeline').min=Math.round(result.points[0].time*1000)}}const p=result.points;let lo=0,hi=p.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(p[mid].time<=cursor+1e-9)lo=mid;else hi=mid}frame=started?p[lo]:{...p[0],energy:0,peak:0,flow:1,rate:0,gameRate:0,novaReward:0,capReward:0,novaCount:0,novaAge:0,bestNovaTime:null,atCap:false,challenge:null,waiting:false};if(!$n('view-supernova').hidden){paint();plot()}if(globalThis.ogSimulationOwner==='supernova')globalThis.ogProjectNova?.(frame,cursor)}
+function seek(t0){if(!result)return;cursor=Math.max(result.points[0].time,Math.min(t0,result.elapsed));if(cursor>0)started=true;if(cursor-result.points[0].time>3600){const cutoff=cursor-3600;const n=Math.min(result.points.length-1,novaPrefixEnd(result.points,cutoff));if(n){result.points=result.points.slice(n);result.events=result.events.filter(e=>e.time>=result.points[0].time);$n('snTimeline').min=Math.round(result.points[0].time*1000)}}const p=result.points;let lo=0,hi=p.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(p[mid].time<=cursor+1e-9)lo=mid;else hi=mid}frame=started?p[lo]:{...p[0],energy:0,peak:0,flow:1,rate:0,gameRate:0,novaReward:0,capReward:0,novaCount:0,novaAge:0,bestNovaTime:null,atCap:false,challenge:null,waiting:false};if(!$n('view-supernova').hidden){paint();plot()}if(globalThis.ogSimulationOwner==='supernova')globalThis.ogProjectNova?.(frame,cursor)}
 globalThis.ogUpdateSimulationLocks=()=>{globalThis.ogSyncCoreTouch?.();const sn=!!globalThis.ogNovaPlaying,orb=!!globalThis.ogOrbitalSession;if(orb){$n('snManualNova').hidden=true;$n('snManualNova').disabled=true;$n('snCurrentStatus').hidden=true;$n('snNovaPending').hidden=false;}for(const [ids,lock] of [[['orbModeCustom','orbModeRoute','starClear','starFull','starSnapshot','starClearSnapshot',],globalThis.ogSimulationOwner==='supernova'],[['snPlay','snQuickPlay','snReset','snTimeline','snManualNova','snSynthesize','snAuto','snFactoryElements','snChallenges','snGameNova','snHydrogen','snGameStars','snFactoryStars','snFlow','snStartCap','snGrowth','snAchievements','snMinutes','snFromStart'],orb]])for(const id of ids){const e=$n(id);if(e){e.inert=lock;e.classList.toggle('og-simulation-locked',lock)}}};
 function pause(internal=false){playing=false;globalThis.ogNovaPlaying=false;globalThis.ogUpdateSimulationLocks?.();cancelAnimationFrame(raf);const want=!!novaPending?.want;text('snPlay',t(want?'OR_PAUSE':'OR_PLAY'));text('snQuickPlay',t(want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(want);if(!internal&&!novaPending&&result&&started)seek(cursor)}
-function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAnimationFrame(tick);return}if(!last)last=now;const advance=Math.min(.25,Math.max(0,(now-last)/1000))*speed;last=now;if(!result.limit&&result.elapsed-cursor<=Math.min(windowSeconds()/2,Math.max(10,speed*2))){extend()}cursor=Math.min(result.elapsed,cursor+advance);if(now-lastPaint>=70){seek(cursor);lastPaint=now}if(cursor>=result.elapsed){if(!result.limit&&extend()){last=performance.now()}else{seek(result.elapsed);pause();return}}raf=requestAnimationFrame(tick)}
-function play(){if(globalThis.ogOrbitalSession)return;if(novaPending){novaPending.want=!novaPending.want;text('snPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));text('snQuickPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(novaPending.want);globalThis.ogSyncCoreTouch?.();return}if(!result)run();if(playing)return pause();if(!result||result.elapsed<=0)return;if(cursor>=result.elapsed&&!extend())return;globalThis.ogSimulationOwner='supernova';globalThis.ogNovaPlaying=true;started=true;seek(cursor);playing=true;globalThis.ogUpdateSimulationLocks?.();last=0;lastPaint=0;text('snPlay',t('OR_PAUSE'));text('snQuickPlay',t('OR_PAUSE'));globalThis.ogSyncLowerPlayback?.(true);raf=requestAnimationFrame(tick)}
+function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAnimationFrame(tick);return}if(!last)last=now;const advance=Math.min(.25,Math.max(0,(now-last)/1000))*speed;last=now;if(!result.limit&&result.elapsed-cursor<=Math.min(windowSeconds(),Math.max(15,speed*5)))extend();
+ const target=cursor+advance;
+ // Current playback is authoritative: if prediction falls behind, advance a bounded
+ // live slice from the last exact snapshot instead of waiting for a future chart.
+ if(target>result.elapsed&&!result.limit){cancelNovaExtension();const deadline=performance.now()+4;while(target>result.elapsed&&!result.limit&&performance.now()<deadline){const at=result.elapsed,state=result.points.at(-1),seconds=Math.min(.25,Math.max(.05,target-at));if(!appendFuture(model.simulate({...opts(),resume:state,seconds}),at))break}}
+ cursor=Math.min(result.elapsed,target);if(now-lastPaint>=70){seek(cursor);lastPaint=now}if(cursor>=result.elapsed){if(!result.limit&&extend()){}else{seek(result.elapsed);pause();return}}raf=requestAnimationFrame(tick)}
+function play(){if(globalThis.ogOrbitalSession)return;if(novaPending){novaPending.want=!novaPending.want;text('snPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));text('snQuickPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(novaPending.want);globalThis.ogSyncCoreTouch?.();return}if(!result)run();if(playing)return pause();if(!result)return;if(cursor>=result.elapsed&&!extend())return;globalThis.ogSimulationOwner='supernova';globalThis.ogNovaPlaying=true;started=true;seek(cursor);playing=true;globalThis.ogUpdateSimulationLocks?.();last=0;lastPaint=0;text('snPlay',t('OR_PAUSE'));text('snQuickPlay',t('OR_PAUSE'));globalThis.ogSyncLowerPlayback?.(true);raf=requestAnimationFrame(tick)}
 const read=(id,min,max,def)=>{const v=Number($n(id).value);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):def};
 function events(){}
 const windowSeconds=()=>read('snMinutes',.1,60,3)*60;
 const opts=()=>({...globalThis.ogLowerAutomation?.(),fromStart:$n('snFromStart').checked,timeFlow:read('snFlow',.01,100,2.53),capStart:read('snStartCap',40,290,40),growth:read('snGrowth',0,10,1.02),achievements:read('snAchievements',0,10000,0),policy:$n('snAuto').getAttribute('aria-pressed')==='true'?'cap':'none',gameNova:$n('snGameNova').checked,autoElements:$n('snHydrogen').checked,factoryElements:$n('snFactoryElements').getAttribute('aria-pressed')==='true',autoChallenges:$n('snChallenges').getAttribute('aria-pressed')==='true'});
 function sync(){ $n('snTimeline').min=Math.round((result.points[0]?.time||0)*1000);$n('snTimeline').max=Math.round(result.elapsed*1000);events();seek(Math.min(cursor,result.elapsed))}
-function run(keep=false){if(globalThis.ogOrbitalSession)return;cancelNovaExtension();novaForecast.cancel();novaPending=null;if(!keep)started=false;const at=keep?cursor:0;pause();horizon=windowSeconds();const options={...opts(),seconds:horizon};const finish=r=>{const want=novaPending?.want;novaPending=null;result=r;sync();if(want)play()};if(/^https?:$/.test(location.protocol)&&typeof Worker!=='undefined'){result=model.simulate({...options,seconds:0});cursor=0;novaPending={want:false};sync();cursor=at;if(novaForecast.submit(options,finish,()=>finish(model.simulate({...options,seconds:Math.min(horizon,6)}))))return;novaPending=null}result=model.simulate(options);cursor=at;sync()}
+function run(keep=false){if(globalThis.ogOrbitalSession)return;if(keep&&started&&frame){branch();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;pause();result=model.simulate({...opts(),seconds:0});cursor=0;sync();extend()}
 function append(res,at,prefix,oldEvents){result={...res,points:[...prefix,...res.points.map(f=>({...f,time:at+f.time}))],events:[...oldEvents,...res.events.map(e=>({...e,time:at+e.time}))],elapsed:at+res.elapsed};sync()}
-function extend(){if(!result||result.limit)return false;if(novaExtending)return true;const at=result.elapsed,state=result.points.at(-1),seconds=Math.min(windowSeconds(),3600-Math.max(0,at-cursor),Math.min(60,Math.max(6,windowSeconds())));if(seconds<=0)return false;horizon=at+seconds;const options={...opts(),resume:state,seconds};const finish=r=>{novaExtending=false;last=performance.now();if(r.elapsed<=0){result.limit=true;events();return false}append(r,at,result.points.slice(0,-1),result.events);return true};novaExtending=true;if(novaExtension.submit(options,finish,()=>{novaExtending=false;result.limit=true}))return true;return finish(model.simulate(options))}
-const novaForecast=OGForecastRunner('nova');let novaPending=null;const novaExtension=OGForecastRunner('nova');let novaExtending=false;function cancelNovaExtension(){novaExtension.cancel();novaExtending=false}
+function appendFuture(r,at){
+ if(!result||result.elapsed!==at)return false;
+ if(r.limit){result.limit=true;result.halt=r.halt}
+ if(r.elapsed<=0)return false;
+ const points=result.points;points[points.length-1]={...r.points[0],time:at};for(const f of r.points.slice(1))points.push({...f,time:at+f.time});
+ for(const e of r.events)result.events.push({...e,time:at+e.time});
+ result.elapsed=at+r.elapsed;$n('snTimeline').max=Math.round(result.elapsed*1000);$n('snTimeline').value=Math.round(cursor*1000);$n('snTimeline').style.setProperty('--timeline-progress',(100*(cursor-result.points[0].time)/Math.max(.001,result.elapsed-result.points[0].time))+'%');novaChart.update(cursor,result.points[0].time,result.elapsed);if(!playing&&!$n('view-supernova').hidden){requestAnimationFrame(()=>plot());clearTimeout(novaPlotTimer);novaPlotTimer=setTimeout(()=>{lastChartDraw=0;plot()},300)}return true
+}
+function extend(){if(!result||result.limit)return false;if(novaExtending)return true;const at=result.elapsed,state=result.points.at(-1),seconds=Math.min(windowSeconds(),3600-Math.max(0,at-cursor),Math.max(2,Math.min(8,speed*.35)));if(seconds<=0)return false;horizon=at+seconds;const options={...opts(),resume:state,seconds};const generation=++novaGeneration;const finish=r=>{if(generation!==novaGeneration)return false;novaExtending=false;const ok=appendFuture(r,at);if(ok&&result.elapsed-cursor<windowSeconds()&&(playing||!$n('view-supernova').hidden))requestAnimationFrame(()=>{if(generation===novaGeneration&&(playing||!$n('view-supernova').hidden))extend()});return ok};novaExtending=true;if(novaExtension.submit(options,finish,()=>{if(generation===novaGeneration){novaExtending=false;requestAnimationFrame(()=>{if(generation===novaGeneration)finish(model.simulate({...options,seconds:.25}))})}}))return true;requestAnimationFrame(()=>{if(generation===novaGeneration&&novaExtending&&result?.elapsed===at)finish(model.simulate({...options,seconds:Math.min(seconds,.25)}))});return true}
+const novaForecast=OGForecastRunner('nova');let novaPending=null;const novaExtension=OGForecastRunner('nova');let novaExtending=false,novaGeneration=0;function cancelNovaExtension(){novaGeneration++;novaExtension.cancel();novaExtending=false}
 function novaPrefixEnd(p,at){let lo=0,hi=p.length;while(lo<hi){const mid=(lo+hi)>>1;if(p[mid].time<at-1e-9)lo=mid+1;else hi=mid}return lo}
-function branch(manual=null){if(globalThis.ogOrbitalSession)return;if(started||manual)globalThis.ogSimulationOwner='supernova';if(!frame||!result)return;
- const at=cursor,wasPlaying=novaPending?.want??playing,previous=result,input=started?frame:result.points[0],options={...opts(),resume:input,manual,seconds:Math.min(windowSeconds(),6)},prefix=previous.points.slice(0,novaPrefixEnd(previous.points,at)),oldEvents=previous.events.filter(e=>e.time<=at+1e-9);
- cancelNovaExtension();novaForecast.cancel();novaPending={want:wasPlaying};pause(true);if(manual)started=true;
- const finish=(r,p=prefix,ev=oldEvents)=>{const want=novaPending?.want;novaPending=null;horizon=at+r.elapsed;append(r,at,p,ev);if(want&&cursor<result.elapsed)play()};
- if(/^https?:$/.test(location.protocol)&&typeof Worker!=='undefined'){
-  const snap=model.simulate({...options,seconds:0}),state=snap.points.at(-1);cursor=at;append(snap,at,prefix,oldEvents);
-  const future={...options,resume:state,manual:null},events=result.events.slice();
-  if(novaForecast.submit(future,r=>finish(r,prefix,events),()=>finish(model.simulate(future),prefix,events)))return;
-  finish(model.simulate(future),prefix,events);return;
- }
- finish(model.simulate(options));
+function branch(manual=null){if(globalThis.ogOrbitalSession||!frame||!result)return;if(started||manual)globalThis.ogSimulationOwner='supernova';
+ const at=cursor,input=started?frame:result.points[0];cancelNovaExtension();novaForecast.cancel();novaPending=null;if(manual)started=true;
+ const snap=model.simulate({...opts(),resume:input,manual,seconds:0});
+ result.points.length=novaPrefixEnd(result.points,at);result.points.push({...snap.points.at(-1),time:at});result.events=result.events.filter(e=>e.time<at);for(const e of snap.events)result.events.push({...e,time:at+e.time});result.elapsed=at;result.limit=false;sync();extend();
 }
 // Persist III configuration independently of I/II. Never persist replay cursor/state.
 const snNumberIds=['snFlow','snStartCap','snGrowth','snAchievements','snMinutes'];
@@ -188,9 +187,11 @@ $n('snMinutes').addEventListener('change',()=>{if(cursor===0)run();else if(resul
 $n('snPlay').addEventListener('click',play);$n('snQuickPlay').addEventListener('click',play);$n('snReset').addEventListener('click',()=>globalThis.ogSimulationOwner==='supernova'?globalThis.ogNovaControls.reset():run());$n('snTimeline').addEventListener('change',()=>{if(result&&cursor>=result.elapsed-.01)extend()});$n('snTimeline').addEventListener('input',e=>{const target=Number(e.target.value)/1000;if(novaPending)novaPending.want=false;pause(true);seek(target)});$n('snSpeeds').addEventListener('change',()=>{speed=Number($n('snSpeeds').value)});for(const id of ['snAuto','snFactoryElements','snChallenges'])$n(id).addEventListener('click',()=>{const b=$n(id);b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));safeStorage.setItem('og-'+id,b.getAttribute('aria-pressed'));const game=Object.keys(linkedNovaPairs).find(k=>linkedNovaPairs[k]===id);if(game)linkNova(game,b.getAttribute('aria-pressed')==='true');if(cursor>0)branch();else run()});
 $n('snManualNova').addEventListener('click',()=>branch({kind:'supernova'}));$n('snSynthesize').addEventListener('click',()=>branch({kind:'element',symbol:lastPicked}));
 for(const link of document.querySelectorAll('.sn-milestone-link'))link.addEventListener('click',()=>{const target=document.querySelector('.sn-milestone[data-exp="'+link.dataset.milestoneTarget+'"]');if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('sn-milestone-focus');setTimeout(()=>target.classList.remove('sn-milestone-focus'),1400)}});
- const factoryLabel=()=>text('snFactoryElementsLabel',({zh:'工厂元素自动合成',en:'Factory auto-synthesis',ja:'工場自動元素合成'})[lang]);
+ $n('snAutomationJump').addEventListener('click',()=>{$n('snGameAuto').open=true;$n('snGameAuto').scrollIntoView({behavior:'smooth',block:'start'})});
+const autoJumpLabel=()=>text('snAutomationJump',({zh:'自动化',en:'Automation',ja:'自動化'})[lang]);autoJumpLabel();
+const factoryLabel=()=>text('snFactoryElementsLabel',({zh:'工厂元素自动合成',en:'Factory auto-synthesis',ja:'工場自動元素合成'})[lang]);
 factoryLabel();
-document.addEventListener('og:language',()=>{factoryLabel();milestones();drawPeriodic();renderResearch();if(result){events();paint();plot()}else{detail();plot()}text('snPlay',t(playing?'OR_PAUSE':'OR_PLAY'));text('snQuickPlay',t(playing?'OR_PAUSE':'OR_PLAY'))});
+document.addEventListener('og:language',()=>{autoJumpLabel();factoryLabel();milestones();drawPeriodic();renderResearch();if(result){events();paint();plot()}else{detail();plot()}text('snPlay',t(playing?'OR_PAUSE':'OR_PLAY'));text('snQuickPlay',t(playing?'OR_PAUSE':'OR_PLAY'))});
 document.addEventListener('visibilitychange',()=>{last=performance.now();lastPaint=0});
 document.addEventListener('og:view',e=>{if(e.detail==='supernova'){if(!result)run();else{paint();plot()}}});
 new ResizeObserver(()=>{if(result&&!$n('view-supernova').hidden)plot()}).observe($n('snChart'));
