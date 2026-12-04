@@ -10,3 +10,6 @@
 - Reuse the forecast worker and scale its batch size with playback speed. Maintain a lookahead buffer; never wait for it in live playback.
 
 - Live custom simulations now advance an independent snapshot with the model 0.1 game-second tick and accumulate elapsed-time debt rather than substituting forecast frames. Committed intervals replace speculative chart samples. Forecast extension is bounded by current time plus the configured window; the worker refill is independent of animation frames.
+
+## Initial automation
+Initial automation settings are independent of game automation. Before each corresponding game unlock, the initial switch supplies the operation; after unlock, only the game switch controls it. Challenge automation is a research-only strategy with no corresponding game unlock. Game unlocks use existing node and milestone rules.

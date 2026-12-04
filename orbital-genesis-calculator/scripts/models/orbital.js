@@ -103,13 +103,13 @@ function nextStar(f){
  return OG_STAR_DATA.cost.map((cost,i)=>({cost,i})).filter(({i})=>!f.nodes.includes(i)&&(i===0||OG_STAR_DATA.edges.some(([a,b])=>a===i&&f.nodes.includes(b)||b===i&&f.nodes.includes(a)))).sort((a,b)=>a.cost-b.cost||a.i-b.i)[0];
 }
 function simulateFactory(options={}){
- if(options.autoStars){
+ if(options.autoStars||options.automation?.initialFallback){
   let state=options.resume||simulate({...options,seconds:0}).points[0],offset=0,points=[],collapseTimes=[],res;
   const total=options.seconds??60;
   for(let guard=0;guard<100000;guard++){
-   let pick=nextStar(state);
+   const stars=options.automation?.initialFallback?(state.record>=45?options.automation.stars:options.autoStars):options.autoStars;let pick=stars?nextStar(state):null;
    while(pick&&pick.cost<=state.dust){state=manualAction(state,'star',pick.i);points.push({...state,time:offset,event:'star',star:pick.i});pick=nextStar(state)}
-   const collapse=options.automation?.linked?options.autoCollapse:options.autoCollapse||state.nodes.includes(11)&&options.automation?.collapse;
+   const collapse=options.automation?.initialFallback?(state.nodes.includes(11)||state.record>=40?options.automation.collapse:options.autoCollapse):options.automation?.linked?options.autoCollapse:options.autoCollapse||state.nodes.includes(11)&&options.automation?.collapse;
    if(collapse&&state.recommended&&state.reward>0){const gain=state.reward;state=manualAction(state,'collapse');collapseTimes.push({time:offset,gain});points.push({...state,time:offset,event:'collapse',gain});continue}
    res=simulate({...options,nodes:state.nodes,previous:state.previous,resume:state,rounds:state.rounds,seconds:Math.max(0,total-offset),untilRecommendation:collapse,stopCondition:f=>!!pick&&f.dust>=pick.cost});
    points.push(...res.points.map(f=>({...f,time:offset+f.time})));offset+=res.elapsed;state=res.points.at(-1);

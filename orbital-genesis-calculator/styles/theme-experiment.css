@@ -87,3 +87,19 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 }
 
 #snOutputs>div:nth-child(6){--metric-color:#ffad86}#snOutputs>div:nth-child(7){--metric-color:#edf4ff}.sn-start-switch.og-simulation-locked{opacity:.55;cursor:not-allowed}
+
+/* Shared section eyebrow palette; gold is reserved for actionable prestige. */
+.og-production-board .og-board-caption,.og-map-sidebar .og-board-caption{color:var(--secondary)}
+.og-production-board .og-collapse-card>.og-prestige-caption{color:var(--secondary)}
+.og-production-board .og-collapse-card:has(#orbCollapse:not([hidden]))>.og-prestige-caption{color:#e7c888}
+.og-map-sidebar .og-star-caption{display:flex;align-items:baseline;gap:7px;font-size:11px;font-weight:650;letter-spacing:.09em;line-height:1.4;margin:0}
+.og-map-collapse #starCollapsePercent{color:#f5d28b}
+.og-map-collapse{align-content:start}
+
+.og-production-board .og-core-readout .og-energy>.og-board-caption{color:var(--secondary)}
+
+.og-map-sidebar .og-map-collapse-slot{display:flex;flex-direction:column;gap:8px;padding:11px;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+.og-map-sidebar .og-map-collapse-slot>#starCollapseCaption{position:static;width:auto;height:auto;overflow:visible;flex:none}
+.og-map-sidebar .og-map-collapse-slot>#starCollapsePending,.og-map-sidebar .og-map-collapse-slot>#starCollapseAction{position:static;inset:auto;height:auto;min-height:0;flex:1;width:100%;overflow:visible}.og-map-sidebar .og-map-collapse-slot>#starCollapsePending{padding:0;background:transparent;border:0;border-radius:0}.og-map-sidebar .og-map-collapse-slot>#starCollapseAction.og-prestige-action{height:auto;min-height:0;flex:1 1 auto}
+.og-map-sidebar .og-map-collapse-slot:has(#starCollapseAction:not([hidden]))>#starCollapseCaption{color:#e7c888}
+.og-production-board .og-core-readout .og-energy>.og-board-caption,.og-production-board .og-core-readout .og-energy>.og-board-caption span{color:var(--secondary)!important}
