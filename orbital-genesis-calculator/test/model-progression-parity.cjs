@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path');
+const dir=process.argv[2]||'../scripts/models';
+const load=f=>require(path.resolve(__dirname,dir,f));
+load('star-data.js');load('orbital.js');load('supernova.js');load('best-route.js');
+const O=OrbitalModel,N=SupernovaModel;
+const scenarios={};
+const run=(id,v)=>{scenarios[id]=crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')};
+const common={timeFlow:2.53,autoChallenges:false,autoElements:false,autoStars:false,policy:'cap'};
+run('orbital-basic',O.simulate({seconds:30,timeFlow:2.53}));
+run('orbital-copper',O.simulate({seconds:30,nodes:[3,7],autoTouchRate:5,overdriveBonus:.4,overdriveDecay:.85**5}));
+run('orbital-factory',O.simulateFactory({seconds:60,nodes:[...Array(37).keys()],autoCollapse:true,dust:1e4,autoTouchRate:5}));
+run('nova-early',N.simulate({...common,seconds:180,fromStart:true}));
+run('nova-full-map',N.simulate({...common,seconds:180}));
+run('nova-auto-elements',N.simulate({...common,seconds:180,factoryElements:true}));
+run('nova-route',N.simulate({...common,seconds:3600,fromStart:true,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoCollapse:false}));
+const seed=N.simulate({...common,seconds:0,fromStart:true}).points[0];
+const prep={...seed,energy:1e42,peak:1e42,reward:400,cores:1e6,cap:50,levels:{...seed.levels,Cu:5},overdriveCharge:.08,autoTouchCount:9,autoTouchPhase:.5};
+for(const manual of [{kind:'element',symbol:'H'},{kind:'lower',action:'orbit',index:0},{kind:'lower',action:'touch'},{kind:'lower',action:'collapse'},{kind:'supernova'},{kind:'challenge',index:0}])run('manual-'+JSON.stringify(manual),N.simulate({...common,seconds:0,resume:prep,manual}));
+const challenge=N.simulate({...common,seconds:0,resume:prep,manual:{kind:'challenge',index:0}}).points[0];
+run('challenge-complete',N.simulate({...common,seconds:1,resume:{...challenge,energy:1e42,peak:1e42}}));
+run('challenge-cancel',N.simulate({...common,seconds:0,resume:challenge,manual:{kind:'exit'}}));
+const expected=process.env.OG_WRITE_BASELINE==='1'?null:require('./fixtures/progression-parity.json');
+if(process.env.OG_WRITE_BASELINE==='1')console.log(JSON.stringify(scenarios,null,2));else{assert.deepEqual(scenarios,expected);console.log('PASS',Object.keys(scenarios).length,'exact pre-refactor snapshot/event hashes')}

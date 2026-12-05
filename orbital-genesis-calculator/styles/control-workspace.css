@@ -1,0 +1,178 @@
+/* Workspace primitives. */
+.og-formula-trigger{cursor:pointer;font:inherit;font-size:.82rem;border:1px solid var(--line,#56617a);border-radius:8px;padding:6px 11px;background:var(--panel,#18233b);color:inherit}
+.og-formula-trigger:hover,.og-formula-popup button:hover{border-color:#9da9ef}
+.og-formula-float{position:fixed;right:18px;bottom:18px;z-index:70;box-shadow:0 4px 20px #0005}
+.og-formula-popup{position:fixed;z-index:1000;width:min(720px,calc(100vw - 20px));max-height:min(78vh,760px);display:flex;flex-direction:column;overflow:hidden;padding:14px;box-sizing:border-box;border:1px solid #6470a0;border-radius:14px;background:var(--panel,#172039);color:inherit;box-shadow:0 16px 50px #0009}
+.og-formula-popup[hidden],.og-formula-trigger[hidden]{display:none!important}
+.og-popup-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.og-popup-head h2{margin:0;font-size:1.12rem}
+.og-popup-pages,.og-popup-groups{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.og-formula-popup button,.og-formula-popup select{font:inherit;font-size:.82rem;color:inherit;background:transparent;border:1px solid #6470a077;border-radius:7px;padding:6px 9px;cursor:pointer}
+.og-formula-popup button.active{background:#7965bc44;border-color:#a395e9}
+.og-popup-body{overflow:auto;min-height:0;margin-top:10px;overscroll-behavior:contain}
+.og-popup-block{padding:12px 2px;border-top:1px solid #6470a055}
+.og-popup-block h3{font-size:.94rem;margin:0 0 5px}
+.og-popup-description,.og-popup-value{font-size:.82rem;opacity:.78;margin:5px 0;line-height:1.5}
+.og-popup-block .og-formula{margin:8px 0}
+.og-popup-value:empty,.og-popup-description:empty{display:none}
+@media(max-width:600px){.og-formula-popup{max-height:80vh;padding:10px}.og-formula-float{right:10px;bottom:10px}.og-popup-pages,.og-popup-groups{gap:4px}}
+
+/* Shared control workspace: same surface and accents as the game cards. */
+.og-formula-source{display:none!important}
+.og-nav-menu{grid-area:nav;position:relative;min-width:170px;justify-self:center}
+.og-nav-menu>summary{list-style:none;cursor:pointer;padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--accent);font-weight:650}
+.og-nav-menu>summary::after{content:' ▾';opacity:.65}
+.og-nav-menu>.app-nav{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:230px;width:max-content;max-width:calc(100vw - 24px);display:grid;grid-template-columns:1fr;gap:3px;padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0008;z-index:120}
+.og-nav-menu:not([open])>.app-nav{display:none}
+.og-nav-menu .app-nav button{text-align:left;white-space:normal}
+.og-formula-popup{background:var(--surface,#100f20);border:1px solid var(--line-light);color:var(--text,#e8edf6);max-height:calc(100vh - 20px);max-width:calc(100vw - 20px);resize:none;min-width:340px;min-height:280px;padding:16px;box-shadow:0 16px 48px #0009}
+.og-popup-head{cursor:move;touch-action:none;user-select:none}
+.og-popup-head h2{color:var(--accent)}
+.og-control-buttons,.og-control-sections{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.og-control-sections{flex:none;border-bottom:1px solid var(--line);padding-bottom:8px;margin-top:7px}
+.og-formula-popup button,.og-formula-popup select{background:var(--surface2);border-color:var(--line);color:inherit}
+.og-formula-popup button.active,.og-formula-popup .og-control-play{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent)!important}
+.og-control-content{display:flex;flex-direction:column;min-height:0;flex:1;min-width:0}
+.og-control-pane{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 6px 0 0}
+.og-control-pane[hidden]{display:none!important}
+.og-control-formulas{display:flex;flex-direction:column;overflow:hidden;scrollbar-gutter:auto;padding-right:0}
+.og-control-formulas>.og-popup-pages,.og-control-formulas>.og-popup-groups{margin-right:21px}
+.og-formula-popup .og-control-pane>.og-panel{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.og-formula-popup .og-control-pane>.og-panel>.og-panel-title{display:none}
+.og-formula-popup .og-mode-switch{display:flex;gap:5px;flex-wrap:wrap;border:0!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0 0 12px!important;width:auto}
+.og-formula-popup .og-mode-switch button{background:var(--surface2);border:1px solid var(--line);min-height:34px!important;padding:6px 11px!important;border-radius:6px!important}
+.og-formula-popup .og-mode-switch button[aria-selected=true]{background:var(--accent-bg)!important;border-color:var(--accent-line)!important}
+.og-formula-popup .og-game-auto-grid{margin-top:0!important}
+.og-control-quick-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
+.og-control-quick-nav button{font-size:12px;min-height:25px!important;padding:3px 11px!important;line-height:1.1}
+.og-control-quick-nav button.active{box-shadow:none!important}
+.og-formula-evidence{font-size:12px;line-height:1.5;color:var(--muted);border-left:2px solid var(--line-light);padding-left:8px;margin:8px 0}
+
+.og-control-automation .og-game-auto-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+.og-control-automation .og-auto-head{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.og-control-automation .og-auto-box .og-auto-head strong{overflow-wrap:normal;word-break:normal}
+.og-control-automation .og-auto-control{justify-content:space-between}
+.og-control-automation .og-auto-options{flex-wrap:wrap}
+.og-popup-groups[hidden]{display:none!important}
+.og-control-simulation .og-timeline{margin:12px 0!important;padding:10px 0 0!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+.og-control-simulation .og-metric-details{margin-top:12px}
+.og-control-simulation .og-sim-config>label{min-width:0}
+.og-control-simulation .og-sim-config{gap:10px;margin:10px 0}
+.og-control-simulation .og-sim-config input,.og-control-simulation .og-sim-config select,.og-control-simulation .og-select-trigger{min-height:34px!important}
+.og-control-simulation .og-timeline-top{gap:6px}
+.og-control-simulation .og-timeline-top button{min-height:34px!important;padding:6px 10px!important}
+
+.og-control-simulation .og-sim-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.og-control-simulation .og-timeline-top{display:flex;flex-wrap:wrap}
+.og-control-simulation .og-output-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.og-control-simulation .og-chart-head{flex-wrap:wrap}
+.og-resize-handle{position:absolute;width:18px;height:18px;z-index:10;touch-action:none;user-select:none}
+.og-resize-handle::after{content:'';position:absolute;inset:4px;border:0 solid var(--line-light)}
+.og-resize-nw{left:0;top:0;cursor:nwse-resize}.og-resize-nw::after{border-left-width:2px;border-top-width:2px}
+.og-resize-ne{right:0;top:0;cursor:nesw-resize}.og-resize-ne::after{border-right-width:2px;border-top-width:2px}
+.og-resize-sw{left:0;bottom:0;cursor:nesw-resize}.og-resize-sw::after{border-left-width:2px;border-bottom-width:2px}
+.og-resize-se{right:0;bottom:0;cursor:nwse-resize}.og-resize-se::after{border-right-width:2px;border-bottom-width:2px}
+@media(max-width:750px){.og-resize-handle{display:none}.og-control-mobile .og-control-simulation{overflow:visible}}
+.og-popup-body{flex:1;overflow:auto;margin-top:8px;scrollbar-gutter:stable;padding-right:6px}
+.og-popup-block{border-color:var(--line)}
+.og-popup-block:first-child{border-top:0;padding-top:3px}
+.og-control-formulas .og-popup-pages{margin-top:0}
+.og-popup-block h3{color:var(--accent)}
+.og-popup-block .og-formula{background:var(--field);border-color:var(--line)}
+.og-popup-groups select{max-width:100%;min-width:120px}
+.og-mobile-nav{display:none}
+@media(max-width:750px){
+ .og-formula-float{display:none!important}
+ .og-mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surface);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+ .og-mobile-nav button{min-height:40px;font-size:12px;padding:5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+ .app-shell{padding-bottom:70px!important}
+ .og-nav-menu{justify-self:stretch;min-width:0}
+ .og-nav-menu>.app-nav{left:0;transform:none;width:100%;min-width:0;max-width:none}
+ .og-mobile-formulas .app-view,.og-mobile-formulas .footer{display:none!important}
+ .og-formula-popup.og-control-mobile{position:static;min-width:0;min-height:0;width:100%;height:auto;max-width:none;max-height:none;resize:none;box-shadow:none;margin:12px 0 0;overflow:visible}
+ .og-control-mobile .og-popup-head{cursor:default;touch-action:auto}
+ .og-control-mobile .og-control-content,.og-control-mobile .og-control-pane,.og-control-mobile .og-popup-body{overflow:visible;scrollbar-gutter:auto}
+ .og-control-mobile .og-control-pane,.og-control-mobile .og-popup-body{padding-right:0}
+ .og-control-mobile .og-control-formulas>.og-popup-pages,.og-control-mobile .og-control-formulas>.og-popup-groups{margin-right:0}
+ .og-control-mobile .og-control-quick-nav button{flex:1 1 auto;min-height:32px!important}
+
+ .og-control-mobile .og-popup-pages button,.og-control-mobile .og-popup-groups button{flex:1 1 auto}
+ .og-control-mobile .og-popup-block .og-formula{overflow-x:auto}
+ .bh-livebar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Desktop navigation belongs beside the brand, not centered in the header. */
+.og-internal-nav[hidden]{display:none!important}
+@media(min-width:751px){
+.app-header-inner{grid-template-areas:"brand nav actions";grid-template-columns:auto minmax(0,1fr) auto}
+.og-nav-menu{justify-self:start;min-width:170px;max-width:100%}
+.og-nav-menu>.app-nav{left:0;transform:none}
+}
+.og-control-hud{flex:none;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin-top:9px;background:var(--field);min-width:0}
+.og-hud-label{display:block;color:var(--muted);font-size:11px;letter-spacing:.04em}
+.og-hud-energy-line{display:flex;align-items:baseline;justify-content:space-between;gap:5px 10px;flex-wrap:wrap}
+.og-hud-energy-line strong{font-size:clamp(18px,2vw,25px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.og-hud-rate{font-size:12px;color:#73e5ef;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.og-hud-wallet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);margin-top:5px;padding-top:7px}
+.og-hud-currency{min-width:0;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.og-resource-value[data-resource=origin]{color:#ddd9ef}
+.og-resource-value[data-resource=origin]::before{content:"✳";margin-right:.3em}
+
+/* A short desktop workspace keeps the HUD and tabs readable while yielding room to content. */
+.og-formula-popup.og-compact:not(.og-control-mobile){padding:10px 14px}
+.og-compact .og-popup-head h2{font-size:15px}
+.og-compact .og-popup-close{min-height:28px!important;padding:3px 8px!important}
+.og-compact .og-control-hud{margin-top:5px;padding:5px 9px}
+.og-compact .og-hud-energy-line strong{font-size:18px}
+.og-compact .og-hud-wallet{margin-top:3px;padding-top:4px}
+.og-compact .og-control-quick-nav{margin-top:5px}
+.og-compact .og-control-quick-nav button{min-height:23px!important;padding:2px 9px!important}
+.og-compact .og-control-sections{margin-top:5px;padding-bottom:5px}
+.og-compact .og-control-sections button{min-height:30px!important;padding:4px 9px!important}
+.og-compact .og-control-pane{padding-top:5px}
+
+.og-reset-timers{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.4}
+.og-reset-timers b{font-weight:600;color:var(--text)}
+.og-production-board .og-collapse-card>.og-reset-timers{position:static;inset:auto;margin-top:auto!important;width:100%;height:auto;overflow:visible}
+.og-case-automation .og-game-auto-grid{opacity:.65}
+
+/* Reset timers sit below, never on top of, the action or its progress alternative. */
+.og-map-sidebar>.og-map-collapse-slot{flex:0 0 auto;min-height:196px;height:auto}
+.og-map-sidebar .og-map-collapse-slot>.og-reset-timers{position:static;inset:auto;flex:none;width:100%;height:auto;margin-top:auto!important;overflow:visible}
+.sn-core>.og-reset-timers{margin-top:0;margin-bottom:10px}
+
+.og-formula-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.og-formula-locate{font-size:.75rem;padding:4px 8px;border:1px solid var(--line);border-radius:5px;color:var(--accent);background:transparent;cursor:pointer}
+.og-formula-index{min-width:125px;max-width:100%;flex:1 1 140px}
+.og-orbit-formula-flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.og-orbit-flow-label,.og-related-label{font-size:.78rem;opacity:.7;margin-right:4px}
+.og-orbit-flow-source,.og-orbit-flow-target{font-size:.9rem;font-weight:600}
+.og-orbit-flow-arrow{opacity:.65}
+.og-orbit-flow-target,.og-related-formula{font-family:inherit;color:inherit;background:transparent;border:0;padding:4px 7px;border-radius:4px;cursor:pointer}
+.og-related-formulas{display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;margin:12px 0}
+.og-related-formula{font-size:.82rem}
+.og-orbit-param-heading{font-size:.82rem;font-weight:600;margin:14px 0 5px;color:var(--accent)}
+
+
+/* Formula navigation: each entry occurs in exactly one category menu.
+   Auto-fit wraps the three compact fields at narrow popup/mobile widths. */
+.og-popup-groups.og-formula-menu-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:7px;align-items:start;margin-top:10px}
+.og-formula-menu{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.og-formula-menu-caption{font-size:.72rem;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.og-formula-menu.active .og-formula-menu-caption{color:var(--accent);font-weight:600}
+.og-formula-menu .og-formula-index{box-sizing:border-box;width:100%;min-width:0;max-width:100%;flex:none;font-size:.82rem;min-height:32px;padding:5px 7px;text-overflow:ellipsis}
+.og-formula-menu.active .og-formula-index{border-color:var(--accent)}
+@media(max-width:750px){.og-popup-groups.og-formula-menu-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}}
+
+.og-formula-menu .og-select-wrap{display:flex;width:100%;min-width:0}.og-formula-menu .og-select-trigger{min-height:32px!important;padding:5px 8px!important;font-size:12px!important;gap:7px;border-radius:6px!important}.og-formula-menu.active .og-select-trigger{border-color:var(--accent)!important}.og-formula-menu .og-select-value{max-width:100%}
+
+/* Related formulas: one readable path per destination, with only the target
+   equation names as interactive chips. Wrap gracefully at narrow widths. */
+.og-related-formulas{display:grid;gap:7px;align-items:start;margin:12px 0 15px;min-width:0}
+.og-related-formulas>.og-related-label{font-weight:600;margin:0 0 1px}
+.og-related-section{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;min-width:0}
+.og-related-path{font-size:.76rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.og-related-items{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.og-related-items .og-related-formula{max-width:100%;white-space:normal;text-align:left;line-height:1.35;overflow-wrap:anywhere}
+
+.og-formula-menu select.og-formula-index:not(.og-select-native){visibility:hidden;pointer-events:none;min-height:32px}

@@ -1,20 +1,432 @@
-/* Evidence-based element reference; unavailable mechanics stay explicitly unknown. */
-(function(){
-const rows=[
-['H',1,1,1,'non',Infinity,['Hydrogen','氢','水素'],['Energy output ×2 per level','能量产出 ×2^等级','エネルギー産出 ×2^Lv'],'2^{L}', 'H'],
-['He',2,1,18,'noble',10,['Helium','氦','ヘリウム'],['Conjunction energy multiplier ×(1 + 0.5 × level)','行星连珠倍率 ×(1 + 0.5 × 等级)','整列倍率 ×(1 + 0.5 × Lv)'],'1+0.5L','He','Lv1: 5; Lv2: 12; Lv3: 31; Lv5: 195'],
-['Li',3,2,1,'alkali',5,['Lithium','锂','リチウム'],['Overdrive decay ×0.85^level; maximum acceleration +4% per level','过载衰减 ×0.85^等级；最大加速 +4%/级','オーバードライブ減衰 ×0.85^Lv；最大加速 +4%/Lv'],'0.85^L;\\quad +4\\%\\times L','Li','Lv0: 5; Lv2: 45; Lv4: 405'],
-['C',6,2,14,'non',Infinity,['Carbon','碳','炭素'],['Stardust gain ×2 per level','星尘获取量 ×2^等级','星屑獲得量 ×2^Lv'],'2^{L}','C'],
-['N',7,2,15,'non',5,['Nitrogen','氮','窒素'],['Gravity well per-level speed bonus +1 percentage point per level','重力井每级加速 +1 百分点/级','重力井戸の各Lv加速 +1ポイント/Lv'],'+0.01L','N','Lv0: 8; Lv1: 24; Lv2: 72; Lv3: 216'],
-['O',8,2,16,'non',10,['Oxygen','氧','酸素'],['Orbit speed ×(1 + 0.1 × level)','公转速度 ×(1 + 0.1 × 等级)','公転速度 ×(1 + 0.1 × Lv)'],'1+0.1L','O'],
-['Ne',10,2,18,'noble',5,['Neon','氖','ネオン'],['Energy output ×(1 + 0.02 × level) per achievement','每达成一项成就，能量产出 ×(1 + 0.02 × 等级)','実績1件ごとにエネルギー産出 ×(1 + 0.02 × Lv)'],'(1+0.02L)^A','Ne','Lv0: 25; Lv2: 225; Lv4: 2025'],
-['Na',11,3,1,'alkali',null,['Sodium','钠','ナトリウム']],['Mg',12,3,2,'earth',null,['Magnesium','镁','マグネシウム']],
-['Al',13,3,13,'post',5,['Aluminium','铝','アルミニウム'],['Orbit price growth exponent ×(1−0.01Lv)','轨道价格增长率变为 ^(1−0.01Lv)','軌道価格増加率 ^(1−0.01Lv)'],'1-0.01L','Al'],['Si',14,3,14,'semi',null,['Silicon','硅','ケイ素']],['S',16,3,16,'non',null,['Sulfur','硫','硫黄']],['Cl',17,3,17,'halogen',10,['Chlorine','氯','塩素'],['Energy output in anomalies ×(1+Lv)^2','异常天体中能量产出 ×(1+等级)^2','異常天体でのエネルギー産出 ×(1+Lv)^2'],'(1+L)^2','Cl'],['Ar',18,3,18,'noble',null,['Argon','氩','アルゴン']],['K',19,4,1,'alkali',5,['Potassium','钾','カリウム'],['Maximum overdrive acceleration +4% per level','过载最大加速 +4%/级','オーバードライブ最大加速 +4%/Lv'],'+0.04L','K'],['Ca',20,4,2,'earth',5,['Calcium','钙','カルシウム'],['Unused stardust bonus exponent +0.02/Lv','未使用星尘加成指数 +0.02/级','未使用星屑指数 +0.02/Lv'],'+0.02L','Ca'],['Fe',26,4,8,'transition',Infinity,['Iron','铁','鉄'],['Nova core reward ×1.5 per level','新星核奖励 ×1.5^等级','新生核報酬 ×1.5^Lv'],'1.5^{L}','Fe','Lv1: 160; Lv4: 81920'],['Ni',28,4,10,'transition',4,['Nickel','镍','ニッケル'],['Energy output ×(supernova record −39)^(0.5 × level)','能量产出 ×(超新星记录 −39)^(0.5×等级)','エネルギー産出 ×(超新星記録 −39)^(0.5×Lv)'],'(R-39)^{0.5L}','Ni'],['Cu',29,4,11,'transition',5,['Copper','铜','銅'],['Automatic core touches per second = Lv','每秒自动点击核心 Lv 次','毎秒コアをLv回自動タッチ'],'L','Cu'],
-['Ag',47,5,11,'transition',5,['Silver','银','銀'],['Energy output ×(1 + unused cores)^(0.1 × level)','能量产出 ×(1 + 未使用的新星核)^(0.1 × 等级)','エネルギー産出 ×(1 + 未使用の新星核)^(0.1 × Lv)'],'(1+Q)^{0.1L}','Ag','Lv0: 1e4; Lv1: 5e4'],
-['Au',79,6,11,'transition',Infinity,['Gold','金','金'],['Dark matter multiplier ×(1+Lv) (later stage)','暗物质倍率 ×(1+等级)（后续阶段）','暗黒物質倍率 ×(1+Lv)（後続段階）'],'1+L','Au'],['U',92,7,3,'actinide',10,['Uranium','铀','ウラン'],['Black hole mass growth ×(1 + 0.1 × level)','黑洞质量增长速度 ×(1 + 0.1 × 等级)','ブラックホール質量成長 ×(1 + 0.1 × Lv)'],'1+0.1L','U'],
-['Nh',113,8,13,'late',null,['Nihonium','鉨','ニホニウム']],['Fl',114,8,14,'late',null,['Flerovium','鈇','フレロビウム']],['Mc',115,8,15,'late',null,['Moscovium','镆','モスコビウム']],['Lv',116,8,16,'late',null,['Livermorium','鉝','リバモリウム']],['Ts',117,8,17,'late',null,['Tennessine','鿬','テネシン']],['Og',118,8,18,'late',null,['Oganesson','鿫','オガネソン']]
+/* Element mechanics, numeric evidence and translation keys only. */
+globalThis.OG_NOVA_ELEMENTS = [
+  {
+    "symbol": "H",
+    "z": 1,
+    "row": 1,
+    "col": 1,
+    "category": "non",
+    "max": Infinity,
+    "formula": "2^{L}",
+    "cost": "H",
+    "nameKey": "ELEMENT_H_NAME",
+    "effectKey": "ELEMENT_H_EFFECT",
+    "effectParams": {
+      "FACTOR": 2
+    }
+  },
+  {
+    "symbol": "He",
+    "z": 2,
+    "row": 1,
+    "col": 18,
+    "category": "noble",
+    "max": 10,
+    "formula": "1+0.5L",
+    "cost": "He",
+    "nameKey": "ELEMENT_HE_NAME",
+    "effectKey": "ELEMENT_HE_EFFECT",
+    "observedCosts": {
+      "1": 5,
+      "2": 12,
+      "3": 31,
+      "5": 195
+    },
+    "effectParams": {
+      "BASE": 1,
+      "BONUS": 0.5
+    }
+  },
+  {
+    "symbol": "Li",
+    "z": 3,
+    "row": 2,
+    "col": 1,
+    "category": "alkali",
+    "max": 5,
+    "formula": "0.85^L;\\quad +4\\%\\times L",
+    "cost": "Li",
+    "nameKey": "ELEMENT_LI_NAME",
+    "effectKey": "ELEMENT_LI_EFFECT",
+    "observedCosts": {
+      "0": 5,
+      "2": 45,
+      "4": 405
+    },
+    "effectParams": {
+      "DECAY": 0.85,
+      "ACCEL_PERCENT": 4
+    }
+  },
+  {
+    "symbol": "C",
+    "z": 6,
+    "row": 2,
+    "col": 14,
+    "category": "non",
+    "max": Infinity,
+    "formula": "2^{L}",
+    "cost": "C",
+    "nameKey": "ELEMENT_C_NAME",
+    "effectKey": "ELEMENT_C_EFFECT",
+    "effectParams": {
+      "FACTOR": 2
+    }
+  },
+  {
+    "symbol": "N",
+    "z": 7,
+    "row": 2,
+    "col": 15,
+    "category": "non",
+    "max": 5,
+    "formula": "+0.01L",
+    "cost": "N",
+    "nameKey": "ELEMENT_N_NAME",
+    "effectKey": "ELEMENT_N_EFFECT",
+    "observedCosts": {
+      "0": 8,
+      "1": 24,
+      "2": 72,
+      "3": 216
+    },
+    "effectParams": {
+      "SPEED_POINTS": 1
+    }
+  },
+  {
+    "symbol": "O",
+    "z": 8,
+    "row": 2,
+    "col": 16,
+    "category": "non",
+    "max": 10,
+    "formula": "1+0.1L",
+    "cost": "O",
+    "nameKey": "ELEMENT_O_NAME",
+    "effectKey": "ELEMENT_O_EFFECT",
+    "effectParams": {
+      "BASE": 1,
+      "BONUS": 0.1
+    }
+  },
+  {
+    "symbol": "Ne",
+    "z": 10,
+    "row": 2,
+    "col": 18,
+    "category": "noble",
+    "max": 5,
+    "formula": "(1+0.02L)^A",
+    "cost": "Ne",
+    "nameKey": "ELEMENT_NE_NAME",
+    "effectKey": "ELEMENT_NE_EFFECT",
+    "observedCosts": {
+      "0": 25,
+      "2": 225,
+      "4": 2025
+    },
+    "effectParams": {
+      "BASE": 1,
+      "BONUS": 0.02
+    }
+  },
+  {
+    "symbol": "Na",
+    "z": 11,
+    "row": 3,
+    "col": 1,
+    "category": "alkali",
+    "max": 5,
+    "formula": "+0.02L",
+    "cost": "Na",
+    "observedCost": null,
+    "nameKey": "ELEMENT_NA_NAME",
+    "effectKey": "ELEMENT_NA_EFFECT",
+    "effectParams": {
+      "BONUS": 0.02
+    }
+  },
+  {
+    "symbol": "Mg",
+    "z": 12,
+    "row": 3,
+    "col": 2,
+    "category": "earth",
+    "max": 5,
+    "formula": "+2L",
+    "cost": "Mg",
+    "observedCost": null,
+    "nameKey": "ELEMENT_MG_NAME",
+    "effectKey": "ELEMENT_MG_EFFECT",
+    "effectParams": {
+      "SECONDS": 2
+    }
+  },
+  {
+    "symbol": "Al",
+    "z": 13,
+    "row": 3,
+    "col": 13,
+    "category": "post",
+    "max": 5,
+    "formula": "1-0.01L",
+    "cost": "Al",
+    "nameKey": "ELEMENT_AL_NAME",
+    "effectKey": "ELEMENT_AL_EFFECT",
+    "effectParams": {
+      "BASE": 1,
+      "REDUCTION": 0.01
+    }
+  },
+  {
+    "symbol": "Si",
+    "z": 14,
+    "row": 3,
+    "col": 14,
+    "category": "semi",
+    "max": 5,
+    "formula": "10^{2L}",
+    "cost": "Si",
+    "observedCost": null,
+    "nameKey": "ELEMENT_SI_NAME",
+    "effectKey": "ELEMENT_SI_EFFECT",
+    "effectParams": {
+      "BASE": 10,
+      "EXPONENT": 2
+    }
+  },
+  {
+    "symbol": "S",
+    "z": 16,
+    "row": 3,
+    "col": 16,
+    "category": "non",
+    "max": 5,
+    "formula": "1-0.08L",
+    "cost": "S",
+    "observedCost": null,
+    "nameKey": "ELEMENT_S_NAME",
+    "effectKey": "ELEMENT_S_EFFECT",
+    "effectParams": {
+      "BASE": 1,
+      "REDUCTION": 0.08
+    }
+  },
+  {
+    "symbol": "Cl",
+    "z": 17,
+    "row": 3,
+    "col": 17,
+    "category": "halogen",
+    "max": 10,
+    "formula": "(1+L)^2",
+    "cost": "Cl",
+    "nameKey": "ELEMENT_CL_NAME",
+    "effectKey": "ELEMENT_CL_EFFECT",
+    "effectParams": {
+      "BASE": 1,
+      "POWER": 2
+    }
+  },
+  {
+    "symbol": "Ar",
+    "z": 18,
+    "row": 3,
+    "col": 18,
+    "category": "noble",
+    "max": 10,
+    "formula": "1+0.05L",
+    "cost": "Ar",
+    "observedCost": null,
+    "nameKey": "ELEMENT_AR_NAME",
+    "effectKey": "ELEMENT_AR_EFFECT",
+    "effectParams": {
+      "BASE": 1,
+      "BONUS": 0.05
+    }
+  },
+  {
+    "symbol": "K",
+    "z": 19,
+    "row": 4,
+    "col": 1,
+    "category": "alkali",
+    "max": 5,
+    "formula": "+0.04L",
+    "cost": "K",
+    "nameKey": "ELEMENT_K_NAME",
+    "effectKey": "ELEMENT_K_EFFECT",
+    "effectParams": {
+      "ACCEL_PERCENT": 4
+    }
+  },
+  {
+    "symbol": "Ca",
+    "z": 20,
+    "row": 4,
+    "col": 2,
+    "category": "earth",
+    "max": 5,
+    "formula": "+0.02L",
+    "cost": "Ca",
+    "nameKey": "ELEMENT_CA_NAME",
+    "effectKey": "ELEMENT_CA_EFFECT",
+    "effectParams": {
+      "EXPONENT": 0.02
+    }
+  },
+  {
+    "symbol": "Fe",
+    "z": 26,
+    "row": 4,
+    "col": 8,
+    "category": "transition",
+    "max": Infinity,
+    "formula": "1.5^{L}",
+    "cost": "Fe",
+    "nameKey": "ELEMENT_FE_NAME",
+    "effectKey": "ELEMENT_FE_EFFECT",
+    "observedCosts": {
+      "1": 160,
+      "4": 81920
+    },
+    "effectParams": {
+      "FACTOR": 1.5
+    }
+  },
+  {
+    "symbol": "Ni",
+    "z": 28,
+    "row": 4,
+    "col": 10,
+    "category": "transition",
+    "max": 4,
+    "formula": "(R-39)^{0.5L}",
+    "cost": "Ni",
+    "nameKey": "ELEMENT_NI_NAME",
+    "effectKey": "ELEMENT_NI_EFFECT",
+    "effectParams": {
+      "RECORD_OFFSET": 39,
+      "EXPONENT": 0.5
+    }
+  },
+  {
+    "symbol": "Cu",
+    "z": 29,
+    "row": 4,
+    "col": 11,
+    "category": "transition",
+    "max": 5,
+    "formula": "L",
+    "cost": "Cu",
+    "nameKey": "ELEMENT_CU_NAME",
+    "effectKey": "ELEMENT_CU_EFFECT",
+    "effectParams": {}
+  },
+  {
+    "symbol": "Ag",
+    "z": 47,
+    "row": 5,
+    "col": 11,
+    "category": "transition",
+    "max": 5,
+    "formula": "(1+Q)^{0.1L}",
+    "cost": "Ag",
+    "nameKey": "ELEMENT_AG_NAME",
+    "effectKey": "ELEMENT_AG_EFFECT",
+    "observedCosts": {
+      "0": 10000,
+      "1": 50000
+    },
+    "effectParams": {
+      "BASE": 1,
+      "EXPONENT": 0.1
+    }
+  },
+  {
+    "symbol": "Au",
+    "z": 79,
+    "row": 6,
+    "col": 11,
+    "category": "transition",
+    "max": Infinity,
+    "formula": "1+L",
+    "cost": "Au",
+    "nameKey": "ELEMENT_AU_NAME",
+    "effectKey": "ELEMENT_AU_EFFECT",
+    "effectParams": {
+      "BASE": 1
+    }
+  },
+  {
+    "symbol": "U",
+    "z": 92,
+    "row": 7,
+    "col": 3,
+    "category": "actinide",
+    "max": 10,
+    "formula": "1+0.1L",
+    "cost": "U",
+    "nameKey": "ELEMENT_U_NAME",
+    "effectKey": "ELEMENT_U_EFFECT",
+    "effectParams": {
+      "BASE": 1,
+      "BONUS": 0.1
+    }
+  },
+  {
+    "symbol": "Nh",
+    "z": 113,
+    "row": 8,
+    "col": 13,
+    "category": "late",
+    "max": null,
+    "nameKey": "ELEMENT_NH_NAME"
+  },
+  {
+    "symbol": "Fl",
+    "z": 114,
+    "row": 8,
+    "col": 14,
+    "category": "late",
+    "max": null,
+    "nameKey": "ELEMENT_FL_NAME"
+  },
+  {
+    "symbol": "Mc",
+    "z": 115,
+    "row": 8,
+    "col": 15,
+    "category": "late",
+    "max": null,
+    "nameKey": "ELEMENT_MC_NAME"
+  },
+  {
+    "symbol": "Lv",
+    "z": 116,
+    "row": 8,
+    "col": 16,
+    "category": "late",
+    "max": null,
+    "nameKey": "ELEMENT_LV_NAME"
+  },
+  {
+    "symbol": "Ts",
+    "z": 117,
+    "row": 8,
+    "col": 17,
+    "category": "late",
+    "max": null,
+    "nameKey": "ELEMENT_TS_NAME"
+  },
+  {
+    "symbol": "Og",
+    "z": 118,
+    "row": 8,
+    "col": 18,
+    "category": "late",
+    "max": null,
+    "nameKey": "ELEMENT_OG_NAME"
+  }
 ];
-globalThis.OG_NOVA_ELEMENTS=rows.map(([symbol,z,row,col,category,max,names,effects,formula,cost,observedCost])=>({symbol,z,row,col,category,max,names,effects,formula,cost,observedCost}));
-const extra=[["Na",5,["Tier base bonus +0.02 per level","阶层加成倍率 +0.02/级","階層ボーナス +0.02/Lv"],"+0.02L","Na",null],["Mg",5,["Conjunction duration +2 seconds per level","行星连珠持续时间 +2秒/级","整列持続時間 +2秒/Lv"],"+2L","Mg",null],["Si",5,["Starting stardust after supernova: 10^(2 × level)","超新星后开局持有星尘 10^(2 × 等级)","超新星後の初期星屑 10^(2 × Lv)"],"10^{2L}","Si",null],["S",5,["Conjunction charge time ×(1 − 0.08 × level)","行星连珠充能时间 ×(1 − 0.08 × 等级)","整列充填時間 ×(1 − 0.08 × Lv)"],"1-0.08L","S",null],["Ar",10,["Time flow ×(1 + 0.05 × level)","时间流速 ×(1 + 0.05 × 等级)","時間速度 ×(1 + 0.05 × Lv)"],"1+0.05L","Ar",null]];
-for(const [symbol,max,effects,formula,cost,observedCost] of extra){const e=OG_NOVA_ELEMENTS.find(e=>e.symbol===symbol);Object.assign(e,{max,effects,formula,cost,observedCost})}
-})();

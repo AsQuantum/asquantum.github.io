@@ -1,0 +1,17 @@
+{
+  "orbital-basic": "96923147b4ab6bbf83f50b4e70d92bf29ea908b745d8859e8571cc4785936dcd",
+  "orbital-copper": "1094282d4f730320f1140100b40f24a43ba097069f825f10677320fcdbc7d4cc",
+  "orbital-factory": "ba0f2067e6f52b2b38287567859cc77c217bb06254afea8948d9335c457c5de6",
+  "nova-early": "d9eb7bb00a3511a9d89f29799d651b2060bd6005e47e81eb32ca30f96e1f8895",
+  "nova-full-map": "89909f88ffc9eb2195f97127fd38c425eccc50a4a536682cc15463ba97b65f70",
+  "nova-auto-elements": "2447ec683b5dba260ecf235106404de000761eb3867787cf4eae022a282472e7",
+  "nova-route": "094875b6525c4ddbeaec59f73faf25e8e43f2f02b52c978780a74706e5d5cd90",
+  "manual-{\"kind\":\"element\",\"symbol\":\"H\"}": "f7c6d7fb826339ec1685bcb65c2a0158471f76002af1a80fef805e95d01bdf86",
+  "manual-{\"kind\":\"lower\",\"action\":\"orbit\",\"index\":0}": "cdc13f08cd8a464762e7ee37e6aec9db5bd3f50311d2d4fb779a2c8c2a82649c",
+  "manual-{\"kind\":\"lower\",\"action\":\"touch\"}": "96bc4ec792629b3f1af6386027823e9ad13aeca07c8b89656c477ffefecab235",
+  "manual-{\"kind\":\"lower\",\"action\":\"collapse\"}": "63edc437b6f9c4871dd7f311c897cf3d247a15ec9926effec70cc33c366cc440",
+  "manual-{\"kind\":\"supernova\"}": "530039aa18285e1832768454df62b7e0bcf991e0aadbf6edf826371dba28ed76",
+  "manual-{\"kind\":\"challenge\",\"index\":0}": "f76e11d530813822d8fe7ab52cf5621b5187e822049944f03f61d84bea27234e",
+  "challenge-complete": "fc9636bf7466837a257b31dc4950acba040cb913cad25222d7552bc2bd84ef4b",
+  "challenge-cancel": "93e5c821f761e00c93c6956612bc700a99fa0b6b38228bf08f749c95869c8113"
+}

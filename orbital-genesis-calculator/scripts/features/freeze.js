@@ -46,7 +46,7 @@ function renderFreezeInlineCustom(){
  btn.setAttribute('aria-expanded',String(freezeCustomExpanded));area.hidden=!freezeCustomExpanded;
  if(!freezeCustomExpanded)return;
  const selected=dbCustomLevels.filter(l=>l>0).length;
- area.innerHTML=`<p class="mini">${t('LEGACY_TEXT_004')}</p><div class="freeze-inline-grid">${dbCustomLevels.map((lv,i)=>`<label class="freeze-inline-item" style="--db-row:${dbColors[i]}"><span>${dbGlyphs[i]} ${names[lang][i]} ${freezeSingleLv4Preview(i,Math.trunc(val('freezePriorGenesis')))}</span><span>Lv <select data-freeze-custom-level="${i}" aria-label="${names[lang][i]} level">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===lv?'selected':''} ${v>0&&lv===0&&selected>=4?'disabled':''}>${v}</option>`).join('')}</select></span></label>`).join('')}</div><button type="button" class="db-custom-clear" id="freezeInlineClear">${t('LEGACY_TEXT_005')}</button>`;
+ area.innerHTML=`<p class="mini">${t('LEGACY_TEXT_004')}</p><div class="freeze-inline-grid">${dbCustomLevels.map((lv,i)=>`<label class="freeze-inline-item" style="--db-row:${dbColors[i]}"><span>${dbGlyphs[i]} ${debuffName(i)} ${freezeSingleLv4Preview(i,Math.trunc(val('freezePriorGenesis')))}</span><span>Lv <select data-freeze-custom-level="${i}" aria-label="${debuffName(i)} level">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===lv?'selected':''} ${v>0&&lv===0&&selected>=4?'disabled':''}>${v}</option>`).join('')}</select></span></label>`).join('')}</div><button type="button" class="db-custom-clear" id="freezeInlineClear">${t('LEGACY_TEXT_005')}</button>`;
  area.querySelectorAll('[data-freeze-custom-level]').forEach(el=>el.addEventListener('change',()=>{
   const i=Number(el.dataset.freezeCustomLevel),lv=Number(el.value);
   if(lv>0&&dbCustomLevels[i]===0&&dbCustomLevels.filter(x=>x>0).length>=4){renderFreezeInlineCustom();return;}
@@ -76,7 +76,7 @@ function computeDebuffs(){if(typeof renderDebuffsV14==='function')renderDebuffsV
 function computeFreeze(){
  const start=Math.trunc(val('freezeStart')),end=Math.trunc(val('freezeMax')),freezePrior=Math.trunc(val('freezePriorGenesis'));
  const body=$('freezeRows');body.replaceChildren();
- if(!(start>=1&&end>=start&&end-start<=300&&freezePrior>=0&&Number.isFinite(freezePrior))){$('bestLevel').textContent=dict[lang].invalid;$('bestDetail').textContent='';return;}
+ if(!(start>=1&&end>=start&&end-start<=300&&freezePrior>=0&&Number.isFinite(freezePrior))){$('bestLevel').textContent=t("invalid");$('bestDetail').textContent='';return;}
  freezeComboSummary(freezePrior);const g=calculatedGrowthLog10();
  const seconds=n=>freezeComboElapsed(n,freezePrior,g,dbCustomLevels,dbSameInheritance);
  const calibrated=Number.isFinite(seconds(end)),chartPoints=[];

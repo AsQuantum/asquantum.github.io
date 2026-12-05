@@ -1,3 +1,3 @@
-/* Same production models as the UI; worker receives serializable snapshots only. */
-importScripts('star-data.js','orbital.js','supernova-data.js','supernova.js');
-self.onmessage=({data})=>{try{const result=data.kind==='nova'?SupernovaModel.simulate(data.options):OrbitalModel.simulateFactory(data.options);self.postMessage({result})}catch(e){self.postMessage({error:String(e)})}};
+/* Worker uses the same layer registry and pure models as the UI. */
+importScripts('star-data.js','orbital-data.js','progression.js','orbital.js','supernova-data.js','supernova-progression.js','blackhole.js','supernova.js');
+self.onmessage=event=>OGProgression.handleForecast(event,message=>self.postMessage(message));

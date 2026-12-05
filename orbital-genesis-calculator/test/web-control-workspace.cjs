@@ -1,0 +1,52 @@
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=require('path'),{pathToFileURL}=require('url'),assert=require('assert/strict');const wait=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{const profile=fs.mkdtempSync(p.join(os.tmpdir(),'og-test-'));const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19519','--user-data-dir='+profile,'--window-size=1440,1000','about:blank'],{stdio:'ignore'});let ws;try{let a;for(let i=0;i<50;i++){try{a=await(await fetch('http://127.0.0.1:19519/json/list')).json();break}catch{await wait(200)}}ws=new WebSocket(a.find(x=>x.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0,pending=new Map(),errors=[];ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.id){pending.get(m.id)(m.result);pending.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails)};const c=(method,params={})=>new Promise(r=>{pending.set(++id,r);ws.send(JSON.stringify({id,method,params}))});const ev=async(expression)=>{let r=await c('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};await c('Runtime.enable');await c('Page.enable');await c('Page.navigate',{url:pathToFileURL(p.resolve('index.html')).href});await wait(1500);
+
+
+
+await ev("document.querySelector('[data-orbital-section=map]').click();document.querySelector('[data-node=\"15\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));OGFormulaPrefab.open('III','snCoreFormula')");
+assert(await ev("document.querySelector('[data-formula-page=III]').classList.contains('active')"));
+await ev("document.querySelector('[data-node=\"18\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+assert(await ev("document.querySelector('[data-formula-page=current]').classList.contains('active')&&document.querySelector('#ogFormulaPopup h3').textContent===starName(18)&&document.querySelector('.og-popup-groups').hidden"));
+await ev("document.querySelector('#starMap').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+assert(await ev("document.querySelector('#ogFormulaPopup h3').textContent===starName(18)"));
+await ev("document.querySelector('[data-section=simulation]').click()");
+await wait(150);
+assert(await ev("document.querySelector('#ogFormulaPopup .og-unified-simulator')&&document.querySelectorAll('#snFlow').length===1&&document.querySelectorAll('.og-control-buttons').length===0&&ogSimulationPanelVisible()"));
+await ev("document.querySelector('#snPlay').click()");await wait(350);
+assert(await ev("OGSimulationSession.state().playing&&OGSimulationSession.state().cursor>0&&document.querySelector('#snChart').getBoundingClientRect().width>0"));
+await ev("document.querySelector('#snPlay').click();document.querySelector('#snReset').click()");
+await ev("document.querySelector('#orbModeRoute').click()");
+const base=await ev("OGSimulationSession.state().duration");console.log('case default',base);
+assert(base>0);
+await ev("(()=>{const x=document.querySelector('#snFlow');x.value='5.06';x.dispatchEvent(new Event('change'))})()");
+const fast=await ev("OGSimulationSession.state().duration");console.log('case double flow',fast);
+assert(Math.abs(fast/base-.5)<.02);
+await ev("(()=>{const x=document.querySelector('#snAchievements');x.value='42';x.dispatchEvent(new Event('change'))})()");
+assert(await ev("OGSimulationSession.state().achievements===42&&!document.querySelector('#snAchievements').inert&&document.querySelector('#snFlow').getClientRects().length>0"));
+await ev("document.querySelector('#orbModeCustom').click();document.querySelector('[data-section=automation]').click()");
+assert(await ev("document.querySelector('#ogFormulaPopup .og-unified-automation')&&document.querySelectorAll('#orbGameAutoGrid').length===1"));
+const grid=await ev("(()=>{const a=document.querySelector('#orbGameAutoGrid'),b=a.querySelector('.og-auto-head');return {columns:getComputedStyle(a).gridTemplateColumns,head:getComputedStyle(b).display,title:b.firstElementChild.getBoundingClientRect().width,headWidth:b.getBoundingClientRect().width}})()");
+console.log('automation layout',grid);assert(grid.head==='grid'&&Math.abs(grid.title-grid.headWidth)<1);
+await ev("document.querySelector('#simAutoInitialTab').click()");
+assert(await ev("document.querySelector('#simInitialAutoPanel').getClientRects().length>0"));
+for(const edge of ['nw','ne','sw','se']){
+ const b=await ev("(()=>{const r=document.querySelector('#ogFormulaPopup').getBoundingClientRect(),h=document.querySelector('.og-resize-"+edge+"').getBoundingClientRect();return {x:h.x+h.width/2,y:h.y+h.height/2,left:r.left,top:r.top,width:r.width,height:r.height}})()");
+ const dx=edge.includes('w')?25:-25,dy=edge.includes('n')?20:-20;
+ await c('Input.dispatchMouseEvent',{type:'mousePressed',x:b.x,y:b.y,button:'left',buttons:1,clickCount:1});
+ await c('Input.dispatchMouseEvent',{type:'mouseMoved',x:b.x+dx,y:b.y+dy,buttons:1,button:'left'});
+ await c('Input.dispatchMouseEvent',{type:'mouseReleased',x:b.x+dx,y:b.y+dy,button:'left',buttons:0,clickCount:1});
+ await wait(100);
+ const after=await ev("(()=>{const r=document.querySelector('#ogFormulaPopup').getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height}})()");
+ console.log(edge,b,after);assert(Math.abs(after.width-b.width+25)<2&&Math.abs(after.height-b.height+20)<2);
+ if(edge.includes('w'))assert(Math.abs(after.left-b.left-25)<2);else assert(Math.abs(after.left-b.left)<2);
+ if(edge.includes('n'))assert(Math.abs(after.top-b.top-20)<2);else assert(Math.abs(after.top-b.top)<2);
+}
+await ev("document.querySelector('[data-view-target=blackhole]').click()");
+assert(await ev("getComputedStyle(document.querySelector('#bhEnergy')).color===getComputedStyle(document.querySelector('#snEnergy')).color&&getComputedStyle(document.querySelector('#bhEnergy'),'::before').clipPath===getComputedStyle(document.querySelector('#snEnergy'),'::before').clipPath&&getComputedStyle(document.querySelector('#bhDark'),'::before').content==='\"☾\"'&&getComputedStyle(document.querySelector('#bhDarkTotal'),'::before').content==='\"☾\"'&&!document.querySelector('#bhDark').previousElementSibling.textContent.includes('☾')"));
+await ev("OGFormulaPrefab.open('IV','2')");
+await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await wait(150);
+await ev("document.querySelector('.og-mobile-nav button:nth-child(2)').click()");await wait(150);
+assert(await ev("document.querySelector('#ogFormulaPopup .og-unified-simulator')&&getComputedStyle(document.querySelector('#ogFormulaPopup')).position==='static'&&document.documentElement.scrollWidth<=innerWidth+1"));
+await ev("document.querySelector('.og-mobile-nav button:first-child').click()");
+assert(await ev("document.querySelector('#ogFormulaPopup').hidden&&!document.querySelector('#view-blackhole').hidden&&document.querySelector('#view-simulation .og-unified-simulator')"));
+assert.deepEqual(errors,[]);console.log('control v2: four corners, live current, shared replay inputs, original simulator, adaptive automation, resource tokens, mobile OK');
+}finally{ws?.close();chrome.kill();await wait(300);try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})().catch(e=>{console.error(e);process.exitCode=1});

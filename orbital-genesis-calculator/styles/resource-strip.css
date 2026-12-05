@@ -1,0 +1,15 @@
+/* Shared metric strip and resource icon tokens, independent of era and element ID. */
+.og-resource-strip{display:grid;grid-template-columns:repeat(calc(var(--resource-count,4) - 1),minmax(0,1fr)) minmax(max-content,1.25fr);border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 18px;overflow:hidden}
+.og-resource-cell{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-right:1px solid var(--line);min-width:0}
+.og-resource-cell:last-child{border-right:0}
+.og-resource-cell>span{font-size:13px;color:var(--muted);line-height:1.3}
+.og-resource-strip .og-resource-value{font-size:clamp(17px,2vw,26px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--text)}
+.og-resource-value[data-resource=energy]{color:#73e5ef!important}
+.og-resource-value[data-resource=nova]{color:#ffad86!important}
+.og-resource-value[data-resource=dust]{color:#efc477!important}
+.og-resource-value[data-resource=dark]{color:#c8a5fa!important}
+.og-resource-value[data-resource=energy]::before{content:""!important;display:inline-block;width:.52em;height:.70em;background:currentColor;clip-path:polygon(60% 0,8% 56%,43% 56%,28% 100%,95% 37%,59% 37%,77% 0);margin-right:.3em;vertical-align:.02em}
+.og-resource-value[data-resource=nova]::before{content:"✷"!important;color:inherit;margin-right:.3em}
+.og-resource-value[data-resource=dust]::before{content:"✦"!important;color:inherit;margin-right:.3em}
+.og-resource-value[data-resource=dark]::before{content:"☾"!important;color:inherit;margin-right:.3em}
+@media(max-width:750px){.og-resource-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.og-resource-cell{padding:11px 12px;border-bottom:1px solid var(--line)}.og-resource-strip .og-resource-value{font-size:20px}.og-resource-cell:last-child:nth-child(odd){grid-column:1/-1}}

@@ -22,7 +22,7 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{b
 .pill,.tag{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--secondary)!important}
 .view-index,.og-kicker,.sn-eyebrow,.og-board-caption{color:var(--secondary)}
 .og-formula-reference,.og-formula,.formula,.formula-pretty,.math-panel,.eqstep{background:var(--field)!important;border-color:var(--line)!important}
-.og-production-board .og-upgrade-inspect,.og-orbit-row:not(.og-sim-active),.og-upgrade-card:not(.og-acquired):not(.og-affordable),.og-node-inspector,.og-auto-box,.sn-layout .sn-anomaly:not(.completed):not(.active),.sn-layout .sn-periodic,.sn-layout .sn-empty-element,.og-map-legend,.og-mode-switch,.og-map-collapse{background:var(--surface2);border-color:var(--line)}
+.og-production-board .og-upgrade-inspect,.og-orbit-row:not(.og-sim-active),.og-upgrade-card:not(.og-acquired):not(.og-affordable),.og-node-inspector,.og-auto-box,.sn-layout .sn-anomaly:not(.completed):not(.active),.sn-layout .sn-periodic,.sn-layout .sn-empty-element,.og-map-legend,.og-map-collapse{background:var(--surface2);border-color:var(--line)}
 .og-production-board .og-orbit-row.og-locked{background:var(--field);border-color:var(--line);border-left-color:#4b4559}
 .orbital-workbench .og-next-buy:not(.og-affordable),.og-mechanic-action:not(.og-action-ready),.og-auto-collapse[aria-pressed=false],.sn-challenge-action:not(:disabled),.db-stage-switch button:not(.active),.freeze-table-heading button{background:var(--button-bg)!important;border-color:var(--button-border)!important}
 .og-action,.og-quick-play,.og-timeline .og-play,.orbital-workbench .og-next-buy.og-affordable,.og-mechanic-action.og-action-ready,.og-auto-collapse[aria-pressed=true]{background:var(--accent-bg)!important;border-color:var(--accent-line)!important;color:var(--accent)!important}
@@ -72,21 +72,18 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 .og-auto-collapse[aria-pressed=mixed] .og-switch-indicator:after{transform:translateX(7px)}
 .og-auto-switch:disabled .og-switch-indicator,.sn-game-switch:has(input:disabled) .og-switch-indicator{background:#41495e!important;border-color:#626b7e!important}.og-auto-switch:disabled .og-switch-indicator:after,.sn-game-switch:has(input:disabled) .og-switch-indicator:after{background:#b9c5d8!important}
 
-#starResults>div:nth-child(1),#starResults>div:nth-child(2),#snOutputs>div:nth-child(1),#snOutputs>div:nth-child(2){--metric-color:#79f4e8}#starResults>div:nth-child(3),#starResults>div:nth-child(6),#starResults>div:nth-child(7),#starResults>div:nth-child(8){--metric-color:#f6d08a}#starResults>div:nth-child(5){--metric-color:#edf4ff}#snOutputs>div:nth-child(3){--metric-color:#ffad86}
-
-#starResults>div:nth-child(3),#snOutputs>div:nth-child(3){--metric-color:#c9adfc}#starResults>div:nth-child(4),#starResults>div:nth-child(5),#starResults>div:nth-child(6){--metric-color:#f6d08a}#starResults>div:nth-child(7),#snOutputs>div:nth-child(6){--metric-color:#edf4ff}#snOutputs>div:nth-child(4),#snOutputs>div:nth-child(5){--metric-color:#ffad86}
-/* Shared seven-metric layout: four equal cards, then three equal cards. */
-#starResults,#snOutputs{grid-template-columns:repeat(12,minmax(0,1fr))}
-#starResults>div,#snOutputs>div{grid-column:span 3;min-width:0}
-#starResults>div:nth-child(n+5),#snOutputs>div:nth-child(n+5){grid-column:span 4}
+/* Shared eight-metric layout: two equal rows, four cards per row. */
+#starResults,#snOutputs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#starResults>div,#snOutputs>div{grid-column:span 1;min-width:0}
 #starResults>div b,#snOutputs>div b{overflow-wrap:anywhere}
-@media(max-width:900px){
- #starResults,#snOutputs{grid-template-columns:repeat(2,minmax(0,1fr))}
- #starResults>div,#snOutputs>div,#starResults>div:nth-child(n+5),#snOutputs>div:nth-child(n+5){grid-column:span 1}
- #starResults>div:last-child,#snOutputs>div:last-child{grid-column:1/-1}
-}
-
-#snOutputs>div:nth-child(6){--metric-color:#ffad86}#snOutputs>div:nth-child(7){--metric-color:#edf4ff}.sn-start-switch.og-simulation-locked{opacity:.55;cursor:not-allowed}
+#starResults>div:nth-child(1),#starResults>div:nth-child(2),#snOutputs>div:nth-child(1),#snOutputs>div:nth-child(2){--metric-color:#79f4e8}
+#starResults>div:nth-child(3),#snOutputs>div:nth-child(3){--metric-color:#c9adfc}
+#starResults>div:nth-child(4),#snOutputs>div:nth-child(4){--metric-color:#a7caff}
+#starResults>div:nth-child(5),#starResults>div:nth-child(6),#starResults>div:nth-child(8),#snOutputs>div:nth-child(8){--metric-color:#f6d08a}
+#snOutputs>div:nth-child(5),#snOutputs>div:nth-child(6){--metric-color:#ffad86}
+#starResults>div:nth-child(7),#snOutputs>div:nth-child(7){--metric-color:#edf4ff}
+@media(max-width:900px){#starResults,#snOutputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sn-start-switch.og-simulation-locked{opacity:.55;cursor:not-allowed}
 
 /* Shared section eyebrow palette; gold is reserved for actionable prestige. */
 .og-production-board .og-board-caption,.og-map-sidebar .og-board-caption{color:var(--secondary)}
@@ -100,6 +97,26 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 
 .og-map-sidebar .og-map-collapse-slot{display:flex;flex-direction:column;gap:8px;padding:11px;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
 .og-map-sidebar .og-map-collapse-slot>#starCollapseCaption{position:static;width:auto;height:auto;overflow:visible;flex:none}
-.og-map-sidebar .og-map-collapse-slot>#starCollapsePending,.og-map-sidebar .og-map-collapse-slot>#starCollapseAction{position:static;inset:auto;height:auto;min-height:0;flex:1;width:100%;overflow:visible}.og-map-sidebar .og-map-collapse-slot>#starCollapsePending{padding:0;background:transparent;border:0;border-radius:0}.og-map-sidebar .og-map-collapse-slot>#starCollapseAction.og-prestige-action{height:auto;min-height:0;flex:1 1 auto}
+.og-map-sidebar .og-map-collapse-slot>#starCollapsePending,.og-map-sidebar .og-map-collapse-slot>#starCollapseAction{position:static;inset:auto;height:auto;min-height:0;flex:1;width:100%;overflow:visible}.og-map-sidebar .og-map-collapse-slot>#starCollapsePending{padding:0;background:transparent;border:0;border-radius:0}.og-map-sidebar .og-map-collapse-slot>#starCollapseAction.og-prestige-action{height:96px;min-height:96px;flex:0 0 96px}
 .og-map-sidebar .og-map-collapse-slot:has(#starCollapseAction:not([hidden]))>#starCollapseCaption{color:#e7c888}
 .og-production-board .og-core-readout .og-energy>.og-board-caption,.og-production-board .og-core-readout .og-energy>.og-board-caption span{color:var(--secondary)!important}
+
+/* Prestige badges are positioned relative to their actual buttons, not the surrounding cards. */
+.og-production-board .og-collapse-card>#orbCollapse.og-prestige-action,.og-map-sidebar .og-map-collapse-slot>#starCollapseAction.og-prestige-action{position:relative!important;inset:auto!important}
+.og-prestige-action>.og-reset-recommendation{position:absolute;top:8px;right:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid var(--accent);border-radius:5px;background:var(--field);color:#89f5ce;font-size:11px;font-weight:750;line-height:1.1;white-space:nowrap;pointer-events:none;box-shadow:0 0 5px color-mix(in srgb,var(--accent) 20%,transparent)}
+.og-prestige-action>.og-reset-recommendation::before{content:"✓";font-weight:800;color:var(--accent)}
+.og-prestige-action>.og-reset-recommendation[hidden]{display:none!important}
+/* Locked automation settings remain editable; only the status reports the gate. */
+.og-auto-orbit[data-group-enabled="false"]{opacity:.76}
+.sn-game-switch.sn-locked{cursor:pointer;opacity:1;pointer-events:auto}
+
+/* Formula reference navigation: two restrained pulses; keep grouped cases intact. */
+.og-named-equation.og-piecewise{overflow-x:auto;min-width:0;display:block}
+.og-named-equation.og-piecewise .og-math-piece{display:inline-block;min-width:max-content}
+.og-formula-flash{animation:og-formula-pulse .72s ease-in-out 2;scroll-margin-top:100px}
+@keyframes og-formula-pulse{0%,100%{outline:2px solid transparent;outline-offset:2px}50%{outline:2px solid var(--accent,#79f4e8);outline-offset:2px;background-color:color-mix(in srgb,var(--accent,#79f4e8) 11%,transparent)}}
+@media(prefers-reduced-motion:reduce){.og-formula-flash{animation:none;outline:2px solid var(--accent,#79f4e8);outline-offset:2px}}
+
+/* Prestige controls remain inset from the card; unused space stays with the card, not the button. */
+.og-production-board .og-collapse-card>#orbCollapse.og-prestige-action,.og-map-sidebar .og-map-collapse-slot>#starCollapseAction.og-prestige-action{width:calc(100% - 12px);max-width:100%;margin-inline:auto!important;align-self:center;flex:none;height:96px;min-height:96px!important;max-height:96px}
+.og-map-sidebar .og-map-collapse-slot>#starCollapseBlocked{position:static;width:auto;height:auto;inset:auto;flex:none;overflow:visible}

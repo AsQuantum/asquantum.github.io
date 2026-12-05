@@ -1,0 +1,60 @@
+/* Independent calculator UI, visually consistent with Observatorium. */
+.bh-workbench{--bh:#bca5f7;--bh-line:#7668a2;--bh-soft:#211d35}
+.bh-workbench .bh-panel{margin-bottom:16px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+.bh-heading,.bh-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bh-heading h2,.bh-subhead h3{margin:0!important;font-size:20px!important}
+.bh-heading small{color:var(--muted);font-size:12px}
+.bh-formula{font-size:13px!important;min-height:32px!important;padding:5px 10px;color:var(--bh)!important;border-color:var(--bh-line);background:var(--bh-soft)}
+.bh-track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:12px 0}
+.bh-stage{min-width:0;position:relative;padding:11px 6px 8px;border-top:4px solid var(--line-light);background:var(--field);border-radius:5px;text-align:center;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.bh-stage strong{display:block;color:var(--text);font-size:16px;font-variant-numeric:tabular-nums}
+.bh-stage.done{border-color:var(--accent);background:var(--accent-bg)}.bh-stage.next{border-color:var(--bh)}
+.bh-progress{height:8px;background:var(--field);border-radius:9px;overflow:hidden}.bh-progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--bh),var(--accent));border-radius:9px}
+.bh-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.25fr);gap:14px;align-items:stretch}
+.bh-stack{display:grid;gap:14px;align-content:start;min-width:0}
+.bh-cell{padding:16px;background:var(--panel-raised);border:1px solid var(--line);border-radius:10px;min-width:0}
+.bh-cell h3{font-size:17px!important;margin:0 0 12px!important}.bh-muted{color:var(--muted);font-size:13px}.bh-value{font-size:clamp(20px,2.7vw,31px);font-weight:720;color:var(--bh);overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.3}
+.bh-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.bh-stats>div{padding:9px;background:var(--field);border-radius:6px;min-width:0}.bh-stats b{display:block;font-size:15px;overflow-wrap:anywhere}
+.bh-action{width:100%;border:1px solid var(--bh-line);background:var(--bh-soft);color:var(--bh)!important;font-weight:700;margin-top:10px}
+.bh-inline{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.bh-inline input{width:106px}
+.bh-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}.bh-inputs label{display:flex;flex-direction:column;gap:4px;font-size:13px!important}.bh-inputs input{width:100%;font-size:14px!important}
+.bh-state{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}.bh-state summary{cursor:pointer;color:var(--muted);font-weight:600}
+.bh-dial{display:grid;place-items:center;margin:7px auto 13px;position:relative;width:min(184px,90%);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,#68718b 0deg 1.2deg,transparent 1.2deg 10deg);isolation:isolate}
+.bh-dial::before{content:'';position:absolute;inset:8%;border-radius:50%;background:var(--panel-raised);z-index:-1}
+.bh-dial::after{content:'';position:absolute;inset:13%;border-radius:50%;background:conic-gradient(var(--bh-dial-color,var(--bh)) calc(var(--progress,0)*1%),#303349 0);z-index:-1}
+.bh-dial-center{display:grid;place-items:center;align-content:center;position:absolute;inset:19%;border-radius:50%;background:var(--field);box-shadow:inset 0 0 15px #0005;text-align:center}
+.bh-dial-center strong{font-size:24px;line-height:1.1;color:var(--bh);font-variant-numeric:tabular-nums}
+.bh-upgrades{display:grid;gap:7px;margin-top:12px}.bh-upgrade{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:8px}.bh-upgrade b{display:block}.bh-upgrade button{font-size:12px!important;padding:5px 9px;min-width:80px}
+.bh-research-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.bh-node{min-height:72px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px!important;font-size:12px!important;overflow-wrap:anywhere;text-align:center;background:var(--field)}
+.bh-node small{font-size:11px;color:var(--muted)}.bh-node.owned{border-color:var(--accent-line);background:var(--accent-bg)}.bh-node.selected{outline:2px solid var(--bh);outline-offset:1px}.bh-node.locked{opacity:.65}
+.bh-details{margin-top:12px;border:1px solid var(--line);padding:13px;border-radius:8px;background:var(--field);min-height:150px}.bh-details h4{margin:0 0 6px;font-size:16px}.bh-details p{margin:7px 0}
+.bh-feeding{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bh-feed-inner{display:grid;grid-template-columns:minmax(120px,185px) 1fr;gap:15px;align-items:center}.bh-dots{display:flex;justify-content:center;gap:7px;margin:10px 0}.bh-dots i{width:10px;height:10px;border-radius:50%;background:var(--line-light)}.bh-dots i.done{background:var(--bh)}
+.bh-r2{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}.bh-r2 .bh-node{min-height:85px!important}.bh-tier{margin:10px 0 7px;color:var(--muted);font-size:12px}.bh-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;border:1px dashed var(--bh-line);padding:6px;border-radius:8px}.bh-pairs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bh-trials{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.bh-trial{display:flex;flex-direction:column;gap:12px;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-width:0}.bh-trial h3{font-size:16px!important;margin:0!important}.bh-trial dl{margin:0;flex:1}.bh-trial dt{color:var(--muted);font-size:12px;margin-top:9px}.bh-trial dd{margin:2px 0;color:var(--text);overflow-wrap:anywhere}.bh-trial .reward{color:var(--accent)}.bh-trial.done{border-color:var(--accent-line)}.bh-trial.current{border-color:var(--bh)}
+.bh-popup{position:fixed;z-index:80;width:min(600px,calc(100vw - 24px));max-height:min(65vh,560px);overflow:auto;background:var(--surface);border:1px solid var(--bh-line,#7668a2);border-radius:12px;box-shadow:0 15px 45px #0009;padding:14px;color:var(--text)}.bh-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.bh-popup-head h3{margin:0;font-size:17px}.bh-popup-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.bh-popup button{font-size:12px!important;min-height:30px!important;padding:5px 9px}.bh-formula-row{padding:10px 3px;border-top:1px solid var(--line);overflow-wrap:anywhere}.bh-formula-row code{display:block;color:#c8b5fa;white-space:normal;font-size:14px}.bh-formula-row p{margin:4px 0;font-size:13px;color:var(--muted)}
+.bh-note{margin:8px 0;color:var(--muted);font-size:12px}.bh-attention{color:var(--orange)}
+@media(max-width:1020px){.bh-main{grid-template-columns:1fr 1fr}.bh-main>.bh-cell:last-child{grid-column:1/-1}.bh-trials{grid-template-columns:repeat(3,1fr)}.bh-feeding{grid-template-columns:1fr}}
+@media(max-width:650px){.bh-workbench .bh-panel{padding:12px}.bh-main,.bh-r2,.bh-feed-inner{grid-template-columns:1fr}.bh-track{grid-template-columns:repeat(4,1fr)}.bh-trials{grid-template-columns:1fr}.bh-research-grid{gap:4px}.bh-pairs{grid-template-columns:1fr}.bh-main>.bh-cell:last-child{grid-column:auto}.bh-node{font-size:11px!important}}
+
+.bh-heading[data-bh-inspect]{cursor:pointer}.bh-heading[data-bh-inspect]:focus-visible{outline:1px solid var(--bh);outline-offset:4px}
+
+[data-bh-formula-key]{cursor:pointer}
+[data-bh-formula-key]:hover,[data-bh-formula-key]:focus-visible{outline:1px solid var(--bh);outline-offset:2px;border-radius:5px}
+.bh-upgrade>div[data-bh-formula-key]{padding:4px 3px}
+.bh-inspected[data-bh-formula-key]{outline:1px solid var(--bh);outline-offset:2px;border-radius:5px}
+
+.bh-dial[data-bh-formula-key]:hover,.bh-dial[data-bh-formula-key]:focus-visible,.bh-dial.bh-inspected[data-bh-formula-key]{border-radius:50%}
+
+.og-bh-auto-open{margin-left:auto;align-self:center}
+
+/* Reuse the shared prestige layout; IV has its own purple color token. */
+.bh-singularity-slot{min-height:108px;margin-top:12px}.bh-singularity-pending{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-top:9px}.bh-singularity-pending strong{font-size:20px;color:var(--bh)}.bh-workbench .bh-singularity-action.og-prestige-action{--prestige-color:#d4adff;--prestige-bg:#46305e;width:100%;height:108px;min-height:108px;padding:12px!important;border:1px solid var(--prestige-color)!important;background:var(--prestige-bg)!important;color:var(--prestige-color)!important;border-radius:10px;box-shadow:0 0 12px #bca5f73d}.bh-singularity-action:disabled{opacity:.55}
+
+.bh-trial-recommendation{display:inline-flex;align-items:center;gap:3px;color:#89f5ce;font-size:10px;font-weight:700;border:1px solid #548d7e;border-radius:4px;padding:2px 5px;margin-left:6px;white-space:nowrap}.bh-trial-recommendation::before{content:"✓"}.bh-trial-recommendation[hidden]{display:none!important}
+
+/* Research I: four vertical prerequisite chains, same source as purchase eligibility. */
+.bh-research-chain .bh-node{position:relative;overflow:visible}.bh-research-chain .bh-linked::before{content:"";position:absolute;left:50%;top:-8px;height:7px;width:1px;background:var(--muted);opacity:.65;pointer-events:none}.bh-research-chain .bh-link-ready::before{background:var(--accent);opacity:1}
+@media(max-width:600px){.bh-research-chain .bh-linked::before{top:-5px;height:4px}}
+
+/* Dormant: fill clockwise. Active: empty counterclockwise. No CSS interpolation across phase switches. */
+.bh-dial[data-bh-formula-key="phase"]::after{background:conic-gradient(from 0deg,var(--bh-dial-color,var(--bh)) 0 calc(var(--progress,0)*1%),#303349 calc(var(--progress,0)*1%) 100%);transition:none;animation:none}

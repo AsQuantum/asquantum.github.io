@@ -82,7 +82,7 @@
 .og-star-detail-identity{display:flex;align-items:center;gap:10px;min-width:0}.og-node-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid var(--star,#a8dcda);background:color-mix(in srgb,var(--star,#a8dcda) 8%,#171b24);border-radius:50%;font-size:24px;color:var(--star,#a8dcda)}.og-star-detail-identity h3{font-size:18px;overflow-wrap:anywhere}.og-star-detail-identity p{margin:0 0 5px}
 .og-star-detail-description{min-width:0}.og-star-detail-description p{font-size:15px;color:#c3cfdb;margin:0 0 8px;line-height:1.55}.og-star-detail-description .og-formula{margin:0!important}.og-star-detail-action{min-width:0}.og-node-cost{color:var(--gold);font-size:16px;font-weight:650;line-height:1.4;margin:0 0 8px;font-variant-numeric:tabular-nums}.og-action{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent)!important;border-radius:7px;font-size:14px!important;font-weight:650;padding:9px 12px!important}.og-star-detail-action .og-action{width:100%}.og-star-detail-action #starMessage{font-size:13px;color:#cca99a;margin:5px 0}
 .og-live-time{font-size:13px;color:#b8c3d1;font-variant-numeric:tabular-nums}.og-quick-play{font-size:12px!important;min-height:31px!important;padding:5px 8px!important;border-color:#4d7678;background:var(--accent-bg);color:var(--accent)!important;white-space:nowrap}
-.og-mode-switch{display:flex;gap:4px;background:#0f1120;border:1px solid #30354a;border-radius:8px;padding:4px;width:fit-content;max-width:100%;margin-bottom:15px}.og-mode-switch button{background:transparent;border:1px solid transparent;border-radius:6px;padding:8px 14px!important}.og-mode-switch button[aria-selected=true]{background:#233a3a;border-color:#568783;color:#b8eee5!important}
+.og-mode-switch{display:flex;flex-wrap:wrap;gap:5px;background:none;border:0;padding:0;width:fit-content;max-width:100%;margin-bottom:12px}.og-mode-switch button{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:7px 12px!important}.og-mode-switch button[aria-selected=true]{background:#233a3a;border-color:#568783;color:#b8eee5!important}
 .og-shared-flow{border:1px solid #313a47;background:#15182a;border-radius:8px;padding:12px;margin:0 0 15px}.og-shared-flow label{display:grid;grid-template-columns:auto 92px 1fr;align-items:center;gap:12px;width:100%;font-size:15px!important}.og-shared-flow input{width:100%}.og-shared-flow small{font-size:13px;color:#bdc9dc}
 .og-input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.og-input-grid label,.og-advanced label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:14px!important}.og-input-grid input,.og-advanced input{width:100%}.og-input-grid small,.og-advanced small{font-size:13px;color:#bac8da;line-height:1.45}.og-advanced{margin:12px 0}.og-advanced label{max-width:260px;margin-top:9px}
 .og-route-summary{display:flex;gap:18px;align-items:center;padding:16px;background:#201f1c;border:1px solid #74634a;border-radius:9px}.og-route-summary strong{font-size:28px;color:#e9ce99;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.og-route-summary p{font-size:14px;color:#bdb6aa;margin:0}.og-route-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.og-route-steps button{min-width:0;text-align:left;background:#1a1d30;border:1px solid #353950;padding:11px!important;border-radius:8px}.og-route-steps button strong,.og-route-steps button small{display:block}.og-route-steps button strong{font-size:14px}.og-route-steps button small{font-size:13px;line-height:1.5;margin-top:4px;color:#becbdd}.og-route-steps button.og-picked{border-color:#d8bb82;background:#2b2822}
@@ -339,3 +339,45 @@ html[lang="en"] .og-board-caption .og-caption-en{display:none}
 .sn-game-switch input:disabled{cursor:not-allowed}
 
 .og-auto-box{min-height:96px}.og-auto-box .og-auto-gate-link{order:3}.og-auto-box .og-auto-options{order:2}.og-auto-switch:disabled[aria-pressed=true] .og-switch-indicator{background:#41495e;border-color:#626b7e}
+
+/* Recommended reset badge, inside each prestige button, aligned with its upper right corner. */
+.og-prestige-action{position:relative}.og-prestige-action .og-reset-recommendation{position:absolute;top:7px;right:9px;color:#89f5ce;font-size:11px;font-weight:700;line-height:1.1;white-space:nowrap}.og-prestige-action .og-reset-recommendation[hidden]{display:none!important}
+
+/* Unified simulation/case workspace */
+.simulation-workbench [hidden]{display:none!important}
+.og-workspace-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.og-workspace-heading .og-mode-switch{margin:0}
+.og-unified-automation,.og-unified-simulator{margin-bottom:16px}
+.og-unified-automation .og-game-auto{margin:10px 0 0;padding:0;border:0;background:none;box-shadow:none}
+.og-unified-automation .og-game-auto>summary{margin-bottom:9px}
+.og-unified-automation .og-factory-actions{padding:12px 0 0;margin:0;flex-wrap:wrap}
+.og-automation-tabs{margin:12px 0}
+.og-sim-config{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.og-sim-config>label{display:flex;flex:0 1 260px;flex-direction:column;gap:6px}
+.og-sim-config select,.og-sim-config input{width:100%}
+.og-metric-details{margin:14px 0}.og-metric-details>summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+.og-unified-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.og-unified-metrics>div[hidden]{display:none!important}
+.og-unified-simulator .og-output-grid{margin:0}.og-unified-simulator .og-timeline{margin-top:16px}
+.og-unified-simulator .og-route-steps{margin:9px 0}.simulation-workbench .og-shared-chart{min-height:240px}
+@media(max-width:600px){.og-workspace-heading{align-items:flex-start}.og-sim-config>label{flex:1 1 150px}.og-unified-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.og-unified-simulator>.og-mode-switch{margin:10px 0 16px}.og-sim-config .og-select-wrap{width:100%}.og-select-compact .og-select-trigger{min-height:30px!important;padding:4px 8px!important;font-size:12px!important;gap:8px}.og-select-compact{min-width:56px}.og-unified-automation .og-game-auto-grid{margin-top:8px}.og-unified-automation .og-auto-box{min-height:76px}.og-unified-automation .og-auto-box:has(.og-auto-options){min-height:92px}
+
+/* Challenge-wide prestige prohibition. */
+.og-rebirth-blocked{color:var(--gold,#e9c77e);font-size:12px;line-height:1.45;margin:8px 0 0;display:flex;align-items:flex-start;gap:6px;}
+.og-rebirth-blocked::before{content:"⚠";flex:none;}
+.og-rebirth-blocked[hidden]{display:none!important;}
+
+/* Shared collapse run/best footer, present even before the reset is available. */
+.og-collapse-timers{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aebbd0;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap}.og-collapse-timers b{font-weight:600;color:#d5d9e8}.og-production-board .og-collapse-card>.og-collapse-timers{position:static;inset:auto;margin-top:auto!important;width:100%;height:auto;overflow:visible}.og-production-board .og-collapse-card>#orbCollapseBlocked{position:static;inset:auto;height:auto;overflow:visible}
+
+.og-energy-sources[role=button]{cursor:pointer}.og-energy-sources[role=button]:hover,.og-energy-sources[role=button]:focus-visible{outline:1px solid var(--accent-line);outline-offset:2px}
+
+.og-constellation[data-constellation]{cursor:pointer}.og-constellation[data-constellation]:focus-visible,.og-constellation-picked{outline:1px solid var(--constellation);outline-offset:2px}
+
+/* Core readout inspection does not invoke the manual touch action. */
+#orbCoreMechanic{cursor:pointer;border-radius:6px;outline:1px solid transparent;outline-offset:4px}#orbCoreMechanic.og-picked{outline-color:#e9cb8c;box-shadow:0 0 0 1px #e9cb8c33}#orbCoreMechanic:focus-visible{outline-color:var(--accent)}
+
+/* Game automation categories are independent from initial/factory automation. */
+.og-game-auto-tabs{margin:8px 0 4px}.og-game-auto-tabs button{flex:1;min-width:0}

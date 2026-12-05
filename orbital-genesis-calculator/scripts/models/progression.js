@@ -1,0 +1,42 @@
+/* Shared layer lifecycle. No DOM, wall clock, currency representation or game rules. */
+globalThis.OGInstallProgression=function(){
+'use strict';
+const TICK_SECONDS=0.05;
+const forecasts=new Map();
+// Purchase is atomic: validate before touching balance or levels. Each layer
+// supplies its own resource math (wide values or logarithmic balances).
+function purchase({allowed=true,balance,cost,compare,subtract,commit}){
+ if(!allowed||cost==null||!(compare(balance,cost)>=0))return false;
+ commit(subtract(balance,cost));return true;
+}
+// Child layers own reset rules. Never resume production with a reset snapshot:
+// resetFrom is transient inheritance only; resume preserves the whole state.
+function childDriver(simulate,options){
+ const run=overrides=>simulate({...options(),...overrides});
+ return Object.freeze({
+  advance:(snapshot,seconds,stopCondition,overrides={})=>run({...overrides,resume:snapshot,seconds,stopCondition}),
+  resume:(snapshot,overrides={})=>run({...overrides,resume:snapshot,seconds:0}).points[0],
+  reset:(snapshot,overrides={})=>run({...overrides,resume:null,resetFrom:snapshot,seconds:0}).points[0]
+ });
+}
+// A command is dispatched by its owning layer, not by UI or forecast worker.
+function dispatch(handlers,command){
+ const handler=command&&Object.hasOwn(handlers,command.kind)?handlers[command.kind]:null;
+ return handler?handler(command):false;
+}
+// The shared forecast entry point is used by local execution and both worker modes.
+function registerForecast(kind,simulate){
+ if(typeof simulate!=='function')throw TypeError('Invalid layer forecast: '+kind);
+ forecasts.set(kind,simulate);
+}
+function forecast(kind,options){
+ const run=forecasts.get(kind);if(!run)throw Error('Unknown forecast layer: '+kind);
+ return run(options);
+}
+function handleForecast({data},post){
+ try{post({result:forecast(data.kind,data.options)})}
+ catch(e){post({error:String(e)})}
+}
+globalThis.OGProgression=Object.freeze({TICK_SECONDS,purchase,childDriver,dispatch,registerForecast,forecast,handleForecast});
+};
+globalThis.OGInstallProgression();

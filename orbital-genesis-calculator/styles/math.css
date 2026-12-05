@@ -17,3 +17,7 @@
 .db-table .equation-render{font-size:16px}.db-custom-formula-content .equation-render{font-size:18px}.math-panel .static-tex{font-size:18px}
 @media(max-width:750px){.og-formula{padding:12px;font-size:16px}.og-named-equation{font-size:16px;padding:9px 0}.static-tex,.equation-render{font-size:16px}.math-panel .static-tex{font-size:16px}}
 @media(max-width:390px){.og-formula{padding:9px}.og-named-equation,.static-tex{font-size:15.5px}}
+
+/* KaTeX's second vlist row is a layout-only depth strut. It can otherwise
+   cover the last visible case and swallow pointer events on formula links. */
+.og-readable-formula .katex .vlist-t2 > .vlist-r:last-child{pointer-events:none}

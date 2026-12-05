@@ -1,30 +1,30 @@
 /* Readable, localized mathematical labels; underlying equations remain unchanged. */
 (function(){
-const terms={
- en:['All output boost','Energy boost','Orbit speed','Well boost','Conjunction boost','Conjunction speed','Charge time','Active time','Tier base','Tier boost','Dust boost','Well cost','Cost growth','Orbit limit','Star count','Total dust','Dust balance','Initial energy','Energy','Peak energy','Collapse reward','Collapse count','Well level','Game time','Clock boost','Time flow','Extra time flow','Purchase count','Orbit count','Orbit period','Output rate','Next cost','Total purchases','Initial upgrades','Previous upgrades','Orbit index','Speed bonus','Game step'],
- zh:['全轨道产出倍率','能量倍率','公转速度','重力井倍率','连珠能量倍率','连珠速度','充能时间','持续时间','阶层底数','阶层倍率','星尘倍率','重力井花费','花费增长率','轨道上限','节点数','累计星尘','星尘余额','初始能量','能量','峰值能量','坍缩奖励','坍缩次数','重力井等级','游戏时间','时钟座倍率','时间流速','额外时间流速','购买次数','轨道数量','公转周期','生产速率','下一级花费','总购买次数','初始强化','上轮强化','轨道序号','额外速度倍率','游戏步长'],
- ja:['全軌道倍率','エネルギー倍率','公転速度','重力井戸倍率','整列倍率','整列速度','充填時間','持続時間','階層底数','階層倍率','星屑倍率','重力井戸費用','費用増加率','軌道上限','ノード数','累計星屑','星屑残高','初期エネルギー','エネルギー','最大エネルギー','崩壊報酬','崩壊回数','重力井戸Lv','ゲーム時間','時計座倍率','時間速度','追加時間流速','購入回数','軌道数','公転周期','生産速度','次の費用','総購入回数','初期強化','前回の強化','軌道番号','追加速度倍率','時間刻み']
-};
-const keys=['M_{\\mathrm{all}}','M_E','G','G_{\\mathrm{well}}','M_{\\mathrm{conj}}','M_{\\mathrm{conj,speed}}','T_{\\mathrm{charge}}','T_{\\mathrm{active}}','B_{\\mathrm{base}}','B_i','M_{\\mathrm{dust}}','C_{\\mathrm{well}}','b_{\\mathrm{well}}','i_{\\max}','N_{\\mathrm{stars}}','S_{\\mathrm{total}}','S','E_0','E','H','D','r','L','t','c','\\tau','\\tau_{\\mathrm{base}}','n_i','N_i','P_i','R_i','C_i','\\sum n_i','U_{\\mathrm{initial}}','U_{\\mathrm{previous}}','i','K_i','\\Delta t'];
+const terms=()=>localeList("OR_FORMULA_TERMS",38);
+const keys=['M_{\\mathrm{all}}','M_E','G','G_{\\mathrm{well}}','M_{\\mathrm{conj}}','M_{\\mathrm{conj,speed}}','T_{\\mathrm{charge}}','T_{\\mathrm{active}}','B_{\\mathrm{base}}','B_i','M_{\\mathrm{dust}}','C_{\\mathrm{well}}','b_{\\mathrm{well}}','i_{\\max}','N_{\\mathrm{stars}}','S_{\\mathrm{cycle}}','S','E_0','E','H','D','r','L','t','c','\\tau','\\tau_{\\mathrm{base}}','n_i','N_i','P_i','R_i','C_i','\\sum n_i','U_{\\mathrm{initial}}','U_{\\mathrm{previous}}','i','K_i','\\Delta t'];
 const groups={Lyra:'STAR_LYRA',Pyxis:'STAR_PYXIS',Fornax:'STAR_FORNAX',Clock:'STAR_CLOCK',Phoenix:'STAR_PHOENIX'};
 const txt=s=>'\\text{'+s+'}';
 function localize(tex,orbit=null){
- const loc=OG_LOCALES[lang],words=terms[lang]||terms.en,d=new Map(keys.map((k,i)=>[k,txt(words[i])]));
- for(let n=0;n<37;n++){d.set('I_'+n,txt(loc.stars[n]));d.set('I_{'+n+'}',txt(loc.stars[n]))}
- for(let n=0;n<10;n++){d.set('U_'+n,txt(loc.upgradeNames[n]));d.set('U_{'+n+'}',txt(loc.upgradeNames[n]))}
+ const words=terms(),d=new Map(keys.map((k,i)=>[k,txt(words[i])]));
+ for(let n=0;n<37;n++){d.set('I_'+n,txt(starName(n)));d.set('I_{'+n+'}',txt(starName(n)))}
+ for(let n=0;n<10;n++){d.set('U_'+n,txt(upgradeName(n)));d.set('U_{'+n+'}',txt(upgradeName(n)))}
  for(const [a,b] of Object.entries(groups))d.set('I_{\\mathrm{'+a+'}}',txt(t(b)));
- const amount=lang==='en'?' count':lang==='ja'?'数':'数量',rate=lang==='en'?' / s':'/秒';
- d.set('N_0',txt(loc.orbitNames[0]+amount));d.set('R_0',txt(words[18]+rate));
+ const amount=t("OR_COUNT"),rate=t("OR_S_2");
+ d.set('f_i',txt(t('OR_SOURCE_INTERNAL_FREQUENCY')));d.set('f_0',txt(t('OR_SOURCE_INTERNAL_FREQUENCY')));
+ d.set('\\Delta k_i',txt(t("OR_FORMULA_COMPLETED_TURNS")));d.set('\\Delta k_0',txt(t("OR_FORMULA_COMPLETED_TURNS")));
+ d.set('\\phi_i',txt(t("OR_FORMULA_ORBIT_PHASE")));d.set('R_{\\mathrm{core}}',txt(t("OR_SOURCE_INTERNAL_CORE_RATE")));
+ d.set('M_{\\mathrm{overdrive}}',txt(t("OR_FORMULA_OVERDRIVE")));
+ d.set('B_0',txt(t('OR_FORMULA_TERMS_9')));d.set('P_0',txt(t('OR_FORMULA_TERMS_29')));d.set('N_0',txt(orbitName(0)+amount));d.set('R_0',txt(t('OR_SOURCE_INTERNAL_SPARK_RATE')));d.set('R_{\\mathrm{total}}',txt(t('OR_ENERGY_S')));
  d.set('M_{\\mathrm{speed}}',txt(words[5]));d.set('C(L)',txt(words[11]));d.set('b',txt(words[12]));
- d.set('\\Delta E',txt(lang==='en'?'Energy gain':lang==='ja'?'エネルギー増加':'能量增加'));
- d.set('\\Delta N_{i-1}',txt(orbit>0?loc.orbitNames[orbit-1]+(lang==='en'?' gain':lang==='ja'?'増加量':'增加量'):lang==='en'?'Lower orbit gain':lang==='ja'?'下位軌道増加':'下一级轨道增加'));
- d.set('\\frac{dS}{dt}',txt(lang==='en'?'Dust / s':lang==='ja'?'星屑/秒':'星尘/秒'));
- if(orbit!==null){d.set('N_i',txt(loc.orbitNames[orbit]+amount));d.set('R_i',txt((orbit===0?words[18]:loc.orbitNames[orbit-1])+rate))}
+ d.set('\\Delta E',txt(t("OR_ENERGY_GAIN")));
+ d.set('\\Delta N_{i-1}',txt(orbit>0?orbitName(orbit-1)+(t("OR_GAIN")):t("OR_LOWER_ORBIT_GAIN")));
+ d.set('\\frac{dS}{dt}',txt(t("OR_DUST_S")));
+ if(orbit!==null){d.set('N_i',txt(orbitName(orbit)+amount));d.set('R_i',txt((orbit===0?words[18]:orbitName(orbit-1))+rate))}
  // Match complete symbols, not letters inside LaTeX commands or text groups.
  const sorted=[...d.keys()].sort((a,b)=>b.length-a.length);
  let result='',pos=0,priorNamed=false;
  while(pos<tex.length){
-  if(tex.startsWith('\\text{',pos)||tex.startsWith('\\mathrm{',pos)){
+  if(tex.startsWith('\\text{',pos)||tex.startsWith('\\mathrm{',pos)||tex.startsWith('\\begin{',pos)||tex.startsWith('\\end{',pos)){
    const end=tex.indexOf('}',pos);result+=tex.slice(pos,end+1);pos=end+1;priorNamed=false;continue
   }
   let k=sorted.find(x=>tex.startsWith(x,pos));
@@ -45,29 +45,62 @@ function chunks(tex){
  result.push(tex.slice(start));return result.filter(x=>x.trim())
 }
 function attachLinks(root){
- const loc=OG_LOCALES[lang],links=new Map(),words=terms[lang]||terms.en;
- loc.stars.forEach((v,i)=>links.set(v,['star',i]));
- loc.upgradeNames.forEach((v,i)=>links.set(v,['upgrade',i]));
- loc.orbitNames.forEach((v,i)=>{links.set(v,['orbit',i]);links.set(v+(lang==='en'?' count':lang==='ja'?'数':'数量'),['orbit',i]);});
+ const links=new Map(),words=terms();
+ localeList("STAR_NAME",37).forEach((v,i)=>links.set(v,['star',i]));
+ localeList("UPGRADE_NAME",10).forEach((v,i)=>links.set(v,['upgrade',i]));
+ localeList("ORBIT_NAME",8).forEach((v,i)=>{links.set(v,['orbit',i]);links.set(v+(t("OR_COUNT")),['orbit',i]);});
  for(const [i,id] of [[3,'gravity'],[4,'conjunction'],[5,'conjunction'],[6,'conjunction'],[7,'conjunction'],[11,'gravity'],[12,'gravity'],[20,'collapse'],[21,'collapse'],[22,'gravity']])links.set(words[i],['mechanic',id]);
  for(const k of Object.values(groups))links.set(t(k),['group',k]);
+ for(const e of globalThis.OG_NOVA_ELEMENTS||[]){const name=t(e.nameKey);links.set(name,['element',e.symbol]);links.set(name+t('SN_LEVEL_2'),['element',e.symbol])}
+ for(let i=0;i<8;i++)links.set(t('SN_A'+i),['anomaly',i]);
  for(const [name,target] of Object.entries(globalThis.ogExtraFormulaLinks?.()||{}))links.set(name,target);
+ for(const [key,id] of [['SN_CORE_BOOST','nova-core-boost'],['OR_ELEMENT_ENERGY_BOOST','element-energy'],['OR_ANOMALY_ENERGY_BOOST','anomaly-energy'],['OR_ANOMALY_ORBIT_BOOST','anomaly-orbit'],['OR_HEAT_POWER','heat-power'],['OR_CHALLENGE_POWER','challenge-power'],['OR_COST_POWER','cost-power'],['OR_PASSIVE_DUST_FRACTION','passive-fraction'],['OR_TOTAL_MULTIPLIER','source-total'],['OR_SOURCE_DISPLAY_FREQUENCY','orbit-frequency'],['OR_SOURCE_TIME_FACTORS','time-flow'],['SN_TIME_FLOW','time-flow'],['OF_SIM_FLOW','simulation-flow'],['OF_SIM_STEP','simulation-step'],['OR_ENERGY_S','total-rate'],['OR_CORE_PULSE_AUTO_CLICK','core-pulse'],['OR_TOUCH_ENERGY','touch-energy'],['OF_OVERDRIVE_CAP','overdrive-limit'],['OF_TIDAL_CAP','tidal-cap'],['OF_GRADUAL_CAP','gradual-cap'],['OF_DOUBLE_CHARGE','double-charge'],['OF_GRADUAL_DECAY','gradual-decay'],['OF_LYRA_ENERGY','lyra-energy'],['SN_GRAVITY_WELL_SPEED_PER_LEVEL','well-level-speed']])links.set(t(key),['ref',id]);
+ links.set(t('OR_EFFECT_DECAY'),['ref','overdrive-decay']);links.set(t('OF_TIER_LEVEL'),['ref','tier-level']);links.set(t('OF_PER_TURN'),['ref','orbit-per-turn']);links.set(words[30],['ref','orbit-rate']);
+ const refs={0:'all-output',1:'source-total',2:'orbit-speed',8:'tier-base',9:'tier-boost',10:'dust-boost',13:'orbit-limit',25:'time-flow',36:'outer-orbit-speed'};
+ for(const [i,id] of Object.entries(refs))links.set(words[i],['ref',id]);
+ for(const [key,id] of [["OR_UPGRADE_BOOST","source-total"],["OR_STAR_BOOST","source-total"],["OR_STARDUST_BOOST","source-total"],["OR_WELL_ENERGY_BOOST","source-total"],["OR_STAR_REWARD_BOOST","reward-stars"],["OR_UPGRADE_REWARD_BOOST","reward-upgrades"],["OR_FORMULA_FREQUENCY","orbit-frequency"],["OR_FORMULA_COMPLETED_TURNS","turns"],["OR_FORMULA_ORBIT_PHASE","phase"]])links.set(t(key),['ref',id]);
+ for(const [label,id] of [[t('SN_TERM_CORES'),'snCoreBalance'],[t('SN_RECORD'),'snBarRecord'],[words[16],'orbDust'],[words[18],'orbEnergy'],[t("OR_FORMULA_OVERDRIVE"),'orbOverdriveValue']])links.set(label,['card',id]);
+ for(const [name,target] of Object.entries(globalThis.ogBlackholeFormulaLinks?.()||{}))links.set(name,target);
+ links.set(t('OR_CORE_PULSE_AUTO_CLICK'),['ref','core-pulse']);links.set(t('OR_FORMULA_OVERDRIVE'),['ref','overdrive-factor']);links.set(t('OR_FORMULA_TERMS_3'),['ref','well-factor']);links.set(t('OR_FORMULA_TERMS_11'),['ref','well-cost']);links.set(t('OR_FORMULA_TERMS_12'),['ref','well-ratio']);for(const [i,id] of [[4,'conj-energy'],[5,'conj-speed'],[6,'conj-charge'],[7,'conj-duration']])links.set(words[i],['ref',id]);
+ for(const [key,kind,id] of [
+ ['OF_BASE_WELL_SPEED','mechanic','gravity'],
+ ...['OF_BASE_CONJ_CHARGE','OF_BASE_CONJ_DURATION','OF_BASE_CONJ_ENERGY','OF_BASE_CONJ_SPEED'].map(k=>[k,'mechanic','conjunction']),
+ ...['OF_BASE_CORE_RATE','OF_MIN_TOUCH','OF_TOUCH_COEFFICIENT','OF_BASE_OVERDRIVE_CAP','OF_BASE_TOUCH_CHARGE','OF_BASE_DECAY'].map(k=>[k,'mechanic','overdrive']),
+ ...['OF_COLLAPSE_THRESHOLD','OF_COLLAPSE_EXP','OF_E110_DUST','OF_E206_DUST'].map(k=>[k,'mechanic','collapse'])
+ ])links.set(t(key),[kind,id]);
+
+ // Official Energy Sources group names map to their definitions.
+ for(const [key,id] of Object.entries({STAR:'energy-stars',CONSTELLATION:'energy-constellations',UPGRADE:'energy-upgrades',ELEMENT:'energy-elements',ANOMALY:'energy-anomalies',RESEARCH:'energy-research',ACCRETION:'energy-accretion',TRIAL:'energy-trials',DUST:'energy-dust',TIER:'tier-boost'}))links.set(t('ES_'+key),['ref',id]);
+ links.set(t('SN_STARDUST_EXPONENT'),['ref','dust-energy-exponent']);
+ links.set(t('ES_STAGE_30'),['bh','item:stage:4']);
+ links.set(t('ES_STAGE_65'),['bh','item:stage:6']);
+ for(const [key,id] of [['SN_TERM_REWARD','nova-reward'],['SN_TERM_MULT','nova-reward-factor'],['SN_TERM_CAP','nova-cap'],['SN_RESERVE_TERM','nova-reserve'],['SN_CAP_EXPONENT_GROWTH_MIN','nova-cap-growth']])links.set(t(key),['ref',id]);
+ // Retired III aliases resolve to the I-owned canonical expressions.
+ for(const [key,id] of [['OR_ELEMENT_ENERGY_BOOST','energy-elements'],['OR_ANOMALY_ENERGY_BOOST','energy-anomalies'],['OR_ANOMALY_ORBIT_BOOST','energy-anomalies'],['OR_HEAT_POWER','source-total']])links.set(t(key),['ref',id]);
+ for(const e of [40,45,58,78,110,174,206,270,290])links.set(t('SN_MILESTONE_PREFIX')+e,['ref','milestone-'+e]);
+ links.set(t('OF_E110_DUST'),['ref','milestone-110']);links.set(t('OF_E206_DUST'),['ref','milestone-206']);
  const orbit=Number(root.closest('.og-named-equation')?.dataset.orbit??root.dataset.orbit);
- if(Number.isInteger(orbit)&&orbit>=0&&orbit<loc.orbitNames.length){
-  for(const i of [0,2,9,27,29,31,36])links.set(words[i],['orbit',orbit]);
-  const rate=lang==='en'?' / s':'/秒';
-  links.set((orbit===0?words[18]:loc.orbitNames[orbit-1])+rate,['orbit',orbit]);
+ if(Number.isInteger(orbit)&&orbit>=0&&orbit<8){
+  for(const i of [27,29,31])links.set(words[i],['orbit',orbit]);
+  const rate=t("OR_S_2");
+  links.set((orbit===0?words[18]:orbitName(orbit-1))+rate,['orbit',orbit]);
  }
+ const normalizeLabel=x=>x.replace(/[‘’ʼ′]/g,"'").replace(/[“”]/g,'"').replace(/[·⋅∙・]/g,'·').replace(/[\u200b\u200c\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim();
+ const normalizedLinks=new Map([...links].map(([k,v])=>[normalizeLabel(k),v]));
  const labels=[...root.querySelectorAll('.katex-html .mord.text')];
  for(const span of labels){
-  const target=links.get(span.textContent.replace(/\s+/g,' ').trim());if(!target||span.closest('.og-formula-link'))continue;
+  let target=normalizedLinks.get(normalizeLabel(span.textContent));if(normalizeLabel(span.textContent)===normalizeLabel(t('ES_MASS'))&&span.parentElement?.querySelector('.msupsub')?.textContent.includes(t('OR_TOTAL_MULTIPLIER')))target=['ref','energy-mass'];if(!target||span.closest('.og-formula-link')||target[0]==='ref'&&root.dataset.formulaRef===target[1])continue;
   // KaTeX superscript/subscript lists must retain their native inline layout.
   // If an element has a level suffix, outline the entire atom including the subscript.
   let atom=span;
-  if(target[0]==='element'){for(let p=span.parentElement;p&&p!==root&&!p.classList.contains('base');p=p.parentElement){if(p.classList.contains('mord')&&p.querySelector('.msupsub')&&p.textContent.match(/等级|Lv|level/)){atom=p;break}}}
+  const scopedTarget=['group','star','upgrade','element','anomaly','bh'].includes(target[0])||target[0]==='ref'&&/^energy-(stars|constellations|upgrades|elements|anomalies|research|accretion|trials|dust|mass)$/.test(target[1]);
+  if(scopedTarget){
+   const parent=span.parentElement;
+   if(parent?.classList.contains('mord')&&[...parent.children].some(c=>c.classList.contains('msupsub'))&&parent.firstElementChild===span)atom=parent;
+  }
   if(atom.closest('.og-formula-link'))continue;
-  atom.classList.add('og-formula-link');atom.setAttribute('role','button');atom.tabIndex=0;atom.setAttribute('aria-label',atom.textContent);
-  const go=e=>{e.preventDefault();e.stopPropagation();if(target[0]==='element')globalThis.ogInspectElement?.(target[1]);else globalThis.ogInspectOrbital?.(...target)};
+  atom.classList.add('og-formula-link');atom.setAttribute('role','button');atom.tabIndex=0;atom.setAttribute('aria-label',normalizeLabel(atom.textContent));
+  const go=e=>{e.preventDefault();e.stopPropagation();if(root.closest('.og-formula-popup')&&globalThis.OGFormulaPrefab?.isMobile()&&target[0]!=='ref')globalThis.OGFormulaPrefab.close();if(target[0]==='bh')globalThis.ogInspectBlackhole?.(target[1]);else if(target[0]==='element')globalThis.ogInspectElement?.(target[1]);else if(target[0]==='anomaly')globalThis.ogInspectAnomaly?.(target[1]);else globalThis.ogInspectOrbital?.(...target)};
   atom.addEventListener('click',go);atom.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
  }
 }
@@ -80,6 +113,7 @@ function fitEquation(row){
  const tex=row.dataset.tex;
  if(!tex||!row.isConnected||row.clientWidth===0)return;
  applyEquation(row,tex);
+ if(tex.includes('\\begin{cases}')){row.classList.add('og-piecewise');return}
  if(row.scrollWidth<=row.clientWidth+2)return;
  row.replaceChildren();
  for(const c of chunks(tex)){
@@ -89,12 +123,12 @@ function fitEquation(row){
 }
 const equationObserver=new ResizeObserver(entries=>{for(const {target} of entries){const width=target.clientWidth;if(width&&Number(target.dataset.fitWidth)!==width){target.dataset.fitWidth=width;target.classList.remove('og-equation-fragmented');fitEquation(target)}}});
 globalThis.releaseOrbitalEquations=function(root){root.querySelectorAll('.og-named-equation').forEach(row=>equationObserver.unobserve(row));delete root.dataset.equationsKey};
-globalThis.renderOrbitalEquations=function(root,lines,orbit=null){
- const key=JSON.stringify([lang,orbit,lines]);if(root.dataset.equationsKey===key&&root.querySelector('.og-named-equation'))return;
+globalThis.renderOrbitalEquations=function(root,lines,orbit=null,refs=null,named=false){
+ const key=JSON.stringify([lang,orbit,lines,refs,named]);if(root.dataset.equationsKey===key&&root.querySelector('.og-named-equation'))return;
  releaseOrbitalEquations(root);root.dataset.equationsKey=key;
  root.replaceChildren();root.classList.add('og-readable-formula');
- for(const line of lines.filter(Boolean)){
-  const row=document.createElement('div');row.className='og-named-equation';row.dataset.tex=localize(line,orbit);if(orbit!==null)row.dataset.orbit=orbit;
+ for(const [i,line] of lines.entries()){if(!line)continue;
+  const row=document.createElement('div');row.className='og-named-equation';if(refs?.[i])row.dataset.formulaRef=refs[i];row.dataset.tex=named?line:localize(line,orbit);if(orbit!==null)row.dataset.orbit=orbit;
   row.setAttribute('aria-label',row.dataset.tex.replace(/\\text\{([^}]+)\}/g,'$1'));
   applyEquation(row,row.dataset.tex);root.append(row);
   fitEquation(row);row.dataset.fitWidth=row.clientWidth;equationObserver.observe(row);

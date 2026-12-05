@@ -2,86 +2,206 @@
 globalThis.OGInstallSupernova=function(){
 'use strict';
 const W=OGWide;
-const milestones=[40,45,58,78,110,174,206,270,290],gates=[50,82,114,146,178,210,242,274],unlocks=[40,66,98,130,162,194,226,258],goals=[42,61,84,162,127,257,181,210];
-const nodes=Array.from({length:37},(_,i)=>i),retained=Array.from({length:10},(_,i)=>i);
-const spent=(stars=nodes)=>stars.reduce((a,i)=>a+OG_STAR_DATA.cost[i],0);
-const nextGate=completed=>gates.find((_,i)=>!completed.includes(i))??306;
-const capAt=(t,flow,start,growth)=>Math.min(306,start+t*flow*growth/60);
-const coreFactor=(record,levels={},stars=nodes)=>W.mul((stars.includes(35)?2:1)*(nodes.slice(29,37).every(i=>stars.includes(i))?2:1)*(record>=174?2:1)*(record>=270?3:1)*(record>=290?2:1),W.pow(1.5,levels.Fe||0));
-const rewardAt=(peak,cap,record=0,levels={},stars=nodes)=>W.cmp(peak,1e40)<0||cap<40?0:W.floor(W.mul(coreFactor(record,levels,stars),W.pow(10,.15*(Math.min(W.log(peak),cap)-40))));
-// Silicon replaces the experimental no-silicon starting dust with its stated fixed amount.
-const startingDust=(gain,levels={})=>(levels.Si||0)>0?10**(2*levels.Si):0;
-const coreBoost=(cores,levels={},record=40)=>W.mul(W.pow(W.add(1,cores),.3+.1*(levels.Ag||0)),W.pow(2,levels.H||0),Math.max(1,record-39)**(.5*(levels.Ni||0)));
-const costs={Al:l=>W.mul(5e8,W.pow(4,l)),Ca:l=>W.mul(8e34,W.pow(4,l)),Cu:l=>W.mul(3e38,W.pow(5,l)),Au:l=>W.mul(1e5,W.pow(6,l)),Na:l=>W.mul(30,W.pow(3,l)),Mg:l=>W.mul(40,W.pow(3,l)),Si:l=>W.mul(80,W.pow(4,l)),S:l=>W.mul(120,W.pow(3,l)),Cl:l=>W.mul(4e16,W.pow(3,l)),Fe:l=>W.mul(20,W.pow(8,l)),He:l=>W.floor(W.mul(2,W.pow(2.5,l))),H:l=>W.pow(5,l),C:l=>W.mul(3,W.pow(5,l)),O:l=>W.floor(W.mul(10,W.pow(2.5,l))),Ar:l=>W.mul(250,W.pow(4,l)),K:l=>W.mul(3e22,W.pow(3,l)),Ni:l=>W.mul(1e29,W.pow(4,l)),Li:l=>W.mul(5,W.pow(3,l)),N:l=>W.mul(8,W.pow(3,l)),Ne:l=>W.mul(25,W.pow(3,l)),Ag:l=>W.mul(1e4,W.pow(5,l)),U:l=>W.mul(1e6,W.pow(5,l))};
-const effects=levels=>({priceExponent:1-.01*(levels.Al||0),dustExponentBonus:.02*(levels.Ca||0),dustMultiplier:W.pow(2,levels.C||0),orbitSpeedMultiplier:1+.1*(levels.O||0),conjunctionMultiplier:1+.5*(levels.He||0),wellBonus:.01*(levels.N||0),conjunctionChargeMultiplier:1-.08*(levels.S||0),conjunctionDurationBonus:2*(levels.Mg||0),tierBonus:.02*(levels.Na||0),overdriveBonus:.04*((levels.Li||0)+(levels.K||0)),overdriveDecay:.85**(levels.Li||0),autoTouchRate:Math.min(5,Math.max(0,levels.Cu||0))});
-const maxLevel=k=>['K','Li','N','Ne','Ag','Na','Mg','Si','S','Al','Ca','Cu'].includes(k)?5:k==='Ni'?4:['He','O','Ar','U','Cl'].includes(k)?10:Infinity;
-// Recorded progression: Li requires He Lv1; S requires Si Lv1. Other links provisional. Row gates count completed anomalies.
-const elementPrerequisites={He:'H',Li:'He',C:'He',N:'C',O:'C',Ne:'O',Na:'Ne',Mg:'Ne',Al:'Mg',Si:'Mg',S:'Si',Cl:'S',Ar:'S',K:'Ar',Ca:'Ar',Fe:'Si',Ni:'Fe',Cu:'Fe'};
-const elementChallenge={Na:2,Mg:2,Al:2,Si:2,S:2,Cl:2,Ar:2,K:4,Ca:4,Fe:4,Ni:4,Cu:4};
-function elementLock(k,levels={},completed=[]){
- if((levels[k]||0)>0)return null;
- const challenge=elementChallenge[k];if(challenge!==undefined&&new Set(completed).size<challenge)return {kind:'challenge',required:challenge,remaining:challenge-new Set(completed).size,certain:true};
- const prior=elementPrerequisites[k];if(prior&&!(levels[prior]>=1))return {kind:'element',symbol:prior,certain:k==='Li'||k==='S'};
- if(!costs[k])return {kind:'unknown',certain:false};
- return null;
-}
-function synthesize(state,k){
- const l=state.levels[k]||0,c=costs[k]?.(l);
- if(elementLock(k,state.levels,state.completedChallenges)||c==null||l>=maxLevel(k)||W.cmp(state.cores,c)<0)return false;
- state.cores=W.floor(W.sub(state.cores,W.floor(c)));state.levels[k]=l+1;return true;
-}
-function initial({capStart=40,fromStart=false}={}){return {cores:0,earnedCores:0,record:fromStart?0:40,starNodes:fromStart?[]:[...nodes],starPrevious:fromStart?[]:[...nodes],cap:Math.min(capStart,gates[0]),capReserve:Math.min(16,Math.max(0,capStart-gates[0])),novaCount:0,novaAge:0,bestNovaTime:null,levels:{H:0,C:0,O:0,He:0,N:0,Ag:0,Ar:0},completedChallenges:[],challenge:null,dust:0,earned:fromStart?0:spent(),rounds:0,lower:null}}
-function simulate({seconds=300,timeFlow=2.53,capStart=40,growth=1.02,achievements=0,policy='cap',autoElements=true,factoryElements=false,autoChallenges=true,gameNova=true,automation=null,autoCollapse=true,autoStars=true,fromStart=false,resume=null,manual=null}={}){
- const points=[],events=[],prev=resume||initial({capStart,fromStart}),state={...prev,levels:{...prev.levels},completedChallenges:[...prev.completedChallenges],starNodes:[...(prev.starNodes??prev.nodes??nodes)],starPrevious:[...(prev.starPrevious??prev.previous??nodes)]};
- let novaStart=-(prev.novaAge||0);let lower=resume?{...resume}:null,time=0,limit=false,halt='';let capBase=state.cap+(state.capReserve||0),capTime=0,waiting=resume?.waiting||false;
- const flow=()=>timeFlow*(state.challenge!==7&&state.starNodes.includes(28)?1.25:1)*(1+.05*(state.levels.Ar||0))*(state.completedChallenges.includes(5)?1.2:1);
- const rawCap=t=>state.record<40?40:Math.min(306,nextGate(state.completedChallenges)+16,capAt(t-capTime,flow(),capBase,growth));
- const cap=t=>Math.min(nextGate(state.completedChallenges),rawCap(t));
+if(!globalThis.OGSupernovaProgression&&typeof require==='function')require('./supernova-progression.js');
+const {milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,costs,effects,maxLevel,elementLock,synthesize,initial,lowerOptions}=OGSupernovaProgression;
+function simulate({seconds=300,timeFlow=2.53,capStart=50,growth=1.02,achievements=0,achievementMultiplier=1,policy='cap',autoElements=true,factoryElements=false,autoChallenges=true,gameNova=true,automation=null,autoCollapse=true,autoStars=true,fromStart=false,startPreset=null,resume=null,resetFrom=null,initialState=null,higherEffects=null,stopCondition=null,manual=null,route=null,blackholeEnabled=!!automation?.blackhole,blackholeInitial=null,researchChoices=null}={}){
+ const points=[],events=[],prev=resume||{...initial({capStart,fromStart,startPreset}),...initialState},state={...prev,totalEarnedDust:W.max(prev.totalEarnedDust??0,prev.earned??0),totalPeak:W.max(prev.totalPeak??0,prev.peak??0),totalCollapses:prev.totalCollapses??prev.rounds??0,levels:{...prev.levels},completedChallenges:[...prev.completedChallenges],starNodes:[...(prev.starNodes??prev.nodes??nodes)],starPrevious:[...(prev.starPrevious??prev.previous??nodes)]};
+ const BH=globalThis.OGBlackHole,ivEnabled=!route&&!!BH&&(blackholeEnabled||!!prev.blackhole?.born);
+ const bh=ivEnabled?{...BH.defaults(),born:false,energyPeak:0,singularityGameAge:0,bestSingularityGameTime:null,novaSinceSingularity:0,trialGameAge:0,...blackholeInitial,...prev.blackhole}:null;
+ if(bh){bh.levels=[...bh.levels];bh.research1=[...bh.research1];bh.research2=[...bh.research2];bh.trials=[...bh.trials];bh.researchChoices={...(researchChoices??bh.researchChoices)};bh.baseMassBonus=bh.baseMassBonus??bh.massBonus??1;}
+ const ivAuto=automation?.blackhole||{},horizon=BH?.HORIZON_LOG??Math.log10(Number.MAX_VALUE);
+ const bhEffects=()=>bh?bh.born?BH.effects(bh):{energyHardCap:Number.MAX_VALUE}:null;
+ const combinedEffects=()=>{const b=bhEffects(),a=higherEffects;if(!b)return a;if(!a)return b;return {...a,...b,energyFactors:[...(a.energyFactors||[]),...(b.energyFactors||[])],timeFactors:[...(a.timeFactors||[]),...(b.timeFactors||[])],speedFactors:[...(a.speedFactors||[]),...(b.speedFactors||[])],novaRewardMultiplier:W.mul(a.novaRewardMultiplier??1,b.novaRewardMultiplier??1),dustMultiplier:W.mul(a.dustMultiplier??1,b.dustMultiplier??1),productionExponent:(a.productionExponent??1)*(b.productionExponent??1)}};
+ const updateMassBonus=()=>{if(bh)bh.massBonus=bh.baseMassBonus*(1+.1*(state.levels.U||0))};
+ updateMassBonus();
+ let novaStart=-(prev.novaAge||0),novaGameAgeBase=prev.novaGameAge??(prev.novaAge||0)*timeFlow,novaGameAnchor=0;state.bestNovaGameTime=prev.bestNovaGameTime??(prev.bestNovaTime==null?null:prev.bestNovaTime*timeFlow);
+ // The cycle timer uses base game time, independent of production/cap bonuses. Real age remains for resume.
+ const novaGameAgeAt=t=>Math.max(0,novaGameAgeBase+(t-novaGameAnchor)*timeFlow);
+ // Only a completed supernova writes a permanent milestone record.
+ state.milestoneRecord=state.record;
+ let lower=resume?{...resume}:null,time=0,limit=false,halt='';let capBase=state.cap+(state.capReserve||0),capTime=0,waiting=resume?.waiting||false;
+ const parentTime=()=> (combinedEffects()?.timeFactors||[]).reduce((v,[,x])=>v*x,1);
+ const flow=()=>timeFlow*(state.challenge!==7&&state.starNodes.includes(28)?1.25:1)*(1+.05*(state.levels.Ar||0))*(state.completedChallenges.includes(5)?1.2:1)*parentTime();
+ // Challenge persistence clock follows base game time, not production multipliers.
+ let challengeAgeBase=prev.challengeGameAge??0,challengeAnchor=0;
+ const challengeAgeAt=t=>state.challenge===null?0:Math.max(0,challengeAgeBase+(t-challengeAnchor)*timeFlow);
+ const goalAt=t=>challengeGoalExponent(state.challenge,challengeAgeAt(t));
+ const resetChallengeClock=()=>{challengeAgeBase=0;challengeAnchor=time};
+ const rawCap=t=>bh?.born?horizon:Math.min(306,nextGate(state.completedChallenges)+16,capAt(t-capTime,flow(),capBase,growth));
+ const cap=t=>bh?.born?horizon:Math.min(nextGate(state.completedChallenges),rawCap(t));
  const reserve=t=>Math.max(0,rawCap(t)-cap(t));
  const advanceCap=()=>{capBase=rawCap(time);capTime=time;state.cap=cap(time);state.capReserve=reserve(time)};
- const lowerOpts=()=>({automation,nodes:state.starNodes,previous:state.starPrevious,retained:[],supernovaRecord:state.record,passiveFraction:.01,milestonePassiveFraction:(state.record>=110?.01:0)+(state.record>=206?.1:0),dust:state.dust,earned:state.earned,rounds:state.rounds,timeFlow:timeFlow*(1+.05*(state.levels.Ar||0)),challenge:state.challenge,challengeRewards:state.completedChallenges,energyMultiplier:W.mul(coreBoost(state.cores,state.levels,state.record),W.pow(1+.02*(state.levels.Ne||0),Math.max(0,Math.floor(achievements))),state.challenge!==null?(1+(state.levels.Cl||0))**2:1),...effects(state.levels),peakLimit:Infinity});
- const reset=()=>OrbitalModel.simulate({...lowerOpts(),initialEnergy:fromStart?null:10,seconds:0}).points[0];
- const enrich=(f,offset)=>({...f,time:offset+f.time,starNodes:[...state.starNodes],starPrevious:[...state.starPrevious],cores:state.cores,earnedCores:state.earnedCores??0,record:state.record,cap:cap(offset+f.time),capReserve:reserve(offset+f.time),nextGate:nextGate(state.completedChallenges),novaReward:rewardAt(f.peak,cap(offset+f.time),state.record,state.levels,state.starNodes),capReward:rewardAt(10**cap(offset+f.time),cap(offset+f.time),state.record,state.levels,state.starNodes),novaCount:state.novaCount,novaAge:Math.max(0,offset+f.time-novaStart),bestNovaTime:state.bestNovaTime??null,atCap:W.cmp(f.peak,1e40)>=0&&W.log(f.peak)>=cap(offset+f.time)-1e-10,waiting,challenge:state.challenge,completedChallenges:[...state.completedChallenges],levels:{...state.levels},coreBoost:coreBoost(state.cores,state.levels,state.record)});
+
+ const lowerOpts=()=>lowerOptions(state,{automation,timeFlow,achievements,achievementMultiplier,higherEffects:combinedEffects()});
+ const child=OGProgression.childDriver(OrbitalModel.simulate,lowerOpts);
+ // All new/reset production rounds start with the same base energy.
+ const reset=()=>child.reset(lower??resetFrom);
+ const novaReward=(peak,ceiling,record=state.milestoneRecord)=>rewardAt(peak,ceiling,record,state.levels,state.starNodes,combinedEffects()?.novaRewardMultiplier??1);
+ const ivPeak=f=>Math.max(bh?.energyPeak??0,W.log(W.max(1,f?.peak??0)));
+ const ivReward=f=>bh&&state.challenge===null&&W.log(W.max(1,f?.peak??0))>=horizon-1e-10?BH.singularityReward(bh,state.levels.Au||0,Math.max(horizon,ivPeak(f))):null;
+ const singularityRecommended=(f,at=0)=>{const reward=ivReward(f);return reward!==null&&(!bh.born||!BH.derive(bh).horizon||BH.singularityRecommended(bh,reward,(bh.singularityGameAge||0)+at*timeFlow))};
+ const singularityEnabled=()=>!!bh&&!route&&(bh.born?!!ivAuto.singularity:!!automation?.initial?.singularity);
+ const ivReady=(f,at=0)=>singularityEnabled()&&singularityRecommended(f,at);
+ // First singularity uses the manual/recommended gate. User-selected provisional rule: once the
+ // final gate is unlocked (all eight anomalies cleared), prioritize it.
+ const waitingFirstSingularity=()=>!!bh&&!bh.born&&nextGate(state.completedChallenges)===306&&state.challenge===null;
+ const waitForSingularity=f=>waitingFirstSingularity()||!!bh?.born&&BH.derive(bh).horizon;
+ const novaAtRecommendation=(f,at=time)=>state.challenge===null&&(bh?.born&&!BH.derive(bh).horizon?W.cmp(f.peak,Number.MAX_VALUE)>=0:novaRecommended(f.peak,cap(at),novaGameAgeAt(at),state.challenge));
+ const novaAllowed=f=>!!f&&state.challenge===null&&(!bh||bh.trial<0)&&!waitForSingularity(f)&&!ivReady(f);
+ const ivSnapshot=f=>{if(!bh)return undefined;const reward=ivReward(f);return {...bh,levels:[...bh.levels],research1:[...bh.research1],research2:[...bh.research2],trials:[...bh.trials],researchChoices:{...bh.researchChoices},energy:W.log(W.max(1,f.energy)),energyPeak:ivPeak(f),cores:BH.storeLog(W.log(state.cores)),reward:reward??'0',recommended:singularityRecommended(f)}};
+ const enrich=(f,offset)=>{const at=offset+f.time,c=cap(at),mr=state.milestoneRecord;return {...f,time:at,starNodes:[...state.starNodes],starPrevious:[...state.starPrevious],cores:state.cores,earnedCores:state.earnedCores??0,record:state.record,milestoneRecord:mr,cap:c,capReserve:reserve(offset+f.time),nextGate:nextGate(state.completedChallenges),novaReward:novaReward(f.peak,c,mr),capReward:novaReward(bh?.born?Number.MAX_VALUE:10**c,c,mr),novaCount:state.novaCount,totalCollapses:state.totalCollapses,novaAge:Math.max(0,offset+f.time-novaStart),bestNovaTime:state.bestNovaTime??null,novaGameAge:novaGameAgeAt(offset+f.time),bestNovaGameTime:state.bestNovaGameTime??null,atCap:atMovingGate(f.peak,c),novaRecommended:!waitForSingularity(f)&&novaAtRecommendation(f,at),...(bh?{waitingSingularity:waitForSingularity(f),waitingFirstSingularity:waitingFirstSingularity(),climbingGenesis:!!bh.born&&waitForSingularity(f)&&!ivAuto.singularity,darkMatter:Number(bh.dm)<1e300?Number(bh.dm):bh.dm,blackhole:ivSnapshot(f)}:{}),waiting,challenge:state.challenge,challengeGameAge:challengeAgeAt(at),challengeGoalExponent:goalAt(at),completedChallenges:[...state.completedChallenges],levels:{...state.levels},coreBoost:coreBoost(state.cores,state.levels,state.record)}};
  const event=(kind,extra={})=>events.push({time,kind,...extra});
- const useInitialFallback=automation?.initialFallback;const autoNova=()=>useInitialFallback?(state.record>=45?gameNova:policy==='cap'):policy==='cap'||gameNova&&state.record>=45;const collapseEnabled=()=>useInitialFallback?(state.record>=40||state.starNodes.includes(11)?automation.collapse:autoCollapse):autoCollapse;const starsEnabled=()=>useInitialFallback?(state.record>=45?automation.stars:autoStars):autoStars;const elementsEnabled=()=>useInitialFallback?(state.record>=78?autoElements:factoryElements):factoryElements||(autoElements&&state.record>=78);const waitForNova=()=>useInitialFallback?autoNova()&&state.record>=40:state.record>=45||(autoNova()&&state.record>=40);
- if(!waitForNova()||!collapseEnabled())waiting=false;
+ const useInitialFallback=automation?.initialFallback;const unlocked=kind=>OrbitalModel.automationUnlocked(kind,state.milestoneRecord,state.starNodes);const autoNova=()=>!route&&(unlocked('nova')?gameNova:policy==='cap');const collapseEnabled=()=>useInitialFallback?(unlocked('collapse')?automation.collapse:autoCollapse):autoCollapse;const starsEnabled=()=>route?false:useInitialFallback?(unlocked('stars')?automation.stars:autoStars):autoStars;const elementsEnabled=()=>route?false:useInitialFallback?(unlocked('elements')?autoElements:factoryElements):factoryElements||(autoElements&&unlocked('elements'));// Waiting is a reset-priority rule, not a milestone unlock. Initial
+ // auto-nova also reserves an eligible round. Both switches share the same recommendation trigger.
+ const waitForNova=(f=lower)=>!!f&&autoNova()&&novaAllowed(f)&&W.cmp(f.peak,1e40)>=0;
+ // Only switch ownership changes at e45; both modes follow the same recommendation.
+ const autoNovaReady=(f,at=time)=>waitForNova(f)&&novaAtRecommendation(f,at);
+ if(!collapseEnabled()||!(waitForNova()||lower&&waitForSingularity(lower)))waiting=false;
+ // A case supplies only collapse thresholds and ordered manual purchases. Production stays in this loop.
+ const routeStage=()=>route?.[state.rounds];
+ const routeReady=f=>{const r=routeStage();return !!r&&W.cmp(f.reward,r.minimumReward??1)>=0&&W.cmp(W.add(f.dust,f.reward),r.bought.reduce((sum,i)=>sum+OG_STAR_DATA.cost[i],0))>=0;};
  const buyStars=()=>{if(!starsEnabled()||state.challenge===7)return false;let changed=false,pick;while((pick=OrbitalModel.nextStar({nodes:state.starNodes}))&&W.cmp(state.dust,pick.cost)>=0){state.dust=W.sub(state.dust,pick.cost);state.starNodes.push(pick.i);changed=true}if(changed&&lower)lower={...lower,nodes:[...state.starNodes],dust:state.dust};return changed;};
+ // Reset transactions are shared by manual, automatic, case and challenge paths.
+ const creditCollapse=()=>{
+  const gain=lower.reward;
+  state.bestCollapseGameTime=OrbitalModel.bestCollapseTime(lower);
+  state.dust=W.add(lower.dust,gain);state.earned=W.add(lower.earned,gain);state.totalEarnedDust=W.add(lower.totalEarnedDust,gain);
+  state.rounds=lower.rounds+1;state.totalCollapses++;return gain;
+ };
+ const collapse=()=>{
+  const gain=creditCollapse();buyStars();state.starPrevious=[...state.starNodes];
+  const kept=(milestoneEffects(state.milestoneRecord).retainUpgrades||state.starNodes.includes(13))?lower.upgrades.flatMap((v,i)=>v?[i]:[]):[];
+  lower=child.reset(lower,{retained:kept});waiting=false;event('collapse',{gain});return gain;
+ };
+ const purchaseRouteStars=stage=>{const purchased=[];for(const i of stage.bought){const q=OrbitalModel.manualAction(lower,'star',i);if(!q)throw Error('Invalid scripted star purchase: '+i);lower=q;state.starNodes=[...q.nodes];state.dust=q.dust;purchased.push(i);event('star',{node:i})}lower=child.resume(lower);return purchased};
  const autoBuy=()=>{if(elementsEnabled())for(let j=0;j<2000;j++){const k=Object.keys(costs).filter(k=>!elementLock(k,state.levels,state.completedChallenges)&&(state.levels[k]||0)<maxLevel(k)).sort((a,b)=>W.cmp(costs[a](state.levels[a]||0),costs[b](state.levels[b]||0)))[0];if(!k||!synthesize(state,k))break}};
- const nova=(settleCollapse=false)=>{if(!lower||state.challenge!==null)return false;const gain=rewardAt(lower.peak,cap(time),state.record,state.levels,state.starNodes);if(!gain)return false;const peak=lower.peak;advanceCap();if(collapseEnabled()&&settleCollapse&&W.cmp(lower.reward,0)>0){const collapseGain=lower.reward;state.dust=W.add(lower.dust,collapseGain);state.earned=W.add(lower.earned,collapseGain);state.rounds=lower.rounds+1;event('collapse',{gain:collapseGain,beforeSupernova:true});points.push({...enrich({...lower,time:0,dust:state.dust,earned:state.earned,rounds:state.rounds},time),event:'collapse'});}buyStars();state.starPrevious=[...state.starNodes];state.record=Math.max(state.record,Math.min(W.log(peak),cap(time)));state.cores=W.floor(W.add(state.cores,gain));state.earnedCores=W.floor(W.add(state.earnedCores??0,gain));state.novaCount++;const age=Math.max(0,time-novaStart);state.bestNovaTime=state.bestNovaTime==null?age:Math.min(state.bestNovaTime,age);novaStart=time;waiting=false;autoBuy();state.dust=startingDust(gain,state.levels);state.earned=W.add(state.dust,spent(state.starNodes));state.rounds=0;lower=reset();buyStars();event('supernova',{gain});return true};
- const canChallenge=(i,at=time,retry=false)=>Number.isInteger(i)&&i>=0&&i<gates.length&&goals[i]!==null&&(retry||!state.completedChallenges.includes(i))&&state.challenge===null&&cap(at)>=unlocks[i]&&state.record>=40;
- const enter=(i,retry=false)=>{if(!canChallenge(i,time,retry))return false;advanceCap();waiting=false;state.challenge=i;state.dust=lower?.dust??state.dust;state.earned=lower?.earned??state.earned;lower=reset();event('challengeStart',{challenge:i});return true};
+ const nova=(settleCollapse=false,reserved=null)=>{if(!lower||state.challenge!==null||bh?.trial>=0)return false;const gain=reserved?.gain??novaReward(lower.peak,cap(time));if(!gain)return false;const settlementEnergy=reserved?.settlementEnergy??(settleCollapse?(lower.prePurchaseEnergy??lower.energy):lower.energy),oldMilestones=milestoneEffects(state.milestoneRecord);advanceCap();if(collapseEnabled()&&settleCollapse&&lower.recommended&&W.cmp(lower.reward,0)>0){const collapseGain=creditCollapse();event('collapse',{gain:collapseGain,beforeSupernova:true});points.push({...enrich({...lower,time:0,dust:state.dust,earned:state.earned,totalEarnedDust:state.totalEarnedDust,rounds:state.rounds,bestCollapseGameTime:state.bestCollapseGameTime},time),event:'collapse'});}buyStars();/* Inheritance is decided using the record BEFORE this settlement. */if(!oldMilestones.retainStars&&!(bh?.born&&bh.research1.includes(1))){state.starNodes=[];state.starPrevious=[]}else state.starPrevious=[...state.starNodes];state.record=Math.max(state.record,milestoneProgress(settlementEnergy,reserved?.ceiling??cap(time)));state.milestoneRecord=state.record;state.cores=W.floor(W.add(state.cores,gain));state.earnedCores=W.floor(W.add(state.earnedCores??0,gain));if(bh?.born){bh.novaSinceSingularity++;if(ivAuto.feed&&BH.derive(bh).highest>=1){const amount=W.from(BH.log(BH.autoFeedAmount(bh,gain))),fed=W.floor(W.cmp(state.cores,amount)<0?state.cores:amount);if(W.cmp(fed,1)>=0){bh.swallowed+=Math.max(0,W.log(fed));bh.feeds++;state.cores=W.sub(state.cores,fed);event('autoFeed',{gain:fed})}}}state.novaCount++;const age=reserved?.age??Math.max(0,time-novaStart);state.bestNovaTime=state.bestNovaTime==null?age:Math.min(state.bestNovaTime,age);const gameAge=reserved?.gameAge??novaGameAgeAt(time);state.bestNovaGameTime=state.bestNovaGameTime==null?gameAge:Math.min(state.bestNovaGameTime,gameAge);novaGameAgeBase=0;novaGameAnchor=time;novaStart=time;waiting=false;autoBuy();updateMassBonus();const dustBeforeReset=state.dust;state.dust=startingDust(dustBeforeReset,state.levels);/* Inherited dust is not new lifetime income; only the Silicon top-up is newly credited. */const inheritedDust=startingDust(dustBeforeReset,{Si:0}),siliconTopUp=W.sub(state.dust,inheritedDust);state.earned=state.dust;state.totalEarnedDust=W.add(state.totalEarnedDust,siliconTopUp);const initialDust=state.dust;state.rounds=0;lower=reset();buyStars();event('supernova',{gain,retainedStars:oldMilestones.retainStars,settlementEnergy,dustBeforeReset,initialDust,inheritedDust,siliconTopUp});return true};
+ const singularity=(reservedGain=null)=>{
+  if(!bh||!lower||state.challenge!==null||bh.trial>=0)return false;
+  const gain=reservedGain??ivReward(lower);if(gain===null)return false;
+  const wasBorn=bh.born,keep=BH.singularityRetention(bh),age=bh.singularityGameAge||0;
+  advanceCap();bh.cores=BH.storeLog(W.log(state.cores));BH.feed(bh);
+  bh.dm=BH.storeLog(BH.add(BH.log(bh.dm),BH.log(gain)));bh.earned=BH.storeLog(BH.add(BH.log(bh.earned),BH.log(gain)));bh.singularities++;bh.born=true;
+  bh.bestSingularityGameTime=wasBorn?(bh.bestSingularityGameTime==null?age:Math.min(age,bh.bestSingularityGameTime)):null;
+  bh.singularityGameAge=0;bh.novaSinceSingularity=0;bh.energyPeak=0;bh.energy=1;
+  state.cores=0;state.earnedCores=0;if(!keep.stars){state.starNodes=[];state.starPrevious=[]}else state.starPrevious=[...state.starNodes];
+  if(!keep.elements)state.levels=Object.fromEntries(Object.keys(state.levels).map(k=>[k,0]));
+  state.dust=W.floor(W.mul(lower.dust,keep.dustFraction));state.earned=state.dust;state.rounds=0;
+  state.cap=horizon;state.capReserve=0;capBase=horizon;capTime=time;waiting=false;
+  novaStart=time;novaGameAgeBase=0;novaGameAnchor=time;updateMassBonus();lower=child.reset(lower,{retained:[]});event('singularity',{gain,first:!wasBorn});return true
+ };
+ // Provisional user-requested order: singularity, then dependent automatic nova.
+ // Both rewards use the pre-reset state; avoid a second collapse credit after singularity.
+ const autoSingularity=()=>{if(!ivReady(lower))return false;const gain=ivReward(lower),reserved=autoNova()&&(waitForSingularity(lower)||novaAtRecommendation(lower))?{gain:novaReward(lower.peak,cap(time)),ceiling:cap(time),settlementEnergy:lower.prePurchaseEnergy??lower.energy,age:Math.max(0,time-novaStart),gameAge:novaGameAgeAt(time)}:null;if(!singularity(gain))return false;if(reserved?.gain)nova(false,reserved);return true};
+ const trialGoals=[155,175,470,575,835],trialMass=[0,0,26,38,70];
+ const trialAvailable=i=>!!bh?.born&&Number.isInteger(i)&&i>=0&&i<5&&bh.trial<0&&state.challenge===null&&(i<2||BH.derive(bh).horizon)&&(i!==2||bh.trials.includes(0))&&(i!==3||bh.trials.includes(1))&&(i!==4||bh.trials.includes(2)&&bh.trials.includes(3));
+ const enterTrial=i=>{if(!trialAvailable(i))return false;advanceCap();bh.trial=i;bh.trialGameAge=0;state.dust=lower.dust;state.earned=lower.earned;waiting=false;lower=reset();event('horizonTrialStart',{trial:i});return true};
+ const leaveTrial=complete=>{if(!bh||bh.trial<0)return false;const i=bh.trial;if(complete&&W.log(lower.peak)<trialGoals[i])return false;if(complete&&!bh.trials.includes(i))bh.trials.push(i);advanceCap();bh.trial=-1;bh.trialGameAge=0;state.dust=lower.dust;state.earned=lower.earned;waiting=false;lower=reset();event(complete?'horizonTrial':'horizonTrialExit',{trial:i});return true};
+ const autoTrial=()=>{if(!bh?.born||!ivAuto.trials)return false;const i=trialGoals.findIndex((g,i)=>!bh.trials.includes(i)&&trialAvailable(i)&&BH.derive(bh).highest>=trialMass[i]&&ivPeak(lower)>=Math.ceil(g*115/100));return i>=0&&enterTrial(i)};
+ const canChallenge=(i,at=time,retry=false)=>Number.isInteger(i)&&i>=0&&i<gates.length&&goals[i]!==null&&(retry||!state.completedChallenges.includes(i))&&state.challenge===null&&!(bh?.trial>=0)&&cap(at)>=unlocks[i]&&(retry||state.milestoneRecord>=40);
+ // Initial challenge automation follows the displayed recommendation, not mere unlock.
+ const autoChallengeReady=(i,at=time)=>canChallenge(i,at)&&challengeRecommended(i,cap(at),state.completedChallenges,state.challenge);
+ const enter=(i,retry=false)=>{
+  if(!canChallenge(i,time,retry))return false;
+  advanceCap();waiting=false;state.challenge=i;resetChallengeClock();
+  state.dust=lower?.dust??state.dust;state.earned=lower?.earned??state.earned;
+  lower=reset();event('challengeStart',{challenge:i});return true;
+ };
+ const exitChallenge=()=>{
+  if(state.challenge===null)return false;
+  state.challenge=null;resetChallengeClock();lower=reset();event('challengeExit');return true;
+ };
+ const completeChallenge=()=>{
+  if(state.challenge===null)return false;
+  advanceCap();const done=state.challenge;
+  if(!state.completedChallenges.includes(done))state.completedChallenges.push(done);
+  state.challenge=null;resetChallengeClock();const gain=collapse();event('challenge',{challenge:done,gain});
+  return true;
+ };
  if(!lower)lower=reset();
- if(elementsEnabled())autoBuy();
- if(manual){advanceCap();if(manual.kind==='element'){if(synthesize(state,manual.symbol))event('element',{symbol:manual.symbol})}
- else if(manual.kind==='lower'){const k=manual.action;if(k==='collapse'&&state.challenge===null&&W.cmp(lower.reward,0)>0){const gain=lower.reward;state.dust=W.add(lower.dust,gain);state.earned=W.add(lower.earned,gain);state.rounds=lower.rounds+1;buyStars();state.starPrevious=[...state.starNodes];lower=OrbitalModel.simulate({...lowerOpts(),retained:(state.record>=58||state.starNodes.includes(13))?lower.upgrades.flatMap((v,i)=>v?[i]:[]):[],seconds:0}).points[0];waiting=false;event('collapse',{gain})}else if(k!=='collapse'&&!(k==='star'&&state.challenge===7)&&!(k==='well'&&state.challenge===0)&&!(k==='conjunction'&&state.challenge===3)){const q=OrbitalModel.manualAction(lower,k,manual.index);if(q){lower=q;if(k==='star')state.starNodes=[...q.nodes];state.dust=q.dust;state.earned=q.earned;event('lower',{action:k})}}}else if(manual.kind==='supernova')nova();else if(manual.kind==='challenge')enter(manual.index,true);else if(manual.kind==='exit'&&state.challenge!==null){state.challenge=null;lower=reset();event('challengeExit')}}
+
+ if(elementsEnabled())autoBuy();updateMassBonus();
+ const commands={
+  element:({symbol})=>{if(synthesize(state,symbol))event('element',{symbol})},
+  lower:({action:k,index})=>{
+   if(k==='collapse'&&state.challenge===null&&W.cmp(lower.reward,0)>0){collapse();return}
+   if(k==='collapse'||k==='star'&&state.challenge===7||k==='well'&&state.challenge===0||k==='conjunction'&&state.challenge===3)return;
+   const q=OrbitalModel.manualAction(lower,k,index);if(!q)return;
+   const hardCap=combinedEffects()?.energyHardCap;if(hardCap!=null){if(W.cmp(q.energy,hardCap)>0)q.energy=hardCap;if(W.cmp(q.peak,hardCap)>0)q.peak=hardCap;q.totalPeak=W.max(lower.totalPeak??0,q.peak)}
+   q.prePurchaseEnergy=q.energy;lower=q;if(k==='star')state.starNodes=[...q.nodes];
+   state.dust=q.dust;state.earned=q.earned;state.totalEarnedDust=q.totalEarnedDust??q.earned;state.totalPeak=W.max(state.totalPeak,q.totalPeak??q.peak);event('lower',{action:k});
+  },
+  supernova:()=>nova(),
+  singularity:()=>singularity(),
+  bhUpgrade:({index})=>{if(bh?.born&&BH.buyUpgrade(bh,index))event('bhUpgrade',{index})},
+  bhResearch:({tier,index})=>{if(bh?.born&&BH.buyResearch(bh,tier,index))event('bhResearch',{tier,index})},
+  bhFeed:()=>{if(bh?.born){bh.cores=BH.storeLog(W.log(state.cores));if(BH.feed(bh)){state.cores=0;event('bhFeed')}}},
+  bhBurst:()=>{if(bh?.born&&BH.burst(bh))event('bhBurst')},
+  bhTrial:({index})=>enterTrial(index),bhTrialExit:()=>leaveTrial(false),bhTrialFinish:()=>leaveTrial(true),
+  bhRedefine:()=>{if(bh?.born&&BH.log(bh.dm)>=3&&bh.research2.some(j=>j>=4&&j<=7)){bh.dm=BH.storeLog(BH.sub(BH.log(bh.dm),3));bh.research2=bh.research2.filter(j=>j<4||j>7);bh.researchChoices={};event('bhRedefine')}},
+
+  challenge:({index})=>enter(index,true),
+  exit:exitChallenge
+ };
+ if(manual){advanceCap();OGProgression.dispatch(commands,manual);updateMassBonus();if(bh?.born)lower=child.resume(lower)}
+
  points.push({...enrich({...lower,time:0},0),event:events.at(-1)?.kind});
+ const stoppedByParent=frame=>!!stopCondition?.(frame);
+ if(stoppedByParent(points.at(-1)))return {points,events,elapsed:time,limit,halt:'external'};
  while(time<seconds-1e-8){
-  if(state.challenge===null&&autoNova()&&W.cmp(lower.peak,1e40)>=0&&W.log(lower.peak)>=cap(time)-1e-10){if(nova(true)){points.push({...enrich({...lower,time:0},time),event:'supernova'});continue}}
+  if(stopCondition&&time>0&&stoppedByParent(points.at(-1))){halt='external';break}
+   if(route&&state.starNodes.length===nodes.length){halt='complete';break}
+   if(!bh?.born&&autoSingularity()){points.push({...enrich({...lower,time:0},time),event:'singularity'});continue}
+  if(bh?.born){
+   if(bh.trial>=0&&W.log(lower.peak)>=trialGoals[bh.trial]){leaveTrial(true);points.push({...enrich({...lower,time:0},time),event:'horizonTrial'});continue}
+   // Automatic failure detection and retry delay are not yet modeled.
+   if(autoSingularity()){points.push({...enrich({...lower,time:0},time),event:'singularity'});continue}
+   if(BH.automate(bh,ivAuto)){event('bhAutomation');points.push({...enrich({...lower,time:0},time),event:'bhAutomation'})}
+   if(autoTrial()){points.push({...enrich({...lower,time:0},time),event:'horizonTrialStart'});continue}
+  }
+  if(autoNovaReady(lower)){if(nova(true)){points.push({...enrich({...lower,time:0},time),event:'supernova'});continue}}
   const i=gates.findIndex((_,i)=>!state.completedChallenges.includes(i));
-  if(autoChallenges&&canChallenge(i)){enter(i);points.push({...enrich({...lower,time:0},time),event:'challengeStart'})}
-  const goal=state.challenge===null?null:goals[state.challenge],offset=time;
-  const r=OrbitalModel.simulate({...lowerOpts(),resume:lower,seconds:Math.max(0,seconds-time),stopCondition:f=>{
-   if(starsEnabled()&&state.challenge!==7){const pick=OrbitalModel.nextStar({nodes:state.starNodes});if(pick&&W.cmp(f.dust,pick.cost)>=0)return true}if(goal!==null)return W.log(f.peak)>=goal;
-   if(autoChallenges&&canChallenge(i,offset+f.time))return true;
-   return (autoNova()&&W.cmp(f.peak,1e40)>=0&&W.log(f.peak)>=cap(offset+f.time)-1e-10)||(collapseEnabled()&&!waiting&&W.cmp(f.reward,0)>0&&(waitForNova()||W.cmp(f.reward,OrbitalModel.recommendationTarget(f.earned,f.dust,spent(state.starNodes)))>=0))
-  }});
-  for(const f of r.points.slice(1))points.push(enrich(f,offset));time+=r.elapsed;lower=r.points.at(-1);
-  state.dust=lower.dust;state.earned=lower.earned;state.rounds=lower.rounds;
+  if(!route&&autoChallenges&&autoChallengeReady(i)){enter(i);points.push({...enrich({...lower,time:0},time),event:'challengeStart'})}
+  const goal=goalAt(time),offset=time;
+  let parentStopped=false;
+  const segmentFlow=flow(),phaseFlow=timeFlow;
+  // Reuse I/III production in bounded segments only after IV starts. Sample
+  // IV at the same child timestamps; preserve the remaining 50ms mass grid.
+  const segmentSeconds=bh?.born?Math.min(seconds-time,Math.max(OrbitalModel.dt/segmentFlow,Math.min(.5,bh.remaining/phaseFlow))):Math.max(0,seconds-time);
+  const r=child.advance(lower,segmentSeconds,f=>{
+   if(stopCondition&&stoppedByParent(enrich(f,offset))){parentStopped=true;return true}
+
+   if(ivReady(f,f.time)||bh?.born&&bh.trial>=0&&W.log(f.peak)>=trialGoals[bh.trial])return true;
+   if(starsEnabled()&&state.challenge!==7){const pick=OrbitalModel.nextStar({nodes:state.starNodes});if(pick&&W.cmp(f.dust,pick.cost)>=0)return true}if(goal!==null)return W.log(f.peak)>=goalAt(offset+f.time);
+   if(!route&&autoChallenges&&autoChallengeReady(i,offset+f.time))return true;
+   if(route)return routeReady(f);
+    return (autoNovaReady(f,offset+f.time))||(collapseEnabled()&&!waiting&&W.cmp(f.reward,0)>0&&f.recommended&&!(bh?.trial>=0))
+  },{stopConditionFrame:!!stopCondition});
+  let ivTime=0;
+  for(const f of r.points.slice(1)){if(bh){const span=Math.max(0,f.time-ivTime);if(bh.born){BH.advanceShared(bh,span,phaseFlow,segmentFlow);bh.singularityGameAge+=span*timeFlow;if(bh.trial>=0)bh.trialGameAge+=span*timeFlow}bh.energyPeak=ivPeak(f);ivTime=f.time}points.push(enrich(f,offset))}time+=r.elapsed;challengeAgeBase=challengeAgeAt(time);challengeAnchor=time;lower=r.points.at(-1);
+  state.dust=lower.dust;state.earned=lower.earned;state.totalEarnedDust=lower.totalEarnedDust;state.totalPeak=lower.totalPeak;state.rounds=lower.rounds;
+
+  if(parentStopped){halt='external';break}
+  if(autoSingularity()){points.push({...enrich({...lower,time:0},time),event:'singularity'});continue}
+  if(bh?.born&&bh.trial>=0&&W.log(lower.peak)>=trialGoals[bh.trial]){leaveTrial(true);points.push({...enrich({...lower,time:0},time),event:'horizonTrial'});continue}
   if(r.stopped||!Number.isFinite(W.log(r.peak))){limit=true;halt='numeric';break}
-  if(goal!==null&&W.log(r.peak)>=goal){advanceCap();const done=state.challenge;if(!state.completedChallenges.includes(done))state.completedChallenges.push(done);state.challenge=null;event('challenge',{challenge:done});lower=reset();points.push({...enrich({...lower,time:0},time),event:'challenge'});continue}
-  if(buyStars()){advanceCap();points.push({...enrich({...lower,time:0},time),event:'star'});continue}if(autoChallenges&&canChallenge(i))continue;
-  if(state.challenge===null&&autoNova()&&W.cmp(r.peak,1e40)>=0&&W.log(r.peak)>=cap(time)-1e-10 ){if(nova(true)){points.push({...enrich({...lower,time:0},time),event:'supernova'});continue}}
-  if(collapseEnabled()&&state.challenge===null&&!waiting&&W.cmp(lower.reward,0)>0&&(waitForNova()||lower.recommended)){
-   if(waitForNova()){waiting=true;event('wait');points.push({...enrich({...lower,time:0},time),event:'wait'});continue}
-   const gain=lower.reward;state.dust=W.add(state.dust,gain);state.earned=W.add(state.earned,gain);state.rounds++;buyStars();state.starPrevious=[...state.starNodes];
-   lower=OrbitalModel.simulate({...lowerOpts(),retained:(state.record>=58||(state.challenge!==7&&state.starNodes.includes(13)))?lower.upgrades.flatMap((v,i)=>v?[i]:[]):[],seconds:0}).points[0];event('collapse',{gain});points.push({...enrich({...lower,time:0},time),event:'collapse'});continue;
+  if(goal!==null&&W.log(lower.peak)>=goalAt(time)){completeChallenge();points.push({...enrich({...lower,time:0},time),event:'challenge'});continue}
+  if(autoNovaReady(lower)){if(nova(true)){points.push({...enrich({...lower,time:0},time),event:'supernova'});continue}}
+  if(buyStars()){advanceCap();points.push({...enrich({...lower,time:0},time),event:'star'});continue}if(!route&&autoChallenges&&autoChallengeReady(i))continue;
+  if(route&&routeReady(lower)){const stage=routeStage(),peak=lower.peak,gain=collapse();const purchased=purchaseRouteStars(stage);event('collapseBuy',{gain,purchased,collapseRound:state.rounds,peak});points.push({...enrich({...lower,time:0},time),event:'collapseBuy',gain,purchased,collapseRound:state.rounds});if(state.starNodes.length===nodes.length){halt='complete';break}continue;}
+   if(!route&&collapseEnabled()&&state.challenge===null&&!(bh?.trial>=0)&&!waiting&&W.cmp(lower.reward,0)>0&&lower.recommended){
+   if(waitForNova(lower)||waitForSingularity(lower)){waiting=true;event('wait');points.push({...enrich({...lower,time:0},time),event:'wait'});continue}
+   collapse();points.push({...enrich({...lower,time:0},time),event:'collapse'});continue;
   }
   if(r.elapsed<=0||time>=seconds-1e-8)break;
-  // Less than one fixed game tick fits in the requested forecast window.
+
+  // IV segments may end at a phase boundary or factor refresh, not a halt.
+  if(bh?.born&&r.elapsed>0)continue;
   break;
  }
  return {points,events,elapsed:time,limit,halt};
 }
-globalThis.SupernovaModel={milestones,gates,unlocks,goals,nextGate,capAt,coreFactor,rewardAt,coreBoost,startingDust,costs,effects,simulate,maxLevel,elementLock};
+globalThis.SupernovaModel={milestones,milestoneEffects,gates,unlocks,goals,challengeGoalExponent,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,nextGate,capAt,coreFactor,milestoneProgress,milestoneReached,atMovingGate,novaRecommended,challengeRecommended,rewardAt,coreBoost,startingDust,costs,effects,simulate,initial,maxLevel,elementLock};
+ OGProgression.registerForecast('nova',simulate);
 };
 globalThis.OGInstallSupernova();

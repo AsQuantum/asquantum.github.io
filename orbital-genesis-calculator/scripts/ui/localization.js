@@ -1,0 +1,21 @@
+const languageCodes=['en','zh','ja'];
+let lang=languageCodes.includes(safeStorage.getItem('og-lang'))?safeStorage.getItem('og-lang'):'en';
+const htmlTranslationKeys=new Set(["eyebrow","title","intro","badge1","badge2","general","equations","equationNote","constants","gravityOnly","bonusLabel","bonusGuide","sparkSub","sparkLabel","sparkGuide","bhSub","direct","timeMethod","bhExponent","totalExponent","startLevel","endLevel","elapsed","minGenesis","calculators","debuffTab","freezeTab","debuffHeading","debuffExplain","name","effects","gameEstimate","modelEstimate","heavyModel","heavyIntro","heavySub","layers","heavyCaveat","heavyCompare","freezeSettings","freezeStart","freezeMax","rewardBase","rewardStep","resetOverhead","effectiveR","freezeAssumptions","freezeBest","endAt","totalReward","totalTime","efficiency","footer","directDesc","timeDesc","invalid","seconds","minutes","best","assumed","empirical","single","double","quad","none","bhHint","sparkHint","bonusHint","orderExplain","step1","step2","step3","step4","qTreeLabel","qMultiLabel","qHelp","growthHelp","powerLabel","growthLabel","accelLabel","kappaLabel","applyKappa","ratioHelp","fitHelp","kGuide","inheritStep","kInlineLabel","constantSidebar","bhBonusLabel","qCombinedLabel","interceptLabel","addObservation","applyBhFit","fitBhHeading","fitBhHelp","freezePriorGenesis","freezePriorHint","massEffectLabel","timeModelNote","kObsLabel","timeFlowLabel","sparkPurpose"]);
+function tIn(language,key,params={}){const value=OG_LOCALES[language]?.[key]??OG_LOCALES.en[key]??key;const all={...I18N_VALUES[key],...params};return value.replace(/\{([A-Z_0-9]+)\}/g,(_,k)=>String(all[k]??"{"+k+"}"))}
+function uiSeparator(){return lang==='en'?' — ':' · '}
+function t(key,params={}){return tIn(lang,key,params)}
+function hasTranslation(key){return Object.hasOwn(OG_LOCALES[lang],key)||Object.hasOwn(OG_LOCALES.en,key)}
+function localeList(prefix,length,language=lang){return Array.from({length},(_,i)=>tIn(language,prefix+"_"+i))}
+function starName(i){return t("STAR_NAME_"+i)}
+function orbitName(i){return t("ORBIT_NAME_"+i)}
+function upgradeName(i){return t("UPGRADE_NAME_"+i)}
+function debuffName(i){return t("DEBUFF_NAME_"+i)}
+function translate(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+ document.querySelectorAll("[data-i]").forEach(el=>{const key=el.dataset.i;if(!hasTranslation(key))return;if(htmlTranslationKeys.has(key))el.innerHTML=t(key);else el.textContent=t(key)});
+ $('language').value=lang;$('gameVersionBadge').textContent=t('GAME_VERSION');
+ if(!$('resetData').classList.contains('armed'))$('resetDataText').textContent=t('RESET_DATA');
+ $('freezeTableLabel').textContent=t('DETAIL_RESULTS');$('obsDisclaimer').textContent=t('OBS_DISCLAIMER');
+ updateTooltips();applyTimeCalibration();derivedUpdate();computeDebuffs();computeFreeze();
+ document.dispatchEvent(new CustomEvent('og:language',{detail:lang}));
+}

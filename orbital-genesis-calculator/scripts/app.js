@@ -22,18 +22,5 @@ function scientificLog10(raw){
  return Math.log10(coefficient)+exponent;
 }
 
-let orbitalSection=safeStorage.getItem('og-orbital-section')==='map'?'map':'orbit';
-function setView(view){
- const views=['parameters','orbital','supernova','multiverse','freeze'];if(!views.includes(view))view='parameters';
- document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==view});
- document.querySelectorAll('[data-view-target]').forEach(el=>{const active=el.dataset.viewTarget===view&&(!el.dataset.orbitalSection||el.dataset.orbitalSection===orbitalSection);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
- $('freezePanel').classList.toggle('hidden',view!=='freeze');
- $('debuffPanel').classList.toggle('hidden',view!=='multiverse');
- safeStorage.setItem('og-view',view);
- if(view==='freeze')requestAnimationFrame(()=>{computeFreeze();syncFreezeScrollSize()});
- document.dispatchEvent(new CustomEvent('og:view',{detail:view}));
-}
-function setTab(tab){setView(tab==='debuff'?'multiverse':tab)}
-document.querySelectorAll('[data-view-target]').forEach(el=>el.addEventListener('click',()=>{const wasOrbital=!$('view-orbital').hidden;if(el.dataset.orbitalSection){orbitalSection=el.dataset.orbitalSection;safeStorage.setItem('og-orbital-section',orbitalSection)}setView(el.dataset.viewTarget);if(el.dataset.orbitalSection==='map'){requestAnimationFrame(()=>{const y=$('starSection').getBoundingClientRect().top+window.scrollY-document.querySelector('.app-header').getBoundingClientRect().height-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})})}else window.scrollTo({top:0,behavior:wasOrbital&&el.dataset.orbitalSection==='orbit'?'smooth':'instant'})}));
 document.querySelectorAll('input:not([type=checkbox]):not([data-orbital]):not([data-orbital-ui])').forEach(input=>input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur();const v=arithmetic(input.value);if(Number.isFinite(v)){input.value=String(Number(v.toPrecision(12)));if(input.id)safeStorage.setItem('og-'+input.id,input.value);if(['freezeCalLevel','freezeCalMinutes','freezeCalPower','freezeCalMassEffect','timeCalPrior','k','k_bonus','qCombined'].includes(input.id))pendingUserCalibration=true;recalc()}}}));
 
