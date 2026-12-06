@@ -56,11 +56,10 @@ function milestoneReferences(){
  return {id:'snMilestoneFormula',title:t('SN_MILESTONES'),lines:rows.map(r=>r[1]),refs:rows.map(r=>r[0]),named:true,note:t('SN_MILESTONE_ORDER_NOTE')};
 }
 function references(){
- const exp=tx('SN_TERM_CAP'),peak=tx('SN_TERM_PEAK'),reward=tx('SN_TERM_REWARD'),factor=tx('SN_TERM_MULT'),cores=tx('SN_TERM_CORES'),record=tx('SN_RECORD');
+ const exp=tx('SN_TERM_CAP'),peak=tx('SN_TERM_PEAK'),reward=tx('SN_TERM_REWARD'),factor=tx('SN_TERM_MULT'),record=tx('SN_RECORD');
  const flame=OGOrbitalFormulas.starEffects(35)[0].symbol;
  const phoenix=OGOrbitalFormulas.constellationFactor('Phoenix','OF_NOVA_CORES');
  const rows=[
-  ['nova-core-boost',tx('SN_CORE_BOOST')+'=(1+'+cores+')^{0.3}'],
   ['nova-reward',reward+'=\\begin{cases}0,&'+peak+'<10^{40}\\;\\lor\\;'+exp+'<40\\\\\\lfloor '+factor+'\\times10^{0.15(\\min(\\log_{10} '+peak+','+exp+')-40)}\\times[1+0.1\\max(0,\\log_{10} '+peak+'-'+exp+')]\\rfloor,&'+peak+'\\ge10^{40}\\;\\land\\;'+exp+'\\ge40\\end{cases}'],
   ['nova-reward-factor',factor+'='+rewardEffect()+'\\times '+flame+'\\times '+phoenix+'\\times 2^{\\text{'+t('SN_MILESTONE_PREFIX')+'174}}\\times3^{\\text{'+t('SN_MILESTONE_PREFIX')+'270}}\\times2^{\\text{'+t('SN_MILESTONE_PREFIX')+'290}}\\times '+tx('BH_R1_2')+'_{'+tx('BH_F_NOVAGAIN')+'}'],
   ['nova-record',record+'_{\\text{'+t('SN_RECORD_NEW')+'}}=\\max('+record+'_{\\text{'+t('SN_RECORD_OLD')+'}},\\min(\\log_{10}'+tx('SN_TRIGGER_ENERGY')+','+exp+'))'],
@@ -69,7 +68,9 @@ function references(){
   ['nova-cap',exp+'=\\min('+tx('SN_GATE_TERM')+','+tx('SN_RAW_CAP_TERM')+')'],
   ['nova-reserve',tx('SN_RESERVE_TERM')+'=\\min(16,\\max(0,'+tx('SN_RAW_CAP_TERM')+'-'+exp+'))']
  ];
- return [{id:'snCoreFormula',title:t('SN_CORE_NOVA_FORMULAS'),lines:rows.map(r=>r[1]),refs:rows.map(r=>r[0]),named:false,note:t('SN_CAP_MODEL_NOTE')+' '+t('SN_REWARD_MODEL_NOTE')+' '+t('SN_NOVA_REFERENCE_NOTE')+' '+t('SN_RESET_DUST_NOTE')}];
+ const rewardIds=new Set(['nova-reward','nova-reward-factor']),coreRows=rows.filter(r=>rewardIds.has(r[0])),progressRows=rows.filter(r=>!rewardIds.has(r[0]));
+ return [{id:'snCoreFormula',title:t('SN_CORE_NOVA_FORMULAS'),lines:coreRows.map(r=>r[1]),refs:coreRows.map(r=>r[0]),named:false,note:t('SN_REWARD_MODEL_NOTE')},
+ {id:'snRecordFormula',title:t('SN_NOVA_PROGRESS_FORMULAS'),lines:progressRows.map(r=>r[1]),refs:progressRows.map(r=>r[0]),named:false,note:t('SN_CAP_MODEL_NOTE')+' '+t('SN_RESET_DUST_NOTE')+' '+t('SN_NOVA_REFERENCE_NOTE')}];
 }
 function detail(kind,id){
  if(kind==='anomaly'){

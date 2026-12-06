@@ -1,4 +1,4 @@
-const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=require('path'),{pathToFileURL}=require('url'),assert=require('assert/strict');const wait=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{const profile=fs.mkdtempSync(p.join(os.tmpdir(),'og-test-'));const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19528','--user-data-dir='+profile,'--window-size=1440,1000','about:blank'],{stdio:'ignore'});let ws;try{let a;for(let i=0;i<50;i++){try{a=await(await fetch('http://127.0.0.1:19528/json/list')).json();break}catch{await wait(200)}}ws=new WebSocket(a.find(x=>x.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0,pending=new Map(),errors=[];ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.id){pending.get(m.id)(m.result);pending.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails)};const c=(method,params={})=>new Promise(r=>{pending.set(++id,r);ws.send(JSON.stringify({id,method,params}))});const ev=async(expression)=>{let r=await c('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};await c('Runtime.enable');await c('Page.enable');await c('Page.navigate',{url:pathToFileURL(p.resolve('index.html')).href});await wait(1500);
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=require('path'),{pathToFileURL}=require('url'),assert=require('assert/strict');const wait=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{const profile=fs.mkdtempSync(p.join(os.tmpdir(),'og-test-'));const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19528','--user-data-dir='+profile,'--window-size=1440,1000','about:blank'],{stdio:'ignore',windowsHide:true});let ws;try{let a;for(let i=0;i<50;i++){try{a=await(await fetch('http://127.0.0.1:19528/json/list')).json();break}catch{await wait(200)}}ws=new WebSocket(a.find(x=>x.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0,pending=new Map(),errors=[];ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.id){pending.get(m.id)(m.result);pending.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails)};const c=(method,params={})=>new Promise(r=>{pending.set(++id,r);ws.send(JSON.stringify({id,method,params}))});const ev=async(expression)=>{let r=await c('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};await c('Runtime.enable');await c('Page.enable');await c('Page.navigate',{url:pathToFileURL(p.resolve('index.html')).href});await wait(1500);
 await ev("document.querySelector('#language').value='zh';document.querySelector('#language').dispatchEvent(new Event('change'));OGFormulaPrefab.open('I','orbCommonFormula')");
 const readCurrent=()=>ev("(()=>({title:[...document.querySelectorAll('#ogFormulaPopup .og-popup-block h3')].map(e=>e.textContent),lines:[...document.querySelectorAll('#ogFormulaPopup .og-popup-body .og-named-equation')].map(e=>e.dataset.tex),related:[...document.querySelectorAll('#ogFormulaPopup [data-related-ref]')].map(e=>[e.dataset.relatedRef,e.textContent,e.title]),notes:[...document.querySelectorAll('#ogFormulaPopup .og-formula-evidence')].map(e=>e.textContent),desc:[...document.querySelectorAll('#ogFormulaPopup .og-popup-block>.og-popup-description')].map(e=>e.textContent),errorDetails:[...document.querySelectorAll('#ogFormulaPopup .katex-error')].map(e=>[e.textContent,e.title]),errors:document.querySelectorAll('#ogFormulaPopup .katex-error').length}))()");
 // All advertised links must resolve, with the same owner as the navigation.
@@ -13,6 +13,19 @@ await ev("ogInspectOrbital('orbit',7);OGFormulaPrefab.open('I','current')");
 await ev("globalThis.coreCard=document.querySelector('#orbCoreMechanic');coreCard.click();globalThis.coreDetail=document.querySelector('#ogFormulaPopup .og-popup-block');globalThis.coreMutations=[];globalThis.coreObserver=new MutationObserver(m=>coreMutations.push(...m));coreObserver.observe(document.querySelector('#ogFormulaPopup .og-popup-body'),{childList:true,subtree:true});coreCard.click();coreCard.click()");
 await wait(200);
 assert(await ev("(()=>{coreObserver.disconnect();return coreCard.classList.contains('og-picked')&&!coreCard.classList.contains('og-formula-flash')&&coreDetail===document.querySelector('#ogFormulaPopup .og-popup-block')&&coreMutations.length===0})()"));
+// Real pointer clicks on captions must open the themed popup, not the native picker.
+for(const [page,group] of [['I','orbCommonFormula'],['II','star0'],['III','snCoreFormula'],['IV','1']]){
+ await ev("OGFormulaPrefab.open('"+page+"','"+group+"')");
+ const count=await ev("document.querySelectorAll('.og-formula-menu-caption').length");
+ for(let i=0;i<count;i++){
+  const hit=await ev("(()=>{const e=document.querySelectorAll('.og-formula-menu-caption')["+i+"];const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+  for(const type of ['mousePressed','mouseReleased'])await c('Input.dispatchMouseEvent',{type,...hit,button:'left',clickCount:1});
+  assert(await ev("(()=>{const e=document.querySelectorAll('.og-formula-menu')["+i+"],s=e.querySelector('select'),b=e.querySelector('.og-select-trigger');return getComputedStyle(s).display==='none'&&b.getAttribute('aria-expanded')==='true'&&!document.getElementById(b.getAttribute('aria-controls')).hidden})()"),page+':'+i);
+  for(const type of ['mousePressed','mouseReleased'])await c('Input.dispatchMouseEvent',{type,...hit,button:'left',clickCount:1});
+  assert(await ev("!document.querySelector('.og-select-popup:not([hidden])')"),page+':'+i+' close');
+ }
+}
+console.log('PASS native select hidden, formula caption pointer clicks I–IV');
 // Group membership, missing translation and rapid select lifecycle regression.
 for(const language of ['zh','en','ja']){
  await ev("document.querySelector('#language').value='"+language+"';document.querySelector('#language').dispatchEvent(new Event('change'));OGFormulaPrefab.open('II','star17')");
@@ -53,7 +66,7 @@ assert(await ev("(()=>{const b=OGOrbitalFormulas.references().find(x=>x.id==='or
 await ev("(()=>{const a=[...document.querySelectorAll('[data-formula-ref=time-flow] .og-formula-link')].find(e=>e.textContent.includes(t('BH_TRIAL_0')));if(!a)throw Error('missing Frozen Time link');a.click()})()");
 await wait(200);
 assert(await ev("!document.querySelector('#view-blackhole').hidden&&ogBlackholeSelectedItem()==='trial:0'&&document.querySelector('[data-bh-formula-key=\"trial:0\"]').classList.contains('bh-inspected')&&document.querySelector('#ogFormulaPopup h3').textContent===t('BH_TRIAL_0')"));
-assert(await ev("(()=>{const r=OGOrbitalFormulas.references(),e=r.find(x=>x.id==='orbEnergyFormula');return e.lines.length===13&&e.refs.slice(0,2).join(',')==='total-rate,source-total'&&['ES_TIER','ES_STAR','ES_CONSTELLATION','ES_ACHIEVEMENT','ES_ORIGIN','ES_UPGRADE','ES_ELEMENT','ES_ANOMALY','ES_RESEARCH','ES_ACCRETION','ES_TRIAL','ES_DUST','ES_MASS'].every(k=>e.lines[1].includes(t(k)))&&r.every(x=>x.lines.every(l=>!['OR_SOURCE_REAL_RATE','OR_SOURCE_INTERNAL_RATE','OR_SOURCE_INTERNAL_CORE_RATE','OR_SOURCE_INTERNAL_SPARK_RATE','OR_SOURCE_INTERNAL_FREQUENCY','FLOW_BASE_OUTPUT'].some(k=>l.includes(t(k)))))})()"));
+assert(await ev("(()=>{const r=OGOrbitalFormulas.references(),e=r.find(x=>x.id==='orbEnergyFormula');return e.lines.length===14&&e.refs.includes('nova-core-boost')&&e.refs.slice(0,2).join(',')==='total-rate,source-total'&&['ES_TIER','ES_STAR','ES_CONSTELLATION','ES_ACHIEVEMENT','ES_ORIGIN','ES_UPGRADE','ES_ELEMENT','ES_ANOMALY','ES_RESEARCH','ES_ACCRETION','ES_TRIAL','ES_DUST','ES_MASS'].every(k=>e.lines[1].includes(t(k)))&&r.every(x=>x.lines.every(l=>!['OR_SOURCE_REAL_RATE','OR_SOURCE_INTERNAL_RATE','OR_SOURCE_INTERNAL_CORE_RATE','OR_SOURCE_INTERNAL_SPARK_RATE','OR_SOURCE_INTERNAL_FREQUENCY','FLOW_BASE_OUTPUT'].some(k=>l.includes(t(k)))))})()"));
 // Main official buckets must link to definitions, which in turn link to specific cards.
 for(const [key,id] of Object.entries({STAR:'energy-stars',CONSTELLATION:'energy-constellations',UPGRADE:'energy-upgrades',ELEMENT:'energy-elements',ANOMALY:'energy-anomalies',RESEARCH:'energy-research',ACCRETION:'energy-accretion',TRIAL:'energy-trials',DUST:'energy-dust'})){
  await ev("OGFormulaPrefab.open('I','orbEnergyFormula')");
@@ -138,7 +151,7 @@ for(let i=0;i<10;i++)await add('I 轨道·强化',String(i),"ogInspectOrbital('u
 for(let i=0;i<37;i++)await add('II 星图',String(i),"ogInspectOrbital('star',"+i+");OGFormulaPrefab.open('II','current')");
 for(const key of await ev('OGOrbitalFormulas.constellationKeys'))await add('II 星座',key,"ogInspectOrbital('group','"+key+"');OGFormulaPrefab.open('II','current')");
 await ev("OGFormulaPrefab.open('III','snCoreFormula')");
-assert(await ev("(()=>{const r=OGNovaFormulas.references(),b=r[0];return r.length===1&&b.lines.length===7&&b.refs.includes('nova-reward')&&b.refs.includes('nova-cap')&&!b.lines.some(x=>x.includes(t('SN_RESET_DUST')))&&document.querySelectorAll('.og-formula-index').length===4&&[...document.querySelectorAll('.og-formula-index option')].filter(o=>o.value).length===46})()"));
+assert(await ev("(()=>{const r=OGNovaFormulas.references(),b=r[0];return r.length===2&&b.refs.join(',')==='nova-reward,nova-reward-factor'&&r[1].id==='snRecordFormula'&&r[1].title===t('SN_NOVA_PROGRESS_FORMULAS')&&r[1].refs.join(',')==='nova-record,nova-start-dust,nova-cap-growth,nova-cap,nova-reserve'&&OGFormulaPrefab.resolveReference('nova-core-boost').page==='I'&&OGFormulaPrefab.resolveReference('nova-core-boost').group==='orbEnergyFormula'&&r[1].refs.every(id=>OGFormulaPrefab.resolveReference(id).group==='snRecordFormula')&&b.refs.every(id=>OGFormulaPrefab.resolveReference(id).group==='snCoreFormula')&&document.querySelectorAll('.og-formula-index').length===4&&[...document.querySelectorAll('.og-formula-index option')].filter(o=>o.value).length===47})()"));
 for(const [id,kind,key] of [['element:Si','element','Si'],['element:Fe','element','Fe'],['anomaly:7','anomaly',7]]){
  await ev("OGFormulaPrefab.open('III','"+id+"')");
  const before=await readCurrent();
@@ -150,7 +163,7 @@ for(const [id,kind,key] of [['element:Si','element','Si'],['element:Fe','element
  if(kind==='element')assert(await ev("document.querySelector('#snAtomicSymbol').textContent==='"+key+"'"));
  else assert(await ev("document.querySelector('[data-anomaly=\"7\"]').closest('.sn-anomaly').classList.contains('picked')"));
 }
-await ev("OGFormulaPrefab.open('III','snCoreFormula')");
+await ev("OGFormulaPrefab.open('III','snRecordFormula')");
 await ev("(()=>{const r=document.querySelector('[data-formula-ref=nova-cap-growth]');const e=[...r.querySelectorAll('.og-formula-link')].find(x=>x.getAttribute('aria-label')===t('OF_SIM_FLOW'));if(!e)throw Error('missing time link');e.click()})()");
 await wait(150);
 assert(await ev("document.querySelector('[data-formula-ref=simulation-flow]').classList.contains('og-formula-flash')"));
@@ -158,12 +171,12 @@ await ev("OGFormulaPrefab.open('III','snCoreFormula')");
 await ev("(()=>{const r=document.querySelector('[data-formula-ref=nova-reward-factor]');const e=[...r.querySelectorAll('.og-formula-link')].find(x=>x.getAttribute('aria-label').startsWith(t('ELEMENT_FE_NAME')));if(!e)throw Error('missing iron link');e.click()})()");
 await wait(150);
 assert(await ev("document.querySelector('#snAtomicSymbol').textContent==='Fe'&&document.querySelector('#ogFormulaPopup h3').textContent===t('ELEMENT_FE_NAME')"));
-for(const [era,expected] of [['I',27],['II',42],['III',46]]){
+for(const [era,expected] of [['I',27],['II',42],['III',47]]){
  await ev("OGFormulaPrefab.open('"+era+"','"+({I:'orbCommonFormula',II:'star15',III:'element:Si'}[era])+"')");
  assert(await ev("(()=>{const s=[...document.querySelectorAll('.og-formula-index')],v=s.flatMap(e=>[...e.options].map(o=>o.value).filter(Boolean));return v.length==="+expected+"&&new Set(v).size===v.length&&s.filter(e=>e.value).length===1&&!document.querySelector('#ogFormulaPopup .og-popup-groups button:not(.og-select-trigger)')})()"),era);
 }
 for(const exp of [40,45,58,78,110,174,206,270,290])await add('III 超新星·里程碑',String(exp),"OGFormulaPrefab.open('III','milestone-"+exp+"')");
- for(const id of ['snCoreFormula'])await add('III 超新星·通用',id,"OGFormulaPrefab.open('III','"+id+"')");
+ for(const id of ['snCoreFormula','snRecordFormula'])await add('III 超新星·通用',id,"OGFormulaPrefab.open('III','"+id+"')");
 for(const symbol of await ev('OG_NOVA_ELEMENTS.map(e=>e.symbol)'))await add('III 超新星·元素',symbol,"ogInspectElement('"+symbol+"');OGFormulaPrefab.open('III','current')");
 for(let i=0;i<8;i++)await add('III 超新星·异常天体',String(i),"ogInspectAnomaly("+i+");OGFormulaPrefab.open('III','current')");
 await ev("document.querySelector('[data-view-target=blackhole]').click()");
@@ -201,10 +214,10 @@ assert.deepEqual(await ev("[...document.querySelectorAll('#bhRoot .bh-inspected'
 for(const id of ['1','2','currency'])await add('IV 黑洞·通用',id,"OGFormulaPrefab.open('IV','"+id+"')");
 for(const key of await ev("[...new Set([...document.querySelectorAll('#bhRoot [data-bh-formula-key]')].map(e=>e.dataset.bhFormulaKey))]"))await add('IV 黑洞·具体属性',key,"ogInspectBlackholeItem("+JSON.stringify(key)+")");
 for(let i=1;i<=2;i++)for(let j=0;j<12;j++)await add('IV 黑洞·暗黑研究 '+i,String(j),"ogInspectBlackholeResearch("+i+","+j+")");
-assert(await ev("OGNovaFormulas.references().length===1&&!OGNovaFormulas.references()[0].lines.includes(OGOrbitalFormulas.timeFlowLines()[0])&&OGNovaFormulas.references()[0].lines.some(x=>x.includes(t('OF_SIM_FLOW')))&&!ogBlackholeFormulaGroups().find(g=>g.id==='1').get()[0].lines.includes(OGOrbitalFormulas.timeFlowLines()[0])"));
+assert(await ev("OGNovaFormulas.references().length===2&&!OGNovaFormulas.references().some(b=>b.lines.includes(OGOrbitalFormulas.timeFlowLines()[0]))&&OGNovaFormulas.references()[1].lines.some(x=>x.includes(t('OF_SIM_FLOW')))&&!ogBlackholeFormulaGroups().find(g=>g.id==='1').get()[0].lines.includes(OGOrbitalFormulas.timeFlowLines()[0])"));
 for(const lang of ['en','ja']){
  await ev("document.querySelector('#language').value='"+lang+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
- for(const [era,id] of [['I','orbCommonFormula'],['I','orbEnergyFormula'],['III','snCoreFormula'],['III','element:Si'],['III','anomaly:7'],['IV','1'],['IV','2'],['IV','item:trial:4']]){
+ for(const [era,id] of [['I','orbCommonFormula'],['I','orbEnergyFormula'],['III','snCoreFormula'],['III','snRecordFormula'],['III','element:Si'],['III','anomaly:7'],['IV','1'],['IV','2'],['IV','item:trial:4']]){
   await ev("OGFormulaPrefab.open('"+era+"','"+id+"')");let v=await readCurrent();assert.equal(v.errors,0,lang+era+id);
  }
 }
@@ -220,7 +233,7 @@ if(process.env.OG_WRITE_FORMULA_CATALOG){
   if(x.related?.length)out+='相关公式：'+x.related.map(([ref,label,path])=>path+' ('+ref+')').join('；')+'\n\n';
   if(x.notes.length)out+='研究说明：'+x.notes.join('；')+'\n\n';
  }
- fs.writeFileSync(file,out,'utf8');
+ fs.writeFileSync(file,'{% raw %}\n'+out.trimEnd()+'\n{% endraw %}\n','utf8');
 }
 assert.deepEqual(errors,[]);
 console.log('formula catalog entries',catalog.length,'equations',catalog.reduce((s,x)=>s+x.lines.length,0),'shared time flow and three locales OK');

@@ -20,4 +20,4 @@ const challenge=N.simulate({...common,seconds:0,resume:prep,manual:{kind:'challe
 run('challenge-complete',N.simulate({...common,seconds:1,resume:{...challenge,energy:1e42,peak:1e42}}));
 run('challenge-cancel',N.simulate({...common,seconds:0,resume:challenge,manual:{kind:'exit'}}));
 const expected=process.env.OG_WRITE_BASELINE==='1'?null:require('./fixtures/progression-parity.json');
-if(process.env.OG_WRITE_BASELINE==='1')console.log(JSON.stringify(scenarios,null,2));else{assert.deepEqual(scenarios,expected);console.log('PASS',Object.keys(scenarios).length,'exact pre-refactor snapshot/event hashes')}
+if(process.env.OG_WRITE_BASELINE==='1')console.log(JSON.stringify(scenarios,null,2));else{assert.deepEqual(scenarios,expected);console.log('PASS',Object.keys(scenarios).length,'exact current-clock snapshot/event hashes')}

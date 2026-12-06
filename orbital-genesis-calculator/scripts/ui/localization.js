@@ -13,6 +13,7 @@ function debuffName(i){return t("DEBUFF_NAME_"+i)}
 function translate(){
  document.documentElement.lang=lang==='zh'?'zh-CN':lang;
  document.querySelectorAll("[data-i]").forEach(el=>{const key=el.dataset.i;if(!hasTranslation(key))return;if(htmlTranslationKeys.has(key))el.innerHTML=t(key);else el.textContent=t(key)});
+ document.querySelectorAll('[data-i-aria],[data-i-title]').forEach(el=>{if(el.dataset.iAria)el.setAttribute('aria-label',t(el.dataset.iAria));if(el.dataset.iTitle)el.title=t(el.dataset.iTitle)});
  $('language').value=lang;$('gameVersionBadge').textContent=t('GAME_VERSION');
  if(!$('resetData').classList.contains('armed'))$('resetDataText').textContent=t('RESET_DATA');
  $('freezeTableLabel').textContent=t('DETAIL_RESULTS');$('obsDisclaimer').textContent=t('OBS_DISCLAIMER');

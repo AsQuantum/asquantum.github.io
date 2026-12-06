@@ -15,8 +15,8 @@ function paintGameAutomation(){const frame=getFrame();
  const read=id=>$(id).type==='checkbox'?$(id).checked:$(id).getAttribute('aria-pressed')==='true';
  const write=(id,value)=>{const e=$(id);if(e.type==='checkbox')e.checked=value;else e.setAttribute('aria-pressed',String(value));safeStorage.setItem('og-'+id,String(value))};
  const inCase=globalThis.ogSimulationMode==='case';
- const bh=frame?.blackhole,peakMass=bh?Math.max(bh.mass??0,bh.peak??0):0;
- const key=JSON.stringify([lang,inCase,!!bh?.born,!!frame?.waitingSingularity,!!frame?.waitingFirstSingularity,!!frame?.climbingGenesis,peakMass>=1,peakMass>=2,peakMass>=3,!!bh?.recommended,m,record>=40,record>=45,record>=78,!!frame?.waiting,gameAuto,initialAuto,...['snGameNova','snHydrogen','snAuto','snFactoryElements','snChallenges'].map(read)]);
+ const bh=frame?.blackhole,singularityUnlocked=globalThis.OGBlackHole.singularityAutoUnlocked(bh),novaBlocked=frame?.challenge!=null||bh?.trial>=0,peakMass=bh?Math.max(bh.mass??0,bh.peak??0):0,initialNovaAvailable=!!frame&&!novaBlocked&&OGWide.cmp(frame.novaReward??0,0)>0;
+ const key=JSON.stringify([lang,inCase,!!bh?.born,!!frame?.waitingSingularity,!!frame?.waitingFirstSingularity,!!frame?.waitingHorizon,novaBlocked,initialNovaAvailable,!!frame?.initialSingularityAvailable,!!frame?.firstAutoNovaPending,!!frame?.climbingGenesis,peakMass>=1,peakMass>=2,peakMass>=3,!!bh?.recommended,m,record>=40,record>=45,record>=78,!!frame?.waiting,gameAuto,initialAuto,...['snGameNova','snHydrogen','snAuto','snFactoryElements','snChallenges'].map(read)]);
  if(root.dataset.key===key)return;root.dataset.key=key;
 
  const refresh=()=>{prefs.save();paintAutoControl();onChange()};
@@ -24,8 +24,8 @@ function paintGameAutomation(){const frame=getFrame();
   const prefs=inCase?(initial?caseAutomation.initial:caseAutomation):(initial?initialAuto:gameAuto),panel=$(initial?'simInitialAutoGrid':'orbGameAutoGrid');panel.replaceChildren();
   const box=(kind,title,on,cb,{gate=null,index=0,orbits=null}={})=>{
    const row=el('div','og-auto-box',undefined,panel),head=el('div','og-auto-head',undefined,row);el('strong','',title,head);
-   const controls=el('div','og-auto-control',undefined,head),available=kind==='singularity'?!!bh?.born:kind==='buy'?(unlocked('orbit',0)&&unlocked('orbit',4)&&unlocked('well')&&unlocked('upgrade')):kind==='challenge'||unlocked(kind,index),locked=!initial&&!available,taken=initial&&available&&kind!=='challenge',waiting=(kind==='collapse'&&!!frame?.waiting||kind==='nova'&&!!frame?.waitingSingularity)&&on&&!locked&&!taken;
-   el('span','og-auto-status '+(locked||taken?'is-locked':waiting?'is-waiting':on?'is-running':'is-stopped'),locked?w[14]:taken?t('SIM_INITIAL_TAKEN_OVER'):waiting?(kind==='nova'?t(frame.waitingFirstSingularity?'SN_WAIT_FIRST_SINGULARITY':frame.climbingGenesis?'SN_CLIMB_GENESIS':'SN_WAIT_SINGULARITY'):w[17]):t(on?'OR_RUNNING':'OR_STOPPED'),controls);
+   const controls=el('div','og-auto-control',undefined,head),available=kind==='blackholeBuy'?!!bh?.born&&peakMass>=2:kind==='fastBurst'?false:kind==='singularity'?singularityUnlocked:kind==='buy'?(unlocked('orbit',0)&&unlocked('orbit',4)&&unlocked('well')&&unlocked('upgrade')):kind==='challenge'||unlocked(kind,index),locked=!initial&&!available||initial&&((kind==='nova'&&!available&&!initialNovaAvailable)||((kind==='fastBurst'||kind==='blackholeBuy')&&!bh?.born)||(kind==='singularity'&&!available&&!frame?.initialSingularityAvailable)),taken=initial&&available&&kind!=='challenge'&&!(kind==='singularity'&&frame?.firstAutoNovaPending),initialLocked=initial&&!taken&&(!on||locked),waiting=(kind==='singularity'&&initial&&!!frame?.firstAutoNovaPending||kind==='collapse'&&!!frame?.waiting||kind==='nova'&&!!(frame?.waitingSingularity||frame?.waitingHorizon||novaBlocked))&&on&&!locked&&!taken;
+   el('span','og-auto-status '+(locked||taken||initialLocked?'is-locked':waiting?'is-waiting':on?'is-running':'is-stopped'),taken?t('SIM_INITIAL_TAKEN_OVER'):initialLocked?t('SIM_INITIAL_LOCKED'):locked?w[14]:waiting?(kind==='nova'?t(novaBlocked?'SN_WAIT_CHALLENGE':frame.waitingFirstSingularity?'SN_WAIT_FIRST_SINGULARITY':frame.waitingHorizon?'SN_WAIT_HORIZON':frame.climbingGenesis?'SN_CLIMB_GENESIS':'SN_WAIT_SINGULARITY'):w[17]):t(initial?'SIM_INITIAL_UNLOCKED':on?'OR_RUNNING':'OR_STOPPED'),controls);
    const toggle=el('button','og-auto-switch',undefined,controls);toggle.type='button';toggle.setAttribute('aria-label',title);toggle.setAttribute('aria-pressed',String(on));toggle.dataset[initial?'initialAutoKey':'gameAutoKey']=kind==='orbit'?'group-'+(index<4?0:1):kind;toggle.dataset.gameUnlocked=String(available);el('span','og-switch-indicator',undefined,toggle);
    toggle.onclick=()=>{cb(!on);refresh()};
    if(orbits){const options=el('div','og-auto-options',undefined,row);for(const i of orbits){const b=el('button','og-auto-toggle og-auto-orbit',orbitName(i),options);b.type='button';b.setAttribute('aria-pressed',String(prefs.orbits[i]));b.setAttribute('aria-label',orbitName(i));b.dataset[initial?'initialAutoKey':'gameAutoKey']='orbit-'+i;b.dataset.groupEnabled=String(on);b.dataset.gameUnlocked=String(available);b.style.setProperty('--auto-color',planetColors[i].split(',')[0]);b.onclick=()=>{prefs.orbits[i]=!prefs.orbits[i];refresh()}}}
@@ -36,10 +36,10 @@ function paintGameAutomation(){const frame=getFrame();
   for(const [k,gate,i] of [['well',10,4],['upgrade',11,5],['conjunction',2,6],['collapse',11,7]])if(!initial||!['well','upgrade'].includes(k))box(k,w[i],prefs[k],v=>prefs[k]=v,{gate});
   box('stars',t('OR_AUTOMATIC_STAR_PURCHASE'),prefs.stars,v=>prefs.stars=v,{gate:45});
   const nova=initial?'snAuto':'snGameNova',elements=initial?'snFactoryElements':'snHydrogen';
-  box('nova',t('SN_GAME_NOVA'),!inCase&&read(nova),v=>write(nova,v),{gate:45});
+  box('nova',t('SN_GAME_NOVA'),!inCase&&read(nova),v=>write(nova,v),{gate:initial?40:45});
   box('elements',t('SN_AUTO_H'),!inCase&&read(elements),v=>write(elements,v),{gate:78});
   if(initial)box('challenge',t('SN_AUTO_CHALLENGES'),!inCase&&read('snChallenges'),v=>write('snChallenges',v));
-   if(initial)box('singularity',t('SIM_AUTO_BH_SINGULARITY'),!inCase&&!!prefs.singularity,v=>prefs.singularity=v);
+   if(initial){box('singularity',t('SIM_FIRST_AUTO_SINGULARITY'),!inCase&&!!prefs.singularity,v=>prefs.singularity=v);box('blackholeBuy',t('SIM_INITIAL_BH_BUY'),!inCase&&!!prefs.blackholeBuy,v=>prefs.blackholeBuy=v);box('fastBurst',t('SIM_AUTO_BH_FAST_BURST'),!inCase&&!!prefs.fastBurst,v=>prefs.fastBurst=v);}
  }
  // IV uses the same preference store and session frame; never creates a separate clock.
  const iv=inCase?caseAutomation.blackhole:gameAuto.blackhole;
@@ -47,11 +47,11 @@ function paintGameAutomation(){const frame=getFrame();
   const panel=$(id);if(id!=='orbGameAutoGrid')panel.replaceChildren();
   for(const [kind,label,gate] of items){
    const row=el('div','og-auto-box',undefined,panel),head=el('div','og-auto-head',undefined,row),title=t(label);el('strong','',title,head);
-   const controls=el('div','og-auto-control',undefined,head),available=!!bh?.born&&peakMass>=gate,on=!!iv[kind];
+   const controls=el('div','og-auto-control',undefined,head),available=kind==='singularity'?singularityUnlocked:!!bh?.born&&peakMass>=gate,on=!!iv[kind];
    el('span','og-auto-status '+(!available?'is-locked':on?'is-running':'is-stopped'),!available?w[14]:t(on?'OR_RUNNING':'OR_STOPPED'),controls);
    const toggle=el('button','og-auto-switch',undefined,controls);toggle.type='button';toggle.dataset.ivAutoKey=kind;toggle.dataset.gameUnlocked=String(available);toggle.setAttribute('aria-label',title);toggle.setAttribute('aria-pressed',String(on));toggle.disabled=inCase;el('span','og-switch-indicator',undefined,toggle);
    toggle.onclick=()=>{if(inCase)return;iv[kind]=!on;refresh()};
-   if(!available){const link=el('button','og-auto-gate-link og-auto-lock',gate?'e'+gate:t('BH_UI_SINGULARITY'),row);link.type='button';link.onclick=()=>{document.querySelector('[data-view-target=blackhole]')?.click();const target=document.querySelector(gate?'.bh-stage[data-bh-formula-key="stage:'+(gate-1)+'"]':'[data-bh-formula-key="singularity"]');if(target)globalThis.ogFlashFormulaTarget?.(target)}}
+   if(!available){const link=el('button','og-auto-gate-link og-auto-lock',kind==='singularity'?t('BH_AUTO_SINGULARITY_UNLOCK'):gate?'e'+gate:t('BH_UI_SINGULARITY'),row);link.type='button';link.onclick=()=>{document.querySelector('[data-view-target=blackhole]')?.click();const target=document.querySelector(gate?'.bh-stage[data-bh-formula-key="stage:'+(gate-1)+'"]':'[data-bh-formula-key="singularity"]');if(target)globalThis.ogFlashFormulaTarget?.(target)}}
   }
  }
 

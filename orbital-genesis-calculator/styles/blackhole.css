@@ -58,3 +58,7 @@
 
 /* Dormant: fill clockwise. Active: empty counterclockwise. No CSS interpolation across phase switches. */
 .bh-dial[data-bh-formula-key="phase"]::after{background:conic-gradient(from 0deg,var(--bh-dial-color,var(--bh)) 0 calc(var(--progress,0)*1%),#303349 calc(var(--progress,0)*1%) 100%);transition:none;animation:none}
+
+/* Accretion uses equal visual stage segments, including the card gaps. */
+.bh-accretion-mobile{display:none}.bh-accretion-progress>i{transition:none}
+@media(max-width:650px){.bh-accretion-desktop{display:none}.bh-accretion-mobile{display:block;grid-column:1/-1;margin-bottom:4px}}

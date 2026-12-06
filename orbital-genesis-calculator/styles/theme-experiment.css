@@ -76,12 +76,6 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 #starResults,#snOutputs{grid-template-columns:repeat(4,minmax(0,1fr))}
 #starResults>div,#snOutputs>div{grid-column:span 1;min-width:0}
 #starResults>div b,#snOutputs>div b{overflow-wrap:anywhere}
-#starResults>div:nth-child(1),#starResults>div:nth-child(2),#snOutputs>div:nth-child(1),#snOutputs>div:nth-child(2){--metric-color:#79f4e8}
-#starResults>div:nth-child(3),#snOutputs>div:nth-child(3){--metric-color:#c9adfc}
-#starResults>div:nth-child(4),#snOutputs>div:nth-child(4){--metric-color:#a7caff}
-#starResults>div:nth-child(5),#starResults>div:nth-child(6),#starResults>div:nth-child(8),#snOutputs>div:nth-child(8){--metric-color:#f6d08a}
-#snOutputs>div:nth-child(5),#snOutputs>div:nth-child(6){--metric-color:#ffad86}
-#starResults>div:nth-child(7),#snOutputs>div:nth-child(7){--metric-color:#edf4ff}
 @media(max-width:900px){#starResults,#snOutputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sn-start-switch.og-simulation-locked{opacity:.55;cursor:not-allowed}
 

@@ -1,39 +1,23 @@
 // V14: tabular Debuff models, selectable levels, custom combinations.
-const dbBase=[1.05,.97,.85,.95,.95,2,.85,1.05];
+const dbBase=OGLegacyGenesis.debuffBase;
 const dbPairMembers=[[0,2],[2,6],[6,7],[7,0],[3,5],[1,5],[4,1],[3,4]];
 const dbPairExtra=[.02,1.10,.02,.97,.97,1.10,.97,1];
-const dbSingleFormula=[
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(0))}}}=\frac{\frac{k}{1-r_{spark}(1-x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(0))}}}^{-8})}-q}{k-q}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(1))}}}=\frac{\frac{k}{x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(1))}}}}-q}{k-q}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(2))}}}=\frac{1}{x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(2))}}}}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(3))}}}=\frac{k-qx_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(3))}}}}{k-q}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(4))}}}=\frac{\frac{k}{x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(4))}}}}-q}{k-q}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(5))}}}=\frac{P_{max}}{P_{max}-x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(5))}}}}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(6))}}}=\frac{1}{x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(6))}}}}`,
- String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(7))}}}=\frac{kx_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(7))}}}-q}{k-q}`];
-const dbPairFormula=[];
-const dbQuadFormula=[];
-const dbAbbr=['HG','DU','ST','BSM','ES','SN','CC','VD'];
+const dbSingleFormula=i=>[
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+0)}}}=\frac{\frac{k}{1-r_{spark}(1-x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+0)}}}^{-8})}-q}{k-q}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+1)}}}=\frac{\frac{k}{x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+1)}}}}-q}{k-q}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+2)}}}=\frac{1}{x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+2)}}}}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+3)}}}=\frac{k-qx_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+3)}}}}{k-q}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+4)}}}=\frac{\frac{k}{x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+4)}}}}-q}{k-q}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+5)}}}=\frac{P_{max}}{P_{max}-x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+5)}}}}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+6)}}}=\frac{1}{x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+6)}}}}`,
+ String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+7)}}}=\frac{kx_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+7)}}}-q}{k-q}`][i];
 // Model uses effective energy factors from the existing single-debuff equations.
 // Model B: all final-energy components scale together under ES and DU; HG acts first on orbital pricing only.
-function dbComboModel(levels){
- const k=dbEffectiveK(),q=val('qCombined'),p=val('power'),rs=val('rs'),d=k-q;
- const on=i=>levels[i]>0, x=i=>on(i)?dbX(i,levels[i]):(i===5?0:1);
- const heavy=on(0)?rs*(1-Math.pow(x(0),-8)):0;
- const a=x(1)*x(4)*(1-heavy);
- const target=x(7), start=x(3), speed=x(2)*x(6)*(p-x(5))/p;
- if(!(a>0&&speed>0&&d>0&&p>0&&q>=0&&k>0&&rs>=0&&rs<=1))return NaN;
- // F_n=k F_(n-1), b=log10(M), b_start=q*b_previous_end.
- // Normal baseline: b_previous_end = C*F_(n-1), with C=r_BH/e.
- // Same combo: previous terminal b = C*F_(n-1)*target/a;
- // broken-map start effect x(3) applies after inheritance.
- const distance=dbSameInheritance?target*(k-q*start)/a:(k*target/a-q*start);
- return distance>0?distance/d/speed:0;
-}
+function dbComboModel(levels){return OGLegacyGenesis.comboRatio(levels,{...genesisParameters(),k:dbEffectiveK()},dbSameInheritance)}
 function dbComboFormula(levels){
  const on=i=>levels[i]>0;
- const X=i=>String.raw`x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(i))}}}`;
- const R=i=>String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(i))}}}`;
+ const X=i=>String.raw`x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+i)}}}`;
+ const R=i=>String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+i)}}}`;
  const chosen=levels.map((v,i)=>v>0?i:-1).filter(i=>i>=0);
  if(!chosen.length)return String.raw`R=1`;
  // Directly reuse a single-debuff ratio for pure growth-rate/time effects.
@@ -62,7 +46,7 @@ const dbEffectiveK=()=>dbStageAbove20?val('k'):1;
 let dbPage=Math.max(0,Math.min(3,Number(safeStorage.getItem('og-dbPage'))||0));
 let dbLevels=readSavedLevels('og-dbLevels',4);
 let dbCustomLevels=readSavedLevels('og-dbCustomLevels',0);
-const dbLevelRule=(i,zh,lv=dbLevels[i])=>{const x=dbX(i,lv),f=n=>Number(n).toFixed(2),pct=n=>`${Math.round(n*100)}%`;
+const dbLevelRule=(i,unusedLocale,lv=dbLevels[i])=>{const x=dbX(i,lv),f=n=>Number(n).toFixed(2),pct=n=>`${Math.round(n*100)}%`;
  return t("DB_LEVEL_RULE_"+i,{VALUE:[pct(x-1),f(x),f(x),f(x),f(x),x,f(x),pct(x-1)][i]});};
 const dbConstant=(prefix,i)=>[0,1,2].map(j=>t(prefix+"_"+i+"_"+j));
 function dbReward(item,color){const safeName=item[1].replaceAll(item[0],`<span class="db-constant-symbol">${item[0]}</span>`);return `<div class="db-reward" style="--constant-color:${color||'#7be8ff'}"><span class="db-reward-icon">${item[0]}</span><div><strong>${safeName}</strong><small>${item[2]}</small></div></div>`}
@@ -73,17 +57,17 @@ function dbXDefinition(i,zh){
 function dbPairLevels(i,zh){return `<div class="db-pair-levels">${dbPairMembers[i].map(j=>`<div class="db-pair-level"><div>${dbBadge(j)}</div><div class="db-per-level">${dbLevelRule(j,zh)}</div><div class="db-level-controls"><span>x = <b>${dbX(j,dbLevels[j]).toFixed(6)}</b></span><label>${t('LEGACY_TEXT_019')} <select data-db-level="${j}">${[1,2,3,4].map(l=>`<option value="${l}" ${dbLevels[j]===l?'selected':''}>${l}</option>`).join('')}</select></label></div></div>`).join('')}</div>`}
 const dbLevelCell=(i,zh)=>`<div class="db-level-cell"><div class="db-per-level">${dbLevelRule(i,zh)}</div><label>${t('LEGACY_TEXT_020')} <select data-db-level="${i}">${[1,2,3,4].map(l=>`<option value="${l}" ${dbLevels[i]===l?'selected':''}>${l}</option>`).join('')}</select></label><div class="db-current-x">x = <strong>${dbX(i,dbLevels[i]).toFixed(6)}</strong></div></div>`;
 const dbSelect=(selected, options)=>`<select class="db-level">${options.map(([v,t])=>`<option value="${v}" ${String(v)===String(selected)?'selected':''}>${t}</option>`).join('')}</select>`;
-function dbX(i,lv){const L=Math.max(1,Math.min(4,Number(lv)||4));const x=i===0?1.05:dbBase[i];switch(i){case 0:case 7:return 1+(x-1)*L;case 1:case 2:case 4:case 6:return Math.pow(x,L);case 3:return 1-(1-x)*L;case 5:return x*L;default:return NaN;}}
+function dbX(i,lv){return OGLegacyGenesis.debuffFactor(i,lv)}
 function dbSingleFormulaMode(i){
- if(!dbSameInheritance)return dbSingleFormula[i];
- const x=String.raw`x_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(i))}}}`;
- const R=String.raw`R_{\mathrm{${tIn("zh","DEBUFF_NAME_"+(i))}}}`;
+ if(!dbSameInheritance)return dbSingleFormula(i);
+ const x=String.raw`x_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+i)}}}`;
+ const R=String.raw`R_{\mathrm{${t("DEBUFF_FORMULA_SYMBOL_"+i)}}}`;
  switch(i){
  case 0:return String.raw`${R}=\frac{1}{1-r_{spark}(1-${x}^{-8})}`;
  case 4:return String.raw`${R}=\frac{1}{${x}}`;
  case 1:case 2:case 6:return String.raw`${R}=\frac{1}{${x}}`;
- case 3:return dbSingleFormula[i];
- case 5:return dbSingleFormula[i];
+ case 3:return dbSingleFormula(i);
+ case 5:return dbSingleFormula(i);
  case 7:return String.raw`${R}=${x}`;
  }
 }
@@ -102,10 +86,6 @@ function dbLocalizedFormula(formula){
   formula=formula.replace(/(?<![A-Za-z])k(?![A-Za-z])/g,'1');
 
  }
- if(lang==='zh')return formula;
- const english=dbAbbr;
- const chinese=localeList("DEBUFF_NAME",18,"zh");
- for(let i=0;i<chinese.length;i++)formula=formula.replaceAll(chinese[i],english[i]);
  return formula;
 }
 function dbRenderMath(){} // Formulas are rendered synchronously using HTML.
@@ -113,7 +93,7 @@ const dbColors=['#F2A11B','#B9A0DD','#E9D955','#D3E4ED','#64D9A1','#FF8AB1','#79
 const dbPairColors=['#eebd38','#b1dc99','#b0b5d4','#ec9673','#a0c7f0','#92a5e8','#8ebcbf','#9cdec7'];
 const dbGlyphs=['◉','◈','◷','✧','⬡','☾','❄','◎'];
 function dbBadge(i,level){const c=dbColors[i];return `<span class="db-badge" style="--db-accent:${c}"><span class="db-glyph">${dbGlyphs[i]}</span><span class="db-badge-name">${debuffName(i)}${level===undefined?'':` <small>Lv${level}</small>`}</span></span>`}
-function dbLevelPicker(i,allowZero=false){const levels=allowZero?[0,1,2,3,4]:[1,2,3,4];const lv=allowZero?dbCustomLevels[i]:dbLevels[i];const attr=allowZero?'data-db-custom-level':'data-db-level';const disabled=allowZero&&lv===0&&dbCustomLevels.filter(x=>x>0).length>=4;return `<select class="db-title-level" ${attr}="${i}" aria-label="${debuffName(i)} level">${levels.map(l=>`<option value="${l}" ${lv===l?'selected':''} ${disabled&&l>0?'disabled':''}>${l}</option>`).join('')}</select>`}
+function dbLevelPicker(i,allowZero=false){const levels=allowZero?[0,1,2,3,4]:[1,2,3,4];const lv=allowZero?dbCustomLevels[i]:dbLevels[i];const attr=allowZero?'data-db-custom-level':'data-db-level';const disabled=allowZero&&lv===0&&dbCustomLevels.filter(x=>x>0).length>=4;return `<select class="db-title-level" ${attr}="${i}" aria-label="${t('A11Y_DEBUFF_LEVEL',{NAME:debuffName(i)})}">${levels.map(l=>`<option value="${l}" ${lv===l?'selected':''} ${disabled&&l>0?'disabled':''}>${l}</option>`).join('')}</select>`}
 function dbNamedPicker(i){return `<span class="db-inline-name" style="--db-accent:${dbColors[i]}"><span class="db-glyph">${dbGlyphs[i]}</span><strong>${debuffName(i)}</strong><span class="db-lv-word">Lv</span>${dbLevelPicker(i)}</span>`}
 function dbComboGradientStyle(members){
  const colors=members.map(i=>dbColors[i]);

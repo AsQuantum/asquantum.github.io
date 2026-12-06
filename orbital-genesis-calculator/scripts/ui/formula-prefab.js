@@ -92,7 +92,7 @@ const legacyMechanics={'mechanic:sources':'orbEnergyFormula','mechanic:collapse'
 if(lastGroups.I==='orbGravityFormula')lastGroups.I='orbCommonFormula';
 if(legacyMechanics[lastGroups.I])lastGroups.I=legacyMechanics[lastGroups.I];
 if(lastGroups.III==='snMilestoneFormula')lastGroups.III='milestone-40';
-if(['snLowerFormula','snCapFormula','snResearchTex','snResetFormula'].includes(lastGroups.III))lastGroups.III='snCoreFormula';
+if(['snLowerFormula','snCapFormula','snResearchTex','snResetFormula'].includes(lastGroups.III))lastGroups.III='snRecordFormula';
 if(lastGroups.IV==='0')lastGroups.IV='1';if(lastGroups.IV==='3')lastGroups.IV='research:2:0';if(lastGroups.IV==='4')lastGroups.IV='item:trial:0';
 id=page==='current'?'current':lastGroups[page];
 let restoring=true;
@@ -288,6 +288,6 @@ for(const edge of ['nw','ne','sw','se']){
 }
 popup.addEventListener('pointerup',saveGeometry);
 new ResizeObserver(()=>{if(!popup.hidden&&!mobile.matches){const r=popup.getBoundingClientRect();popup.classList.toggle('og-compact',r.height<=440);geometry.w=r.width;geometry.h=r.height;safeStorage.setItem('og-control-window',JSON.stringify({...geometry,x:r.left,y:r.top}))}}).observe(popup);
-setInterval(()=>{if(!popup.hidden){update();updateHud()}},150);
+document.addEventListener('og:simulation-frame',()=>{if(!popup.hidden){update();updateHud()}});
 document.addEventListener('DOMContentLoaded',()=>{controlsText();syncQuick();if(saved.open){show();setMode(mode)}else setMode(mode);restoring=false;persist()});
 })();

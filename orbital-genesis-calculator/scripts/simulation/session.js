@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const engines=new Map();let mode='sim';
+ const UI_REFRESH_MS=150;
 const active=()=>engines.get(mode);
 function register(name,adapter){
  if(!adapter||['getState','getFrame','play','pause','reset','seek'].some(k=>typeof adapter[k]!=='function'))throw Error('Invalid simulation adapter: '+name);
@@ -10,7 +11,7 @@ function register(name,adapter){
 function publish(){document.dispatchEvent(new Event('og:simulation-frame'))}
 function select(name){if(!engines.has(name))throw Error('Unknown simulation adapter: '+name);mode=name;publish()}
 globalThis.OGSimulationSession=Object.freeze({
- register,select,publish,mode:()=>mode,
+ UI_REFRESH_MS,register,select,publish,mode:()=>mode,
  state:()=>active()?.getState()||{},
  frame:()=>active()?.getFrame()||null,
  play:()=>active()?.play(),

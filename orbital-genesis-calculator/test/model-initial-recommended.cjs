@@ -30,8 +30,19 @@ for(const rec of [0,44,45])for(const ini of [false,true])for(const game of [fals
   if(expected)assert.ok(!a.events.some(e=>e.kind==='collapse'&&!e.beforeSupernova));
  }
 }
-const waitingInitial=run(0,true,false,1e41,20);assert.ok(waitingInitial.points.at(-1).waiting);assert.ok(!waitingInitial.events.some(e=>e.kind==='supernova'));
+for(const rec of [0,44])for(const ini of [false,true])for(const eligible of [false,true]){
+ const a=run(rec,ini,false,eligible?1e41:1e39,20);
+ assert.equal(a.points.at(-1).waiting,ini&&eligible);
+ assert.equal(a.events.some(e=>e.kind==='collapse'&&!e.beforeSupernova),!(ini&&eligible));
+ assert.ok(!a.events.some(e=>e.kind==='supernova'));
+}
+for(const ini of [false,true])for(const game of [false,true]){
+ const a=run(45,ini,game,1e39,20);
+ assert.ok(a.points.at(-1).waiting);
+ assert.ok(!a.events.some(e=>e.kind==='collapse'&&!e.beforeSupernova));
+}
+
 const waiting=run(45,false,true,1e41,20);assert.ok(waiting.points.at(-1).waiting);assert.ok(!waiting.events.some(e=>e.kind==='collapse'&&!e.beforeSupernova));
-const off=run(45,true,false,1e41,300,{resume:{...seed(45,1e41,300),waiting:true}});assert.ok(!off.points.at(-1).waiting);assert.ok(!off.events.some(e=>e.kind==='supernova'));
+const off=run(45,true,false,1e41,300,{resume:{...seed(45,1e41,300),waiting:true}});assert.ok(off.points.at(-1).waiting);assert.ok(!off.events.some(e=>e.kind==='supernova'));
 console.log('PASS shared initial/game recommendation, e45 switch handoff, collapse priority, fresh start and 50ms');
 console.log('fresh run',JSON.stringify({firstNova:firstNova.time,gain:firstNova.gain,completed:r.points.at(-1).completedChallenges,record:r.points.at(-1).record}));

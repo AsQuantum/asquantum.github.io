@@ -99,3 +99,30 @@ M.advanceShared(extended,1,1,M.derive(extended).p);
 near(M.phaseProgress(extended),100*29/30);
 extended.radiation=40;M.burst(extended);near(M.phaseProgress(extended),100*39/40);
 console.log('PASS dormant filling and active emptying phase dial, including radiation extension');
+
+// Simulator-only fast burst: born, radiation >=1, independently of native automation and mass.
+for(const active of [false,true])for(const radiation of [.999,1,2]){
+ const x={...M.defaults(),born:true,mass:0,peak:0,active,radiation};
+ assert.equal(M.automate(x,{fastBurst:true,burst:false}),radiation>=1);
+ if(radiation>=1){assert.equal(x.radiation,0);assert.equal(x.active,true)}
+}
+const fast={...M.defaults(),born:true,active:false,radiation:0};
+const delay=M.fastBurstDelay(fast,2.53);assert.ok(delay>0&&delay<1);
+M.advanceShared(fast,delay+1e-8,2.53,2.53);assert.ok(fast.radiation>=1);assert(M.automate(fast,{fastBurst:true}));
+const ordinary={...M.defaults(),born:true,active:false,mass:3,peak:3,radiation:1};
+assert.equal(M.automate(ordinary,{burst:true}),false);
+console.log('PASS fast burst independent threshold, phase and original automation');
+
+for(const active of [true,false])for(const radiation of [0,.999,1,2]){const s={...M.defaults(),born:true,active,radiation};assert.equal(M.burst(s),radiation>=1)}
+console.log('PASS native manual burst threshold >=1 in both phases');
+
+// Initial buying transfers independently at e1 (upgrades) and e2 (research).
+for(const born of [false,true])for(const highest of [0,.999,1,1.999,2])for(const initialBuy of [false,true])for(const upgrades of [false,true])for(const research of [false,true]){
+ const state={...M.defaults(),born,mass:0,peak:highest,dm:'1000000'},a={initialBuy,upgrades,research};
+ const expected={upgrades:born&&(highest>=1?upgrades:initialBuy),research:born&&(highest>=2?research:initialBuy)};
+ assert.deepEqual(M.purchaseAutomation(state,a),expected);
+ M.automate(state,a);
+ assert.equal(state.levels.some(x=>x>0),expected.upgrades);
+ assert.equal(state.research1.length>0,expected.research);
+}
+console.log('PASS 80 initial black hole purchase/handoff combinations');

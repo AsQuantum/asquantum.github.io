@@ -187,6 +187,7 @@ const energyGroupRows=()=>[
  ['energy-trials',energyGroup('TRIAL')+'='+product(trialEnergy(0),trialEnergy(2))],
  ['energy-dust',energyGroup('DUST')+'=(1+S)^{'+T('SN_STARDUST_EXPONENT')+'}'],
  ['dust-energy-exponent',T('SN_STARDUST_EXPONENT')+'='+sum('0.5',I(20,'dustExp'),El('Ca','dustExp'))],
+ ['nova-core-boost',T('SN_CORE_BOOST')+'=(1+'+T('SN_TERM_CORES')+')^{0.3}'],
  ['energy-mass',energyGroup('MASS')+'='+T('BH_F_MEF')]
 ];
 const sourceLines=()=>[

@@ -58,9 +58,24 @@ function enhance(select){
 }
 function scan(){for(const [select,entry] of entries)if(!select.isConnected){if(current===entry)close();entry.observer.disconnect();entry.popup.remove();entries.delete(select)}document.querySelectorAll('select:not([data-native-select])').forEach(enhance)}
  globalThis.OGThemeSelect={enhance,scan,sync:globalThis.syncStyledSelect};
- scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+ scan();
+ // A simulation frame can replace dozens of unrelated DOM nodes. Enhance only
+ // added selects; scan entries for cleanup only when a removed subtree contains one.
+ const visitSelects=(n,fn)=>{if(n.nodeType!==1)return;if(n.matches('select:not([data-native-select])'))fn(n);for(const select of n.querySelectorAll('select:not([data-native-select])'))fn(select)};
+ new MutationObserver(records=>{
+  let removed=false;
+  for(const record of records){for(const n of record.removedNodes)visitSelects(n,()=>{removed=true});for(const n of record.addedNodes)visitSelects(n,enhance)}
+  if(removed)for(const [select,entry] of entries)if(!select.isConnected){if(current===entry)close();entry.observer.disconnect();entry.popup.remove();entries.delete(select)}
+ }).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('og:language',()=>{for(const e of entries.values())sync(e);close()});
-document.addEventListener('pointerdown',e=>{if(current&&!current.popup.contains(e.target)&&!current.trigger.contains(e.target))close()});
+// Route native label activation to the themed menu instead of the OS picker.
+const labelEntry=target=>{const label=target.closest?.('label');return label?entries.get(label.control):null};
+document.addEventListener('click',e=>{
+ const native=entries.get(e.target);if(native){e.preventDefault();return}
+ const entry=labelEntry(e.target);if(!entry||e.target.closest('button,input,textarea,a,select,[role="button"]'))return;
+ e.preventDefault();if(!entry.trigger.disabled){if(current===entry)close(true);else open(entry)}
+},true);
+document.addEventListener('pointerdown',e=>{if(current&&!current.popup.contains(e.target)&&!current.trigger.contains(e.target)&&labelEntry(e.target)!==current)close()});
 window.addEventListener('scroll',e=>{if(!current||current.popup.contains(e.target))return;const r=current.trigger.getBoundingClientRect();if(!current.trigger.isConnected||r.bottom<0||r.top>innerHeight||!r.width||!r.height)close();else position(current)},true);
 window.addEventListener('resize',()=>{if(current)position(current)});
 })();

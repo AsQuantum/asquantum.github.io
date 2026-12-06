@@ -28,7 +28,8 @@ console.log('PASS parent boundary, resume, explicit reset policy, atomic purchas
 const higherEffects={energyFactors:[['testResearch',2]],speedFactors:[['testGravity',3]],timeFactors:[['testClock',2]],novaRewardMultiplier:5,dustMultiplier:7};
 const mod=N.simulate({...options,seconds:2,higherEffects}).points.at(-1);
 assert.equal(mod.flow,2);
-assert.ok(Math.abs(mod.roundGameTime-4)<1e-9);
+assert.ok(Math.abs(mod.roundGameTime-2)<1e-9);
+assert.ok(Math.abs(mod.roundProductionTime-4)<1e-9);
 assert.ok(mod.sourceFactors.some(([k,v])=>k==='testResearch'&&v===2));
 assert.ok(mod.speedFactors.some(([k,v])=>k==='testGravity'&&v===3));
 assert.ok(mod.timeFactors.some(([k,v])=>k==='testClock'&&v===2));

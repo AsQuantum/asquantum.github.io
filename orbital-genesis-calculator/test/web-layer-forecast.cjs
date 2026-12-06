@@ -2,7 +2,7 @@ const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('no
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'og-layer-worker-'));
- const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19561','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+ const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19561','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
  const server=http.createServer((req,res)=>{try{const file=path.resolve('.'+new URL(req.url,'http://localhost').pathname);res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(file))}catch{res.statusCode=404;res.end()}});
  let ws;
  try{

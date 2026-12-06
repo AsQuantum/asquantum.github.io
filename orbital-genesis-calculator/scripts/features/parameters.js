@@ -1,31 +1,13 @@
+/* UI adapter for the legacy standalone Genesis/Freeze calculators. */
 const format=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'—';
-function F(n){const k=val('k'),bonus=val('k_bonus');if(n<1)return 0;return 1000*bonus*(n<=20?1:Math.pow(k,n-20));}
-// Instant mode: conditions are checked continuously within each fixed window; only the number of settlements per window is capped.
-// Stateful simulation: mass continues growing while automation waits.
-// Invert the Big Freeze elapsed-time model for g = K_obs * P_max.
-// K_obs already includes time flow at measurement. Current tau is a relative correction with measured conditions as 1; do not divide by unknown measured tau.
+function genesisParameters(){return {k:val('k'),bonus:val('k_bonus'),q:val('qCombined'),massEffect:val('massEffect'),power:val('power'),spark:val('rs')}}
+function F(n){const {k,bonus}=genesisParameters();return OGLegacyGenesis.target(n,k,bonus)}
 function simulateFreezeElapsed(reachedLevel,priorReachedLevel,g,intervalMinutes,massEffectOverride){
- if(reachedLevel<0)return 0;
- const q=val('qCombined'),e=massEffectOverride===undefined?val('massEffect'):massEffectOverride;
- if(!(q>=0&&q<=1&&e>0&&g>0&&priorReachedLevel>=0))return NaN;
- // All inputs are reached/current levels. Reaching N means Genesis N-1 just completed.
- // At displayed/current level P, Genesis P-1 was last completed. Its final mass is F(P-1).
- // First inherit once to obtain the initial mass of Genesis P; the Big Freeze reset then inherits that initial mass again into Lv0.
- // Thus the Lv0 starting mass follows F(P-1) * q * q, not merely F(P-1) * q.
- // Reaching N then checks target thresholds F(1)..F(N); F(0)=0 is not an extra Genesis step.
- let massExp=F(priorReachedLevel-1)/e*q,elapsed=0;
- for(let level=1;level<=reachedLevel;level++){
-  massExp*=q;
-  const required=F(level)/e;
-  const dt=Math.max(0,(required-massExp)/g);
-  elapsed+=dt;massExp+=g*dt;
- }
- return elapsed;
+ const params=genesisParameters();if(massEffectOverride!==undefined)params.massEffect=massEffectOverride;
+ return OGLegacyGenesis.elapsed(reachedLevel,priorReachedLevel,g,params);
 }
-
 let pendingUserCalibration=false;
 function applyTimeCalibration(){
- const zh=lang==='zh';
  $('v128MeasurementTitle').textContent=t('LEGACY_TEXT_045');
  $('v128CurrentTitle').textContent=t('LEGACY_TEXT_046');
  $('bhProportionalAssumption').textContent=t('LEGACY_TEXT_047');
@@ -37,7 +19,7 @@ function applyTimeCalibration(){
  const shouldFit=pendingUserCalibration;pendingUserCalibration=false;
  const target=actual*60;
  const valid=Number.isInteger(end)&&end>=0&&end<=500&&Number.isInteger(prior)&&prior>=0&&target>0&&power>0&&measuredE>0;
- let fitted=NaN,predicted=NaN;
+ let fitted=NaN;
  if(valid&&shouldFit){
   let lo=1e-14,hi=1;
   let tlo=simulateFreezeElapsed(end,prior,lo,undefined,measuredE),thi=simulateFreezeElapsed(end,prior,hi,undefined,measuredE);
@@ -51,7 +33,6 @@ function applyTimeCalibration(){
    const highTime=simulateFreezeElapsed(end,prior,hi,undefined,measuredE);
    const chosen=Math.abs(lowTime-target)<Math.abs(highTime-target)?lo:hi;
    fitted=chosen/power;
-   predicted=simulateFreezeElapsed(end,prior,chosen,undefined,measuredE)/60;
   }
  }
  const result=$('fitBhResult'),detail=$('fitBhDetail');

@@ -14,3 +14,10 @@ const replay=SupernovaModel.simulate({fromStart:true,timeFlow:2.53,seconds:3600,
 assert.equal(replay.halt,'complete');assert.equal(replay.points.at(-1).nodes.length,37);assert.equal(replay.elapsed,OG_BEST_ROUTE.seconds);
 assert.ok(replay.points.filter(p=>p.event==='collapseBuy').every(p=>p.energy===10));
 console.log('PASS fixed reset energy',collapse.length,nova.length,replay.elapsed);
+
+for(const timeFlow of [1,2.53,20]){
+ const r=SupernovaModel.simulate({fromStart:true,timeFlow,seconds:3600*2.53/timeFlow,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
+ assert.equal(r.halt,'complete');assert.ok(Math.abs(r.elapsed*timeFlow-OG_BEST_ROUTE.replayBaseSeconds)<1e-8);
+ let previous=0;for(const [i,e] of r.events.filter(e=>e.kind==='collapseBuy').entries()){assert.ok(Math.abs((e.time-previous)*timeFlow-OG_BEST_ROUTE.replayRoundBaseSeconds[i])<1e-8);previous=e.time}
+}
+console.log('PASS current route replay time and 1x/2.53x/20x invariance');
