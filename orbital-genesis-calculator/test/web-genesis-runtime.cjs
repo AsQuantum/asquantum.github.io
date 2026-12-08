@@ -14,7 +14,7 @@ console.log('actual UI configuration timing',JSON.stringify(timing));
 assert.equal(timing.times.length,20);assert(Math.abs(timing.times[19]-1)<1e-9);
 assert.deepEqual(timing.stage,[true,false,false]);assert(timing.bonus.every(x=>x!=='—'));
 
-await ev("document.querySelector('[data-genesis-auto-key=genesis]').click();ogNovaControls.speed(60);ogNovaControls.reset()");
+await ev("for(const [k,v] of [['genesis',true],['repeat',true],['freeze',false]]){const b=document.querySelector('[data-genesis-auto-key='+k+']');if((b.getAttribute('aria-pressed')==='true')!==v)b.click()}ogNovaControls.speed(60);ogNovaControls.reset()");
 for(let i=0;i<50;i++){if(await ev("ogNovaControls.getState().computedEnd>=6"))break;await wait(100)}
 const pre=await ev("ogNovaControls.getState()");
 await ev("ogNovaControls.play()");

@@ -63,5 +63,24 @@ assert(await ev("!document.querySelector('#ogFullAuto').hidden&&document.querySe
 
 await ev("document.querySelector('[data-view-target=blackhole]').click();OGFormulaPrefab.open('IV','2')");
 assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&document.querySelector('#ogFormulaPopup .og-popup-block')"));
+
+// Shared live components never disappear from the visible main section.
+await ev("OGFormulaPrefab.close();document.querySelector('[data-view-target=orbital]').click();OGFormulaPrefab.openSection('simulation')");
+assert(await ev("document.querySelector('#ogFormulaPopup .og-unified-simulator')"));
+await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=simulation]').click()");
+assert(await ev("!document.querySelector('#ogFullSim').hidden&&document.querySelector('#ogFullSim .og-unified-simulator')&&document.querySelector('#ogFullSim #snPlay').getBoundingClientRect().height>0&&!document.querySelector('#ogFormulaPopup').hidden&&!document.querySelector('.og-control-simulation .og-shared-main-notice').hidden&&document.querySelectorAll('#snPlay').length===1"));
+await c('Page.reload');await wait(1500);
+assert(await ev("!document.querySelector('#view-simulation').hidden&&document.querySelector('#ogFullSim .og-unified-simulator')&&!document.querySelector('#ogFormulaPopup').hidden"));
+await ev("document.querySelector('[data-full-section=automation]').click()");
+assert(await ev("document.querySelector('#ogFullAuto .og-unified-automation')&&document.querySelector('#ogFormulaPopup .og-unified-simulator')"));
+await ev("document.querySelector('[data-section=automation]').click()");
+assert(await ev("document.querySelector('#ogFullAuto .og-unified-automation')&&!document.querySelector('.og-control-automation .og-shared-main-notice').hidden&&document.querySelectorAll('#orbGameAutoGrid').length===1"));
+await ev("document.querySelector('.og-control-automation .og-shared-main-notice button').click()");
+assert(await ev("document.querySelector('#ogFormulaPopup').hidden&&document.querySelector('#ogFullAuto .og-unified-automation')"));
+await ev("document.querySelector('[data-full-section=simulation]').click();OGFormulaPrefab.openSection('simulation')");
+assert(await ev("document.querySelector('#ogFullSim .og-unified-simulator')&&!document.querySelector('.og-control-simulation .og-shared-main-notice').hidden"));
+await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await wait(180);
+assert(await ev("document.querySelector('#ogFormulaPopup').hidden&&!document.querySelector('#view-simulation').hidden&&document.querySelector('#snPlay').getBoundingClientRect().height>0"));
+console.log('PASS shared main/pocket ownership, reload, both sections, desktop/mobile');
 assert.deepEqual(errors,[]);console.log('control v2: four corners, live current, shared replay inputs, original simulator, adaptive automation, resource tokens, mobile OK');
 }finally{ws?.close();chrome.kill();await wait(300);try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})().catch(e=>{console.error(e);process.exitCode=1});

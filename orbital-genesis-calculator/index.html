@@ -84,7 +84,7 @@
   </section>
 </section>
 <section class="app-view nova-workbench" id="view-supernova" data-view="supernova" hidden>
-<div class="view-heading"><span class="view-index">III / NUCLEOSYNTHESIS</span><h1 data-i="NAV_SUPERNOVA"></h1><p data-i="SN_DESC"></p></div>
+<div class="view-heading"><span class="view-index">III / ORBITAL GENESIS</span><h1 data-i="SN_MANUAL_NOVA"></h1></div>
 <div class="sn-status"><span class="sn-indicator"></span><span data-i="SN_FULL_LOWER"></span></div>
 <div class="og-resource-strip" style="--resource-count:5">
 <div class="og-resource-cell"><span data-i="STAR_ENERGY"></span><strong id="snEnergy" class="og-resource-value" data-resource="energy">—</strong></div>
@@ -104,7 +104,7 @@
 </div>
 </section>
 <section class="app-view bh-workbench" id="view-blackhole" data-view="blackhole" hidden>
-<div class="view-heading"><span class="view-index">IV / ORBITAL GENESIS</span><h1 data-i="NAV_BLACKHOLE"></h1><button id="bhAutomationOpen" type="button" class="og-bh-auto-open" data-i="OR_AUTOMATION"></button></div>
+<div class="view-heading"><span class="view-index">IV / ORBITAL GENESIS</span><h1 data-i="BH_UI_BLACK_HOLE"></h1><button id="bhAutomationOpen" type="button" class="og-bh-auto-open" data-i="OR_AUTOMATION"></button></div>
 <div class="og-resource-strip" style="--resource-count:5">
 <div class="og-resource-cell"><span data-i="STAR_ENERGY"></span><strong id="bhEnergy" class="og-resource-value" data-resource="energy">—</strong></div>
 <div class="og-resource-cell"><span data-i="OR_DARK_MATTER"></span><strong id="bhDark" class="og-resource-value" data-resource="dark">0</strong></div>
@@ -114,20 +114,20 @@
 </div><div id="bhRoot"></div>
 
 </section>
-<section class="app-view og-late-era" id="view-genesis" data-view="genesis" data-late-era="V" hidden><div class="view-heading"><span class="view-index">V / GENESIS</span><h1 data-i="NAV_GENESIS"></h1></div><div class="og-resource-strip" style="--resource-count:5">
+<section class="app-view og-late-era" id="view-genesis" data-view="genesis" data-late-era="V" hidden><div class="view-heading"><span class="view-index">V / ORBITAL GENESIS</span><h1 data-i="LATE_GENESIS"></h1></div><div class="og-resource-strip" style="--resource-count:5">
 <div class="og-resource-cell"><span data-i="STAR_ENERGY"></span><strong id="lateVEnergy" class="og-resource-value" data-resource="energy">—</strong></div>
 <div class="og-resource-cell"><span data-i="LATE_ORIGIN"></span><strong id="lateVOrigin" class="og-resource-value" data-resource="origin">—</strong></div>
 <div class="og-resource-cell"><span data-i="LATE_TOTAL_ORIGIN"></span><strong id="lateVTotalOrigin" class="og-resource-value" data-resource="origin">—</strong></div>
 <div class="og-resource-cell"><span data-i="LATE_GENESIS_COUNT"></span><strong id="lateVTotalGenesis" class="og-resource-value" data-resource="origin-count">—</strong></div>
 <div class="og-resource-cell"><span data-i="SN_TIME"></span><strong id="lateVTime" class="og-resource-value" data-resource="time">00:00.000</strong></div>
 </div><div id="lateV"></div></section>
-<section class="app-view" id="view-multiverse" data-view="multiverse" data-late-era="VI" hidden><div class="view-heading"><span class="view-index">VI / ORBITAL GENESIS</span><h1 data-i="NAV_MULTIVERSE"></h1></div><div class="og-resource-strip" style="--resource-count:4">
+<section class="app-view" id="view-multiverse" data-view="multiverse" data-late-era="VI" hidden><div class="view-heading"><span class="view-index">VI / ORBITAL GENESIS</span><h1 data-i="LATE_MULTI"></h1></div><div class="og-resource-strip" style="--resource-count:4">
 <div class="og-resource-cell"><span data-i="STAR_ENERGY"></span><strong id="lateVIEnergy" class="og-resource-value" data-resource="energy">—</strong></div>
 <div class="og-resource-cell"><span data-i="LATE_FRAGMENTS"></span><strong id="lateVIShards" class="og-resource-value" data-resource="shards">—</strong></div>
 <div class="og-resource-cell"><span data-i="LATE_TOTAL_FRAGMENTS"></span><strong id="lateVITotalShards" class="og-resource-value" data-resource="shards">—</strong></div>
 <div class="og-resource-cell"><span data-i="SN_TIME"></span><strong id="lateVITime" class="og-resource-value" data-resource="time">00:00.000</strong></div>
-</div><div id="lateVI"></div><section id="distortionAnalytic" class="card da-card da-compact">
-<header class="da-header"><div><h3 data-i="DA_TITLE"></h3><p class="mini" data-i="DA_COMPACT_NOTE"></p></div><label class="da-power"><span data-i="BH_F_POWER"></span><input id="daPower" type="number" min="1" step="any" value="100"></label></header>
+</div><div id="lateVI"></div><div class="og-analysis-heading"><span class="og-analysis-kicker" data-i="CONTROL_ANALYSIS_TOOLS"></span><h2 id="distortionAnalyticTitle" data-i="DA_TITLE"></h2></div><section id="distortionAnalytic" class="card da-card da-compact" aria-labelledby="distortionAnalyticTitle">
+<header class="da-header"><div><p class="mini" data-i="DA_COMPACT_NOTE"></p></div><label class="da-power"><span data-i="BH_F_POWER"></span><input id="daPower" type="number" min="1" step="any" value="100"></label></header>
 <div class="da-tabs" role="tablist"><button type="button" data-da-tab="single" role="tab" aria-selected="true" data-i="DA_TAB_SINGLE"></button><button type="button" data-da-tab="pair" role="tab" aria-selected="false" data-i="DA_TAB_PAIR"></button><button type="button" data-da-tab="quad" role="tab" aria-selected="false" data-i="DA_TAB_QUAD"></button><button type="button" data-da-tab="custom" role="tab" aria-selected="false" data-i="DA_TAB_CUSTOM"></button></div>
 <div data-da-pane="single" role="tabpanel"><div class="da-table-legend"><span data-i="DA_FIRST_SHORT"></span><span data-i="DA_SAME_SHORT"></span></div><div class="da-scroll"><table class="da-matrix"><thead><tr><th data-i="DB_COL_NAME"></th><th>Lv 1</th><th>Lv 2</th><th>Lv 3</th><th>Lv 4</th></tr></thead><tbody data-da-singles></tbody></table></div></div>
 <div data-da-pane="pair" role="tabpanel" hidden><div class="da-table-legend"><span data-i="DA_FIRST_SHORT"></span><span data-i="DA_SAME_SHORT"></span></div><div class="da-scroll"><table class="da-matrix"><thead><tr><th data-i="DB_COL_NAME"></th><th>Lv 1</th><th>Lv 2</th><th>Lv 3</th><th>Lv 4</th></tr></thead><tbody data-da-combos></tbody></table></div></div>
@@ -146,7 +146,7 @@
 </div><div id="lateVII"></div>
 </section>
 <section class="app-view" id="view-false-vacuum" data-view="false-vacuum" data-late-era="X" hidden>
-<div class="view-heading"><span class="view-index">X / ORBITAL GENESIS</span><h1 data-i="NAV_FALSE_VACUUM"></h1></div>
+<div class="view-heading"><span class="view-index">X / ORBITAL GENESIS</span><h1 data-i="FV_TITLE"></h1></div>
 <div class="og-resource-strip" style="--resource-count:3">
 <div class="og-resource-cell"><span data-i="FV_ENERGY"></span><strong id="vacuumEnergy" class="og-resource-value" data-resource="vacuum">—</strong></div>
 <div class="og-resource-cell"><span data-i="FV_CRYSTALS"></span><strong id="vacuumCrystals" class="og-resource-value" data-resource="crystal">—</strong></div>

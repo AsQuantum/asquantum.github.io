@@ -428,3 +428,5 @@
 .og-pocket-root-nav .og-main-root-button.active{border-color:var(--accent,#9dd6e9);background:rgba(118,174,195,.10);color:var(--accent,#9dd6e9)}
 
 .og-math-source-link{cursor:pointer}.og-math-source-link:focus-visible{outline:1px solid var(--accent,#8edbdb);outline-offset:3px}
+
+.og-shared-main-notice{padding:14px;border:1px solid var(--line);border-radius:8px}.og-shared-main-notice[hidden]{display:none!important}.og-shared-main-notice p{margin:0 0 12px;color:var(--muted)}.og-shared-main-notice button{font:inherit}

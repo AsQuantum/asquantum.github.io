@@ -1143,7 +1143,6 @@ OG_LOCALES.ja = {
   "SN_FACTORY_STARS": "初期星図自動購入",
   "SN_FROM_START": "最初から開始",
   "NAV_SUPERNOVA": "III 新星",
-  "SN_DESC": "新星核・元素合成・エネルギー上限の進行。",
   "SN_EXPERIMENT": "研究モデル · 原作アルゴリズムは未完全検証",
   "SN_FULL_LOWER": "I / II 全有効 · III はゼロから",
   "SN_CORES": "新星核",
@@ -2676,3 +2675,5 @@ Object.assign(OG_LOCALES.ja, {"BH_TRIAL_RECOMMENDED_ENERGY": "推奨エネルギ
 
 Object.assign(OG_LOCALES.ja, {"FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から崩壊の可能性。基本警告は崩壊12秒前。崩壊時は真空エネルギー・泡効果なし。", "FV_STRENGTH_DOMAIN": "深度IV未満、または泡の効果が発動していない場合は効果なし。", "FV_LAYER_IV_REWARD": "IV層：真空エネルギー獲得。"});
 Object.assign(OG_LOCALES.ja, {"SIM_VETERAN_JUMP": "古参の特典へ移動"});
+Object.assign(OG_LOCALES.ja, {"CONTROL_SHARED_IN_MAIN": "このセクションはメインパネルに表示されています。", "CONTROL_RETURN_MAIN": "メインパネルに戻る"});
+Object.assign(OG_LOCALES.ja, {"CONTROL_ANALYSIS_TOOLS": "分析ツール"});

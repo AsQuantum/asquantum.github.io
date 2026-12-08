@@ -740,7 +740,7 @@ function mainTarget(p,g){
      equations:b.equations||[],treeTargets:[{name:t('SN_TIME_FLOW'),target:mainTermTarget('clock')}]}));
    }
    if(g==='cap')return [...mainNovaRecord().get().map(b=>({...b,definitionContext:mainNovaRecord()})),...mainAutomation('nova').get().map(b=>({...b,definitionContext:mainAutomation('nova')})),...mainChallengeGoal().get().map(b=>({...b,definitionContext:mainChallengeGoal()}))];
-   if(g==='clock')return blocks.map(b=>({...b,lines:[mt('BH_F_EFFECTIVE_TIME')+'='+mt('SN_TIME_FLOW')+'\\times'+mt('OR_FORMULA_TERMS_26')],links:[],conditions:[],treeTargets:[{name:t('SN_TIME_FLOW'),target:mainTermTarget('clock')}]}));
+   if(g==='clock')return blocks.map(b=>({...b,lines:[mt('BH_F_EFFECTIVE_TIME')+'='+mt('SN_TIME_FLOW')+'\\times'+mt('OR_FORMULA_TERMS_26')],links:[],conditions:[],treeTargets:[{name:t('SN_TIME_FLOW'),target:mainTermTarget('clock')},{name:t('OR_FORMULA_TERMS_26'),target:mainTarget('VI','primordial:veteran')}]}));
    if(g==='term:power'){
     // Power has a global base of 3; the disk level contributes additively.
     // The displayed disk statistic in the game is total power.

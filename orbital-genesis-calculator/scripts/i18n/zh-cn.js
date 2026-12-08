@@ -1143,7 +1143,6 @@ OG_LOCALES.zh = {
   "SN_FACTORY_STARS": "初始星图自动购买",
   "SN_FROM_START": "初始从零开始",
   "NAV_SUPERNOVA": "III 新星",
-  "SN_DESC": "新星核、元素合成与超新星能量上限。",
   "SN_EXPERIMENT": "研究模型 · 并非已完整验证的原版算法",
   "SN_FULL_LOWER": "I / II 全部激活 · III 从零开始",
   "SN_CORES": "新星核",
@@ -2676,3 +2675,5 @@ Object.assign(OG_LOCALES.zh, {"BH_TRIAL_RECOMMENDED_ENERGY": "推荐能量", "BH
 
 Object.assign(OG_LOCALES.zh, {"FV_LAYER_NOTE": "每20秒扩展一层；IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_STRENGTH_DOMAIN": "深度低于IV或泡未生效时无效果。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量。"});
 Object.assign(OG_LOCALES.zh, {"SIM_VETERAN_JUMP": "前往老玩家特典"});
+Object.assign(OG_LOCALES.zh, {"CONTROL_SHARED_IN_MAIN": "此部分已在主面板显示。", "CONTROL_RETURN_MAIN": "返回主面板"});
+Object.assign(OG_LOCALES.zh, {"CONTROL_ANALYSIS_TOOLS": "分析工具"});

@@ -25,7 +25,7 @@ for(const locale of ['zh','en','ja']){
 }
 for(const width of [1440,400]){
  await c('Emulation.setDeviceMetricsOverride',{width,height:850,deviceScaleFactor:1,mobile:width===400});await wait(180);
- await ev("OGFormulaPrefab.openSection('simulation')");
+ await ev("document.querySelector('[data-view-target=orbital]').click();OGFormulaPrefab.openSection('simulation')");
  await wait(150);
  assert(await ev("document.querySelector('#ogFormulaPopup').contains(document.querySelector('#simVeteranJump'))"));
  await click('#simVeteranJump');await wait(200);

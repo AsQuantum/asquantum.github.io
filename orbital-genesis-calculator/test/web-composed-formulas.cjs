@@ -14,17 +14,16 @@ for(const loc of ['zh','ja','en']){
 }
 
 await ev("OGFormulaPrefab.showGroup('combined','clock')");
-assert(await ev("document.querySelector('[data-source-group=\\\"primordial:veteran\\\"]')!==null"));
-assert.equal(await ev("OGFormulaPrefab.resolveReference('vi-primordial-veteran').page"),'VI');
-await ev("document.querySelector('[data-source-group=\"primordial:veteran\"]').click()");
-assert(await ev("!document.querySelector('#view-multiverse').hidden&&document.querySelector('[data-formula-page=current]').classList.contains('active')&&document.querySelector('.og-popup-body [data-pocket-formula]')?.dataset.pocketFormula==='VI|primordial:veteran'&&document.querySelector('.og-popup-body .og-named-equation').dataset.tex.includes('v2.0.0')&&!document.querySelector('.og-popup-body').textContent.includes('2.5285011617731374')"));
+assert(await ev("(()=>{const e=[...document.querySelectorAll('#ogFormulaPopup .og-formula-link')].find(x=>x.textContent.replace(/\\s/g,'')===t('OR_FORMULA_TERMS_26').replace(/\\s/g,''));if(!e)return false;e.click();return true})()"));
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-tree-key=\"VI|primordial:veteran\"]');return !!b&&b.querySelector('.og-named-equation').dataset.tex.includes('v2.0.0')&&!b.querySelector('.katex-error')&&!!b.querySelector('.og-tree-locate')})()"));
+await ev("document.querySelector('#ogFormulaPopup [data-tree-key=\"VI|primordial:veteran\"] .og-tree-locate').click()");assert(await ev("!document.querySelector('#view-multiverse').hidden"));
 const audit=await ev("(()=>{const W=OGWide;return [null,4,6,7].map(challenge=>{const f=OrbitalModel.simulate({nodes:[0,15,16,18,19,20,21,22,23,24,25,26,27,28],previous:[34],seconds:.5,energyMultiplier:77,energyFactors:[['core',7],['elementEnergy',11]],challengeRewards:[1,4,7],challenge}).points.at(-1),v=OGCombinedFormulas.evaluateEnergy(f);return Math.abs(W.log(v.rate)-W.log(f.rate))})})()");
 assert(audit.every(x=>x<1e-7),JSON.stringify(audit));
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('#ogFullControlTabs [data-full-section=automation]').click();document.querySelector('#simAutoGameTab').click();document.querySelector('#simAutoGenesisTab').click()");
 await wait(100);
 const auto=await ev("(()=>{const t=[...document.querySelectorAll('.og-game-auto-tabs button')],r=t.map(b=>b.getBoundingClientRect());return {count:t.length,widths:r.map(b=>b.width),ys:r.map(b=>b.y),visible:!document.querySelector('#simAutoGenesisPanel').hidden,keys:[...document.querySelectorAll('[data-genesis-auto-key]')].map(x=>x.dataset.genesisAutoKey)}})()");
 assert.equal(auto.count,3);assert(auto.visible);assert.deepEqual(auto.keys,['genesis','repeat','freeze']);assert(Math.max(...auto.widths)-Math.min(...auto.widths)<1);assert(Math.max(...auto.ys)-Math.min(...auto.ys)<1);
-await ev("document.querySelector('[data-genesis-auto-key=repeat]').click()");
+await ev("if(document.querySelector('[data-genesis-auto-key=repeat]').getAttribute('aria-pressed')==='true')document.querySelector('[data-genesis-auto-key=repeat]').click();document.querySelector('[data-genesis-auto-key=repeat]').click()");
 assert(await ev("document.querySelector('[data-genesis-auto-key=repeat]').getAttribute('aria-pressed')==='true'&&JSON.parse(safeStorage.getItem('og-game-auto')).genesis.repeat"));
 await ev("document.querySelector('#simAutoGenesisTab').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
 assert(await ev("!document.querySelector('#simAutoBasicPanel').hidden"));

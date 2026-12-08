@@ -92,26 +92,40 @@ function saveGeometry(){if(mobile.matches||popup.hidden)return;const r=popup.get
 function locate(){if(popup.hidden||mobile.matches)return;const w=Math.min(innerWidth-20,Math.max(340,geometry.w||Math.min(710,innerWidth-40))),h=Math.min(innerHeight-20,Math.max(300,geometry.h||Math.min(700,innerHeight*.8)));popup.style.width=w+'px';popup.style.height=h+'px';popup.style.left=Math.max(10,Math.min(innerWidth-w-10,geometry.x??innerWidth-w-20))+'px';popup.style.top=Math.max(10,Math.min(innerHeight-h-10,geometry.y??innerHeight-h-65))+'px';popup.style.maxWidth=(innerWidth-parseFloat(popup.style.left)-10)+'px';popup.style.maxHeight=(innerHeight-parseFloat(popup.style.top)-10)+'px'}
 function restoreAuto(){if(formulaHost?.parentNode===$('ogFullFormula'))content.append(formulaHost);if(auto.parentNode===automationHost)marker.after(auto);if(sim.parentNode===simulationHost)simMarker.after(sim)}
 function mount(){if(mobile.matches){document.querySelector('.app-shell').append(popup);popup.classList.add('og-control-mobile');popup.classList.remove('og-compact');document.body.classList.toggle('og-mobile-formulas',!popup.hidden);popup.removeAttribute('style')}else{document.body.append(popup);popup.classList.remove('og-control-mobile');document.body.classList.remove('og-mobile-formulas');locate()}}
-function close(){if(popup.hidden)return;saveGeometry();restoreAuto();releaseOrbitalEquations(body);popup.hidden=true;document.body.classList.remove('og-mobile-formulas');last='';float.setAttribute('aria-expanded','false');persist()}
+function close(){if(popup.hidden)return;saveGeometry();restoreAuto();releaseOrbitalEquations(body);popup.hidden=true;document.body.classList.remove('og-mobile-formulas');last='';float.setAttribute('aria-expanded','false');if(fullSimulationView()&&fullMode==='simulation')refreshSimulation();persist()}
 const fullSimulationView=()=>!$('view-simulation').hidden;
 let fullMode=safeStorage.getItem('og-full-control-section')||'simulation';
 if(!['automation','simulation','formula'].includes(fullMode))fullMode='simulation';
 function refreshSimulation(){requestAnimationFrame(()=>{if(globalThis.ogSimulationMode==='case')globalThis.ogOrbitalCaseControls?.refresh();else globalThis.ogNovaControls?.refreshView()})}
-function setFullMode(next){
+// The main workbench owns its visible section. The pocket may borrow only
+ // a section that is not currently displayed there; never leave a blank main pane.
+ function syncSharedPanels(){
+  const main=fullSimulationView(),open=!popup.hidden;
+  if(open&&mobile.matches&&main&&mode===fullMode&&mode!=='formula'){close();return}
+  for(const [kind,component,home,host] of [['automation',auto,marker,automationHost],['simulation',sim,simMarker,simulationHost]]){
+   const conflict=open&&main&&fullMode===kind&&mode===kind;
+   const borrow=open&&mode===kind&&!conflict;
+   if(borrow&&component.parentNode!==host)host.append(component);
+   else if(!borrow&&component.parentNode===host)home.after(component);
+   host.querySelector('.og-shared-main-notice').hidden=!conflict;
+  }
+ }
+ function setFullMode(next){
  if(!['automation','simulation','formula'].includes(next))return;
  fullMode=next;safeStorage.setItem('og-full-control-section',next);
  if(popup.hidden)restoreAuto();
  $('ogFullAuto').hidden=next!=='automation';$('ogFullSim').hidden=next!=='simulation';$('ogFullFormula').hidden=next!=='formula';
  for(const b of $('ogFullControlTabs').querySelectorAll('button')){const active=b.dataset.fullSection===next;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1}
- if(next==='formula'){renderMain()}else mainHost.remove()
+ syncSharedPanels();
+  if(next==='formula'){renderMain()}else mainHost.remove()
  if(next==='simulation')refreshSimulation();persist();
 }
 function formulaVisible(){return !popup.hidden&&mode==='formula'}
 function setMode(next){
- mode=next;restoreAuto();
+ mode=next;
  formulaHost.hidden=next!=='formula';automationHost.hidden=next!=='automation';simulationHost.hidden=next!=='simulation';
- if(next==='automation'&&!popup.hidden)automationHost.append(auto);
- if(next==='simulation'&&!popup.hidden){simulationHost.append(sim);requestAnimationFrame(()=>{if(globalThis.ogSimulationMode==='case')globalThis.ogOrbitalCaseControls?.refresh();else globalThis.ogNovaControls?.refreshView()})}
+  syncSharedPanels();
+  if(next==='simulation'||fullSimulationView()&&fullMode==='simulation')refreshSimulation();
  sections.querySelectorAll('button').forEach(b=>{const active=b.dataset.section===mode;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});
  if(next==='formula'){tabs();update(true)}persist()
 }
@@ -779,6 +793,11 @@ control(sections,'CONTROL_FORMULAS',()=>setMode('formula')).dataset.section='for
 const content=el('div','og-control-content',null,popup);
 automationHost=el('div','og-control-pane og-control-automation',null,content);
 simulationHost=el('div','og-control-pane og-control-simulation',null,content);
+ for(const host of [automationHost,simulationHost]){
+  const notice=el('div','og-shared-main-notice',null,host);notice.hidden=true;
+  const message=el('p','',null,notice);message.dataset.controlKey='CONTROL_SHARED_IN_MAIN';
+  const action=button(notice,'','',()=>close());action.dataset.controlKey='CONTROL_RETURN_MAIN';
+ }
 formulaHost=el('div','og-control-pane og-control-formulas',null,content);nav=el('nav','og-popup-pages',null,formulaHost);search=el('input','og-formula-search',null,formulaHost);search.type='search';search.addEventListener('input',searchPaths);search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchResults.querySelector('button')?.click()}if(e.key==='Escape'&&search.value){e.preventDefault();e.stopPropagation();search.value='';searchPaths()}});searchResults=el('div','og-formula-search-results',null,formulaHost);searchResults.hidden=true;sub=el('nav','og-popup-groups',null,formulaHost);body=el('div','og-popup-body',null,formulaHost);
 function show(){popup.hidden=false;float.setAttribute('aria-expanded','true');mount();controlsText();syncQuick();tabs();updateHud()}
 function open(p=current()||currentPage,g=null){pocketSearchTarget=null;if(p==='V'&&g==='freeze:mechanics'){p='VII'}if(p==='combined'){show();setMode('formula');showGroup(p,g||lastGroups.combined);return}if(p==='I'&&g==='orbGravityFormula')g='orbCommonFormula';if(p==='IV'&&g==='0')g='1';if(p==='IV'&&g==='3')g='research:2:0';if(p==='IV'&&g==='4')g='item:trial:0';if(pages.includes(p)){if(!g||g==='current'){currentPage=p;page='current'}else{const target=pocketTarget(p,g),root=target?.key.startsWith('combined|')?target.key.slice(9):null,owner=root&&rootOwner(root);page=owner||p;id=owner?root:g;lastGroups[page]=id}}show();setMode('formula');if(mobile.matches)window.scrollTo(0,0)}
@@ -803,10 +822,10 @@ function showReference(ref){
 globalThis.OGFormulaPrefab={inspectMainFormula:key=>{const target=mainFormulaIndex().records.get(key)?.target;if(!target)return false;clearMainSearchPanel();mainSearchTarget=target;mainSearchInput.value='';renderMainSearch();renderMain();return true},mainFormulaKeys:()=>[...mainFormulaIndex().records.keys()],mainFormulaLocatableKeys:()=>[...mainFormulaIndex().records.values()].filter(r=>canMainLocate(r.target)).map(r=>r.key),mainFormulaAudit:()=>({...mainFormulaIndex().audit(),pocketMissing:[...pages,'combined'].flatMap(p=>groups(p).filter(g=>g.id!=='current'&&!mainTarget(p,g.id)).map(g=>p+'|'+g.id)),currentMissing:pages.filter(p=>!currentFormulaTarget(p))}),open,openSection,close,showReference,resolveReference,showGroup,followGroup,navigateItem,jumpTerm,selectCurrent:(p,g)=>{if(locatingFormula)return;pocketSearchTarget=null;currentPage=p;currentIds[p]=g||'current';page='current';id='current';if(formulaVisible()){tabs();update(true)}persist()},refresh:()=>{renderMain();if(formulaVisible()){tabs();update(true)}},isMobile:()=>mobile.matches};
 $('simVeteranJump').addEventListener('click',()=>{close();mainLocate('VI','primordial:veteran')});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-document.addEventListener('og:view',()=>{syncQuick();if(fullSimulationView())setFullMode(fullMode);else mainHost.remove();if(restoring)return;const p=viewPage();if(p&&page==='current'){currentPage=p;if(formulaVisible()){tabs();update(true)}}persist()});
+document.addEventListener('og:view',()=>{syncQuick();if(fullSimulationView()){if(mobile.matches&&!popup.hidden)close();setFullMode(fullMode)}else{mainHost.remove();syncSharedPanels()}if(restoring)return;const p=viewPage();if(p&&page==='current'){currentPage=p;if(formulaVisible()){tabs();update(true)}}persist()});
 document.addEventListener('og:language',()=>{controlsText();syncQuick();renderMain();if(pocketSearchTarget)pocketSearchTarget=mainFormulaIndex().records.get(pocketSearchTarget.key)?.target||null;if(formulaVisible()){tabs();update(true)}if(!popup.hidden)updateHud()});
 window.addEventListener('resize',()=>{if(!popup.hidden)locate()});
-mobile.addEventListener('change',()=>{if(!popup.hidden)mount()});
+mobile.addEventListener('change',()=>{if(!popup.hidden){mount();syncSharedPanels()}});
 for(const edge of ['nw','ne','sw','se']){
  const handle=el('div','og-resize-handle og-resize-'+edge,null,popup);handle.setAttribute('aria-hidden','true');
  handle.addEventListener('pointerdown',e=>{if(mobile.matches||e.button!==0)return;e.preventDefault();e.stopPropagation();const r=popup.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;handle.setPointerCapture(e.pointerId);

@@ -45,7 +45,7 @@ assert.equal(await ev("document.querySelector('[data-da-cycle-rows] tr').cells[8
 
 for(const l of ['en','ja','zh']){
  await evalSet('language',l);
- assert.equal(await ev("document.querySelector('#distortionAnalytic h3').textContent"),await ev("t('DA_TITLE')"));
+ assert.equal(await ev("document.querySelector('#distortionAnalyticTitle').textContent"),await ev("t('DA_TITLE')"));
  assert.equal(await ev("document.querySelector('[data-da-combos] .da-matrix-name > strong').textContent"),await ev("debuffName(8)"));
  assert.equal(await ev("document.querySelector('[data-item=COMBO0] .late-pair-name').textContent"),await ev("debuffName(8)"));
  assert.equal(await ev("document.querySelectorAll('#distortionAnalytic .katex-error').length"),0);
@@ -256,10 +256,10 @@ assert.equal(await ev("document.querySelectorAll('.late-crown-stage').length"),3
 assert.equal(await ev("Array.from({length:10},(_,i)=>hasTranslation('LATE_E_NATURE_'+i)).every(Boolean)"),true);
 await ev("document.querySelector('[data-view-target=blackhole]').click();OGFormulaPrefab.openSection('simulation')");
 assert(await ev("!!document.querySelector('#ogFormulaPopup .og-unified-simulator')"));
-await ev("document.querySelector('[data-view-target=simulation]').click()");
-assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFormulaPopup .og-unified-simulator')&&!!document.querySelector('#view-simulation .og-unified-automation')"));
+await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=simulation]').click()");
+assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFullSim .og-unified-simulator')&&!document.querySelector('.og-control-simulation .og-shared-main-notice').hidden"));
 await ev("OGFormulaPrefab.openSection('automation')");
-assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFormulaPopup .og-unified-automation')&&!!document.querySelector('#view-simulation .og-unified-simulator')"));
+assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFormulaPopup .og-unified-automation')&&!!document.querySelector('#ogFullSim .og-unified-simulator')"));
 await ev("OGFormulaPrefab.close()");
 assert.equal(await ev("document.querySelectorAll('#snFlow').length"),0);
 await c('Page.reload');await wait(1000);

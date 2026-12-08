@@ -39,7 +39,7 @@ input[type=range]{accent-color:var(--accent);min-height:28px!important}
 .app-view{padding:24px 0 0!important}
 .view-heading{display:flex;flex-wrap:wrap;gap:3px 18px;align-items:baseline;margin:0 0 22px!important}
 .view-index{flex-basis:100%;font-size:11px!important;letter-spacing:.18em;font-weight:650;color:#80e4e0}
-.view-heading h1{font-size:clamp(27px,3vw,36px)!important;color:#f1f3f8;letter-spacing:-.025em;font-weight:750;line-height:1.2;margin:0!important}
+.view-heading :is(h1,h2){font-size:clamp(27px,3vw,36px)!important;color:#f1f3f8;letter-spacing:-.025em;font-weight:750;line-height:1.2;margin:0!important}
 .view-heading p{font-size:15px!important;color:#bec9db;margin:0!important;line-height:1.5}
 .app-view #parametersAnchor{display:none}
 .card,.og-panel{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:0 8px 28px #0002;min-width:0}
@@ -81,7 +81,7 @@ th,.db-table th{background:#181a2b!important;color:#c9d5e5!important;font-weight
 .global-tooltip{background:#202337!important;border-color:#596676!important;color:#e8edf4!important;font-size:14px!important}
 @media(min-width:1450px){.app-shell,.app-header-inner{width:min(1320px,calc(100% - 72px))!important}}
 @media(max-width:1250px){.app-header-inner{grid-template-areas:"brand actions" "nav nav";grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:9px 0 7px}.app-nav{justify-content:flex-start}.app-nav button{padding:8px 15px!important;min-height:36px!important}.app-view{padding-top:18px!important}}
-@media(max-width:800px){.app-shell,.app-header-inner{width:calc(100% - 28px)!important}.app-header-actions .pill{display:none}.app-view .card{padding:15px!important}.card h3{font-size:18px!important}.view-heading{margin-bottom:16px!important}.view-heading h1{font-size:27px!important}.view-heading p{font-size:14px!important;flex-basis:100%}.app-nav{gap:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.app-nav button{padding:7px 5px!important;white-space:normal;min-width:0;font-size:13px!important}.grid{gap:12px!important}}
+@media(max-width:800px){.app-shell,.app-header-inner{width:calc(100% - 28px)!important}.app-header-actions .pill{display:none}.app-view .card{padding:15px!important}.card h3{font-size:18px!important}.view-heading{margin-bottom:16px!important}.view-heading :is(h1,h2){font-size:27px!important}.view-heading p{font-size:14px!important;flex-basis:100%}.app-nav{gap:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.app-nav button{padding:7px 5px!important;white-space:normal;min-width:0;font-size:13px!important}.grid{gap:12px!important}}
 @media(max-width:520px){.app-shell,.app-header-inner{width:calc(100% - 20px)!important}.app-header-inner{gap:7px;grid-template-columns:minmax(0,1fr) auto}.brand{font-size:11px;gap:5px;letter-spacing:.04em}.brand small{font-size:9px}.brand-icon{font-size:20px}.app-header-actions{gap:4px}.app-header-actions #language{min-width:72px;width:76px;font-size:12px!important;padding:6px!important}.app-header-actions #resetData{font-size:12px!important;padding:6px!important}.app-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.app-nav button{font-size:13px!important;min-height:33px!important}.app-view{padding-top:15px!important}.app-view .card{padding:12px!important}.fields{gap:10px!important}.eqstep{padding:10px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
@@ -95,3 +95,11 @@ th,.db-table th{background:#181a2b!important;color:#c9d5e5!important;font-weight
 
 /* Countdown is clipped to the reset button, never the header. */
 .app-header-actions #resetData{position:relative!important;overflow:hidden!important;isolation:isolate;flex-shrink:0}.app-header-actions #resetDataFill{position:absolute;inset:0;z-index:0;pointer-events:none}.app-header-actions #resetDataText{position:relative;z-index:1}
+
+/* Independent analysis tools, visually separated from the game-era panels. */
+.og-analysis-heading{margin:48px 0 16px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.og-analysis-kicker{color:var(--secondary);font-size:11px;letter-spacing:.14em;font-weight:650}
+.og-analysis-heading h2{color:var(--text);font-size:clamp(22px,2.3vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0!important}
+.og-analysis-heading + #distortionAnalytic{margin-top:0}
+.og-analysis-heading + .late-optimal-freeze>.late-note:first-child{margin-top:0}
+@media(max-width:750px){.og-analysis-heading{margin:34px 0 12px;padding-top:16px}}

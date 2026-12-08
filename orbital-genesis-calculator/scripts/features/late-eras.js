@@ -350,8 +350,11 @@ for(let i=0;i<3;i++){
  step.onclick=()=>globalThis.OGFormulaPrefab?.selectCurrent('IX',i<2?'crown:reward:'+i:'crown:stage:2');
 }
 // Independent mathematical optimum; does not change the live game-like automation.
-const optimal=titleless(VII,'LATE_FREEZE_OPTIMAL','late-optimal-freeze');
-header(optimal,'02','LATE_FREEZE_OPTIMAL');note(optimal,'LATE_FREEZE_OPTIMAL_NOTE');
+const optimalHeading=node('div','og-analysis-heading',VII);
+label(optimalHeading,'CONTROL_ANALYSIS_TOOLS','span','og-analysis-kicker');
+const optimalTitle=label(optimalHeading,'LATE_FREEZE_OPTIMAL','h2');optimalTitle.id='freezeOptimalTitle';
+const optimal=titleless(VII,'LATE_FREEZE_OPTIMAL','late-optimal-freeze');optimal.setAttribute('aria-labelledby',optimalTitle.id);
+note(optimal,'LATE_FREEZE_OPTIMAL_NOTE');
 const optInputs=node('div','fields',optimal);
 function optField(id,k,value,min,max,step){
  const field=node('div','field',optInputs),lab=label(field,k,'label');lab.htmlFor=id;

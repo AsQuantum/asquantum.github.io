@@ -1143,7 +1143,6 @@ OG_LOCALES.en = {
   "SN_FACTORY_STARS": "Initial automatic star purchase",
   "SN_FROM_START": "Start from scratch",
   "NAV_SUPERNOVA": "III Nova",
-  "SN_DESC": "Nova cores, nucleosynthesis and energy-cap progression.",
   "SN_EXPERIMENT": "Research model — not a verified replica of the game algorithm",
   "SN_FULL_LOWER": "I / II fully configured — III starts at zero",
   "SN_CORES": "Nova Cores",
@@ -2676,3 +2675,5 @@ Object.assign(OG_LOCALES.en, {"BH_TRIAL_RECOMMENDED_ENERGY": "Recommended energy
 
 Object.assign(OG_LOCALES.en, {"FV_LAYER_NOTE": "One layer every 20 seconds. Collapse is possible from IV. Base warning starts 12 seconds before collapse; no vacuum energy or bubble effect on collapse.", "FV_STRENGTH_DOMAIN": "No effect below depth IV or while the bubble is inactive.", "FV_LAYER_IV_REWARD": "Layer IV: vacuum energy becomes available."});
 Object.assign(OG_LOCALES.en, {"SIM_VETERAN_JUMP": "Go to veteran perk"});
+Object.assign(OG_LOCALES.en, {"CONTROL_SHARED_IN_MAIN": "This section is already open in the main panel.", "CONTROL_RETURN_MAIN": "Return to main panel"});
+Object.assign(OG_LOCALES.en, {"CONTROL_ANALYSIS_TOOLS": "ANALYSIS TOOLS"});
