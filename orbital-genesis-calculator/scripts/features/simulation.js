@@ -9,11 +9,7 @@
  globalThis.ogOrbitalSession=false;
  const preset=$('simStartPreset'),saved=safeStorage.getItem('og-sim-start-preset');
  preset.value=[...preset.options].some(o=>o.value===saved)?saved:'start';
- const prior=$('simPriorRung'),priorSaved=Number(safeStorage.getItem('og-sim-prior-rung'));
- if(Number.isInteger(priorSaved)&&priorSaved>=55&&priorSaved<=150)prior.value=String(priorSaved);
- $('simPriorRungField').hidden=preset.value!=='normal-inherited';
  globalThis.syncStyledSelect?.(preset);
- prior.addEventListener('change',()=>{const n=Math.max(55,Math.min(150,Math.floor(Number(prior.value)||55)));prior.value=String(n);safeStorage.setItem('og-sim-prior-rung',n);globalThis.ogNovaControls.reset()});
  function automationTab(initial){
   $('simGameAutoPanel').hidden=initial;$('simInitialAutoPanel').hidden=!initial;
   safeStorage.setItem('og-control-auto-tab',initial?'initial':'game');$('simAutoGameTab').setAttribute('aria-selected',String(!initial));$('simAutoInitialTab').setAttribute('aria-selected',String(initial));

@@ -801,7 +801,8 @@ function showReference(ref){
 }
 
 globalThis.OGFormulaPrefab={inspectMainFormula:key=>{const target=mainFormulaIndex().records.get(key)?.target;if(!target)return false;clearMainSearchPanel();mainSearchTarget=target;mainSearchInput.value='';renderMainSearch();renderMain();return true},mainFormulaKeys:()=>[...mainFormulaIndex().records.keys()],mainFormulaLocatableKeys:()=>[...mainFormulaIndex().records.values()].filter(r=>canMainLocate(r.target)).map(r=>r.key),mainFormulaAudit:()=>({...mainFormulaIndex().audit(),pocketMissing:[...pages,'combined'].flatMap(p=>groups(p).filter(g=>g.id!=='current'&&!mainTarget(p,g.id)).map(g=>p+'|'+g.id)),currentMissing:pages.filter(p=>!currentFormulaTarget(p))}),open,openSection,close,showReference,resolveReference,showGroup,followGroup,navigateItem,jumpTerm,selectCurrent:(p,g)=>{if(locatingFormula)return;pocketSearchTarget=null;currentPage=p;currentIds[p]=g||'current';page='current';id='current';if(formulaVisible()){tabs();update(true)}persist()},refresh:()=>{renderMain();if(formulaVisible()){tabs();update(true)}},isMobile:()=>mobile.matches};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('simVeteranJump').addEventListener('click',()=>{close();mainLocate('VI','primordial:veteran')});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('og:view',()=>{syncQuick();if(fullSimulationView())setFullMode(fullMode);else mainHost.remove();if(restoring)return;const p=viewPage();if(p&&page==='current'){currentPage=p;if(formulaVisible()){tabs();update(true)}}persist()});
 document.addEventListener('og:language',()=>{controlsText();syncQuick();renderMain();if(pocketSearchTarget)pocketSearchTarget=mainFormulaIndex().records.get(pocketSearchTarget.key)?.target||null;if(formulaVisible()){tabs();update(true)}if(!popup.hidden)updateHud()});
 window.addEventListener('resize',()=>{if(!popup.hidden)locate()});

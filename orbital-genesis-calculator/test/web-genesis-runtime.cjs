@@ -24,8 +24,8 @@ console.log('60x playback',JSON.stringify({pre,playback}));
 assert(playback.rung>=20,JSON.stringify(playback));
 assert.equal(playback.state.speed,60);
 await ev("document.querySelector('#simStartPreset').value='normal-inherited';document.querySelector('#simStartPreset').dispatchEvent(new Event('change',{bubbles:true}))");
-assert.equal(await ev("document.querySelector('#simPriorRungField').hidden"),false);
-assert.equal(await ev("OGSimulationSettings.nova().priorRung"),55);
+assert.equal(await ev("document.querySelector('#simPriorRungField')"),null);
+assert(await ev("(()=>{const o=OGSimulationSettings.nova(),f=OGGenesisRuntime.initial(o.lateProfile,o);return !Object.hasOwn(o,'priorRung')&&f.priorRung===OGGenesisBonuses.freezeRequiredRung(o.lateProfile.freeze)})()"));
 assert.equal(await ev("document.querySelector('#lateDistPower')"),null);
 
 await ev("document.querySelector('#freezeOptimalPower').value='100';document.querySelector('#freezeOptimalPower').dispatchEvent(new Event('input'))");
@@ -37,18 +37,20 @@ assert.equal(await ev("document.querySelectorAll('.late-optimal-best').length"),
 assert(await ev("document.querySelector('#lateVII').lastElementChild.classList.contains('late-optimal-freeze')"));
 assert.equal(await ev("document.querySelectorAll('.late-optimal-chart svg g[data-rung]').length"),11);
 assert.equal(await ev("document.querySelectorAll('.late-opt-chart-best-point').length"),1);
-assert.equal(await ev("document.querySelector('.late-opt-chart-best-point').parentElement.dataset.rung"),'61');
+const bestRung=await ev("OGGenesisRuntime.optimizeFreeze({lateProfile:OGGenesisRuntime.profile(),power:100,maxRung:65,achievementMultiplier:OGSimulationSettings.common().achievementMultiplier}).best.rung");
+assert.equal(await ev("document.querySelector('.late-opt-chart-best-point').parentElement.dataset.rung"),String(bestRung));
+assert.equal(await ev("Number(document.querySelector('.late-optimal-best td').textContent)"),bestRung);
 
 
-await ev("document.querySelector('#simPriorRung').value='62';document.querySelector('#simPriorRung').dispatchEvent(new Event('change',{bubbles:true}))");
+await ev("localStorage.setItem('og-sim-prior-rung','62')");
 await c('Page.reload');await wait(1500);
 assert.equal(await ev("document.querySelector('#simStartPreset').value"),'normal-inherited');
-assert.equal(await ev("document.querySelector('#simPriorRung').value"),'62');
-assert.equal(await ev("document.querySelector('#simPriorRungField').hidden"),false);
+assert(await ev("(()=>{const o=OGSimulationSettings.nova(),f=OGGenesisRuntime.initial(o.lateProfile,o);return !Object.hasOwn(o,'priorRung')&&f.priorRung===OGGenesisBonuses.freezeRequiredRung(o.lateProfile.freeze)})()"));
+assert.equal(await ev("document.querySelector('#simPriorRungField')"),null);
 await ev("document.querySelector('#simStartPreset').value='normal-full';document.querySelector('#simStartPreset').dispatchEvent(new Event('change',{bubbles:true}))");
 await c('Page.reload');await wait(1500);
 assert.equal(await ev("document.querySelector('#simStartPreset').value"),'normal-full');
-assert.equal(await ev("document.querySelector('#simPriorRungField').hidden"),true);
+assert.equal(await ev("document.querySelector('#simPriorRungField')"),null);
 assert(await ev("document.querySelector('#lateVII .late-freeze-panel [data-i=LATE_SIM_RECORDED_AT]')!==null"));
 const rendered=await ev(`(()=>{const p=OGSimulationSettings.nova(),o={...p,seconds:160,automation:{...p.automation,genesis:{genesis:true,repeat:true,freeze:true}}},r=SupernovaModel.simulate(o),f=r.points.at(-1),old=OGSimulationSession;globalThis.OGSimulationSession={...old,frame:()=>f,state:()=>({started:true,cursor:r.elapsed})};document.dispatchEvent(new Event('og:simulation-frame'));const rows=[...document.querySelectorAll('#lateVII .late-freeze-panel tbody tr')].map(x=>x.cells.length);globalThis.OGSimulationSession={...old,frame:()=>r.points[0],state:()=>({started:true,cursor:0})};document.dispatchEvent(new Event('og:simulation-frame'));const empty=document.querySelector('#lateVII .late-freeze-panel tbody td')?.colSpan;globalThis.OGSimulationSession=old;document.dispatchEvent(new Event('og:simulation-frame'));return {count:f.totalFreezes,rows,empty}})()`);
 assert(rendered.count>0,JSON.stringify(rendered));assert(rendered.rows.every(x=>x===6));assert.equal(rendered.empty,6);

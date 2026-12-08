@@ -589,10 +589,10 @@ OG_LOCALES.zh = {
   "LATE_RELIC_REFERENCE": "48件遗物 · 每件最高展示 Lv12。仅展示效果，不模拟发现、抽取或升级。",
   "LATE_RELIC_FIT": "Lv12 为录像显示值；各级数值按候选公式反推，尚未逐级验证。",
   "LATE_RELIC_RECORDED": "录像 Lv12",
-  "LATE_VETERAN": "古参特典",
+  "LATE_VETERAN": "老玩家特典",
   "LATE_VETERAN_INPUT": "游戏显示倍率（1.00–3.00）",
   "LATE_VETERAN_COUNT": "推测 V2.0.0 入场时累计创世次数",
-  "LATE_VETERAN_ACTUAL": "实际时间加速",
+  "LATE_VETERAN_ACTUAL": "原初宇宙时间加速",
   "LATE_VETERAN_INVALID": "输入不合法，无法推测 V2.0.0 创世次数；实际倍率 ×1。",
   "LATE_VETERAN_NOTE": "按两位小数匹配，多个整数符合时取最低值。仅原初宇宙生效。",
   "LATE_PRIMORDIAL_CHALLENGES": "原初挑战",
@@ -2364,7 +2364,7 @@ Object.assign(OG_LOCALES.zh, {
   "CF_ACTIVE_FLAG": "活跃期标记",
   "CF_DELTA_TIME": "现实结算间隔",
   "CF_PRIMORDIAL_MECHANICS": "原初宇宙机制",
-  "CF_VETERAN_TITLE": "原初宇宙机制 - 老玩家奖励",
+  "CF_VETERAN_TITLE": "原初宇宙机制 - 老玩家特典",
   "CF_VETERAN_DETAIL": "仅原初宇宙生效。显示值为两位小数，计算取精确倍率；普通宇宙基础流速为1。",
   "CF_COMPOSE_LATE_NOTE": "已知后期乘区按作用列出；未接入模拟的部分不参与当前复算。",
   "CF_CURRENT_LEVEL": "等级",
@@ -2648,7 +2648,7 @@ Object.assign(OG_LOCALES.zh, {"DA_DERIVED_ORBIT": "轨道阶层指数 aᵢ（推
 
 Object.assign(OG_LOCALES.zh, {"DA_DERIVED_H": "39步周期反馈系数 H₃₉", "DA_NOTE": "高阶极限：连续质量增长与2秒奇点（50ms结算，1步超新星恢复＋39步生产）。固定威力、满相关永久加成、全程活跃、不捕食。非拟合；有限阶及30%触发前缀可能有误差。", "DA_TOP_NOTE": "显示固定2秒奇点周期的高阶极限，不是有限阶精确耗时。黑洞威力和扭曲选择与下方计算器共用。", "DA_K_NOTE": "K₄₀ 是40步周期的峰值能量数量级/质量数量级极限，非游戏属性。取生成函数的38次幂系数，消去星尘固定点。", "DA_FEEDBACK_NOTE": "aᵢ 来自轨道价格和阶层倍率，B(x) 为因果反馈多项式，H₃₉ 为39步有限系数，K₄₀ 消去星尘周期固定点。不使用拟合。", "DA_DERIVED_B": "黑洞质量能量指数 β", "DA_DERIVED_K": "40步周期极限 K₄₀"});
 
-Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_FULL": "初始全解锁（刚大冻结，零质量）", "SIM_NORMAL_INHERITED": "初始全解锁（大冻结后继承质量）", "SIM_PRIOR_RUNG": "上次大冻结阶数", "SIM_PRIOR_MASS_ESTIMATE": "初始质量按高阶公式估算，未校准低阶误差。", "LATE_REMOVE_CURRENT_DIST": "解除当前扭曲", "LATE_SHARD_REWARD": "本次创世次元碎片"});
+Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_FULL": "初始全解锁（刚大冻结，零质量）", "SIM_NORMAL_INHERITED": "初始全解锁（大冻结后继承质量）", "LATE_REMOVE_CURRENT_DIST": "解除当前扭曲", "LATE_SHARD_REWARD": "本次创世次元碎片"});
 
 Object.assign(OG_LOCALES.zh, {"LATE_AUTO_GENESIS": "自动创世（立刻）", "MAIN_AFTER_BURST": "迸发后", "MAIN_RADIATION_NOTE": "半衰期决定辐射自然衰减的速度：无新辐射时每经过一个半衰期剩余一半。休眠期增加辐射，活跃期不新增；迸发消耗全部辐射并延长活跃期。当前衰减为已接入的候选模型，活跃期细节仍待实测。", "MAIN_AUTO_FREEZE_NOTE": "当前模拟策略：每次创世结算后、下一轮开头比较本次与上次潜热奖励除以本轮大冻结累计耗时的效率。达到所需阶且效率不再提高时为时机；首次有效记录作为基准。自动化开关只决定是否执行，不改变状态判断。不是前瞻最优解。"});
 
@@ -2675,3 +2675,4 @@ Object.assign(OG_LOCALES.zh, {"FV_ACTIVE": "效果生效"});
 Object.assign(OG_LOCALES.zh, {"BH_TRIAL_RECOMMENDED_ENERGY": "推荐能量", "BH_TRIAL_AVAILABLE_CONDITION": "可进入且未完成", "BH_TRIAL_RECOMMEND_VERIFIED": "推荐判据：试炼可进入且尚未完成；能量使用本次奇点周期峰值，质量使用本次创世峰值。", "BH_TRIAL_RECOMMEND_CANDIDATE": "推荐能量采用模拟器当前的候选公式，尚未独立验证；能量使用本次奇点周期峰值，质量使用本次创世峰值。", "FV_COLLAPSED": "泡壁崩塌", "FV_NOT_COLLAPSED": "泡壁未崩塌"});
 
 Object.assign(OG_LOCALES.zh, {"FV_LAYER_NOTE": "每20秒扩展一层；IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_STRENGTH_DOMAIN": "深度低于IV或泡未生效时无效果。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量。"});
+Object.assign(OG_LOCALES.zh, {"SIM_VETERAN_JUMP": "前往老玩家特典"});

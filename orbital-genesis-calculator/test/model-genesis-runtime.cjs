@@ -13,6 +13,12 @@ assert.equal(last(run({seconds:0})).blackhole.mass,0);
 const inherited=last(run({seconds:0,startPreset:'normal-inherited',priorRung:55,priorMassLog:1000}));
 assert.equal(inherited.blackhole.mass,840);
 assert.equal(inherited.genesis.seedEstimated,false);
+const required=OGGenesisBonuses.freezeRequiredRung(p.freeze);
+const inheritedAtRequirement=R.initial(p,{startPreset:'normal-inherited'});
+assert.equal(inheritedAtRequirement.priorRung,required);
+assert.equal(inheritedAtRequirement.previousMass,OGGenesisBonuses.requirementLog(required-1,p.requirement)/p.K40);
+assert.deepEqual(R.initial(p,{startPreset:'normal-inherited',priorRung:150}),inheritedAtRequirement);
+
 let comparisons=0;
 for(const startPreset of ['normal-full','normal-inherited'])for(const nextDistortions of [Z,D,[0,4,0,0,4,4,0,4]]){
  const o={startPreset,nextDistortions,seconds:60},a=run({...o,lateProfile:{...p,batch:false}}),b=run({...o,lateProfile:{...p,batch:true,unboundedLateBuy:false}});

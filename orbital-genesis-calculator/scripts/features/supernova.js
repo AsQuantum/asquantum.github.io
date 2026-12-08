@@ -230,5 +230,3 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();lastPai
 document.addEventListener('og:view',e=>{if(e.detail==='supernova'){if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls?.refresh();return}if(!result||(!globalThis.ogOrbitalSession&&novaAutomationDirty)||(globalThis.ogOrbitalSession&&(started||result.elapsed===0)))run();else{paint();plot();if(!playing)extend()}}});
 new ResizeObserver(()=>{if(result&&workspaceVisible())plot()}).observe($n('snChart'));
 })();
-
-;(()=>{const a=document.getElementById('simStartPreset'),b=document.getElementById('simPriorRungField'),c=document.getElementById('simPriorRung');if(!a||!b||!c)return;const sync=()=>{b.hidden=a.value!=='normal-inherited'};a.addEventListener('change',sync);sync()})();

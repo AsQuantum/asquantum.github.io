@@ -15,7 +15,7 @@ function profile(L=12){
 }
 function target(s,p){return G.requirementLog(s.rung,{...p.requirement,distortionLevel:s.distortions[7]})}
 function initial(p,o={}){
- const minimum=G.freezeRequiredRung(p.freeze),inherited=o.startPreset==='normal-inherited',n=Math.max(minimum,Math.min(150,Math.floor(Number(o.priorRung)||minimum))),explicit=Number.isFinite(o.priorMassLog)&&o.priorMassLog>=0,before=explicit?o.priorMassLog:G.requirementLog(n-1,p.requirement)/p.K40;
+ const minimum=G.freezeRequiredRung(p.freeze),inherited=o.startPreset==='normal-inherited',n=minimum,explicit=Number.isFinite(o.priorMassLog)&&o.priorMassLog>=0,before=explicit?o.priorMassLog:G.requirementLog(n-1,p.requirement)/p.K40;
  return {rung:0,totalOrigin:0,origin:0,repeat:[0,0],distortions:M.empty(),totalGenesis:0,totalFreezes:0,freezeHistory:[],deepestFreeze:0,fastestFreeze:null,largestFreeze:0,lastFreezeHourly:0,simulationAge:0,shards:0,totalShards:0,heat:0,totalHeat:0,cycleAge:0,roundAge:0,peakGenesis:0,freezeOpportunity:false,freezeOpportunitySeen:false,lastEligibleHourly:null,lastGenesisTime:null,manualGenesisRemaining:0,seedMassLog:inherited?q*before:0,seedEstimated:inherited&&!explicit,priorRung:inherited?n:null,previousMass:inherited?before:null};
 }
 function effects(s,p,external){

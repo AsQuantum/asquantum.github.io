@@ -592,7 +592,7 @@ OG_LOCALES.en = {
   "LATE_VETERAN": "Veteran perk",
   "LATE_VETERAN_INPUT": "Displayed multiplier (1.00–3.00)",
   "LATE_VETERAN_COUNT": "Estimated total Geneses at V2.0.0 entry",
-  "LATE_VETERAN_ACTUAL": "Actual time acceleration",
+  "LATE_VETERAN_ACTUAL": "Primordial universe time acceleration",
   "LATE_VETERAN_INVALID": "Invalid input; cannot infer V2.0.0 Genesis count. Actual multiplier ×1.",
   "LATE_VETERAN_NOTE": "Matches two-decimal display; uses lowest matching integer. Applies only in primordial universes.",
   "LATE_PRIMORDIAL_CHALLENGES": "Primordial challenges",
@@ -2648,7 +2648,7 @@ Object.assign(OG_LOCALES.en, {"DA_DERIVED_ORBIT": "Derived orbit exponent aᵢ",
 
 Object.assign(OG_LOCALES.en, {"DA_DERIVED_H": "39-step feedback coefficient H₃₉", "DA_NOTE": "High-rung limit: continuous mass growth with 2-second singularities (50 ms settlements, one recovery step and 39 production steps). Fixed power, full relevant permanent bonuses, always active, no feeding. Mechanism-derived, not fitted; finite rungs and the 30% trigger prefix can differ.", "DA_TOP_NOTE": "High-rung limit for a fixed two-second singularity cycle, not exact finite-rung timing. Power and distortions are shared with the calculator below.", "DA_K_NOTE": "K₄₀ is the limiting peak log-energy/log-mass slope for a 40-step cycle, not a game stat. Extract the 38th coefficient and eliminate the dust fixed point.", "DA_FEEDBACK_NOTE": "aᵢ follows orbit prices and tiers, B(x) is causal feedback, H₃₉ is the finite 39-step coefficient, and K₄₀ eliminates the dust fixed point. No regression.", "DA_DERIVED_B": "Mass energy exponent β", "DA_DERIVED_K": "40-step cycle limit K₄₀"});
 
-Object.assign(OG_LOCALES.en, {"SIM_NORMAL_FULL": "Fully unlocked (fresh freeze, zero mass)", "SIM_NORMAL_INHERITED": "Fully unlocked (inherited mass)", "SIM_PRIOR_RUNG": "Previous freeze rung", "SIM_PRIOR_MASS_ESTIMATE": "Initial mass is estimated by the high-rung limit.", "LATE_REMOVE_CURRENT_DIST": "Remove current distortions", "LATE_SHARD_REWARD": "Shards at next Genesis"});
+Object.assign(OG_LOCALES.en, {"SIM_NORMAL_FULL": "Fully unlocked (fresh freeze, zero mass)", "SIM_NORMAL_INHERITED": "Fully unlocked (inherited mass)", "LATE_REMOVE_CURRENT_DIST": "Remove current distortions", "LATE_SHARD_REWARD": "Shards at next Genesis"});
 
 Object.assign(OG_LOCALES.en, {"LATE_AUTO_GENESIS": "Auto Genesis (instant)", "MAIN_AFTER_BURST": "After burst", "MAIN_RADIATION_NOTE": "Half-life controls natural radiation decay: without new radiation, half remains after one half-life. Radiation accumulates while dormant; a burst consumes radiation and extends the active phase. The active-phase decay model still needs game verification.", "MAIN_AUTO_FREEZE_NOTE": "At the start of the round after each Genesis, compare latent heat per cumulative elapsed time since Big Freeze with the previous observation. At the required rung, a non-increasing efficiency marks the opportunity. The first observation sets the baseline. Automation controls execution, not the condition; this is not a predictive optimum."});
 
@@ -2675,3 +2675,4 @@ Object.assign(OG_LOCALES.en, {"FV_ACTIVE": "Effect active"});
 Object.assign(OG_LOCALES.en, {"BH_TRIAL_RECOMMENDED_ENERGY": "Recommended energy", "BH_TRIAL_AVAILABLE_CONDITION": "Available and incomplete", "BH_TRIAL_RECOMMEND_VERIFIED": "Recommendation requires an available, incomplete trial; use the current singularity-cycle peak energy and the peak mass in this Genesis.", "BH_TRIAL_RECOMMEND_CANDIDATE": "The energy threshold uses the current simulator candidate, not independently verified. Use current singularity-cycle peak energy and peak mass in this Genesis.", "FV_COLLAPSED": "Bubble collapse", "FV_NOT_COLLAPSED": "Bubble intact"});
 
 Object.assign(OG_LOCALES.en, {"FV_LAYER_NOTE": "One layer every 20 seconds. Collapse is possible from IV. Base warning starts 12 seconds before collapse; no vacuum energy or bubble effect on collapse.", "FV_STRENGTH_DOMAIN": "No effect below depth IV or while the bubble is inactive.", "FV_LAYER_IV_REWARD": "Layer IV: vacuum energy becomes available."});
+Object.assign(OG_LOCALES.en, {"SIM_VETERAN_JUMP": "Go to veteran perk"});

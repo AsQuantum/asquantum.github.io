@@ -592,7 +592,7 @@ OG_LOCALES.ja = {
   "LATE_VETERAN": "古参の特典",
   "LATE_VETERAN_INPUT": "ゲーム表示倍率（1.00–3.00）",
   "LATE_VETERAN_COUNT": "V2.0.0初回入場時の推定創世回数",
-  "LATE_VETERAN_ACTUAL": "実時間加速",
+  "LATE_VETERAN_ACTUAL": "原初宇宙の時間加速",
   "LATE_VETERAN_INVALID": "入力無効。V2.0.0の創世回数を推定できない。倍率×1。",
   "LATE_VETERAN_NOTE": "小数2桁の表示で照合し、最小の整数を採用。原初宇宙のみ有効。",
   "LATE_PRIMORDIAL_CHALLENGES": "原初の挑戦",
@@ -2648,7 +2648,7 @@ Object.assign(OG_LOCALES.ja, {"DA_DERIVED_ORBIT": "軌道指数 aᵢ（導出）
 
 Object.assign(OG_LOCALES.ja, {"DA_DERIVED_H": "39ステップのフィードバック係数 H₃₉", "DA_NOTE": "高段階極限：連続質量成長と2秒の特異点（50msごと、回復1回＋生産39回）。威力固定、関連永続効果最大、常時活動、捕食なし。フィッティングではなく、有限段階と30%発動の初期区間には誤差があります。", "DA_TOP_NOTE": "2秒の特異点周期における高段階極限。有限段階の正確な時間ではありません。威力と歪みは下の計算機と共通です。", "DA_K_NOTE": "K₄₀ は40ステップ周期のピークエネルギー対質量の対数比の極限で、ゲーム内の能力値ではありません。生成関数の38次係数を取り、星屑の固定点を消去します。", "DA_FEEDBACK_NOTE": "aᵢ は軌道価格と階層倍率、B(x) は因果フィードバック、H₃₉ は39ステップの係数。K₄₀ は星屑固定点を消去した値です。回帰なし。", "DA_DERIVED_B": "質量エネルギー指数 β", "DA_DERIVED_K": "40ステップ周期極限 K₄₀"});
 
-Object.assign(OG_LOCALES.ja, {"SIM_NORMAL_FULL": "全解放（大凍結直後、質量ゼロ）", "SIM_NORMAL_INHERITED": "全解放（質量継承）", "SIM_PRIOR_RUNG": "前回の大凍結段階", "SIM_PRIOR_MASS_ESTIMATE": "初期質量は高段階極限による推定値です。", "LATE_REMOVE_CURRENT_DIST": "現在の歪みを解除", "LATE_SHARD_REWARD": "次の創世の次元の欠片"});
+Object.assign(OG_LOCALES.ja, {"SIM_NORMAL_FULL": "全解放（大凍結直後、質量ゼロ）", "SIM_NORMAL_INHERITED": "全解放（質量継承）", "LATE_REMOVE_CURRENT_DIST": "現在の歪みを解除", "LATE_SHARD_REWARD": "次の創世の次元の欠片"});
 
 Object.assign(OG_LOCALES.ja, {"LATE_AUTO_GENESIS": "自動創世（即時）", "MAIN_AFTER_BURST": "放射バースト後", "MAIN_RADIATION_NOTE": "半減期は放射の自然減衰を表す。新規放射がなければ半減期ごとに半分になる。休眠期に蓄積し、バーストで放射を消費して活動期を延長する。活動期の減衰は未検証。", "MAIN_AUTO_FREEZE_NOTE": "創世直後の次ラウンド開始時に、大凍結からの累計時間あたりの潜熱効率を前回と比較する。必要段階に達し効率が増えなくなれば時機。最初の観測は基準。自動化は実行のみを制御し、未来予測ではない。"});
 
@@ -2675,3 +2675,4 @@ Object.assign(OG_LOCALES.ja, {"FV_ACTIVE": "効果有効"});
 Object.assign(OG_LOCALES.ja, {"BH_TRIAL_RECOMMENDED_ENERGY": "推奨エネルギー", "BH_TRIAL_AVAILABLE_CONDITION": "開始可能かつ未完了", "BH_TRIAL_RECOMMEND_VERIFIED": "開始可能かつ未完了の試練が対象。今回の特異点周期の最大エネルギーと今回の創世の最大質量を使用。", "BH_TRIAL_RECOMMEND_CANDIDATE": "推奨エネルギーは現在のシミュレーターの仮説で、独立検証は未完了。今回の特異点周期の最大エネルギーと今回の創世の最大質量を使用。", "FV_COLLAPSED": "泡壁崩壊", "FV_NOT_COLLAPSED": "泡壁未崩壊"});
 
 Object.assign(OG_LOCALES.ja, {"FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から崩壊の可能性。基本警告は崩壊12秒前。崩壊時は真空エネルギー・泡効果なし。", "FV_STRENGTH_DOMAIN": "深度IV未満、または泡の効果が発動していない場合は効果なし。", "FV_LAYER_IV_REWARD": "IV層：真空エネルギー獲得。"});
+Object.assign(OG_LOCALES.ja, {"SIM_VETERAN_JUMP": "古参の特典へ移動"});

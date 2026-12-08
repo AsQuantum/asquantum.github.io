@@ -359,6 +359,8 @@ html[lang="en"] .og-board-caption .og-caption-en{display:none}
 .og-automation-tabs{margin:12px 0}
 .og-sim-config{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
 .og-sim-config>label{display:flex;flex:0 1 260px;flex-direction:column;gap:6px}
+.og-sim-achievement-field{display:flex;flex:0 1 370px;min-width:0;align-items:flex-end;gap:8px}.og-sim-achievement-field>label{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}.og-sim-achievement-field>button{flex:0 0 auto;white-space:nowrap;min-height:36px;font-size:12px}
+@media(max-width:600px){.og-sim-achievement-field{flex:1 1 220px}}
 .og-sim-config select,.og-sim-config input{width:100%}
 .og-metric-details{margin:14px 0}.og-metric-details>summary{cursor:pointer;font-weight:600;margin-bottom:10px}
 .og-unified-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}

@@ -3,7 +3,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=requi
 
 
 await ev("document.querySelector('[data-orbital-section=map]').click();document.querySelector('[data-node=\"15\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));OGFormulaPrefab.open('III','snCoreFormula')");
-assert(await ev("document.querySelector('[data-formula-page=III]').classList.contains('active')"));
+assert(await ev("document.querySelector('[data-formula-page=combined]').classList.contains('active')&&document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula==='combined|cores'"));
 await ev("document.querySelector('[data-node=\"18\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
 assert(await ev("document.querySelector('[data-formula-page=current]').classList.contains('active')&&document.querySelector('#ogFormulaPopup h3').textContent===starName(18)&&document.querySelector('.og-popup-groups').hidden"));
 await ev("document.querySelector('#starMap').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
