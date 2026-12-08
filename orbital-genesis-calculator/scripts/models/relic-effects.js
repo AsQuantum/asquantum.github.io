@@ -35,5 +35,13 @@ function formula(item,L='L'){const [,kind,n]=item;const product=L==='L'?n+L:n+'\
 }
 const sets=()=>OGLateEraData.relicSetRewards;
 const setValue=(set,index,resonance=true)=>{const [effect,observed,base]=sets()[set][index];return {effect,observed,base,amount:base==null?null:base**(resonance?1.5:1)}};
-globalThis.OGRelicEffects=Object.freeze({data,level,value,display,formula,sets,setValue});
+// Full-profile helpers are pure. Use the caller's level unchanged: analytical
+// experiments may use non-UI levels. Log-domain consumers avoid overflow.
+const multiplierItems=k=>data().filter(x=>x[0]===k);
+const multiplier=(k,L)=>multiplierItems(k).reduce((a,[_,kind,n])=>a*(kind==='pow10'?10**(n*L):kind==='pow'?n**L:1),1);
+const logMultiplier=(k,L)=>multiplierItems(k).reduce((a,[_,kind,n])=>a+(kind==='pow10'?n*L:kind==='pow'?L*Math.log10(n):0),0);
+const setItems=(...ks)=>sets().flat().filter(([k,_,base])=>base&&ks.includes(k));
+const setMultiplier=(...ks)=>setItems(...ks).reduce((a,[_,__,base])=>a*base**1.5,1);
+const setLogMultiplier=(...ks)=>setItems(...ks).reduce((a,[_,__,base])=>a+1.5*Math.log10(base),0);
+globalThis.OGRelicEffects=Object.freeze({data,level,value,display,formula,sets,setValue,multiplier,logMultiplier,setMultiplier,setLogMultiplier});
 })();

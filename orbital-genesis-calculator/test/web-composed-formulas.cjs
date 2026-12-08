@@ -28,32 +28,33 @@ assert(await ev("document.querySelector('[data-genesis-auto-key=repeat]').getAtt
 await ev("document.querySelector('#simAutoGenesisTab').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
 assert(await ev("!document.querySelector('#simAutoBasicPanel').hidden"));
 await ev("document.querySelector('[data-view-target=freeze]').click()");
-const freezePreview=await ev("(()=>{const S=OGSimulationSession,old=S.mode(),frame={...(S.frame()||{}),genesis:{rung:57,requirementConfig:OGGenesisBonuses.fullRequirement},freeze:{config:OGGenesisBonuses.fullFreeze}};S.register('freeze-preview-test',{getState:()=>({started:true,cursor:1}),getFrame:()=>frame,play(){},pause(){},reset(){},seek(){}});S.select('freeze-preview-test');S.publish();const v={heat:document.querySelector('.late-heat-number').textContent,req:document.querySelector('.late-freeze-requirement b').textContent,expected:OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(57,OGGenesisBonuses.fullRequirement))+' → 1.00e1000'};S.select(old);S.publish();return v})()");
-assert.equal(freezePreview.req,freezePreview.expected);assert.equal(freezePreview.heat,'+47.92');
+const freezePreview=await ev("(()=>{const S=OGSimulationSession,old=S.mode(),frame={...(S.frame()||{}),genesis:{rung:57,requirementConfig:OGGenesisBonuses.fullRequirement},freeze:{config:OGGenesisBonuses.fullFreeze}};S.register('freeze-preview-test',{getState:()=>({started:true,cursor:1}),getFrame:()=>frame,play(){},pause(){},reset(){},seek(){}});S.select('freeze-preview-test');S.publish();const v={heat:document.querySelector('.late-heat-number').textContent,req:document.querySelector('.late-freeze-requirement b').textContent,expected:OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(57,OGGenesisBonuses.fullRequirement))+' → '+OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(0,OGGenesisBonuses.fullRequirement))};S.select(old);S.publish();return v})()");
+assert.equal(freezePreview.req,freezePreview.expected);assert.equal(freezePreview.heat,'+47');
 
 assert.equal(await ev("document.querySelectorAll('[data-superheavy]').length"),6);
 assert.equal(await ev("document.querySelectorAll('.late-crown-stage').length"),3);
 assert.equal(await ev("document.querySelectorAll('.late-crown-reward').length"),2);
-assert.equal(await ev("document.querySelectorAll('#lateVII .late-panel-head h2').length"),1);
+assert.equal(await ev("document.querySelectorAll('#lateVII .og-analysis-heading h2').length"),1);
 assert.deepEqual(await ev("[...document.querySelectorAll('#view-freeze .view-heading .view-index')].map(e=>e.textContent)"),['VII / ORBITAL GENESIS','VIII / ORBITAL GENESIS','IX / ORBITAL GENESIS']);
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-requirement').length"),1);
-assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-main .late-rule-line').length"),3);
+assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-main .late-rule-line').length"),6);
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-panel .late-tab-pane:last-child .late-action').length"),0);
 assert.equal(await ev("document.querySelector('#lateVII .late-freeze-main .late-inline-stats .late-status:last-child strong').textContent"),'15.97');
-assert(await ev("document.querySelector('.late-freeze-requirement b').textContent.endsWith(' → 1.00e1000')"));
+assert(await ev("document.querySelector('.late-freeze-requirement b').textContent.includes(' → ')"));
 
 assert.deepEqual(await ev("[...document.querySelectorAll('.late-crown-stage h3')].map(e=>e.textContent)"),await ev("[0,1,2].map(i=>t('LATE_CROWN_STAGE_'+i))"));
 assert(await ev("!document.querySelector('.late-crown-stage[data-crown-stage=\\\"3\\\"] .late-crown-reward')"));
 await ev("document.querySelector('[data-crown-stage=\\\"3\\\"]').click()");
 await ev("OGFormulaPrefab.open('V','relic:mechanics')");
-assert(await ev("document.querySelector('.og-popup-body').textContent.includes('5+1+1+1+1+1')||document.querySelector('.og-popup-body').textContent.includes('5 + 1 + 1 + 1 + 1 + 1')"));
+assert(await ev("(()=>{const b=[...document.querySelectorAll('#ogFormulaPopup .og-formula-link')].find(x=>x.textContent.replace(/\\s/g,'')===t('CF_RELIC_MAX_LEVEL').replace(/\\s/g,''));if(!b)return false;b.click();return true})()"));
+assert.equal(await ev("document.querySelectorAll('#ogFormulaPopup [data-tree-key=\"combined|collection:relic-max-level\"] .og-equation-row').length"),6);
 assert(await ev("document.querySelectorAll('.katex-error').length===0"));
 
 await ev("OGFormulaPrefab.open('combined','energy')");
 await ev("OGFormulaPrefab.showGroup('combined','energy');const s=document.querySelector('.og-formula-search');s.value='III Li';s.dispatchEvent(new Event('input',{bubbles:true}))");
-assert(await ev("document.querySelector('.og-formula-search-results button')!==null"));
-await ev("document.querySelector('.og-formula-search-results button').click()");
-assert(await ev("document.querySelector('[data-formula-page=III]').classList.contains('active')"));
+assert(await ev("document.querySelector('.og-formula-search-results [data-formula-search-key=\"III|element:Li\"]')!==null"));
+await ev("document.querySelector('.og-formula-search-results [data-formula-search-key=\"III|element:Li\"]').click()");
+assert(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula=\"III|element:Li\"] .og-tree-locate')"));
 await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await wait(300);
 await ev("OGFormulaPrefab.open('combined','energy')");await wait(100);assert(await ev("document.documentElement.scrollWidth<=innerWidth+1"));
 assert.deepEqual(errors,[]);console.log('combined I-IX formula paths, three locales, search and mobile passed');

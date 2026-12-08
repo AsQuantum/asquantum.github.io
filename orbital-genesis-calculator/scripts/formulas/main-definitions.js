@@ -38,37 +38,53 @@ const mainEffects=(ids)=>ids.map(id=>mainTex(OGCombinedFormulas.termName(id)));
 function mainChallengeTargets(){
  return [{name:t('SN_A4'),target:mainTarget('III','anomaly:4')},{name:t('BH_TRIAL_3'),target:mainTarget('IV','item:trial:3')}];
 }
-// Price growth is the actual per-purchase ratio, not the exponent which modifies it.
-function mainOrbitPriceTable(key,data,seconds=false){
- const title=t(key),label=mainTex(title);
- return mainDefinition('orbit-table|'+key,title,()=>[{title,named:true,mainAllLines:true,mainStrict:true,
-  lines:data.map((v,i)=>label+'_{'+mainTex(countName(i))+'}='+String(v)+(seconds?'\\,\\mathrm{s}':''))}]);
-}
-function mainOrbitPriceTarget(){
- const title=t('MAIN_ORBIT_UPGRADE_PRICE'),scope='_{'+mt('OR_ORBIT_SHORT')+'}',al=t('ELEMENT_AL_NAME');
- return mainDefinition('orbit-price',title,()=>{
-  const line=semanticEquation(ref=>mt('MAIN_ORBIT_UPGRADE_PRICE')+scope+'='+ref(mt('MAIN_INITIAL_ORBIT_PRICE'),mainOrbitPriceTable('MAIN_INITIAL_ORBIT_PRICE',OG_ORBITAL_DATA.base))+scope+'\\times '+ref(mt('SN_ORBIT_COST_GROWTH'),mainOrbitPriceTable('SN_ORBIT_COST_GROWTH',OG_ORBITAL_DATA.growth))+scope+'^{'+mt('MAIN_ORBIT_PURCHASE_COUNT')+scope+'\\times '+ref(mainTex(al),mainTarget('III','element:Al'))+'\\times '+ref(mt('SN_A2'),mainTarget('III','anomaly:2'))+'_{'+mt('SN_CHALLENGE_PARAMETER')+'}\\times '+ref(mt('SN_A2'),mainTarget('III','anomaly:2'))+'_{'+mt('SN_ANOMALY_REWARD')+'}}');
-  return [{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}];
- });
-}
-function mainOrbitPeriodsTarget(){
+// The base ratio, its modifying exponent, and the purchase count are
+ // separate quantities. A purchase count is a state value, not a formula link.
+ function mainOrbitPriceTable(key,data,seconds=false){
+  const title=t(key),label=mainTex(title);
+  return mainDefinition('orbit-table|'+key,title,()=>[{title,named:true,mainAllLines:true,mainStrict:true,
+   lines:data.map((v,i)=>label+'_{'+mainTex(countName(i))+'}='+String(v)+(seconds?'\\,\\mathrm{s}':''))}]);
+ }
+ function mainOrbitGrowthTarget(){
+  const title=t('SN_ORBIT_COST_GROWTH'),scope='_{'+mt('OR_ORBIT_SHORT')+'}';
+  return mainDefinition('orbit-growth',title,()=>{
+   const line=semanticEquation(ref=>mt('SN_ORBIT_COST_GROWTH')+scope+'='+ref(mt('MAIN_INITIAL_ORBIT_GROWTH'),mainOrbitPriceTable('MAIN_INITIAL_ORBIT_GROWTH',OG_ORBITAL_DATA.growth))+scope+'^{(\\cdots)}');
+   const source=(era,group,category,name,previewTex,condition)=>({era,group,category,title:()=>t(name),rule:'×'+previewTex,previewTex,condition});
+   const sections=[
+    {era:'III',items:[
+     source('III','element:Al','OF_INDEX_ELEMENTS','ELEMENT_AL_NAME','1-0.01\\times '+mt('CF_CURRENT_LEVEL')),
+     source('III','anomaly:2','OF_INDEX_ANOMALIES','SN_A2','2','GAME_ACTIVE'),
+     source('III','anomaly:2','OF_INDEX_ANOMALIES','SN_A2','0.95','GAME_COMPLETED')
+    ]},
+    {era:'VI',items:[{era:'VI',group:'distortion:0',category:'LATE_DISTORTION',title:()=>debuffName(0),rule:'×1',previewTex:mainDistortionFactor(0)}]}
+   ];
+   return [{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line],equations:[{sections}]}];
+  });
+ }
+ function mainOrbitPriceTarget(){
+  const title=t('MAIN_ORBIT_UPGRADE_PRICE'),scope='_{'+mt('OR_ORBIT_SHORT')+'}';
+  return mainDefinition('orbit-price',title,()=>{
+   const line=semanticEquation(ref=>mt('MAIN_ORBIT_UPGRADE_PRICE')+scope+'='+ref(mt('MAIN_INITIAL_ORBIT_PRICE'),mainOrbitPriceTable('MAIN_INITIAL_ORBIT_PRICE',OG_ORBITAL_DATA.base))+scope+'\\times '+ref(mt('SN_ORBIT_COST_GROWTH'),mainOrbitGrowthTarget())+scope+'^{'+mt('MAIN_ORBIT_PURCHASE_COUNT')+scope+'}');
+   return [{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}];
+  });
+ }
+ function mainOrbitPeriodsTarget(){
  const title=t('OR_FORMULA_TERMS_29'),label=mainTex(title);
  return mainDefinition('orbit-periods',title,()=>[{title,named:true,mainAllLines:true,mainStrict:true,
   lines:OG_ORBITAL_DATA.period.map((period,i)=>label+'_{'+mainTex(countName(i))+'}='+period+'\\,\\mathrm{s}') }]);
 }
 function mainTierBaseTarget(){
- const items=OGCombinedFormulas.energyTerms().find(x=>x.id==='tier').factorSections.flatMap(sec=>sec.items);
- const title=t('OR_FORMULA_TERMS_8'),base=mainTex(title);
- const normal=items.filter(x=>x.condition!=='GAME_ACTIVE');
- const label=x=>typeof x.title==='function'?x.title():t(x.title);
- const effect=x=>mainTex(label(x))+(x.condition==='GAME_COMPLETED'?'_{'+mt('SN_ANOMALY_REWARD')+'}':'');
+ const sections=OGCombinedFormulas.energyTerms().find(x=>x.id==='tier').factorSections;
+ const title=t('OR_FORMULA_TERMS_8');
  return mainDefinition('combined|tier:base',title,()=>[{
-  title,named:true,lines:[base+'=1+(1+'+normal.map(effect).join('+')+')\\times '+mainChallenge('SN_A6','challenge')],
-  treeTargets:items.map(x=>({name:label(x),target:mainTarget(x.era,x.group)})),
-  directRules:items,mainStrict:true
+  title,named:true,mainStrict:true,equations:[{
+   title,formulaTex:mt('OR_FORMULA_TERMS_8')+'=1+(1+\\cdots)\\times '+mainChallenge('SN_A6','challenge'),
+   sections:sections.map(sec=>({...sec,items:sec.items.filter(x=>x.condition!=='GAME_ACTIVE')}))
+  }],directRules:sections.flatMap(sec=>sec.items.filter(x=>x.condition==='GAME_ACTIVE')),
+  treeTargets:[{name:t('SN_A6'),target:mainTarget('III','anomaly:6')}]
  }]);
 }
-function mainOrbitTierTarget(){
+ function mainOrbitTierTarget(){
  const title=OGCombinedFormulas.termName('tier');
  return mainDefinition('combined|term:tier',title,()=>{
   const line=semanticEquation(ref=>mainTex(title)+'_{'+mt('OR_ORBIT_SHORT')+'}='+ref(mt('OR_FORMULA_TERMS_8'),mainTierBaseTarget())+'^{\\lfloor\\frac{'+mt('MAIN_ORBIT_PURCHASE_COUNT')+'_{'+mt('OR_ORBIT_SHORT')+'}}{10}\\rfloor}');
@@ -102,7 +118,7 @@ function mainOrbitTarget(i,kind='count'){
    const upperFreq=tex(frequencyTitle)+upperScope;
    block.lines=[i<7?q+'='+bought+'+\\sum_{k=1}^{n'+upperScope+'}\\frac{('+tex(rateName(i+1))+')_k}{('+upperFreq+')_k}':q+'='+bought];
    if(i<7){link(i+1,'rate');add(frequencyTitle,mainTermTarget('frequency'))}
-   block.lines.push(periodLabel+'='+period+'\\,\\mathrm{s}',mt('MAIN_INITIAL_ORBIT_PRICE')+scope+'='+data.base[i],mt('SN_ORBIT_COST_GROWTH')+scope+'='+data.growth[i]);
+   block.lines.push(periodLabel+'='+period+'\\,\\mathrm{s}',mt('MAIN_INITIAL_ORBIT_PRICE')+scope+'='+data.base[i],mt('MAIN_INITIAL_ORBIT_GROWTH')+scope+'='+data.growth[i]);
    // Keep fixed orbit constants unlinked. Related generic equations have
    // their own explicit entries below the orbit-specific equations.
    block.mainReferences=[mainOrbitPriceTarget()];
@@ -174,6 +190,16 @@ function mainElementTex(symbol,tex){
 function mainMaxEnergy(resetKey){
  return mt('MAIN_MAX_ENERGY')+'_{'+mt(resetKey)+'}';
 }
+function mainSpinSpeed(){
+ const title=t('BH_F_SB');
+ return mainDefinition('combined|spin:speed',title,()=>[{title,named:true,mainStrict:true,equations:[{
+  title,formulaTex:mt('BH_F_SB')+'=1\\times\\cdots',sections:[{era:'IV',items:[
+   {era:'IV',group:'research:2:0',category:'OF_INDEX_BH_RESEARCH2',title:()=>t('BH_R2_0'),rule:'×2'},
+   {era:'IV',group:'item:stage:5',category:'OF_INDEX_BH_STAGES',title:()=>t('BH_STAGE_NAME')+' e'+OGBlackHole.milestones[5],rule:'×2'},
+   {era:'IV',group:'research:2:9',category:'OF_INDEX_BH_RESEARCH2',title:()=>t('BH_R2_9'),rule:'×2'}
+  ]}]
+ }]}]);
+}
 function mainSpinTarget(){
  const title=t('BH_F_SPIN'),speed=mt('BH_F_SB');
  const sum='\\sum_{k=1}^{'+mt('BH_UI_FEEDS')+'_{'+mt('MAIN_GENESIS_CURRENT')+'}}\\log_{10}\\left('+mt('MAIN_CORES')+'_{'+mt('BH_UI_FEED')+',k}\\right)';
@@ -206,7 +232,8 @@ function mainDistortionSum(){
 function mainDistortionReward(factor){
  return '1+'+factor+'\\times '+mt('MAIN_DISTORTION_REWARD_MULT')+'\\times '+mt('CF_DIST_LEVEL_SUM');
 }
-function mainDistortionScopedTex(scope){return mt('LATE_MULTI_1')+'_{'+mt(scope==='origin'?'LATE_ORIGIN':'MAIN_SHARDS')+'}';}
+const mainDistortionScopeKey=scope=>scope==='origin'?'MAIN_ORIGIN_DISTORTION_BONUS':'MAIN_SHARD_DISTORTION_BONUS';
+ function mainDistortionScopedTex(scope){return mt(mainDistortionScopeKey(scope));}
 function mainShardReward(){
  return mt('CF_SHARDS_GAIN')+'=\\left\\lfloor15\\times\\frac{'+mt('OR_FORMULA_TERMS_23')+'_{'+mt('LATE_REQUIREMENT')+'}}{3600}\\times '+mainDistortionScopedTex('shards')+'\\right\\rfloor';
 }
@@ -222,7 +249,7 @@ function mainDistortionRewardTarget(){
  });
 }
 function mainScopedDistortionTarget(scope){
- const title=t('LATE_MULTI_1')+' · '+t(scope==='origin'?'LATE_ORIGIN':'MAIN_SHARDS');
+ const title=t(mainDistortionScopeKey(scope));
  return mainDefinition('combined|dist:'+scope,title,()=>{
   const line=semanticEquation(ref=>mainDistortionScopedTex(scope)+'=1+'+(scope==='origin'?'0.3':'0.1')+'\\times '+ref(mt('MAIN_DISTORTION_REWARD_MULT'),mainDistortionRewardTarget())+'\\times '+ref(mt('CF_DIST_LEVEL_SUM'),mainDistortionSum()));
   return [{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}];
@@ -254,22 +281,6 @@ function mainConstantBase(i){
 function mainProbeEffect(kind){
  return {orbit:{key:'GAME_ALL_ORBIT',value:'10'},nova:{key:'MAIN_CORES',value:'1000'},dark:{key:'MAIN_DARK',value:'1.7'},obs:{key:'LATE_RELIC_EFFECT_observation',value:'1.05'},rare:{key:'LATE_RELIC_EFFECT_rareObservation',value:'1.1'},relic:{key:'MAIN_RELIC_SPEED',value:'1.05'}}[kind];
 }
-function mainProbeScopedEffect(kind){
- const e=mainProbeEffect(kind);if(!e)return null;
- const name=t(e.key),title=t('LATE_PROBE')+' · '+name;
- return {...mainDefinition('VI|probe:effect:'+kind,title,()=>{
-  const ids=OGLateEraData.probeEffects.map((v,i)=>v===kind?i:-1).filter(i=>i>=0);
-  const count=mainDefinition('VI|probe:count:'+kind,t('MAIN_PROBE_COUNT',{NAME:name}),()=>[{title:t('MAIN_PROBE_COUNT',{NAME:name}),mainStrict:true,mainReferences:ids.map(i=>mainTarget('VI','probe:destination:'+i))}]);
-  const line=semanticEquation(ref=>mt('LATE_PROBE')+'_{'+mainTex(name)+'}='+e.value+'^{'+ref(mainTex(t('MAIN_PROBE_COUNT',{NAME:name})),count)+'}');
-  return [{title:name,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}];
- }),era:'VI',group:'probe:effect:'+kind,category:'LATE_PROBE'};
-}
-function mainProbeAggregate(){
- const title=t('MAIN_PROBE_TOTAL_EFFECT');
- return {...mainDefinition('VI|probe:effects',title,()=>['orbit','nova','dark','obs','rare','relic'].flatMap(kind=>{
-  const target=mainProbeScopedEffect(kind);return target.get().map(b=>({...b,definitionContext:target}));
- })),era:'VI',group:'probe:effects',category:'LATE_PROBE'};
-}
 function mainCanonicalEffects(era,group){
  const owner=era+'|'+group;
  const effect=(scope,lhs,rhs)=>({id:owner+'|'+scope,owner,scope,lhs,rhs});
@@ -280,8 +291,12 @@ function mainCanonicalEffects(era,group){
   const keys=['GAME_ALL_ORBIT','MAIN_ENERGY_OUTPUT','GAME_REVOLUTION_SPEED','CF_DUST_GAIN','MAIN_CORES','MAIN_DARK','GAME_SYZYGY_MULT','GAME_ORIGIN_GAIN'];
   return [effect(scopes[i],scoped(label,keys[i]),'('+mainConstantBase(i)+')^{'+mt('MAIN_CONSTANT_EFFECT')+'}'),effect('genesis-requirement',scoped(label,'LATE_REQUIREMENT'),'0.98')];
  }
- if(era==='X'&&/^vacuum:[0-5]$/.test(group)){
-  const i=Number(group.split(':')[1]),strength=mt('FV_STRENGTH')+'_{'+mt('FV_'+i)+'}';
+ if(era==='X'&&group.startsWith('rewrite:')){
+   const r=OGFalseVacuumData.rewrites.find(r=>r.id===group.slice(8));
+   return r?[effect(r.scope,scoped(t('FV_COMPLETE_DECAY'),r.attribute),String(r.factor))]:[];
+  }
+  if(era==='X'&&/^vacuum:[0-5]$/.test(group)){
+  const i=Number(group.split(':')[1]),depth=mt('FV_LAYER_NUMBER');
   const specs=[
    [['time-flow','SN_TIME_FLOW',.2],['heat','LATE_HEAT',-.1]],
    [['all-orbits','GAME_ALL_ORBIT',.2],['genesis-requirement','LATE_REQUIREMENT',.02]],
@@ -290,7 +305,7 @@ function mainCanonicalEffects(era,group){
    [['observation','LATE_RELIC_EFFECT_observation',.2],['all-orbits','GAME_ALL_ORBIT',-.1]],
    [['all-orbits','GAME_ALL_ORBIT',.1],['heat','LATE_HEAT',.1]]
   ][i];
-  return specs.map(([scope,key,v,integer])=>effect(scope,scoped(t('FV_'+i),key),integer?'\\lfloor '+v+'\\times '+strength+'\\rfloor':'1'+(v<0?'-':'+')+Math.abs(v)+'\\times '+strength));
+  return specs.map(([scope,key,v,integer])=>effect(scope,scoped(t('FV_'+i),key),(integer?'\\lfloor '+v+'\\times \\frac{'+depth+'}{8}\\rfloor':'1'+(v<0?'-':'+')+Math.round(Math.abs(v)*100)+'\\%\\times \\frac{'+depth+'}{8}')+'\\quad('+depth+'\\ge4)'));
  }
  if(owner==='V|genesis:bonus')return [
   effect('all-orbits',scoped(t('LATE_GENESIS'),'GAME_ALL_ORBIT'),OGGenesisFormulas.bonusRhs('all-orbits')),
@@ -327,7 +342,7 @@ function mainCanonicalEffects(era,group){
  if(owner==='VII|law:5')return [effect('constant-power',scoped(t('LATE_LAW_5'),'MAIN_CONSTANT_EFFECT'),'2'),effect('freeze-required-rung',scoped(t('LATE_LAW_5'),'MAIN_FREEZE_REQUIRED'),'-2')];
  if(era==='V'&&/^relic:\d+$/.test(group)){
   const i=Number(group.split(':')[1]),item=OGRelicEffects.data()[i];if(!item)return [];
-  const label=t('LATE_RELIC_'+i),kind=item[0],level=mainTex(label)+'_{'+mt('CF_CURRENT_LEVEL')+'}';
+  const label=t('LATE_RELIC_'+i),kind=item[0],level=mt('LATE_RELIC_LEVEL');
   if(kind==='requirement')return [effect('genesis-requirement',scoped(label,'LATE_REQUIREMENT'),item[2]+'^{'+level+'}')];
   const rhs=item[1]==='reduction'?item[2]+'^{'+level+'}':OGRelicEffects.formula(item,level);
   return [effect(kind,scoped(label,'LATE_RELIC_EFFECT_'+kind),rhs)];
@@ -341,7 +356,7 @@ function mainCanonicalEffects(era,group){
    ['energy','rareObservation','nova','orbitSpeed','active','overdrive','flow','nova'],
    ['dark','orbitSpeed','energy','allOrbit','origin','observation','dark','origin']
   ];
-  const values=[['3','10','1.5','+1','1.25','10^3','100','10^6'],['3','100','10^3','+3\\,\\mathrm{s}','10^3','2','10^3','100'],['10^{20}','2','1.2','10','3','1.1','10^3','1.2'],['10^{10}','1.1','100','1.5','+3\\,\\mathrm{s}','+25\\%','1.1','10^4'],['3','3','100','100','1.5','1.2','10','2']];
+  const values=[['3','10','1.5','+1','1.25','10^3','100','10^6'],['3','100','10^3','+3\\,\\mathrm{s}','10^3','2','10^3','100'],['10^{20}','2','1.2','10','3','1.1','10^3','1.2'],['10^{10}','1.1','100','1.5','+'+OGLateEraData.catalogActiveSeconds+'\\,\\mathrm{s}','+25\\%','1.1','10^4'],['3','3','100','100','1.5','1.2','10','2']];
   const kind=scopes[c][i];
   const orbit={'1:1':2,'1:5':2,'1:6':2,'1:7':1,'2:4':7,'2:6':7}[c+':'+i];
   const lhs=orbit===undefined?scoped(label,'LATE_RELIC_EFFECT_'+kind):mainTex(label)+'_{'+mainTex(orbitName(orbit))+'\\,'+mt(kind==='orbitSpeed'?'GAME_REVOLUTION_SPEED':'LATE_RELIC_EFFECT_orbit')+'}';
@@ -459,18 +474,44 @@ function mainChallengeGoal(){
  return mainDefinition('combined|challenge:goal',title,()=>[{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}]);
 }
 
-function mainRadiationMechanism(){
- const title=t('BH_UI_RADIATION'),n=mt,rad=n('BH_F_RAD'),half=n('BH_F_HALF'),gain=n('BH_F_RADGAIN'),age=n('BH_F_GAME');
- const lines=[
- '\\frac{d'+rad+'}{d'+age+'}='+n('BH_F_DORMANT')+'\\times '+gain+'-\\frac{\\ln 2}{'+half+'}\\times '+rad,
- gain+'=1\\times '+n('BH_R2_5')+'_{'+gain+'}',
- half+'=120\\,\\mathrm{s}\\times '+n('BH_R2_1')+'_{'+half+'}',
- n('BH_F_EXTENSION')+'=\\frac{'+rad+'}{4}',
- rad+'_{'+n('MAIN_AFTER_BURST')+'}=0'
- ];
- return mainDefinition('combined|mechanism:radiation',title,()=>[{title,named:true,mainStrict:true,mainAllLines:true,lines,description:t('MAIN_RADIATION_NOTE'),treeTargets:[{name:t('BH_R2_5'),target:mainTarget('IV','research:2:5')},{name:t('BH_R2_1'),target:mainTarget('IV','research:2:1')}]}]);
+// Base phase lengths. Radiation extends the current phase separately.
+ function mainPhaseDuration(active){
+  const label=active?'BH_F_ACTIVE':'BH_F_SLEEP',title=t(label);
+  return mainDefinition('combined|phase:'+(active?'active':'dormant'),title,()=>{
+   const source=(era,group,category,key,rule,previewTex)=>({era,group,category,title:()=>t(key),rule,previewTex});
+   const sections=active?[
+    {era:'IV',items:[
+     source('IV','item:photon','OF_INDEX_BH_UPGRADES','BH_UI_PHOTON_SPHERE','+3','+3\\times '+mt('BH_F_PHOTON')+'\\,\\mathrm{s}'),
+     source('IV','research:1:9','OF_INDEX_BH_RESEARCH1','BH_R1_9','+20','+20\\,\\mathrm{s}')
+    ]},
+    {era:'V',items:[source('V','relic:32','LATE_RELICS','LATE_RELIC_32','+1')]},
+    {era:'VI',items:[source('VI','object:3:4','LATE_CAT_3','LATE_OBJECT_3_4','+'+OGLateEraData.catalogActiveSeconds)]}
+   ]:[{era:'IV',items:[source('IV','item:tidal','OF_INDEX_BH_UPGRADES','BH_UI_TIDAL_DISRUPTION','×0.85','0.85^{'+mt('BH_F_TIDAL')+'}')]}];
+   return [{title,named:true,mainStrict:true,equations:[{
+    title,formulaTex:mt(label)+(active?'=10\\,\\mathrm{s}+\\cdots':'=90\\,\\mathrm{s}\\times\\cdots'),sections
+   }]}];
+  });
+ }
+ function mainRadiationProperty(half){
+ const key=half?'BH_F_HALF':'BH_F_RADGAIN',title=t(key),i=half?1:5;
+ return mainDefinition('combined|radiation:'+(half?'half-life':'gain'),title,()=>[{title,named:true,mainStrict:true,equations:[{
+ title,formulaTex:mt(key)+'='+(half?'120\\,\\mathrm{s}':'1')+'\\times\\cdots',sections:[{era:'IV',items:[{era:'IV',group:'research:2:'+i,category:'OF_INDEX_BH_RESEARCH2',title:()=>t('BH_R2_'+i),rule:half?'×2':'×3'}]}]
+ }]}]);
 }
-function mainAutomation(id){
+ function mainRadiationMechanism(){
+ const title=t('BH_UI_RADIATION'),n=mt,rad=n('BH_F_RAD'),half=mainRadiationProperty(true),gain=mainRadiationProperty(false),age=n('BH_F_GAME');
+ return mainDefinition('combined|mechanism:radiation',title,()=>{
+ const lines=[
+ semanticEquation(ref=>'\\frac{d'+rad+'}{d'+age+'}='+n('BH_F_DORMANT')+'\\times '+ref(mt('BH_F_RADGAIN'),gain)+'-\\frac{\\ln 2}{'+ref(mt('BH_F_HALF'),half)+'}\\times '+rad),
+ semanticEquation(ref=>ref(mt('BH_F_RADGAIN'),gain)),
+ semanticEquation(ref=>ref(mt('BH_F_HALF'),half)),
+ semanticEquation(()=>n('BH_F_EXTENSION')+'=\\frac{'+rad+'}{4}'),
+ semanticEquation(()=>rad+'_{'+n('MAIN_AFTER_BURST')+'}=0')
+ ];
+ return [{title,named:true,mainStrict:true,mainAllLines:true,lines:lines.map(x=>x.tex),semanticLines:lines,description:t('MAIN_RADIATION_NOTE')}];
+ });
+}
+ function mainAutomation(id){
  const n=mt,sc=(k,scope)=>n(k)+'_{'+n(scope)+'}',age=scope=>sc('OR_FORMULA_TERMS_23',scope);
  const freezeAge=scope=>n('OR_FORMULA_TERMS_23')+'_{'+n('LATE_FREEZE')+','+n(scope)+'}';
  const label={collapse:'MAIN_AUTO_COLLAPSE',nova:'SN_GAME_NOVA',singularity:'SIM_AUTO_BH_SINGULARITY',feed:'SIM_AUTO_BH_FEED',burst:'SIM_AUTO_BH_BURST',genesis:'LATE_AUTO_GENESIS',freeze:'LATE_AUTO_FREEZE'}[id];
@@ -553,49 +594,35 @@ function mainMechanismDirectory(id,targets){
 function mainMechanismFormula(id,label,lines,treeTargets=[]){
  return mainDefinition('combined|mechanism:'+id,t(label),()=>[{title:t(label),named:true,mainStrict:true,mainAllLines:true,lines,treeTargets}]);
 }
-function mainCollectionFormula(id,label,baseKey,sources,additive=false,extra=''){
+// Game-defined upgrade properties share one source-sheet construction.
+function mainCollectionFormula(id,label,base,sources,additive=false){
  const title=t(label);
  return mainDefinition('combined|collection:'+id,title,()=>{
-  const line=semanticEquation(ref=>mt(label)+'='+mt(baseKey)+sources.map(([era,group,key,scope])=>{
-   const target=mainTarget(era,group);
-   if(!target)throw Error('Missing collection source '+era+'|'+group);
-   return (additive?'+':'\\times ')+ref(era==='X'?(mainCanonicalEffects(era,group).find(e=>e.scope===id)?.lhs??mainTex(target.title)):mainTex(key?t(key):target.title),target)+(scope?'_{'+mainTex(scope)+'}':'');
-  }).join('')+extra);
-  return [{title,named:true,mainStrict:true,mainSingleLine:false,lines:[line.tex],semanticLines:[line]}];
+  const items=sources.map(([era,group,key,scope,effectId,previewTex])=>{
+   const target=mainTarget(era,group);if(!target)throw Error('Missing collection source '+era+'|'+group);
+   const effects=mainCanonicalEffects(era,group),effect=effectId?effects.find(e=>e.id===effectId):group.startsWith('probe:destination:')?effects[0]:effects.find(e=>e.scope===id||(id==='rare-observation'&&e.scope==='rareObservation')||(id==='relic-luck'&&e.scope==='luck'));
+   return {era,group,target,category:target.category,title:()=> (key?t(key):target.title)+(scope?' · '+scope:''),effectId:effect?.id,rule:effect?.rhs||previewTex||'',previewTex:previewTex};
+  });
+  return [{title,named:true,mainStrict:true,equations:[{title,formulaTex:mt(label)+'='+base+(additive?'+\\cdots':'\\times\\cdots'),sections:pages.map(era=>({era,items:items.filter(x=>x.era===era)})).filter(x=>x.items.length)}]}];
  });
 }
 function mainObservationTarget(id){
  const tree=i=>['V','origin-tree:EXPLORE:'+i],relic=i=>['V','relic:'+i],
-  obj=(c,i)=>['VI','object:'+c+':'+i],nature=i=>['VI','nature:'+i],rank=i=>['VI','probe:rank:'+i],
-  law=i=>['VII','law:'+i],probe=kind=>['VI','probe:effect:'+kind,'LATE_PROBE'],
-  set=pieces=>['V','relic-set:7','LATE_RELIC_SET_7',pieces+t('MAIN_SET_PIECES')];
- if(id==='observation')return mainCollectionFormula(id,'LATE_RELIC_EFFECT_observation','MAIN_BASE_OBSERVATION',[
-  tree(0),tree(4),relic(42),relic(45),set(2),set(6),nature(0),nature(5),obj(2,5),obj(4,5),probe('obs'),rank(3),law(8),['X','vacuum:4']]);
- if(id==='rare-observation')return mainCollectionFormula(id,'LATE_RELIC_EFFECT_rareObservation','MAIN_BASE_RARE_OBSERVATION',[
-  tree(7),relic(44),relic(47),set(4),obj(3,1),probe('rare'),law(8)]);
- if(id==='relic-speed')return mainCollectionFormula(id,'MAIN_RELIC_SPEED','MAIN_BASE_RELIC_SPEED',[tree(6),nature(4),probe('relic'),rank(1)]);
- if(id==='relic-max-level'){
-  const label='CF_RELIC_MAX_LEVEL',title=t(label);
-  return mainDefinition('combined|collection:'+id,title,()=>{
-   const sources=[tree(8),rank(2),['VI','combo:7'],law(7),['VIII','heavy:Lv'],['X','vacuum:3']];
-   const line=semanticEquation(ref=>mt(label)+'=5'+sources.map(([era,group])=>{
-    const x=mainTarget(era,group);return '+'+ref(era==='X'?mainCanonicalEffects(era,group).find(e=>e.scope==='relic-max-level').lhs:mainTex(x.title),x);
-   }).join(''));
-   return [{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}];
-  });
- }
- if(id==='relic-options'){
-  const label='MAIN_RELIC_OPTIONS',title=t(label);
-  return mainDefinition('combined|collection:'+id,title,()=>{
-   const line=semanticEquation(ref=>mt(label)+'=3+'+ref(mt('LATE_EXPLORE_1'),mainTarget('V','origin-tree:EXPLORE:1'))+'+'+ref(mt('LATE_LAW_9'),mainTarget('VII','law:9'))+'_{'+mt(label)+'}');
-   return [{title,named:true,mainStrict:true,lines:[line.tex],semanticLines:[line]}];
-  });
- }
- if(id==='relic-luck')return mainCollectionFormula(id,'LATE_RELIC_EFFECT_luck','MAIN_BASE_RELIC_LUCK',[tree(3),relic(37),['V','relic-set:6','LATE_RELIC_SET_6','4'+t('MAIN_SET_PIECES')],law(9)],true);
+ obj=(c,i)=>['VI','object:'+c+':'+i],nature=i=>['VI','nature:'+i],rank=i=>['VI','probe:rank:'+i],
+ law=i=>['VII','law:'+i],probe=kind=>OGLateEraData.probeEffects.flatMap((v,i)=>v===kind?[['VI','probe:destination:'+i]]:[]),
+ set=(i,j,kind)=>['V','relic-set:'+i,'LATE_RELIC_SET_'+i,(2*(j+1))+t('MAIN_SET_PIECES'),'V|relic-set:'+i+'|set:'+j+':'+kind];
+ if(id==='observation')return mainCollectionFormula(id,'LATE_RELIC_EFFECT_observation',mt('MAIN_BASE_OBSERVATION'),[
+ tree(0),tree(4),relic(42),relic(45),set(7,0,'observation'),set(7,2,'observation'),nature(0),nature(5),obj(2,5),obj(4,5),...probe('obs'),rank(3),law(8),['X','vacuum:4']]);
+ if(id==='rare-observation')return mainCollectionFormula(id,'LATE_RELIC_EFFECT_rareObservation',mt('MAIN_BASE_RARE_OBSERVATION'),[
+ tree(7),relic(44),relic(47),set(7,1,'rareObservation'),obj(3,1),...probe('rare'),law(8)]);
+ if(id==='relic-speed')return mainCollectionFormula(id,'MAIN_RELIC_SPEED',mt('MAIN_BASE_RELIC_SPEED'),[tree(6),nature(4),...probe('relic'),rank(1)]);
+ if(id==='relic-max-level')return mainCollectionFormula(id,'CF_RELIC_MAX_LEVEL','5',[tree(8),rank(2),['VI','combo:7'],law(7),['VIII','heavy:Lv',null,null,null,'+1'],['X','vacuum:3']],true);
+ if(id==='relic-options')return mainCollectionFormula(id,'MAIN_RELIC_OPTIONS','3',[tree(1),law(9)],true);
+ if(id==='relic-luck')return mainCollectionFormula(id,'LATE_RELIC_EFFECT_luck',mt('MAIN_BASE_RELIC_LUCK'),[tree(3),relic(37),set(6,1,'luck'),law(9)],true);
  if(id==='extra-relic')return mainTarget('VI','nature:9');
  return null;
 }
-function mainDistortionSlots(){
+ function mainDistortionSlots(){
  const title=t('MAIN_DISTORTION_SLOTS');
  return mainDefinition('combined|dist:slots',title,()=>{
   const line=semanticEquation(ref=>mt('MAIN_DISTORTION_SLOTS')+'=2+'+ref(mt('LATE_MULTI_0'),mainTarget('VI','tree:0'))+'+'+ref(mt('LATE_MULTI_4'),mainTarget('VI','tree:4')));
@@ -606,7 +633,7 @@ function mainDistortionSlots(){
 // X: a calculation is an equation, while an actual research/type is a locatable source.
 // Each RHS reference uses a stable semantic target, not a guessed text match.
 function mainVacuumMechanic(id){
- const n=mt, layer=n('FV_LAYER_NUMBER'),strength=n('FV_STRENGTH');
+ const n=mt, layer=n('FV_LAYER_NUMBER');
  const research=id=>mainTarget('X','research:'+id),mechanic=id=>mainVacuumMechanic(id);
   const depth=ref=>ref(layer,mechanic('depth'));
  const freezeRequired=()=>{const sheets=mainTarget('combined','heat').get()[0].equations,i=sheets.findIndex(x=>x.title===t('MAIN_FREEZE_REQUIRED')),sheet=sheets[i];
@@ -623,7 +650,6 @@ function mainVacuumMechanic(id){
   }]}];
   const defs={
    depth:['FV_LAYER_NUMBER',()=>[section('FV_LAYER_NUMBER',OGFalseVacuumData.depths.map((roman,i)=>()=>layer+'_{\\mathrm{'+roman+'}}='+String(i+1))) ]],
-  strength:['FV_STRENGTH',()=>[section('FV_STRENGTH',[ref=>strength+'=\\frac{'+depth(ref)+'}{8}\\quad(4\\le '+layer+'\\le8)'],t('FV_STRENGTH_DOMAIN'))]],
   'generation-reduction':['FV_GENERATION_REDUCTION',()=>maximum('FV_GENERATION_REDUCTION','0',['nucleation1','nucleation2','nucleation3'])],
   'wall-energy':['FV_WALL_ENERGY',()=>maximum('FV_WALL_ENERGY','1',['wall1','wall2','wall3'])],
   'type-index':['FV_TYPES',()=>[section('FV_TYPES',Array.from({length:6},(_,i)=>ref=>ref(n('FV_'+i),mainTarget('X','vacuum:'+i))+'\\;\\longleftrightarrow\\;'+i+'\\quad(3^{'+i+'}='+3**i+')'))]],
@@ -632,8 +658,14 @@ function mainVacuumMechanic(id){
    energy:['FV_RULE_TITLE',()=>[{...section('FV_RULE_TITLE',[
     ref=>n('FV_ENERGY')+'=100\\times1.2^{'+depth(ref)+'}\\times '+ref(n('FV_TYPE_MULT'),mechanic('type-mult'))+'\\times '+ref(n('FV_WALL_ENERGY'),mechanic('wall-energy'))+'\\times\\left(1+\\frac{\\min(25,'+n('LATE_RUNG')+'-'+ref(n('MAIN_FREEZE_REQUIRED'),freezeRequired())+')}{50}\\right)\\times '+ref(n('FV_COMBO_MULT'),mechanic('combo-mult'))+'\\quad('+layer+'\\ge4)'
    ]),mainSingleLine:true},
-   section('FV_CRYSTALS',[ref=>n('FV_CRYSTALS')+'_{'+n('FV_SINGLE')+'}=5\\quad('+depth(ref)+'\\ge2)']),
-   section('FV_ASH',[ref=>n('FV_ASH')+'_{'+n('FV_SINGLE')+'}=5\\quad('+depth(ref)+'\\ge3)'])
+    section('FV_CRYSTALS',[
+     ref=>n('FV_CRYSTALS')+'_{'+n('FV_SINGLE')+'}=\\begin{cases}'+OGFalseVacuumData.crystalReward.base+',&'+n('STAR_DUST')+'<10^{'+OGFalseVacuumData.crystalReward.thresholdExponent+'}\\\\'+(OGFalseVacuumData.crystalReward.base+OGFalseVacuumData.crystalReward.bonus)+',&'+n('STAR_DUST')+'\\ge10^{'+OGFalseVacuumData.crystalReward.thresholdExponent+'}\\end{cases}\\quad('+depth(ref)+'\\ge2)',
+     ()=>n('FV_CRYSTALS')+'_{'+n('FV_COLLISION_SHORT')+'}=2\\times '+n('FV_CRYSTALS')+'_{'+n('FV_SINGLE')+'}'
+    ]),
+    section('FV_ASH',[
+     ref=>n('FV_ASH')+'_{'+n('FV_SINGLE')+'}=1+\\left\\lfloor\\log_2\\left(1+'+n('FV_NOVA_COUNT')+'_{'+n('LATE_GENESIS')+'}\\right)\\right\\rfloor\\quad('+depth(ref)+'\\ge3)',
+     ()=>n('FV_ASH')+'_{'+n('FV_COLLISION_SHORT')+'}=2\\times '+n('FV_ASH')+'_{'+n('FV_SINGLE')+'}'
+    ])
    ]],
   base:['FV_BASE_RULES',()=>[
    section('FV_GENERATION_INTERVAL',[ref=>n('FV_GENERATION_INTERVAL')+'=45-'+ref(n('FV_GENERATION_REDUCTION'),mechanic('generation-reduction'))]),
@@ -661,13 +693,13 @@ const vacuumResearchValue=Object.freeze({
 }
 function mainCatalogTarget(id){
  const [era,category]=mainCatalogs[id],title=t(category);
- if(id==='catalog:X:mechanism')return mainMechanismDirectory(id,['energy','strength','base','layers'].map(mainVacuumMechanic));
+ if(id==='catalog:X:mechanism')return mainMechanismDirectory(id,['energy','base','layers'].map(mainVacuumMechanic));
  return mainDefinition('combined|'+id,title,()=>{
   const items=groups(era).filter(g=>g.category===category),sections=new Map();
   for(const item of items){
    let key=item.optionGroup||category;
    if(id==='catalog:VI:catalog'){const parts=item.id.split(':');key='LATE_CAT_'+(parts.length===4?parts[1]+'_'+parts[2]:parts[1]);}
-   if(id==='catalog:VI:probe')key=item.id.startsWith('probe:rank:')?'LATE_PROBE_RANKS':item.id.startsWith('probe:destination:')?'LATE_PROBE_ROUTE':'MAIN_PROBE_TOTAL_EFFECT';
+   if(id==='catalog:VI:probe')key=item.id.startsWith('probe:rank:')?'LATE_PROBE_RANKS':'LATE_PROBE_ROUTE';
    if(!sections.has(key))sections.set(key,[]);
    const target=mainTarget(era,item.id);if(target)sections.get(key).push(target);
   }
@@ -679,9 +711,11 @@ function mainTarget(p,g){
  if(p==='III'&&g==='snRecordFormula')return mainTarget('combined','cap');
  if(p==='combined'&&mainCatalogs[g])return mainCatalogTarget(g);
   if(p==='combined'&&g==='vacuum-energy')return mainMechanismDirectory(g,[mainVacuumMechanic('energy')]);
- if(p==='VI'&&g==='probe:effects')return mainProbeAggregate();
- if(p==='VI'&&g.startsWith('probe:effect:'))return mainProbeScopedEffect(g.split(':')[2]);
- if(p==='combined'&&g.startsWith('collection:'))return mainObservationTarget(g.split(':')[1]);
+ if(p==='combined'&&g==='tier:base')return mainTierBaseTarget();
+ if(p==='combined'&&['radiation:half-life','radiation:gain'].includes(g))return mainRadiationProperty(g==='radiation:half-life');
+ if(p==='combined'&&g==='spin:speed')return mainSpinSpeed();
+ if(p==='combined'&&['phase:active','phase:dormant'].includes(g))return mainPhaseDuration(g==='phase:active');
+  if(p==='combined'&&g.startsWith('collection:'))return mainObservationTarget(g.split(':')[1]);
  if(p==='V'&&g==='relic:mechanics')return mainTarget('combined','relic-mechanism');
  if(p==='combined'&&g==='relic-mechanism')return mainMechanismDirectory(g,['relic-max-level','relic-speed','relic-options','relic-luck','extra-relic'].map(mainObservationTarget));
  if(p==='combined'&&g==='observation-mechanism')return mainMechanismDirectory(g,['observation','rare-observation'].map(mainObservationTarget));
@@ -706,10 +740,19 @@ function mainTarget(p,g){
    dust.treeTargets.find(x=>x.target.key==='combined|dust:passive')?.target,mainAutomation('collapse')
   ]);
  }
- if(p==='combined'&&g==='void-mechanism')return mainMechanismDirectory(g,[
-  mainTarget('combined','mass'),
-  ...['bh-active','bh-sleep','bh-spin'].map(ref=>mainRefTarget(ref,{})),mainRadiationMechanism(),mainAutomation('singularity'),mainAutomation('feed'),mainAutomation('burst'),mainTermTarget('power')
- ]);
+ if(p==='combined'&&g==='void-mechanism')return mainDefinition('combined|'+g,t(mainRootLabels[g]),()=>{
+  const section=(key,target)=>target.get().map((block,i)=>({...block,definitionContext:target,mainSectionLabel:i===0?t(key):undefined}));
+  const phases=mainReferenceBlock(t('MAIN_BLACKHOLE_MECHANISM'),[
+   mainTermTarget('clock'),mainRefTarget('bh-active',{}),mainRefTarget('bh-sleep',{}),mainTermTarget('power')
+  ]);
+  return [
+   ...section('BH_F_G1',mainTarget('combined','mass')),
+   {...phases,mainSectionLabel:t('MAIN_BLACKHOLE_MECHANISM')},
+   ...section('BH_F_SPIN',mainSpinTarget()),
+   ...section('BH_UI_RADIATION',mainRadiationMechanism()),
+   ...['singularity','feed','burst'].flatMap(id=>{const target=mainAutomation(id);return target.get().map(block=>({...block,definitionContext:target}));})
+  ];
+ });
  if(p==='combined'&&g==='genesis:initial-energy')return mainInitialEnergy();
  if(p==='combined'&&g==='genesis-mechanism')return mainMechanismDirectory(g,[
   mainAutomation('genesis'),mainGenesisRequirement(),mainInitialMass(),mainInitialEnergy(),mainNovaRecord(),mainTarget('V','genesis:bonus')
@@ -876,14 +919,14 @@ function mainTarget(p,g){
      treeTargets:[{name:t('CF_DUST_GAIN'),target:gain},{name:t('LATE_RELIC_EFFECT_passiveDust'),target:ratio}]}];
    }
    if(g==='origin'){
-    return blocks.map(b=>({...b,description:t('CF_ORIGIN_NOTE'),related:(b.related||[]).filter(r=>r.ref!=='vi-shards'),equations:(b.equations||[]).map(e=>({...e,sections:e.sections.map(sec=>({...sec,items:sec.items.map(item=>item.era==='VI'&&item.group==='shards'?{...item,title:()=>t('LATE_MULTI_1'),effectScopeLabel:'LATE_ORIGIN',target:mainOriginDistortionTarget(),previewTex:mainDistortionReward('0.3')}:item)}))})),mainStrict:true}));
+    return blocks.map(b=>({...b,description:t('CF_ORIGIN_NOTE'),related:(b.related||[]).filter(r=>r.ref!=='vi-shards'),equations:(b.equations||[]).map(e=>({...e,sections:e.sections.map(sec=>({...sec,items:sec.items.map(item=>item.era==='VI'&&item.group==='shards'?{...item,title:()=>t('MAIN_ORIGIN_DISTORTION_BONUS'),effectScopeLabel:undefined,target:mainOriginDistortionTarget(),previewTex:mainDistortionReward('0.3')}:item)}))})),mainStrict:true}));
    }
    if(g==='shards'){
     const label=t('CF_DIST_LEVEL_SUM');
     return blocks.map(b=>({...b,
      lines:[mainShardReward()],
      equations:[],related:(b.related||[]).filter(r=>r.ref!=='vi-shards'),
-     treeTargets:[{name:t('LATE_MULTI_1'),target:mainScopedDistortionTarget('shards')}],description:undefined,mainStrict:true}));
+     treeTargets:[{name:t('MAIN_SHARD_DISTORTION_BONUS'),target:mainScopedDistortionTarget('shards')}],description:undefined,mainStrict:true}));
    }
    if(g==='heat'){
     return blocks.map(b=>({...b,
@@ -934,7 +977,7 @@ function mainTarget(p,g){
     ...(constant||veteran||p==='V'&&g==='relic:39'?{description:undefined}:{}),
     ...(veteran?{note:undefined,related:[]}:{}),
     lines:canonical.map(e=>e.lhs+'='+e.rhs),effectIds:canonical.map(e=>e.id),refs:[],
-    ...(p==='X'&&g.startsWith('vacuum:')?{treeTargets:[{name:t('FV_STRENGTH'),target:mainTarget('X','mechanic:strength')}]}:{}),
+    ...(p==='X'&&g.startsWith('vacuum:')?{treeTargets:[{name:t('FV_LAYER_NUMBER'),target:mainVacuumMechanic('depth')}]}:{}),
      ...(constant?{treeTargets:[{name:t('MAIN_CONSTANT_EFFECT'),target:mainConstantEffect()}]}:{}),
     ...(p==='V'&&g.startsWith('relic-set:')?{treeTargets:[{name:t('LATE_EXPLORE_5'),target:mainTarget('V','origin-tree:EXPLORE:5')}]}:{})}];
   }
@@ -942,7 +985,7 @@ function mainTarget(p,g){
   if(p==='VI'&&/^distortion:[0-7]$/.test(g))return [{...mainDistortionDetail(Number(g.split(':')[1])),effectIds:canonical.map(e=>e.id)}];
   if(p==='VI'&&g==='shards')return [
    ...mainOriginDistortionTarget().get(),...mainScopedDistortionTarget('shards').get(),
-   {title:entry.title,named:true,mainStrict:true,lines:[mainShardReward()],treeTargets:[{name:t('LATE_MULTI_1'),target:mainScopedDistortionTarget('shards')}]}
+   {title:entry.title,named:true,mainStrict:true,lines:[mainShardReward()],treeTargets:[{name:t('MAIN_SHARD_DISTORTION_BONUS'),target:mainScopedDistortionTarget('shards')}]}
   ];
   if(p==='IV'&&g==='item:disk')return blocks.map(b=>({...b,lines:[mt('BH_UI_ACCRETION_DISK')+'_{'+mt('MAIN_BH_POWER_BONUS')+'}='+mainDiskPower(),...(b.lines||[]).filter(l=>l.startsWith(mt('SN_TERM_COST')+'='))],named:true,mainStrict:true,related:[]}));
   if(p==='V'&&g==='genesis:bonus'){
@@ -986,6 +1029,10 @@ function mainRefTarget(ref,context){
  const syzygyRefs={'conj-speed':'conj','conj-energy':'conj','conj-charge':'conjCharge','conj-duration':'conjDuration'};
  if(syzygyRefs[ref])return mainTermTarget(syzygyRefs[ref]);
  if(ref==='bh-spin'||ref==='bh-swallowed')return mainSpinTarget();
+ if(ref==='bh-spin-speed')return mainSpinSpeed();
+ if(ref==='bh-half-life'||ref==='bh-radiation-gain')return mainRadiationProperty(ref==='bh-half-life');
+ if(ref==='tier-base')return mainTierBaseTarget();
+  if(ref==='bh-active'||ref==='bh-sleep')return mainPhaseDuration(ref==='bh-active');
  if(ref==='genesis-bonus')return mainTarget('V','genesis:bonus');
  const target=resolveReference(ref,context);if(!target)return null;
  // Canonical references to game effects expand their single combined definition.
@@ -1011,7 +1058,7 @@ function canMainLocate(target){
 }
 function mainIsGameSource(target){
  if(!target||!pages.includes(target.era))return false;
-  if(target.era==='X'||target.era==='VI'&&/^probe:effect(?:s|:)/.test(target.group))return canMainLocate(target);
+  if(target.era==='X')return canMainLocate(target);
  return canMainLocate(target)||!!target.category&&!['OF_MENU_COMMON','LATE_COMMON_MECHANICS'].includes(target.category);
 }
 function mainSourcePreview(target,role){

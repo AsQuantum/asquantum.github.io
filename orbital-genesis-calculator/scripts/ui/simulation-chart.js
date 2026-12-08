@@ -44,7 +44,8 @@ globalThis.OGTimelineChart=function(root,legend,series){
  root.onpointermove=e=>{if(root.hasPointerCapture(e.pointerId))drag(e)};
  root.onpointerup=e=>{if(root.hasPointerCapture(e.pointerId)){drag(e);root.releasePointerCapture(e.pointerId)}dragDomain=null;dragX=null;dragSource=null};
  root.onpointercancel=e=>{if(root.hasPointerCapture(e.pointerId))root.releasePointerCapture(e.pointerId);dragDomain=null;dragX=null;dragSource=null};
- root.style.touchAction='pan-y';
+ root.ogSeekFraction=f=>{if(config)config[3](start+Math.max(0,Math.min(1,f))*(span-start),latestSource)};
+  root.style.touchAction='pan-y';
  }
  return {draw,update,invalidate,moveCursor};
 };

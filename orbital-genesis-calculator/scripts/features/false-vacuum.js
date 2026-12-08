@@ -7,7 +7,7 @@ function el(tag,cls,parent,text){const e=document.createElement(tag);if(cls)e.cl
 function label(parent,k,tag='span',cls=''){const e=el(tag,cls,parent,t(k));e.dataset.i=k;return e}
 function panel(p,key){const c=el('section','late-panel fv-panel',p);label(c,key,'h2');return c}
 function note(p,key){return label(p,key,'p','late-note')}
-const bubbles=panel(host,'FV_TYPES'),research=panel(host,'FV_RESEARCH'),terrain=panel(host,'FV_TERRAIN');
+const bubbles=panel(host,'FV_TYPES'),rewrites=panel(host,'FV_REWRITES'),research=panel(host,'FV_RESEARCH'),terrain=panel(host,'FV_TERRAIN');
 const left=el('section','fv-type-section',bubbles);const bubbleGrid=el('div','fv-bubble-grid',bubbles),right=el('section','fv-mechanic-card fv-right',bubbleGrid);
 const slots=el('div','fv-slot-display',left);for(let i=0;i<OGFalseVacuumData.base.slots;i++)el('i','fv-slot',slots);note(left,'FV_SLOT_NOTE');
 const typesGrid=el('div','fv-type-grid',left),cards=[];
@@ -40,6 +40,19 @@ for(let i=0;i<5;i++){
  }
 }
 note(collision,'FV_COMBO_NOTE');
+const rewriteCards=el('div','fv-rewrite-list',rewrites);
+note(rewrites,'FV_REWRITE_NOTE');
+for(const r of OGFalseVacuumData.rewrites){
+ const b=el('button','late-detail fv-rewrite-card',rewriteCards);b.type='button';b.dataset.fvRewrite=r.id;
+ label(b,'FV_COMPLETE_DECAY','strong');
+ const row=el('div','fv-rewrite-effect',b);label(row,r.attribute);el('span','fv-rewrite-factor',row,'×'+r.factor);
+ b.onclick=()=>{for(const c of rewriteCards.children)c.setAttribute('aria-pressed',String(c===b));globalThis.OGFormulaPrefab?.selectCurrent('X','rewrite:'+r.id)};
+}
+globalThis.ogInspectVacuumRewrite=id=>{
+ document.querySelector('[data-view-target=false-vacuum]').click();
+ const b=[...rewriteCards.children].find(c=>c.dataset.fvRewrite===id);
+ b?.click();requestAnimationFrame(()=>{b?.scrollIntoView({block:'center'});globalThis.ogFlashFormulaTarget?.(b)});
+};
 const researchGrid=el('div','fv-research-grid',research),researchCards=[];
 OGFalseVacuumData.valleys.forEach((ids,i)=>{
  const col=el('div','fv-research-valley',researchGrid);col.dataset.valley=String(i+1);col.style.setProperty('--fv-color',types[i].color);

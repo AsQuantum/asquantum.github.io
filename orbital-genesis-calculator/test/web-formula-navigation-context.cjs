@@ -35,6 +35,45 @@ for(const locale of ['zh','en','ja']){
    await ev("document.querySelector("+JSON.stringify('#ogFullFormula [data-main-root="'+id+'"]')+").click()");
    assert.equal(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula"),'combined|'+id);
    assert.deepEqual(await readRoot('#ogFormulaPopup [data-pocket-formula]'),await readRoot('#ogFullFormula [data-root-formula]'),locale+':'+id);
+   if(id==='void-mechanism'){
+    for(const root of ['#ogFullFormula [data-root-formula]','#ogFormulaPopup [data-pocket-formula]']){
+     const structure=await ev("(()=>{const r=document.querySelector("+JSON.stringify(root)+"),headings=[...r.querySelectorAll(':scope > .og-main-formula-subheading')];const group=headings[1],eq=group?.nextElementSibling;return {headings:headings.map(e=>e.textContent),refs:[...eq.querySelectorAll('.katex-html .og-formula-link')].map(e=>e.textContent.replace(/\\s/g,'')),last:r.lastElementChild?.querySelector('.og-named-equation')?.dataset.tex}})()");
+     assert.deepEqual(structure.headings,await ev("['BH_F_G1','MAIN_BLACKHOLE_MECHANISM','BH_F_SPIN','BH_UI_RADIATION','SIM_AUTO_BH_SINGULARITY','SIM_AUTO_BH_FEED','SIM_AUTO_BH_BURST'].map(k=>t(k))"));
+     assert.deepEqual(structure.refs,await ev("['SN_TIME_FLOW','BH_F_ACTIVE','BH_F_SLEEP','BH_F_POWER'].map(k=>t(k).replace(/\\s/g,''))"));
+     for(const [kind,label,groups] of [['active','BH_F_ACTIVE',['item:photon','research:1:9','relic:32','object:3:4']],['dormant','BH_F_SLEEP',['item:tidal']]]){
+      const toggle="(()=>{const r=document.querySelector("+JSON.stringify(root)+"),e=[...r.querySelectorAll('.og-formula-link')].find(x=>x.textContent.replace(/\\s/g,'')===t("+JSON.stringify(label)+").replace(/\\s/g,''));if(!e)return false;e.click();return true})()";
+      assert(await ev(toggle),locale+' '+root+' '+kind+' expandable');
+      const branch=root+' [data-tree-key="combined|phase:'+kind+'"]';
+      const rows=await ev("(()=>{const b=document.querySelector("+JSON.stringify(branch)+");if(!b)return null;return [...b.querySelectorAll('.og-equation-row')].map(e=>({group:e.querySelector('[data-source-group]')?.dataset.sourceGroup,value:e.querySelector('.og-equation-value')?.dataset.previewTex}))})()");
+      assert.deepEqual(rows?.map(r=>r.group),groups,locale+' '+root+' '+kind);
+      assert(rows.every(r=>r.value));
+      if(kind==='active')assert.equal(rows[3].value,'+3\\,\\mathrm{s}');
+      else assert(rows[0].value.startsWith('0.85^'));
+      assert(await ev("!document.querySelector("+JSON.stringify(branch)+").querySelector('.og-tree-locate,.katex-error')"));
+      assert(await ev(toggle));
+     }
+    }
+   }
+   if(['observation-mechanism','relic-mechanism'].includes(id)){
+    const specs=id==='observation-mechanism'?[['observation','LATE_RELIC_EFFECT_observation',16],['rare-observation','LATE_RELIC_EFFECT_rareObservation',7]]:[['relic-max-level','CF_RELIC_MAX_LEVEL',6],['relic-speed','MAIN_RELIC_SPEED',6],['relic-options','MAIN_RELIC_OPTIONS',2],['relic-luck','LATE_RELIC_EFFECT_luck',4]];
+    for(const [kind,label,count] of specs){
+     const root='#ogFullFormula [data-root-formula]';
+     const toggle="(()=>{const r=document.querySelector("+JSON.stringify(root)+"),e=[...r.querySelectorAll('.og-formula-link')].find(x=>x.textContent.replace(/\\s/g,'')===t("+JSON.stringify(label)+").replace(/\\s/g,''));if(!e)return false;e.click();return true})()";
+     assert(await ev(toggle),locale+' '+kind+' expandable');
+     const branch=root+' [data-tree-key="combined|collection:'+kind+'"]';
+     const rows=await ev("(()=>{const b=document.querySelector("+JSON.stringify(branch)+");if(!b)return null;return [...b.querySelectorAll('.og-equation-row')].map(e=>({group:e.querySelector('[data-source-group]')?.dataset.sourceGroup,value:e.querySelector('.og-equation-value')?.dataset.previewTex||e.querySelector('.og-equation-value')?.textContent}))})()");
+     assert.equal(rows?.length,count,locale+' '+kind);assert(rows.every(x=>x.group&&x.value),JSON.stringify(rows));
+     assert(await ev(toggle));
+    }
+   }
+   if(id==='multiverse-mechanism'){
+    const r=await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]');return [...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex)})()");
+    const labels=await ev("['MAIN_ORIGIN_DISTORTION_BONUS','MAIN_SHARD_DISTORTION_BONUS','MAIN_DISTORTION_REWARD_MULT'].map(k=>t(k))");
+    assert(r.some(x=>x.startsWith('\\text{'+labels[0]+'}=1+0.3')));
+    assert(r.some(x=>x.startsWith('\\text{'+labels[1]+'}=1+0.1')));
+    assert(r.filter(x=>x.includes(labels[0])||x.includes(labels[1])).every(x=>!x.includes('_{\\text{'+labels[0]+'}')&&!x.includes('_{\\text{'+labels[1]+'}')));
+    if(locale==='zh')assert.deepEqual(labels,['起源扭曲加成','次元碎片扭曲加成','扭曲奖励']);
+   }
    if(id==='vacuum-energy'){
     await ev("document.querySelector('#ogFullFormula [data-root-formula] [data-formula-target-key=\"X|mechanic:type-mult\"]').click()");
     assert(await ev("(()=>{const b=document.querySelector('#ogFullFormula [data-tree-key=\"X|mechanic:type-mult\"]');return !!b.querySelector('[data-formula-target-key=\"X|research:collision\"]')&&!b.querySelector('[data-formula-target-key=\"X|mechanic:collision-mult\"]')&&!b.querySelector('.katex-error')})()"));
@@ -46,7 +85,7 @@ for(const locale of ['zh','en','ja']){
 
     assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),eq=r.querySelector('.og-main-single-line .og-named-equation');return !!eq&&eq.dataset.tex.includes('min(25,')&&eq.dataset.tex.includes('50')&&!r.querySelector('[data-formula-target-key=\"X|mechanic:rung-mult\"]')&&r.querySelectorAll('.og-main-single-line .og-named-equation').length===1&&getComputedStyle(eq).whiteSpace==='nowrap'&&getComputedStyle(eq.querySelector('.katex')).whiteSpace==='nowrap'})()"));
 
-    assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),ls=[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return ['FV_ENERGY','FV_CRYSTALS','FV_ASH'].every(k=>ls.some(x=>x.includes(t(k))))&&ls.some(x=>x.includes(t('FV_CRYSTALS'))&&x.includes('5')&&x.includes('2'))&&ls.some(x=>x.includes(t('FV_ASH'))&&x.includes('5')&&x.includes('3'))&&!!r.querySelector('[data-formula-target-key=\"X|mechanic:wall-energy\"]')})()"));
+    assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),ls=[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return ['FV_ENERGY','FV_CRYSTALS','FV_ASH'].every(k=>ls.some(x=>x.includes(t(k))))&&ls.some(x=>x.includes(t('FV_CRYSTALS'))&&x.includes(t('STAR_DUST'))&&x.includes('10^{330}')&&x.includes('cases')&&x.includes('2'))&&ls.some(x=>x.includes(t('FV_ASH'))&&x.includes(t('FV_NOVA_COUNT'))&&x.includes(t('LATE_GENESIS'))&&x.includes('3'))&&!!r.querySelector('[data-formula-target-key=\"X|mechanic:wall-energy\"]')})()"));
    }
   }
  }
@@ -68,8 +107,9 @@ for(const width of [1440,400]){
  assert.deepEqual(await ev("[...document.querySelectorAll('#ogFormulaPopup [data-quick-view]')].map(e=>[e.dataset.quickView,e.textContent])"),gamePages);
  assert(await ev("[...document.querySelectorAll('#ogFormulaPopup [data-quick-view]')].every(e=>e.title===document.querySelector('.app-nav [data-view-target='+e.dataset.quickView+']').textContent)"));
  for(const [view] of gamePages){
+  if(width===400){await ev("OGFormulaPrefab.openSection('formula')");await wait(100)}
   await click('#ogFormulaPopup [data-quick-view="'+view+'"]');
-  assert(await ev("!document.querySelector('[data-view="+view+"]').hidden&&document.querySelector('#ogFormulaPopup [data-quick-view="+view+"]').classList.contains('active')"),width+':'+view);
+  assert(await ev("!document.querySelector('[data-view="+view+"]').hidden&&document.querySelector('#ogFormulaPopup [data-quick-view="+view+"]').classList.contains('active')&&document.querySelector('#ogFormulaPopup').hidden==="+(width===400)),width+':'+view);
  }
 }
 console.log('PASS all seven game shortcuts with real pointer clicks on desktop and mobile');

@@ -6,11 +6,10 @@ const sum=(o,keys)=>keys.reduce((v,k)=>v+(o[k]||0),0);
 // UI builds the full-unlock profile once; workers receive plain data.
 function profile(L=12){
  const c=OGGenesisCycleEffects.fullConfig({L,C:0,pulse:0,crown:false}),a=c.sources;
- const relic=k=>OGRelicEffects.data().filter(x=>x[0]===k).reduce((v,x)=>v*(x[1]==='pow10'?10**(x[2]*L):x[1]==='pow'?x[2]**L:1),1);
- const set=k=>OGRelicEffects.sets().flat().filter(x=>x[0]===k&&x[2]).reduce((v,x)=>v*x[2]**1.5,1);
+ const relic=k=>OGRelicEffects.multiplier(k,L),set=OGRelicEffects.setMultiplier;
  return {L,allLog:sum(a.allSources,['tree','relic','set','probe','G','catalog','objects','law']),energyLog:sum(a.energySources,['tree','relic','set','h','objects']),speed:10**sum(a.speedSources,['tree','relic','set','c','catalog','objects']),
- orbitFactors:[1,100,1e5,1,1,1,1,1e3],orbitSpeeds:c.specificSpeed.map((x,i)=>10**x/(i>=4?1.5*(i>=6?2:1):1)),flow:1.05**L*1.1*1.25*1.1,massBonus:2*1.1**L*1.1*1.2,power:3+1+.3*L+L+3,activeBonus:L,initialEnergy:W.from(Math.max(15,10*L)),initialDust:W.from(3*L),
- dustMultiplier:W.from(Math.log10(relic('dust'))+Math.log10(set('dust'))+35),novaMultiplier:W.from(3+Math.log10(relic('nova'))+Math.log10(set('nova'))+23+3*OGLateEraData.probeEffects.filter(x=>x==='nova').length+Math.log10(3*10*1e3*100*1e4)),darkMultiplier:relic('dark')*set('dark')*1000*10*100,originBase:OGGenesisCycleSeries.originBase(L)/9,
+ orbitFactors:[1,100,1e5,1,1,1,1,1e3],orbitSpeeds:c.specificSpeed.map((x,i)=>10**x/(i>=4?1.5*(i>=6?2:1):1)),flow:1.05**L*1.1*1.25*1.1,massBonus:2*1.1**L*1.1*1.2,power:3+1+.3*L+L+3,activeBonus:OGRelicEffects.data()[32][2]*L+OGLateEraData.catalogActiveSeconds,initialEnergy:W.from(Math.max(15,10*L)),initialDust:W.from(3*L),
+ dustMultiplier:W.from(OGRelicEffects.logMultiplier('dust',L)+OGRelicEffects.setLogMultiplier('dust')+35),novaMultiplier:W.from(3+OGRelicEffects.logMultiplier('nova',L)+OGRelicEffects.setLogMultiplier('nova')+23+3*OGLateEraData.probeEffects.filter(x=>x==='nova').length+Math.log10(3*10*1e3*100*1e4)),darkMultiplier:relic('dark')*set('dark')*1000*10*100,originBase:OGGenesisCycleSeries.originBase(L)/9,
  syzygyMultiplier:10*relic('syzygy')*OGUniverseConstants.effect(6,true,true).main,syzygyCharge:.9**L*.8,syzygyDuration:10+5*L+3,autoTouch:2*L,clickMultiplier:relic('click')*set('click'),overdrive:.2*L+3+.25,passive:.02*L+.30,requirement:{...G.fullRequirement,relicLevel:L},freeze:{...G.fullFreeze},K40:OGDistortionAnalytic.calculate(M.empty(),100).K};
 }
 function target(s,p){return G.requirementLog(s.rung,{...p.requirement,distortionLevel:s.distortions[7]})}

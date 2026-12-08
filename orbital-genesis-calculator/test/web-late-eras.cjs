@@ -71,6 +71,14 @@ assert.equal(await ev("document.querySelectorAll('.late-volume-tabs button').len
 assert.equal(await ev("document.querySelectorAll('.late-catalog-matrix .late-object').length"),40);
 assert.equal(await ev("document.querySelectorAll('.late-catalog-matrix .late-object:disabled').length"),0);
 assert.equal(await ev("document.querySelectorAll('[data-catalog-category]').length"),5);
+// The first volume exposes all 40 effect labels before any object is selected.
+for(const loc of ['zh','en','ja']){
+ await evalSet('language',loc);
+ const effects=await ev("(()=>{const grid=document.querySelector('.late-catalog-with-effects');return [...grid.querySelectorAll('.late-object')].map(b=>{const [c,i]=b.dataset.objectIndex.split(':'),e=b.querySelector('.late-object-inline-effect');return e?.textContent===t('LATE_E_OBJECT_'+c+'_'+i)&&e.getClientRects().length>0&&getComputedStyle(e).fontWeight==='400'})})()");
+ assert.equal(effects.length,40);assert(effects.every(Boolean),loc+' inline catalog effects');
+}
+await evalSet('language','zh');
+
 await ev("document.querySelector('[data-catalog-category=\"0\"]').click()");
 assert.equal(await ev("document.querySelector('[data-catalog-category=\"0\"]').getAttribute('aria-pressed')"),'true');
 assert.equal(await ev("document.querySelector('.late-object-detail h3').textContent"),'恒星残骸');
@@ -82,6 +90,7 @@ assert.equal(await ev("document.querySelector('[data-catalog-category=\"0\"]').g
 assert.equal(await ev("document.querySelectorAll('.late-probe-route .late-route-node').length"),20);
 assert.equal(await ev("document.querySelectorAll('.late-probe-ranks .late-detail').length"),4);
 await ev("document.querySelector('.late-volume-tabs button:nth-child(2)').click()");
+assert.equal(await ev("document.querySelectorAll('.late-object-inline-effect').length"),0);
 assert.equal(await ev("document.querySelectorAll('.late-catalog-matrix .late-object:disabled').length"),0);
 for(const v of [3,4,5]){
  await ev("document.querySelector('.late-volume-tabs button:nth-child("+v+")').click()");
@@ -257,7 +266,7 @@ assert.equal(await ev("Array.from({length:10},(_,i)=>hasTranslation('LATE_E_NATU
 await ev("document.querySelector('[data-view-target=blackhole]').click();OGFormulaPrefab.openSection('simulation')");
 assert(await ev("!!document.querySelector('#ogFormulaPopup .og-unified-simulator')"));
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=simulation]').click()");
-assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFullSim .og-unified-simulator')&&!document.querySelector('.og-control-simulation .og-shared-main-notice').hidden"));
+assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFullSim .og-unified-simulator')&&!!document.querySelector('.og-control-simulation [data-shared-panel-view] #og-pocket-snPlay')"));
 await ev("OGFormulaPrefab.openSection('automation')");
 assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&!!document.querySelector('#ogFormulaPopup .og-unified-automation')&&!!document.querySelector('#ogFullSim .og-unified-simulator')"));
 await ev("OGFormulaPrefab.close()");
@@ -303,6 +312,15 @@ await wait(150);
 const constShot=await c('Page.captureScreenshot',{format:'png'});fs.writeFileSync(p.join(os.tmpdir(),'og-late-era-constants.png'),Buffer.from(constShot.data,'base64'));
 await ev("document.querySelector('.late-multi-panel > .late-tabs button').click();document.querySelector('.late-dist-clear').click()");
 await ev("document.querySelector('[data-view-target=multiverse]').click();document.querySelector('.late-observatory-panel').scrollIntoView()");
+await ev("document.querySelector('.late-volume-tabs button:first-child').click();document.querySelector('#late-observatory .late-tabs button:first-child').click()");
+for(const w of [1440,1024,768,390,320]){
+ await c('Emulation.setDeviceMetricsOverride',{width:w,height:844,deviceScaleFactor:1,mobile:w<751});await wait(100);
+ const bounds=await ev("(()=>{const g=document.querySelector('.late-catalog-with-effects'),cs=[...g.querySelectorAll('.late-object')];return {count:cs.length,inside:cs.every(b=>{const e=b.querySelector('.late-object-inline-effect'),r=b.getBoundingClientRect(),q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.left>=r.left-1&&q.right<=r.right+1&&q.bottom<=r.bottom+1}),aligned:[0,1,2,3,4,5,6,7].every(i=>{const ys=[...g.querySelectorAll('.late-catalog-column')].map(c=>c.querySelectorAll('.late-object')[i].getBoundingClientRect().top);return Math.max(...ys)-Math.min(...ys)<1}),width:document.documentElement.scrollWidth,viewport:innerWidth}})()");
+ assert(bounds.count===40&&bounds.inside&&bounds.aligned&&bounds.width<=bounds.viewport+1,JSON.stringify({w,...bounds}));
+}
+await c('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+console.log('PASS Volume I inline effects in three locales and aligned responsive cells at 320–1440px');
+
 await wait(150);
 const obsShot=await c('Page.captureScreenshot',{format:'png'});fs.writeFileSync(p.join(os.tmpdir(),'og-late-era-observatory.png'),Buffer.from(obsShot.data,'base64'));
 await ev("document.querySelector('#late-observatory .late-tabs button:nth-child(2)').click();document.querySelector('.late-observatory-panel').scrollIntoView()");
@@ -326,11 +344,24 @@ assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-type').length
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-layer').length"),8);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-combo-cell').length"),15);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-research-card').length"),12);
+assert.equal(await ev("document.querySelectorAll('#falseVacuum [data-fv-rewrite]').length"),2);
+assert.equal(await ev("document.querySelector('[data-fv-rewrite=heat] .fv-rewrite-factor').textContent"),'×0.8');
+await ev("document.querySelector('[data-fv-rewrite=heat]').click();OGFormulaPrefab.open('X','rewrite:heat')");
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:heat\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('CF_HEAT_GAIN'))&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=0.8')&&!!b.querySelector('.og-tree-locate')})()"));
+await ev("OGFormulaPrefab.open('combined','heat')");
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"]'),e=[...b.querySelectorAll('.og-formula-link')].find(e=>e.textContent.replace(/\\s/g,'')===t('CF_HEAT_GAIN').replace(/\\s/g,''));if(!e)return false;e.click();return true})()"));
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"] [data-source-group=\"rewrite:heat\"]');return b?.closest('.og-equation-row').querySelector('.og-equation-value')?.textContent.includes('0.8')})()"));
+assert.equal(await ev("document.querySelector('[data-fv-rewrite=time-flow] .fv-rewrite-factor').textContent"),'×1.25');
+await ev("document.querySelector('[data-fv-rewrite=time-flow]').click();OGFormulaPrefab.open('X','rewrite:time-flow')");
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:time-flow\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('SN_TIME_FLOW'))&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=1.25')&&!!b.querySelector('.og-tree-locate')})()"));
+await ev("OGFormulaPrefab.open('X','vacuum:0')");
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|vacuum:0\"]');return [...b.querySelectorAll('.og-named-equation')].every(e=>e.dataset.tex.includes('\\\\frac{')&&e.dataset.tex.includes(t('FV_LAYER_NUMBER'))&&e.dataset.tex.includes('}{8}')&&e.dataset.tex.includes('\\\\ge4'))})()"));
+await ev("OGFormulaPrefab.close()");
+
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-valley').length"),6);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .late-tabs button').length"),0);
 assert.deepEqual(await ev("[...document.querySelectorAll('#falseVacuum .fv-research-valley')].map(e=>e.querySelectorAll('.fv-research-card').length)"),[1,2,3,3,3,0]);
-assert.equal(await ev("OGFalseVacuumData.effectFraction(3)"),0);
-assert.equal(await ev("OGFalseVacuumData.effectFraction(4)"),.5);
+assert.equal(await ev("typeof OGFalseVacuumData.effectFraction"),"undefined");
 await ev("document.querySelectorAll('#falseVacuum .fv-type')[5].click()");
 assert.equal(await ev("document.querySelector('#falseVacuum .fv-type-detail p').textContent"),await ev("t('FV_EFFECT_5')"));
 console.log('PASS X read-only reference, six types, eight layers, fifteen combinations, twelve research slots and no shop');

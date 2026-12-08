@@ -24,11 +24,11 @@ for(const [view,label] of [['orbital','I&II'],['supernova','III'],['blackhole','
  assert(await ev("!document.querySelector('[data-view="+view+"]').hidden&&document.querySelector('[data-quick-view="+view+"]').classList.contains('active')&&!document.querySelector('#ogFormulaPopup').hidden&&document.querySelector('[data-section=automation]').classList.contains('active')"));
 }
 await ev("document.querySelector('[data-quick-view=blackhole]').click();document.querySelector('[data-section=formula]').click();document.querySelector('[data-bh-node=\"1:4\"]').click()");
-assert(await ev("!document.querySelector('#bhRoot').textContent.match(/待验证|待核实|拟合|待验|尚未|仅展示/)&&document.querySelector('#ogFormulaPopup .og-formula-evidence').textContent.includes('统计口径')"));
+assert(await ev("!document.querySelector('#bhRoot').textContent.match(/待验证|待核实|拟合|待验|尚未|仅展示/)&&document.querySelector('#ogFormulaPopup [data-pocket-formula=\"IV|research:1:4\"] .og-named-equation').dataset.tex.includes(t('BH_UI_SINGULARITY'))&&!document.querySelector('#ogFormulaPopup .og-formula-evidence')"));
 await ev("document.querySelector('[data-bh-node=\"1:11\"]').click()");
 assert(await ev("document.querySelector('#ogFormulaPopup h3').textContent===t('BH_R1_11')&&!document.querySelector('#bhRoot').textContent.includes('尚未确认')&&!document.querySelector('#ogFormulaPopup .katex-error')"));
 await ev("document.querySelector('[data-bh-inspect=\"1\"]').click()");
-assert(await ev("[...document.querySelectorAll('#ogFormulaPopup .og-formula-evidence')].some(e=>e.textContent===t('BH_F_D3'))"));
+assert(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula] .og-named-equation')&&!document.querySelector('#ogFormulaPopup .katex-error')"));
 for(const locale of ['en','ja','zh']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
  assert(await ev("!document.querySelector('#bhRoot').textContent.match(/待验证|待核实|拟合|待验|尚未|unverified|not yet verified|provisional|candidate fit|未検証|未確認|近似モデル/i)&&!document.querySelector('#ogFormulaPopup .katex-error')"));
@@ -47,7 +47,7 @@ await wait(200);
 const compact=await ev("({compact:document.querySelector('#ogFormulaPopup').classList.contains('og-compact'),height:document.querySelector('.og-control-pane:not([hidden])').clientHeight})");
 console.log('compact',compact);assert(compact.compact&&compact.height>=80);
 await ev("OGFormulaPrefab.close()");
-for(const view of ['parameters','simulation','orbital','supernova','blackhole','multiverse','freeze']){
+for(const view of await ev("[...document.querySelectorAll('.app-nav [data-view-target]')].map(e=>e.dataset.viewTarget)")){
  await ev("document.querySelector('.app-nav [data-view-target="+view+"]').click()");
  await wait(120);
  const q=await ev("({viewport:innerWidth,document:document.documentElement.scrollWidth})");console.log('desktop',view,q);assert(q.document<=q.viewport+1);
@@ -60,7 +60,7 @@ for(const section of ['automation','simulation','formula']){
 }
 await ev("document.querySelector('[data-quick-view=orbital]').click()");
 assert(await ev("!document.querySelector('#view-orbital').hidden&&document.querySelector('#ogFormulaPopup').hidden"));
-for(const view of ['parameters','simulation','orbital','supernova','blackhole','multiverse','freeze']){
+for(const view of await ev("[...document.querySelectorAll('.app-nav [data-view-target]')].map(e=>e.dataset.viewTarget)")){
  await ev("document.querySelector('.app-nav [data-view-target="+view+"]').click()");
  await wait(120);
  const q=await ev("({viewport:innerWidth,document:document.documentElement.scrollWidth})");console.log('mobile',view,q);assert(q.document<=q.viewport+1);

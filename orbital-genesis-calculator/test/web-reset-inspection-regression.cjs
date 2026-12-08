@@ -39,7 +39,7 @@ for(const key of keys){
   await ev("OGFormulaPrefab.open('IV','current')");
   assert(await ev("document.querySelector('[data-formula-page=current]').classList.contains('active')&&!document.querySelector('#ogFormulaPopup .katex-error')"),key);
  if(key==='disk')assert(await ev("document.querySelector('#ogFormulaPopup h3').textContent===t('BH_UI_ACCRETION_DISK')"));
- if(key==='mass-effect')assert(await ev("document.querySelector('#ogFormulaPopup h3').textContent===t('BH_UI_MASS_ENERGY_MULTIPLIER')"));
+ if(key==='mass-effect')assert(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula==='combined|term:mass'"));
 }
 await ev("OGFormulaPrefab.close();document.querySelector('[data-bh-node=\"1:4\"]').click()");
 assert(await ev("document.querySelector('#ogFormulaPopup').hidden&&document.querySelectorAll('#bhRoot [data-bh-action]:not(:disabled)').length===0"));

@@ -10,6 +10,20 @@ const assert=require('node:assert/strict'),R=OGGenesisRuntime,M=OGMultiverseSele
 const cfg={researchChoices:{0:4,1:6},seconds:60,timeFlow:1,startPreset:'normal-full',universeMode:'normal',lateProfile:p,nextDistortions:D,automation:{genesis:{genesis:true,repeat:true,freeze:false},blackhole:{singularity:true,upgrades:true,research:true,feed:true,burst:true},groups:[true,true],orbits:Array(8).fill(true),well:true,upgrade:true,conjunction:true,collapse:false,stars:true,linked:true},gameNova:true,autoElements:true};
 const run=o=>SupernovaModel.simulate({...cfg,...o}),last=r=>r.points.at(-1),gen=r=>r.events.filter(e=>e.kind==='genesis');
 assert.equal(last(run({seconds:0})).blackhole.mass,0);
+const basePhase=OGBlackHole.derive(OGBlackHole.defaults());
+assert.equal(basePhase.active,10);assert.equal(basePhase.dormant,90);
+for(const L of [1,12,20]){
+ const profile=R.profile(L),frame=last(run({seconds:0,lateProfile:profile})),bh=frame.blackhole,d=OGBlackHole.derive(bh);
+ assert.equal(profile.activeBonus,L+3);
+ assert(Number.isFinite(OGWide.log(profile.dustMultiplier)));
+ assert(Number.isFinite(OGWide.log(profile.novaMultiplier)));
+ assert(Math.abs(OGWide.log(profile.dustMultiplier)-(OGRelicEffects.logMultiplier('dust',L)+OGRelicEffects.setLogMultiplier('dust')+35))<1e-10);
+ assert.equal(d.active,10+30+20+L+3);
+ assert.equal(bh.remaining,d.active);assert.equal(bh.phaseDuration,d.active);
+ assert(Math.abs(d.dormant-90*.85**10)<1e-10);
+}
+console.log('PASS full profile phase lengths include Photon Cage and tidal disruption event');
+
 const inherited=last(run({seconds:0,startPreset:'normal-inherited',priorRung:55,priorMassLog:1000}));
 assert.equal(inherited.blackhole.mass,840);
 assert.equal(inherited.genesis.seedEstimated,false);

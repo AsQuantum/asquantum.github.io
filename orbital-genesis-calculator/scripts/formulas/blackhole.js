@@ -18,7 +18,7 @@ function references(i){
  [block(t('BH_F_G1'),[
   ['bh-power',p+'=\\begin{cases}1,&'+rule(4)+'\\\\\\max(1,3+'+A(up(0,'POWER'),T('SPINPOWER'),R(1,7,'POWER'),reward(3),tx('MAIN_BH_OTHER_POWER'))+'),&'+tx('OF_OUTSIDE_CHALLENGE')+'\\end{cases}'],
   ['bh-phase-flow',O().flowBlackhole()+'=\\begin{cases}'+p+',&'+tx('BH_UI_ACTIVE')+'\\\\1,&'+tx('BH_UI_DORMANT')+'\\end{cases}'],
-  ['bh-active',T('ACTIVE')+'=10+'+A(up(1,'ACTIVE'),R(1,9,'ACTIVE'))],
+  ['bh-active',T('ACTIVE')+'=10+'+A(up(1,'ACTIVE'),R(1,9,'ACTIVE'),tx('LATE_RELIC_32'),tx('LATE_OBJECT_3_4'))],
   ['bh-sleep',T('SLEEP')+'=90\\times '+up(2,'SLEEP')],
   ['bh-mass-growth',frac('d\\log_{10}('+M+')','d'+T('GAME'))+'\\approx '+P(frac('0.00021','\\ln 10'),p,uranium(),R(2,4,'MBONUS'),rule(1,'MBONUS'))],
   ['bh-mass-effect',T('MEF')+'='+pow('('+P(M,O().researchEnergy(1,10))+')',rule(1,'MEF'))]

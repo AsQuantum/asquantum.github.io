@@ -17,4 +17,13 @@ assert.equal(R.display(R.data()[0],1),'×1e3');
 assert.equal(R.display(R.data()[0],99),'×1e60');
 assert.equal(R.formula(R.data()[0],'20'),'10^{3\\times 20}');
 assert.ok(R.formula(R.data()[8]).startsWith('-(1-'));
-console.log('PASS 48 relics x 20 levels, shared displays and formulas');
+for(const L of [1,12,20])for(const k of new Set(R.data().map(x=>x[0]))){
+ const old=R.data().filter(x=>x[0]===k).reduce((a,[_,kind,n])=>a*(kind==='pow10'?10**(n*L):kind==='pow'?n**L:1),1);
+ assert.equal(R.multiplier(k,L),old);
+ const log=R.data().filter(x=>x[0]===k).reduce((a,[_,kind,n])=>a+(kind==='pow10'?n*L:kind==='pow'?L*Math.log10(n):0),0);
+ assert.equal(R.logMultiplier(k,L),log);
+ const set=R.sets().flat().filter(x=>x[0]===k&&x[2]).reduce((a,x)=>a*x[2]**1.5,1);
+ assert.equal(R.setMultiplier(k),set);
+}
+assert.equal(R.setLogMultiplier('orbitSpeed','allOrbitSpeed'),R.sets().flat().reduce((a,[k,_,b])=>a+(b&&['orbitSpeed','allOrbitSpeed'].includes(k)?1.5*Math.log10(b):0),0));
+console.log('PASS 48 relics x 20 levels, shared displays, formulas and numerical profile');

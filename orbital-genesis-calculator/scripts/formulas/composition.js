@@ -24,9 +24,12 @@ const nature=i=>path('VI','LATE_NATURE','nature:'+i,()=>t('LATE_NATURE_'+i));
 const object=(c,i)=>path('VI','LATE_CATALOG','object:'+c+':'+i,()=>t('LATE_OBJECT_'+c+'_'+i));
 const catalogCategory=c=>path('VI','LATE_CATALOG','catalog:'+c,()=>t('LATE_CAT_'+c));
 const set=i=>path('V','LATE_RELICS','relic-set:'+i,()=>t('LATE_RELIC_SET_'+i));
-const probe=()=>path('VI','LATE_PROBE','probe:effects',()=>t('LATE_PROBE'));
+const probes=kind=>OGLateEraData.probeEffects.flatMap((v,i)=>v===kind?[path('VI','LATE_PROBE','probe:destination:'+i,()=>t('LATE_PROBE_'+i))]:[]);
 const special=(era,group,title)=>path(era,'OF_MENU_COMMON',group,()=>t(title));
 const veteran=()=>special('VI','primordial:veteran','CF_VETERAN_TITLE');
+ const rewrite=r=>({...path('X','FV_TYPES','rewrite:'+r.id,()=>t('FV_COMPLETE_DECAY')),effectId:'X|rewrite:'+r.id+'|'+r.scope,effectScopeLabel:r.attribute,rule:'×'+r.factor});
+ const rewritesFor=scope=>OGFalseVacuumData.rewrites.filter(r=>r.scope===scope).map(rewrite);
+ const heatRewrites=()=>rewritesFor('heat');
 const heavy=s=>path('VIII','LATE_SUPERHEAVY','heavy:'+s,()=>s+' · '+t('ELEMENT_'+s.toUpperCase()+'_NAME'));
 const crown=i=>path('IX','LATE_CROWN_STAR','crown:reward:'+i,()=>t('LATE_E_REBIRTH_'+i));
 const N=k=>tex(t(k));
@@ -55,12 +58,12 @@ const entries=()=>({
  dustExp:[star(20),element('Ca')],
  nova:[star(35),con('STAR_PHOENIX'),research(1,2)],
  lateOutput:[tree('ACCEL',0),...relicsFor('energy'),...setsFor('energy'),constant(1),...[[0,7],[1,4],[2,0],[3,0],[4,2]].map(([c,i])=>object(c,i))],
- lateAllOrbit:[crown(1),({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×(1+'+t('LATE_TOTAL_ORIGIN')+')^2'),effectId:'V|genesis:bonus|all-orbits'}),...[3,6,9,11].map(i=>tree('ACCEL',i)),path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:0',()=>t('LATE_REPEAT_A')),...relicsFor('allOrbit'),...setsFor('allOrbit'),probe(),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),law(4),...[1,4,5].map(i=>vacuum(i,'all-orbits'))],
+ lateAllOrbit:[crown(1),({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×(1+'+t('LATE_TOTAL_ORIGIN')+')^2'),effectId:'V|genesis:bonus|all-orbits'}),...[3,6,9,11].map(i=>tree('ACCEL',i)),path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:0',()=>t('LATE_REPEAT_A')),...relicsFor('allOrbit'),...setsFor('allOrbit'),...probes('orbit'),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),law(4),...[1,4,5].map(i=>vacuum(i,'all-orbits'))],
  lateRev:[tree('ACCEL',1),...relicsFor('orbitSpeed'),...setsFor('orbitSpeed','allOrbitSpeed'),constant(2),catalogCategory(2),...[[0,2],[2,2],[3,3],[4,1]].map(([c,i])=>object(c,i))],
  lateConj:[tree('ACCEL',8),...relicsFor('syzygy','syzygyCharge','syzygyDuration'),constant(6)],
  lateSpecific:[up(6),star(24),...relicsFor('innerSpeed','outerSpeed'),...[[1,1],[1,5],[1,6],[1,7],[2,4],[2,6]].map(([c,i])=>object(c,i))],
  lateTouch:[...relicsFor('click','autoClick','overdrive'),...setsFor('click','overdrive')],
- lateClock:[special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),relic(26),combo(1),distortion(2),nature(3),object(3,6),law(4),vacuum(0,'time-flow'),vacuum(3,'time-flow')],
+ lateClock:[special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),relic(26),combo(1),distortion(2),nature(3),object(3,6),law(4),vacuum(0,'time-flow'),vacuum(3,'time-flow'),...rewritesFor('time-flow')],
  lateMass:[tree('ACCEL',2),relic(33),combo(5),distortion(6),nature(2),object(2,7)],
  latePower:[research(1,7),trial(3),trial(4),special('IV','item:disk','BH_UI_ACCRETION_DISK'),tree('ACCEL',10),relic(31),relic(35),set(5),object(0,3),distortion(5)],
  lateExponent:[distortion(1),distortion(4)],
@@ -91,15 +94,15 @@ function factorSections(kind){
   add('REWARD',[...a.dust,...relicsFor('dust'),...setsFor('dust'),constant(3),object(0,6),object(1,2)]);add('PASSIVE',[con('STAR_PYXIS'),milestone(110),milestone(206),...relicsFor('passiveDust'),...setsFor('passiveDust')]);
  }else if(kind==='cores'){
   add('BASE',[special('III','snCoreFormula','SN_CORE_NOVA_FORMULAS'),special('III','snRecordFormula','SN_NOVA_PROGRESS_FORMULAS')]);
-  add('REWARD',[...a.nova,element('Fe'),...[174,270,290].map(milestone),tree('ACCEL',4),...relicsFor('nova'),...setsFor('nova'),constant(4),catalogCategory(0),probe(),object(0,0),object(0,1),object(0,5),object(3,2),object(3,7)]);
+  add('REWARD',[...a.nova,element('Fe'),...[174,270,290].map(milestone),tree('ACCEL',4),...relicsFor('nova'),...setsFor('nova'),constant(4),catalogCategory(0),...probes('nova'),object(0,0),object(0,1),object(0,5),object(3,2),object(3,7)]);
  }else if(kind==='dark'){
-  add('BASE',[special('IV','currency','BH_F_CURRENCIES')]);add('REWARD',[element('Au'),research(1,6),research(2,3),research(2,6),stage(3),trial(1),tree('ACCEL',5),...relicsFor('dark'),...setsFor('dark'),constant(5),catalogCategory(3),nature(6),probe(),object(2,1),object(4,0),object(4,6)]);
+  add('BASE',[special('IV','currency','BH_F_CURRENCIES')]);add('REWARD',[element('Au'),research(1,6),research(2,3),research(2,6),stage(3),trial(1),tree('ACCEL',5),...relicsFor('dark'),...setsFor('dark'),constant(5),catalogCategory(3),nature(6),...probes('dark'),object(2,1),object(4,0),object(4,6)]);
  }else if(kind==='origin'){
   add('BASE',[special('V','origin:reward','CF_ORIGIN_REWARD')]);add('REWARD',[research(1,11),research(2,7),research(2,11),stage(7),trial(4),tree('EXPLORE',9),tree('END',1),path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:1',()=>t('LATE_REPEAT_B')),...relicsFor('origin'),...setsFor('origin'),constant(7),nature(1),catalogCategory(4),object(0,4),object(4,4),object(4,7),law(1),heavy('Fl'),crown(0),special('VI','shards','CF_SHARDS')]);
  }else if(kind==='shards'){
-  add('BASE',[special('VI','shards','CF_SHARDS')]);add('REWARD',[...Array.from({length:8},(_,i)=>distortion(i)),... [1,6].map(i=>path('VI','LATE_MULTI_TREE','tree:'+i,()=>t('LATE_MULTI_'+i))),probe(),law(3)]);
+  add('BASE',[special('VI','shards','CF_SHARDS')]);add('REWARD',[...Array.from({length:8},(_,i)=>distortion(i)),... [1,6].map(i=>path('VI','LATE_MULTI_TREE','tree:'+i,()=>t('LATE_MULTI_'+i))),path('VI','LATE_PROBE','probe:rank:0',()=>t('LATE_PROBE_RANK_0')),law(3)]);
  }else if(kind==='heat'){
-  add('BASE',[special('VII','freeze:mechanics','LATE_FREEZE')]);add('REWARD',[tree('END',0),law(0),law(11),...['Nh','Mc','Ts'].map(heavy),...[0,2,5].map(i=>vacuum(i,'heat'))]);add('THRESHOLD',[law(5),law(10),vacuum(2,'freeze-required-rung')]);
+  add('BASE',[special('VII','freeze:mechanics','LATE_FREEZE')]);add('REWARD',[tree('END',0),law(0),law(11),...['Nh','Mc','Ts'].map(heavy),...[0,2,5].map(i=>vacuum(i,'heat')),...heatRewrites()]);add('THRESHOLD',[law(5),law(10),vacuum(2,'freeze-required-rung')]);
  }
  const byKey=new Map();
  for(const item of roles){
@@ -179,7 +182,7 @@ function energyTerms(){
  term('all',[T('all')+'='+prod],[
  ...a.allOrbit,row(special('I','orbCommonFormula','ES_ACHIEVEMENT'),t('GAME_ACHIEVEMENT_INPUT'),'GAME_INPUT'),
  ({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×(1+'+t('LATE_TOTAL_ORIGIN')+')^2'),effectId:'V|genesis:bonus|all-orbits'}),...[3,6,9,11].map(i=>tree('ACCEL',i)),({...row(path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:0',()=>t('LATE_REPEAT_A')),()=> '×'+OGOriginRepeat.items[0].bonus+'^'+t('CF_CURRENT_LEVEL')),effectId:'V|origin-tree:REPEAT:0|all-orbits'}),
- ...relicsFor('allOrbit'),...setRows('allOrbit'),row(probe(),'×10^'+t('GAME_MATCHING_PROBES')),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),row(law(4),'×1e10'),crown(1),...[1,4,5].map(i=>vacuum(i,'all-orbits'))
+ ...relicsFor('allOrbit'),...setRows('allOrbit'),...probes('orbit').map(v=>row(v,'×10')),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),row(law(4),'×1e10'),crown(1),...[1,4,5].map(i=>vacuum(i,'all-orbits'))
  ]),
  term('revolution',[T('revolution')+'='+T('well')+'\\cdot'+T('conjSpeed')+'\\cdot'+T('overdrive')+'\\cdot'+prod],[
  ...a.revolution,tree('ACCEL',1),...relicsFor('orbitSpeed'),...setRows('orbitSpeed','allOrbitSpeed'),constant(2),catalogCategory(2),...[[0,2],[2,2],[3,3],[4,1]].map(([c,i])=>object(c,i))
@@ -327,9 +330,9 @@ function outputGroup(id,key,lines,sections,note='CF_REWARD_NOTE'){
  })})).filter(sec=>sec.items.length)}));
  if(id==='cap')sourceLists=[];
  if(id==='shards')sourceLists=[{title:t('CF_DIST_REWARD_MULT'),operation:'multiply',sections:termSections([row(path('VI','LATE_MULTI_TREE','tree:1',()=>t('LATE_MULTI_1')),'×1.25'),row(path('VI','LATE_MULTI_TREE','tree:6',()=>t('LATE_MULTI_6')),'×1.5'),row(path('VI','LATE_PROBE','probe:rank:0',()=>t('LATE_PROBE_RANK_0')),'×1.12'),row(law(3),'×1.5')])}];
- if(id==='heat')sourceLists=sourceLists.map(x=>({...x,title:x.operation==='multiply'?t('LATE_HEAT_PER_RUNG'):t('LATE_REQUIRED_RUNG'),sections:x.operation==='add'?termSections([row(law(5),'−2'),row(law(10),'−3'),vacuum(2,'freeze-required-rung')]):termSections([row(tree('END',0),'×2'),row(law(0),'×2'),row(law(11),'×3'),...['Nh','Mc','Ts'].map(v=>row(heavy(v),'×1.1')),...[0,2,5].map(i=>vacuum(i,'heat'))])}));
- if(id==='dark')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.filter(v=>!['element:Au','research:1:6'].includes(v.group)).map(v=>v.group==='item:trial:1'?row(v,'×2','GAME_COMPLETED'):v.group==='probe:effects'?row(v,()=> '×1.7^'+t('GAME_MATCHING_PROBES')):v)})).filter(sec=>sec.items.length)}));
- if(id==='cores')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group==='probe:effects'?row(v,()=> '×1000^'+t('GAME_MATCHING_PROBES')):v.group.startsWith('milestone-')?row(v,({'milestone-174':'×2','milestone-270':'×3','milestone-290':'×2'})[v.group]):v)}))}));
+ if(id==='heat')sourceLists=sourceLists.map(x=>({...x,title:x.operation==='multiply'?t('LATE_HEAT_PER_RUNG'):t('LATE_REQUIRED_RUNG'),sections:x.operation==='add'?termSections([row(law(5),'−2'),row(law(10),'−3'),vacuum(2,'freeze-required-rung')]):termSections([row(tree('END',0),'×2'),row(law(0),'×2'),row(law(11),'×3'),...['Nh','Mc','Ts'].map(v=>row(heavy(v),'×1.1')),...[0,2,5].map(i=>vacuum(i,'heat')),...heatRewrites()])}));
+ if(id==='dark')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.filter(v=>!['element:Au','research:1:6'].includes(v.group)).map(v=>v.group==='item:trial:1'?row(v,'×2','GAME_COMPLETED'):v.group.startsWith('probe:destination:')?row(v,'×1.7'):v)})).filter(sec=>sec.items.length)}));
+ if(id==='cores')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group.startsWith('probe:destination:')?row(v,'×1000'):v.group.startsWith('milestone-')?row(v,({'milestone-174':'×2','milestone-270':'×3','milestone-290':'×2'})[v.group]):v)}))}));
  if(id==='origin')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group==='shards'?row(v,()=> '×(1 + 0.3 × '+t('CF_DIST_REWARD_MULT')+' × '+t('CF_DIST_LEVEL_SUM')+')'):v.group==='item:trial:4'?row(v,'×1.5','GAME_COMPLETED'):v.group==='heavy:Fl'?row(v,'×2'):v)}))}));
  if(id==='dust')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group==='group:STAR_PYXIS'?row(v,'+1%'):v.group==='milestone-110'?row(v,'+1%'):v.group==='milestone-206'?row(v,'+10%'):v)}))}));
  return [{title,named:true,lines:lines().map(x=>x.replaceAll(N('CF_REWARD_MULT'),tex(name))),refs:['cf-'+id],sourceLists,related:id==='cap'?[{ref:'cf-clock',label:t('SN_TIME_FLOW')}]:id==='shards'||id==='origin'?[{ref:'vi-shards',label:t('CF_SHARDS')}]:[],note:t(note)}];
@@ -405,8 +408,9 @@ function eraGroups(p){
  if(p==='X'){
   const vacua=Array.from({length:6},(_,i)=>({...mk('X','vacuum:'+i,'FV_'+i,'FV_TYPES',()=>[],()=>t('FV_EFFECT_'+i)),locate:['vacuum',i]}));
   const research=OGFalseVacuumData.research.map(r=>({...mk('X','research:'+r.id,'FV_R_'+r.id,'FV_RESEARCH',()=>[],()=>t('FV_R_EFFECT_'+r.id)),locate:['vacuum-research',r.id]}));
-  const mechanics=[['strength','FV_STRENGTH'],['energy','FV_RULE_TITLE'],['base','FV_BASE_RULES'],['layers','FV_LAYER']].map(([id,key])=>mk('X','mechanic:'+id,key,'FV_MECHANISM',()=>[]));
-  return [{id:'current',title:t('FORMULA_CURRENT'),get:vacua[0].get},...vacua,...research,...mechanics];
+  const mechanics=[['energy','FV_RULE_TITLE'],['base','FV_BASE_RULES'],['layers','FV_LAYER']].map(([id,key])=>mk('X','mechanic:'+id,key,'FV_MECHANISM',()=>[]));
+  const rewrites=OGFalseVacuumData.rewrites.map(r=>({...mk('X','rewrite:'+r.id,'FV_COMPLETE_DECAY','FV_TYPES',()=>[],()=>t('FV_REWRITE_NOTE')),optionGroup:'FV_REWRITES',locate:['vacuum-rewrite',r.id]}));
+  return [{id:'current',title:t('FORMULA_CURRENT'),get:vacua[0].get},...vacua,...rewrites,...research,...mechanics];
  }
  if(p==='VI'){
   const dtex=['1+0.05L','0.97^L','0.85^L','1-0.05L','0.95^L','-2L','0.85^L','1+0.05L'];
@@ -430,13 +434,8 @@ function eraGroups(p){
    ...natureEffects.map((v,i)=>mk('VI','nature:'+i,'LATE_NATURE_'+i,'LATE_NATURE',[v.startsWith('+')?'\\Delta x='+v.slice(1):'B='+v],()=>t('LATE_E_NATURE_'+i),{note:t('LATE_NATURE_RULE')})),
    ...['10^5','10^3','2','5','2'].map((v,c)=>mk('VI','catalog:'+c,'LATE_CAT_'+c,'LATE_CATALOG',['B='+v],()=>t('LATE_CAT_EFFECT_'+c))),
    ...objectEffects.flatMap((row,c)=>row.map((v,i)=>mk('VI','object:'+c+':'+i,'LATE_OBJECT_'+c+'_'+i,'LATE_CATALOG',[v.startsWith('+')?'\\Delta x='+v.slice(1):'B='+v],()=>t('LATE_E_OBJECT_'+c+'_'+i)))),
-   ...Array.from({length:4},(_,v)=>v+1).flatMap(v=>Array.from({length:5},(_,c)=>Array.from({length:8},(_,i)=>{
-    const key='LATE_OBJECT_'+v+'_'+c+'_'+i;
-    return hasTranslation(key)?mk('VI','object:'+v+':'+c+':'+i,key,'LATE_CATALOG',[],()=>t('LATE_CATALOG_NO_EFFECT')):null;
-   })).flat().filter(Boolean)),
    ...Array.from({length:4},(_,i)=>({id:'probe:rank:'+i,title:t('MAIN_PROBE_RANK',{LEVEL:(i+1)*5}),category:'LATE_PROBE',get:()=>[{title:t('MAIN_PROBE_RANK',{LEVEL:(i+1)*5}),named:true,description:t('LATE_PROBE_RANK_'+i),lines:[]}]})),
    ...OGLateEraData.probeEffects.map((kind,i)=>({id:'probe:destination:'+i,title:t('LATE_PROBE_'+i),category:'LATE_PROBE',get:()=>[{title:t('LATE_PROBE_'+i),named:true,description:t('LATE_PROBE_E_'+kind),lines:[]}]})),
-   mk('VI','probe:effects','MAIN_PROBE_TOTAL_EFFECT','LATE_PROBE',[],t('CF_PROBE_NOTE'))
 
   ];
   return [{id:'current',title:t('FORMULA_CURRENT'),get:groups.find(g=>g.id==='distortion:overview').get},...groups];

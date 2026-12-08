@@ -10,8 +10,7 @@ const O=OG_ORBITAL_DATA,M=OGMultiverseSelection,log=Math.log10,ln=Math.LN10;
 const zero=M.empty(),add=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(10**(-Math.abs(a-b)))/ln;
 const sub=(a,b)=>b===-Infinity?a:b>=a?-Infinity:a+Math.log(-Math.expm1((b-a)*ln))/ln;
 const sum=a=>a.reduce(add,-Infinity);
-const relic=(k,L)=>OGRelicEffects.data().filter(x=>x[0]===k).reduce((s,x)=>s+(x[1]==='pow10'?L*x[2]:x[1]==='pow'?L*log(x[2]):0),0);
-const set=(k)=>OGRelicEffects.sets().flat().reduce((s,[key,_,b])=>s+(key===k&&b?1.5*log(b):0),0);
+const relic=OGRelicEffects.logMultiplier,set=OGRelicEffects.setLogMultiplier;
 function series(first,r,n){
  if(n<=0)return -Infinity;
  return first+(n-1)*r+Math.log(-Math.expm1(-n*r*ln)/-Math.expm1(-r*ln))/ln;

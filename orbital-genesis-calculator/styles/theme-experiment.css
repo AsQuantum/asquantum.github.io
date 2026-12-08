@@ -73,10 +73,10 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 .og-auto-switch:disabled .og-switch-indicator,.sn-game-switch:has(input:disabled) .og-switch-indicator{background:#41495e!important;border-color:#626b7e!important}.og-auto-switch:disabled .og-switch-indicator:after,.sn-game-switch:has(input:disabled) .og-switch-indicator:after{background:#b9c5d8!important}
 
 /* Shared eight-metric layout: two equal rows, four cards per row. */
-#starResults,#snOutputs{grid-template-columns:repeat(4,minmax(0,1fr))}
-#starResults>div,#snOutputs>div{grid-column:span 1;min-width:0}
-#starResults>div b,#snOutputs>div b{overflow-wrap:anywhere}
-@media(max-width:900px){#starResults,#snOutputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:is(#starResults,[data-mirror-id="starResults"]),:is(#snOutputs,[data-mirror-id="snOutputs"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+:is(#starResults,[data-mirror-id="starResults"])>div,:is(#snOutputs,[data-mirror-id="snOutputs"])>div{grid-column:span 1;min-width:0}
+:is(#starResults,[data-mirror-id="starResults"])>div b,:is(#snOutputs,[data-mirror-id="snOutputs"])>div b{overflow-wrap:anywhere}
+@media(max-width:900px){:is(#starResults,[data-mirror-id="starResults"]),:is(#snOutputs,[data-mirror-id="snOutputs"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sn-start-switch.og-simulation-locked{opacity:.55;cursor:not-allowed}
 
 /* Shared section eyebrow palette; gold is reserved for actionable prestige. */

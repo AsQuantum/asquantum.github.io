@@ -4,7 +4,7 @@
 if(typeof module!=='undefined'&&module.exports){require('./genesis-cycle-round.js');require('./origin-repeat.js')}
 const R=OGGenesisCycleEffects,S=OGGenesisCycleRound,M=OGMultiverseSelection;
 const zero=M.empty(),Repeat=OGOriginRepeat;
-function originBase(L=12){const r=OGRelicEffects.data().filter(x=>x[0]==='origin').reduce((a,x)=>a*x[2]**L,1),set=OGRelicEffects.sets().flat().filter(x=>x[0]==='origin'&&x[2]).reduce((a,x)=>a*x[2]**1.5,1);return 2*1.5*2*1.5*2*3*r*set*OGUniverseConstants.effect(7,true,true).main*2*1.25*1.5*2*3*2*3;}
+function originBase(L=12){const r=OGRelicEffects.multiplier('origin',L),set=OGRelicEffects.setMultiplier('origin');return 2*1.5*2*1.5*2*3*r*set*OGUniverseConstants.effect(7,true,true).main*2*1.25*1.5*2*3*2*3;}
 
 function series(P,{end=80,initial=0,q=.84,massFloor=0,policy='none',distortion=zero,from=50,originRewardBase=0,originStart=undefined,originBalance=0,repeatLevels=[0,0],autoRepeat=false,autoElements=false,initialElements={},...options}={}){
  let C=originStart??options.C??1e11, balance=originBalance,repeat=repeatLevels.slice(),elements={...initialElements};

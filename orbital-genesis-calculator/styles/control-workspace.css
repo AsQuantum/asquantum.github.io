@@ -429,4 +429,6 @@
 
 .og-math-source-link{cursor:pointer}.og-math-source-link:focus-visible{outline:1px solid var(--accent,#8edbdb);outline-offset:3px}
 
-.og-shared-main-notice{padding:14px;border:1px solid var(--line);border-radius:8px}.og-shared-main-notice[hidden]{display:none!important}.og-shared-main-notice p{margin:0 0 12px;color:var(--muted)}.og-shared-main-notice button{font:inherit}
+
+[data-shared-panel-view] .og-select-wrap:has([data-native-select]){display:block}
+[data-shared-panel-view] select[data-native-select]{width:100%;min-width:0}

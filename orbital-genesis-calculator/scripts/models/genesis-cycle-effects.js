@@ -8,8 +8,7 @@ const O=OG_ORBITAL_DATA,M=OGMultiverseSelection,G=OGGenesisBonuses,log=Math.log1
 const zero=M.empty(),sum=a=>a.reduce((x,y)=>x+y,0),pl=a=>sum(a.map(log));
 const add=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(10**(-Math.abs(a-b)))/ln;
 const logex=x=>x>16?x:Math.log(Math.expm1(ln*x))/ln;
-const relic=(k,L)=>sum(OGRelicEffects.data().filter(x=>x[0]===k).map(x=>x[1]==='pow10'?x[2]*L:x[1]==='pow'?L*log(x[2]):0));
-const set=(...ks)=>sum(OGRelicEffects.sets().flat().map(([k,_,b])=>b&&ks.includes(k)?1.5*log(b):0));
+const relic=OGRelicEffects.logMultiplier,set=OGRelicEffects.setLogMultiplier;
 // Frozen permanent bonuses, derived from existing effect catalogue. Remaining
 // dynamic modifiers explicitly passed as log multipliers, not assumed known.
 function fullConfig({P=80,L=12,C=1e11,pulse=35,achievement=1,H=0,Ar=10,U=10,Na=5,Al=5,

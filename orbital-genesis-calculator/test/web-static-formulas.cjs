@@ -7,7 +7,7 @@ await ev("OGFormulaPrefab.showGroup('combined','term:revolution')");
 const summary=await ev("(()=>{const items=OGCombinedFormulas.energyTerms();return {n:items.length,terms:items.map(x=>x.id),direct:[...document.querySelectorAll('.og-equation-sheet [data-source-group]')].map(e=>e.dataset.sourceGroup),live:document.querySelectorAll('.og-composed-live,.og-popup-value').length}})()");
 console.log(summary);assert(summary.n>=20);assert(summary.direct.includes('element:O'));assert(!summary.direct.includes('element:H'));assert.equal(summary.live,0);
 
-assert(await ev("document.querySelector('[data-formula-menu=GAME_EFFECT_MENU]').value==='term:revolution'"));
+assert(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula==='combined|term:revolution'"));
 for(const locale of ['zh','en','ja']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
  const ids=await ev("OGCombinedFormulas.combinedGroups().map(g=>g.id)");
@@ -24,8 +24,8 @@ await ev("OGGenesisFormulas.setLevel(20);OGFormulaPrefab.showGroup('V','relic:6'
 assert.equal(await ev("document.querySelector('#ogFormulaPopup .og-popup-body').textContent"),before);
 assert(await ev("!document.querySelector('#ogFormulaPopup .og-popup-value')"));
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('#ogFullControlTabs [data-full-section=formula]').click()");
-const staticBefore=await ev("document.querySelector('#ogFullFormula .og-popup-body').innerHTML");
+const staticBefore=await ev("document.querySelector('#ogFullFormula [data-root-formula]').innerHTML");
 await ev("OGSimulationSession.publish()");
-assert.equal(await ev("document.querySelector('#ogFullFormula .og-popup-body').innerHTML"),staticBefore);
+assert.equal(await ev("document.querySelector('#ogFullFormula [data-root-formula]').innerHTML"),staticBefore);
 assert.deepEqual(errors,[]);console.log('PASS static formula content, scoped game terminology, term navigation, 3 locales');
 }finally{ws?.close();chrome.kill();await wait(300);try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})().catch(e=>{console.error(e);process.exitCode=1});

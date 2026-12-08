@@ -42,7 +42,8 @@ if(process.env.OG_WRITE_FORMULA_CATALOG){
   if(row.lines.length)out+=row.lines.map(v=>'$$\n'+v+'\n$$').join('\n\n')+'\n\n';
   if(row.links.length)out+='关联定义：'+[...new Set(row.links)].join('、')+'\n\n';
  }
- fs.writeFileSync(p.resolve('doc/FORMULA-CATALOG-I-IV.md'),'{% raw %}\n'+out.trimEnd()+'\n{% endraw %}\n','utf8');
+ fs.mkdirSync(p.resolve('research/doc/engineering/generated'),{recursive:true});
+ fs.writeFileSync(p.resolve('research/doc/engineering/generated/FORMULA-CATALOG-I-IV.md'),'{% raw %}\n'+out.trimEnd()+'\n{% endraw %}\n','utf8');
 }
 assert.deepEqual(errors,[]);
 console.log('PASS',count,'canonical localized renders; legacy opens route to shared roots');
