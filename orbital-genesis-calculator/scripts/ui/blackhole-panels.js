@@ -4,7 +4,7 @@
 const M=OGBlackHole,{names,costs,gates,trials}=OGBlackHoleData;
 const effects=(i,j)=>{const key='BH_R'+i+'_E'+j;return hasTranslation(key)?t(key):null};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const n=(x,k=2)=>Number(x).toFixed(k), mass=x=>'e'+n(x), sci=M.fmt, resource=x=>sci(M.log(x)), cap=M.HORIZON_LOG;
+const n=(x,k=2)=>Number(x).toFixed(k), mass=x=>'e'+n(x), sci=x=>x===-Infinity?'0':x>=4||x<=-3?OGWide.formatLog(x):OGWide.formatSimulationValue(10**x,lang), resource=x=>sci(M.log(x)), cap=M.HORIZON_LOG;
 const titles=()=>[t('BH_UI_ACCRETION_MILESTONES'),t('BH_UI_SINGULARITY_BLACK_HOLE'),t('BH_UI_FEEDING_RADIATION'),t('BH_UI_DARK_RESEARCH_II'),t('BH_UI_HORIZON_TRIALS')];
 const stages=()=>[t('BH_UI_UPGRADE_MILESTONE'),t('BH_UI_RESEARCH_MILESTONE'),t('BH_UI_RADIATION_MILESTONE'),t('BH_UI_DARK_MATTER_2'),t('BH_UI_ENERGY_1E10'),t('BH_UI_SPIN_SPEED_2'),t('BH_UI_ENERGY_1E15'),t('BH_UI_ORIGIN_1_5')];
 function render(s,sel){

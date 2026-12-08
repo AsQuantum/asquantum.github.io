@@ -4,13 +4,16 @@
 const host=document.getElementById('distortionAnalytic');if(!host)return;
 const A=OGDistortionAnalytic,zero=()=>Array(8).fill(0);
 const M=OGMultiverseSelection;
+const minPower=32.6;
 let L=zero(),P=100;
 try{L=M.normalize(JSON.parse(safeStorage.getItem('og-next-distortions')||'null'))}catch{}
 const savedPower=Number(safeStorage.getItem('og-distortion-power'));
-if(Number.isFinite(savedPower)&&savedPower>=1)P=savedPower;
+if(Number.isFinite(savedPower)&&savedPower>0)P=Math.max(minPower,savedPower);
 const draft=Object.freeze({
- snapshot:()=>({levels:L.slice(),power:P}),
+ minPower,snapshot:()=>({levels:L.slice(),power:P}),
  update({levels=L,power=P}={}){
+  if(!Number.isFinite(power))return false;
+  power=Math.max(minPower,power);
   if(!A.calculate(levels,power))return false;
   if(power===P&&levels.every((v,i)=>v===L[i]))return true;
   L=levels.slice();P=power;
@@ -23,7 +26,7 @@ const draft=Object.freeze({
 globalThis.OGDistortionDraft=draft;
 let cycleResult=null,cycleStatus='DA_CYCLE_NOT_RUN';
 const cycleRung=host.querySelector('#daCycleRung');
-const cycleKey=()=>JSON.stringify([P,L,Number(cycleRung.value)]);
+const cycleKey=()=>JSON.stringify([P,L,Number(cycleRung.value),OGSimulationSettings.achievement()]);
 function invalidateCycle(){cycleResult=null;cycleStatus='DA_CYCLE_NOT_RUN';renderCycle();}
 
 const fmt=x=>Number(x).toFixed(6),ratio=x=>'×'+Number(x).toFixed(4);
@@ -202,9 +205,9 @@ function render(){
  }
  showInspection();renderCycle();
 }
-const inp=host.querySelector('#daPower');inp.value=P;
-inp.addEventListener('input',()=>{const v=Number(inp.value);if(inp.value.trim()&&Number.isFinite(v)&&v>=1)draft.update({power:v})});
-inp.addEventListener('change',()=>{inp.value=P});
+const inp=host.querySelector('#daPower');inp.min=minPower;inp.value=P;
+inp.addEventListener('input',()=>{const v=Number(inp.value);if(inp.value.trim()&&Number.isFinite(v)&&v>=minPower)draft.update({power:v})});
+inp.addEventListener('change',()=>{const v=Number(inp.value);if(inp.value.trim()&&Number.isFinite(v))draft.update({power:v});inp.value=P});
 host.addEventListener('change',e=>{if(e.target.matches('[data-da-level]')){const next=L.slice();next[+e.target.dataset.daLevel]=+e.target.value;draft.update({levels:next})}});
 host.addEventListener('click',e=>{
  const ref=e.target.closest('[data-da-ref]');if(ref){OGFormulaPrefab.open('VI','multiverse-mechanism');OGFormulaPrefab.inspectMainFormula(ref.dataset.daRef);return}
@@ -221,7 +224,7 @@ cycleRung.addEventListener('input',invalidateCycle);
 host.querySelector('[data-da-cycle-run]').addEventListener('click',()=>{
  const n=Number(cycleRung.value);
  if(!Number.isInteger(n)||n<50||n>100){cycleStatus='DA_CYCLE_INVALID';renderCycle();return}
- try{const value=OGGenesisCycleSeries.compare({P,n,distortion:L.slice()});cycleResult={key:cycleKey(),value};cycleStatus='DA_CYCLE_COMPLETE'}
+ try{const value=OGGenesisCycleSeries.compare({P,n,distortion:L.slice(),achievementEffects:OGSimulationSettings.achievement()});cycleResult={key:cycleKey(),value};cycleStatus='DA_CYCLE_COMPLETE'}
  catch(error){cycleResult=null;cycleStatus='DA_CYCLE_LIMIT';console.warn('Genesis research comparison:',error)}
  renderCycle();
 });

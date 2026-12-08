@@ -5,7 +5,7 @@ const W=OGWide,$n=id=>document.getElementById(id),model=SupernovaModel,els=OG_NO
 let started=false,result=null,frame=null,cursor=0,playing=false,raf=0,last=0,lastPaint=0,speed=5,picked='H',lastPicked='H',pickedAnomaly=null,lastFormula={kind:'element',id:'H'},chart=null,horizon=0;
 try{const v=JSON.parse(safeStorage.getItem('og-nova-formula-selection')||'null');if(v?.kind==='element'&&els.some(e=>e.symbol===v.id)){lastFormula=v;picked=lastPicked=v.id}else if(v?.kind==='anomaly'&&Number.isInteger(v.id)&&v.id>=0&&v.id<8){lastFormula=v;picked=null;pickedAnomaly=v.id}}catch{}
 function rememberFormula(){safeStorage.setItem('og-nova-formula-selection',JSON.stringify(lastFormula))}
-const name=e=>t(e.nameKey),fmt=n=>typeof n==='string'?Number(n.split('e')[0]).toFixed(3)+'e'+n.split('e')[1]:!Number.isFinite(n)?'—':Math.abs(n)>=1e5?n.toExponential(3).replace('e+','e'):n.toLocaleString(lang,{maximumFractionDigits:2});
+const name=e=>t(e.nameKey),fmt=n=>OGWide.formatSimulationValue(n,lang);
 // All anomaly energy labels read the same thresholds used by the model.
 const anomalyUnlock=i=>t('SN_ANOMALY_UNLOCK',{ENERGY:'e'+model.unlocks[i]});
 const anomalyExponent=i=>frame?.challenge===i?(frame.challengeGoalExponent??model.goals[i]):model.goals[i];
@@ -73,7 +73,7 @@ function paintAnomalySelection(){
  for(const b of $n('snAnomalies').querySelectorAll('.sn-anomaly-select')){const on=Number(b.dataset.anomaly)===pickedAnomaly;b.setAttribute('aria-pressed',String(on));b.closest('.sn-anomaly').classList.toggle('picked',on)}
 }
 function elementValue(symbol,l){
- const c=frame?.cores||0,r=frame?.record||40,a=Number($n('snAchievements').value)||0;
+ const c=frame?.cores||0,r=frame?.record||40,a=OGSimulationSettings.common().achievementEffects.count;
  const m={H:()=>W.pow(2,l),He:()=>1+.5*l,C:()=>W.pow(2,l),O:()=>1+.1*l,Ne:()=>(1+.02*l)**a,Al:()=>1-.01*l,Si:()=>l?10**(2*l):0,S:()=>1-.08*l,Cl:()=>(1+l)**2,Ar:()=>1+.05*l,Fe:()=>W.pow(1.5,l),Ni:()=>Math.max(1,r-39)**(.5*l),Ag:()=>W.pow(W.add(1,c),.1*l),U:()=>1+.1*l,Au:()=>1+l,Cu:()=>l,Na:()=>.02*l,Mg:()=>2*l,N:()=>l,Ca:()=>.02*l,K:()=>4*l,Li:()=>.85**l};
  if(!m[symbol])return null;
  const unit=['Cu','Mg','N','Ca','Na','K','Si'].includes(symbol)?'':'×';
@@ -114,7 +114,7 @@ $n('snFactoryStars').setAttribute('aria-pressed',String(globalThis.ogFactoryStar
 
 
  }
- function paintOutputs(){if(!frame)return;const outputs=$n('snOutputs'),values=[['STAR_ENERGY',frame.energy],['OR_PEAK_ENERGY',frame.totalPeak??frame.peak],['OR_GAME_RATE',frame.gameRate],['OR_TOTAL_FLOW',frame.flow],['STAR_DUST',frame.dust],['OR_CUM_DUST',frame.totalEarnedDust??frame.earned],['STAR_REWARD',frame.reward],['OR_ROUND',frame.totalCollapses??frame.rounds],['SN_CORES',frame.cores],['SN_EARNED_CORES',frame.earnedCores??0],['SN_CURRENT_REWARD',frame.novaReward],['SN_NOVA_COUNT_LABEL',frame.novaCount],['OR_DARK_MATTER',frame.blackhole?W.from(OGBlackHole.log(frame.blackhole.dm)):0],['BH_TOTAL_DARK',frame.blackhole?W.from(OGBlackHole.log(frame.blackhole.earned)):0],['BH_UI_MASS',frame.blackhole?.born?W.from(frame.blackhole.mass):0],['BH_TOTAL_SINGULARITIES',frame.totalSingularities??frame.blackhole?.singularities??0]];
+ function paintOutputs(){if(!frame)return;const outputs=$n('snOutputs'),values=[['STAR_ENERGY',frame.energy],['OR_PEAK_ENERGY',frame.totalPeak??frame.peak],['OR_GAME_RATE',frame.gameRate],['OR_TOTAL_FLOW',frame.flow],['STAR_DUST',frame.dust],['OR_CUM_DUST',frame.totalEarnedDust??frame.earned],['STAR_REWARD',frame.reward],['OR_ROUND',frame.totalCollapses??frame.rounds],['SN_CORES',frame.cores],['SN_EARNED_CORES',frame.earnedCores??0],['SN_CURRENT_REWARD',frame.novaReward],['SN_NOVA_COUNT_LABEL',frame.novaCount],['OR_DARK_MATTER',frame.blackhole?frame.blackhole.dm:0],['BH_TOTAL_DARK',frame.blackhole?frame.blackhole.earned:0],['BH_UI_MASS',frame.blackhole?.born?W.fromLogValue(frame.blackhole.mass):0],['BH_TOTAL_SINGULARITIES',frame.totalSingularities??frame.blackhole?.singularities??0]];
  for(const [i,[k,v]] of values.entries()){let d=outputs.children[i];if(!d){d=el('div','',null,outputs);el('span','',null,d);el('b','',null,d)}d.dataset.metric=k;d.firstElementChild.textContent=t(k);d.lastElementChild.textContent=fmt(v);d.hidden=v==null||W.cmp(v,0)===0}
  }
 function paint(){
@@ -192,16 +192,23 @@ function branch(manual=null){if(globalThis.ogSimulationMode==='case'||globalThis
   safeStorage.setItem('og-bh-research-choices',JSON.stringify(choices));
  }
 
- result.points.length=novaPrefixEnd(result.points,at);result.points.push({...snap.points.at(-1),time:at});result.events=result.events.filter(e=>e.time<at);for(const e of snap.events)result.events.push({...e,time:at+e.time});result.elapsed=at;result.limit=false;novaLive=result.points.at(-1);novaDebt=0;lastChartDraw=0;sync();extend();
+ result.points.length=novaPrefixEnd(result.points,at);result.points.push({...snap.points.at(-1),time:at});result.events=result.events.filter(e=>e.time<at);for(const e of snap.events)result.events.push({...e,time:at+e.time});result.elapsed=at;result.limit=false;novaLive=result.points.at(-1);novaDebt=0;lastChartDraw=0;novaAutomationDirty=false;
+ // Establish the replacement forecast before rendering. extend() with
+ // an explicit target does not truncate again or synchronously rebuild
+ // the chart; even a slow or failing paint cannot prevent submission.
+ novaTarget=at+windowSeconds();novaWindowEnd=novaTarget;
+ extend();
+ novaChart.invalidate(at);sync();novaRange();
+
 }
 // Persist III configuration independently of I/II. Never persist replay cursor/state.
-const snNumberIds=['snMinutes','snAchievements','snAchievementMultiplier'];
+const snNumberIds=['snMinutes'];
 for(const id of snNumberIds){
- const e=$n(id),key='og-'+id,v=safeStorage.getItem(key);
- const normalize=x=>{if(x===null||String(x).trim()===''||!Number.isFinite(Number(x)))return null;let n=Math.max(e.min===''?-Infinity:Number(e.min),Math.min(e.max===''?Infinity:Number(e.max),Number(x)));return id==='snAchievements'?Math.floor(n):n};
+ const e=$n(id),key='og-'+id,v=safeStorage.getItem(key);if(!e)continue;
+ const normalize=x=>{if(x===null||String(x).trim()===''||!Number.isFinite(Number(x)))return null;let n=Math.max(e.min===''?-Infinity:Number(e.min),Math.min(e.max===''?Infinity:Number(e.max),Number(x)));return n};
  const saved=normalize(v);if(saved!==null)e.value=String(saved);
  const persist=commit=>{const n=normalize(e.value);if(n!==null){if(commit)e.value=String(n);safeStorage.setItem(key,n)}else if(commit){e.value=String(normalize(safeStorage.getItem(key))??Number(e.defaultValue));safeStorage.setItem(key,e.value)}};
- e.addEventListener('input',()=>{if(id==='snAchievementMultiplier'&&e.value!==''&&Number(e.value)<1)e.value='1';persist(false)});e.addEventListener('change',()=>persist(true));
+ e.addEventListener('input',()=>{persist(false)});e.addEventListener('change',()=>persist(true));
 }
 for(const id of ['snGameNova','snHydrogen']){const e=$n(id),k='og-'+id,v=safeStorage.getItem(k);if(v==='true'||v==='false')e.checked=v==='true';e.addEventListener('change',()=>safeStorage.setItem(k,e.checked))}
 for(const id of ['snAuto','snFactoryElements','snChallenges']){const e=$n(id),k='og-'+id,v=safeStorage.getItem(k);if(v==='true'||v==='false')e.setAttribute('aria-pressed',v)}
@@ -211,7 +218,7 @@ speed=Number(speedSelect.value);globalThis.syncStyledSelect?.(speedSelect);
 speedSelect.addEventListener('change',()=>safeStorage.setItem('og-snSpeeds',speedSelect.value));
 globalThis.ogNovaControls={play,pause:()=>{if(novaPending)novaPending.want=false;pause()},seek:userNovaSeek,branch:manual=>branch(manual),refreshAutomation:refreshNovaAutomation,invalidateAutomation:()=>{novaAutomationDirty=true;},reset:()=>{globalThis.ogOrbitalSession=false;globalThis.ogSimulationOwner='supernova';globalThis.ogResetLower?.();run();globalThis.ogUpdateSimulationLocks?.()},suspend:()=>{cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true)},ensure:()=>{if(!result)run();else{seek(cursor);if(!playing)extend()}},refreshView:()=>{lastChartDraw=0;if(result)seek(cursor)},previewCase:f=>{if(globalThis.ogSimulationMode!=='case'||!f||$n('view-supernova').hidden)return;started=false;frame=f;if(!$n('view-supernova').hidden)paint()},speed:v=>{speed=Number(v);$n('snSpeeds').value=String(v);globalThis.syncStyledSelect?.($n('snSpeeds'));safeStorage.setItem('og-snSpeeds',v)},window:v=>{$n('snMinutes').value=String(v);safeStorage.setItem('og-snMinutes',v);if(result){cancelNovaExtension();extend(true)}},getFrame:()=>frame,getFrames:()=>result?.points||[],getState:()=>({pending:!!novaPending?.want,cursor,duration:novaEnd(),computedEnd:result?.elapsed||0,speed,flow:OGSimulationSettings.common().timeFlow,minutes:$n('snMinutes').value,playing:novaPending?.want??playing,started})};
 
-for(const id of ['snAchievements','snAchievementMultiplier'])$n(id).addEventListener('change',()=>{if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls.rebuild();return}if(globalThis.ogOrbitalSession){novaAutomationDirty=true;return}started?branch():run()});
+
 function refreshNovaAutomation(){if(globalThis.ogOrbitalSession){novaAutomationDirty=true;if(frame&&!$n('view-supernova').hidden)paint();return}novaAutomationDirty=false;if(cursor>0||started)branch();else run()}
 $n('snGameStars').addEventListener('change',()=>{globalThis.ogSetGameStars?.($n('snGameStars').checked,false);refreshNovaAutomation()});
 $n('snFactoryStars').addEventListener('click',()=>{globalThis.ogSetFactoryStars?.(!globalThis.ogFactoryStarState?.(),false);refreshNovaAutomation()});

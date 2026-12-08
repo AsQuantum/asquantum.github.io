@@ -18,3 +18,7 @@ The builder expands local includes at build time; no runtime HTML fetch is requi
 - styles/control-workspace.css: shared popup, mobile tabs and dropdown navigation. styles/math.css: equation rendering.
 
 IV's complete settlement and reset integration is intentionally deferred. Its state is projected from frame.blackhole when present; controls are read-only until the shared engine implements them. Existing hidden compatibility controls still support I–III legacy inputs. Do not treat fitted IV coefficients as validated physics.
+
+New feature modules must follow [the integration contract](../doc/MODULE-INTEGRATION.md).
+
+Formula components: [API and integration guide](../doc/FORMULA-API.md). Edit html/layout/formula-templates.html and styles/formula-tree.css only for shared component changes; new formulas use the registry and schema.

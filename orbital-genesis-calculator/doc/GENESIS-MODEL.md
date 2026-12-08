@@ -40,3 +40,5 @@
 - scripts/models/origin-repeat.js：价格、累计价格、奖励、低价优先纯购买函数（由外层调度复用）。
 - scripts/formulas/genesis.js：共享公式表达式；main-definitions.js：稳定效果ID V|genesis:bonus|all-orbits 与 time-flow、累计起源节点及第一法则链接。
 - 连续创世状态由 genesis-runtime.js 接入主模拟器。初始偏移及封顶邻近边界按当前候选采用，后续发现证据可修订。
+
+创世与大冻结均清空捕食累计量及本轮捕食次数，自旋率回到0；吸积盘等级仍继承，因此黑洞威力失去最多4点自旋贡献，随后由正常捕食恢复。普通奇点及模拟分段续算不清空自旋。

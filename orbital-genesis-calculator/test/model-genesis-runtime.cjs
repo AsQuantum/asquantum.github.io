@@ -44,13 +44,28 @@ assert.deepEqual(e49.appliedDistortions,Z);assert.deepEqual(e49.nextDistortions,
 const f=r.points.find(f=>f.genesis.rung===49&&f.genesis.roundAge>=1&&f.genesis.distortions.some(Boolean)),a=last(run({seconds:0,resume:f,manual:{kind:'removeDistortion'}}));
 for(const k of ['energy','dust','cores','purchases','orbits','levels'])assert.deepEqual(a[k],f[k],k);
 assert.equal(a.blackhole.mass,f.blackhole.mass);assert.equal(a.genesis.roundAge,f.genesis.roundAge);assert.deepEqual(a.genesis.distortions,Z);
-const st=R.initial(p,cfg);st.rung=48;assert.equal(R.shardGain(st,p,240),0);st.rung=49;assert.equal(R.shardGain(st,p,239.95),0);assert.equal(R.shardGain(st,p,240),1);assert.equal(R.shardGain(st,{...p,shardUnlockGenesis:51},240),0);
+const st=R.initial(p,cfg);st.rung=49;assert.equal(R.shardGain(st,p,240),0);st.rung=50;assert.equal(R.shardGain(st,p,239.95),0);assert.equal(R.shardGain(st,p,240),1);assert.equal(R.shardGain(st,{...p,shardUnlockGenesis:51},240),0);
 // Trigger a real manual Genesis at a prepared threshold; verify payment only at reset.
-const at={...f,peak:OGWide.from(f.genesis.requirementLog+1),genesis:{...f.genesis,roundAge:240,distortions:Z}};
+const at={...f,genesis:{...f.genesis,rung:50,roundAge:240,distortions:Z,shardTimeBank:0,shards:0,totalShards:0}};
+at.peak=OGWide.from(R.target(at.genesis,p)+1);
+at.blackhole={...at.blackhole,swallowed:123456,feeds:23,levels:[67,10,10]};
+assert(OGBlackHole.derive(at.blackhole).spin>0);
+
 const credited=run({seconds:0,resume:at,manual:{kind:'genesis'}});
 assert.equal(gen(credited)[0]?.shards,1);assert.equal(last(credited).multiverse.shards,1);
+assert.equal(last(credited).blackhole.swallowed,0);
+assert.equal(last(credited).blackhole.feeds,0);
+assert.equal(OGBlackHole.derive(last(credited).blackhole).spin,0);
+assert.equal(last(credited).blackhole.levels[0],67);
+
 const beforeFreeze={...last(credited),genesis:{...last(credited).genesis,rung:55,totalOrigin:1e10,origin:123,repeat:[8,9]}};
+beforeFreeze.blackhole={...beforeFreeze.blackhole,swallowed:987654,feeds:42,levels:[68,10,10]};
+assert(OGBlackHole.derive(beforeFreeze.blackhole).spin>0);
 const fr=run({seconds:0,resume:beforeFreeze,manual:{kind:'freeze'}}),ff=last(fr);
+assert.equal(ff.blackhole.swallowed,0);assert.equal(ff.blackhole.feeds,0);
+assert.equal(OGBlackHole.derive(ff.blackhole).spin,0);
+assert.equal(ff.blackhole.levels[0],68);
+
 assert.equal(fr.events.find(e=>e.kind==='freeze').rung,55);assert.equal(ff.genesis.rung,0);assert.equal(ff.genesis.totalOrigin,1e9);assert.equal(ff.blackhole.mass,beforeFreeze.blackhole.mass);assert.deepEqual(ff.genesis.repeat,[0,0]);assert.equal(ff.multiverse.shards,1);assert(ff.totalHeat>0);
 console.log('PASS',JSON.stringify({comparisons,rung:r.points.at(-1).genesis.rung,freeze:fr.events,shards:ff.multiverse.shards}));
 
@@ -76,7 +91,32 @@ assert.equal(autoOn.events.find(e=>e.kind==='freeze').time,autoOn.events.find(e=
 const passed={...last(autoOff),peak:OGWide.from(R.target(last(autoOff).genesis,p)+1)};
 const waiting=run({seconds:0,resume:passed,manual:manualGenesis});
 assert.equal(last(waiting).genesis.rung,56);
-assert.equal(last(waiting).freeze.stage,1);
+assert.equal(last(waiting).freeze.stage,2);
+assert.equal(last(waiting).freeze.passed,true);
+assert.equal(last(autoOff).freeze.passed,false);
+assert.equal(last(autoOff).freeze.nextReward,31);
+const late={...candidate,genesis:{...candidate.genesis,cycleAge:1000,freezeOpportunitySeen:false,freezeOpportunity:false}};
+const delayed=last(run({seconds:0,resume:late,manual:manualGenesis}));
+assert.equal(delayed.genesis.rung,55);
+assert.equal(delayed.freeze.stage,1);
+assert.equal(delayed.freeze.passed,false);
+assert.equal(delayed.freeze.currentHourly,54);
+assert.equal(R.freezeStatus({rung:54},p),0);
+// Two short eligible Genesis rounds straddling a manual Big Freeze.
+const carry1={...at,genesis:{...at.genesis,roundAge:120,shardTimeBank:0}};
+const earned1=last(run({seconds:0,resume:carry1,manual:manualGenesis}));
+assert.equal(earned1.multiverse.shards,0);
+assert(Math.abs(earned1.genesis.shardTimeBank-120)<1e-10);
+const carryFreeze={...earned1,genesis:{...earned1.genesis,rung:55,roundAge:0,distortions:Z}};
+const frozen=last(run({seconds:0,resume:carryFreeze,manual:{kind:'freeze'}}));
+assert.equal(frozen.genesis.rung,0);
+assert(Math.abs(frozen.genesis.shardTimeBank-120)<1e-10);
+const carry2={...at,genesis:{...at.genesis,roundAge:120,shardTimeBank:frozen.genesis.shardTimeBank}};
+const earned2=last(run({seconds:0,resume:carry2,manual:manualGenesis}));
+assert.equal(earned2.multiverse.shards,1);
+assert(Math.abs(earned2.genesis.shardTimeBank)<1e-10);
+assert.equal(earned2.totalShards,1);
+
 const decision=(rung,seconds,previous=null,seen=false)=>R.freezeDecision({rung,minimum:55,heat:Math.floor((rung-54)*15.88),seconds,perRung:15.88,previous,seen});
 let previous=null;
 for(const [rung,seconds] of [[55,245],[56,250],[57,255],[58,265]]){
@@ -89,6 +129,12 @@ assert.equal(decision(58,265).baseHourly,14400/265);
 assert(decision(55,72).opportunity);assert(!decision(55,72.05).opportunity);
 assert(R.freezeDecision({rung:55,minimum:55,heat:1,seconds:60,perRung:1}).opportunity);
 assert(decision(56,56).opportunity);
+// Observed automatic freeze is a counterexample to the retained provisional rule.
+assert.equal(R.freezeHourly(254,1455),628);
+assert(!decision(69,1378).opportunity);
+assert(decision(70,1455).opportunity);
+assert(!decision(70,1455,null,true).opportunity);
+assert(Math.abs(decision(70,1455).baseHourly-57600/1455)<1e-12);
 const partial={...candidate,genesis:{...candidate.genesis,peakGenesis:0},peak:OGWide.from(R.target(candidate.genesis,p)*.4),prePurchaseEnergy:1,energy:1};
 const progress=last(run({seconds:0,resume:partial})).genesis.progress;
 assert(Math.abs(progress-.4)<1e-9);

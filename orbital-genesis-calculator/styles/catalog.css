@@ -1,0 +1,6 @@
+/* Generic catalogue layout, independent of item type and theme. */
+.og-catalog,.og-catalog-results{display:grid;gap:12px;min-width:0}
+.og-catalog-controls,.og-catalog-pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.og-catalog-search{min-width:90px;max-width:100%;box-sizing:border-box}
+.og-catalog-card{min-width:0;position:relative;box-sizing:border-box}
+.og-catalog-card-copy{display:grid;min-width:0;align-content:center}

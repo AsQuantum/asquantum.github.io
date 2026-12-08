@@ -8,7 +8,8 @@
  globalThis.ogSimulationOwner='supernova';
  globalThis.ogOrbitalSession=false;
  const preset=$('simStartPreset'),saved=safeStorage.getItem('og-sim-start-preset');
- preset.value=[...preset.options].some(o=>o.value===saved)?saved:'start';
+ preset.value=[...preset.options].some(o=>o.value===saved)?saved:'primordial';
+ if(saved!==preset.value)safeStorage.setItem('og-sim-start-preset',preset.value);
  globalThis.syncStyledSelect?.(preset);
  function automationTab(initial){
   $('simGameAutoPanel').hidden=initial;$('simInitialAutoPanel').hidden=!initial;

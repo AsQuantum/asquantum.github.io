@@ -1,0 +1,371 @@
+/* Shared era-card design system. Era accents are semantic, never surface tokens.
+   Keep each era's grid, interaction states and special visualizations local. */
+:root{
+  --era-card-padding:16px;
+  --era-card-radius:12px;
+  --era-title-size:18px;
+  --era-title-weight:650;
+  --era-title-color:var(--text);
+  --era-heading-gap:12px;
+  --era-caption-size:11px;
+}
+.app-view{--era-card-accent:var(--secondary)}
+.bh-workbench{--era-card-accent:var(--bh)}
+[data-late-era]{--era-card-accent:var(--late)}
+
+/* The production board itself is a layout wrapper, not a card. */
+.app-view :is(.og-map-panel,.sn-panel,.bh-panel,.late-panel),
+.orbital-workbench .og-production-board :is(.og-core-readout,.og-mechanic-panel,.og-wallet-summary,.og-orbit-section,.og-energy-sources,.og-upgrade-section,.og-collapse-card){
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--era-card-radius);
+  padding:var(--era-card-padding);
+  box-shadow:none;
+  min-width:0;
+}
+/* Existing orbital rules deliberately use important for panel padding. */
+.app-view .og-map-panel{padding:var(--era-card-padding)!important}
+.app-view :is(.bh-panel,.late-panel){margin-bottom:16px}
+
+/* Primary card titles, not page titles, resource values or catalog item labels. */
+.app-view :is(.og-map-panel>.og-panel-title>h2,.og-board-heading>h2,.sn-panel>h2,.sn-section-heading>h2,.sn-panel-head h2,.bh-heading h2,.late-panel-head>h2,.late-panel>h2){
+  font-family:inherit;
+  font-size:var(--era-title-size);
+  font-weight:var(--era-title-weight);
+  color:var(--era-title-color);
+  letter-spacing:normal;
+  line-height:1.35;
+  margin:0;
+}
+.app-view :is(.og-panel-title,.sn-panel-head,.sn-section-heading,.bh-heading,.late-panel-head){
+  gap:8px;
+}
+.app-view :is(.og-map-panel>.og-panel-title,.sn-panel-head,.sn-section-heading,.bh-heading,.late-panel-head,.late-panel>h2,.sn-panel>h2){
+  margin-bottom:var(--era-heading-gap);
+}
+.app-view .late-panel-head{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  padding:0;
+  border:0;
+}
+.app-view :is(.og-kicker,.sn-eyebrow,.bh-heading small,.late-kicker),
+.orbital-workbench .og-production-board .og-board-caption{
+  font-family:inherit;
+  font-size:var(--era-caption-size);
+  font-weight:650;
+  letter-spacing:.09em;
+  line-height:1.4;
+  color:var(--era-card-accent);
+  margin:0;
+}
+.app-view :is(.bh-cell>h3,.bh-subhead>h3,.fv-mechanic-card>h3,.fv-type-section>h3,.late-superheavy-card>h3,.late-crown-stage>h3){
+  font-family:inherit;
+  font-size:15px;
+  font-weight:650;
+  line-height:1.35;
+  color:var(--era-title-color);
+}
+@media(max-width:750px){
+  :root{--era-card-padding:12px;--era-title-size:17px;--era-heading-gap:10px}
+}
+
+/* Status is independent of the era and inspection: teal means success everywhere. */
+.app-view[data-view=orbital]{--era-card-accent:var(--resource-energy)}
+.app-view[data-view=supernova]{--era-card-accent:#ffab85}
+.app-view{
+  --success-text:var(--accent);
+  --success-bg:color-mix(in srgb,var(--success-text) 10%,var(--surface));
+  --success-hover:color-mix(in srgb,var(--success-text) 17%,var(--surface));
+  --success-line:color-mix(in srgb,var(--success-text) 55%,var(--line));
+  --era-selection-line:color-mix(in srgb,var(--era-card-accent) 46%,var(--line));
+  --era-ready-bg:color-mix(in srgb,var(--era-card-accent) 6%,var(--surface));
+}
+.app-view .view-index,.orbital-workbench .og-production-board .og-board-caption,
+.orbital-workbench .og-map-sidebar .og-board-caption{color:var(--era-card-accent)}
+.orbital-workbench .og-production-board .og-core-readout .og-energy>.og-board-caption,
+.orbital-workbench .og-production-board .og-core-readout .og-energy>.og-board-caption span{color:var(--era-card-accent)!important}
+
+/* Completed / purchased: shared teal outline and restrained dark teal fill. */
+.orbital-workbench .og-production-board .og-upgrade-card.og-acquired,
+.nova-workbench .sn-layout .sn-anomaly.completed:not(.active),
+.bh-workbench .bh-node.owned,
+.bh-workbench .bh-stage.done,
+.bh-workbench .bh-trial.done:not(.current){
+  background:var(--success-bg);
+  border-color:var(--success-line);
+}
+.orbital-workbench .og-production-board .og-upgrade-card.og-acquired:hover,
+.nova-workbench .sn-layout .sn-anomaly.completed:not(.active):hover,
+.bh-workbench .bh-node.owned:hover:not(:disabled){
+  background:var(--success-hover);
+  border-color:var(--success-text);
+}
+.orbital-workbench .og-upgrade-card.og-acquired :is(.og-upgrade-icon,.og-upgrade-price,.og-upgrade-state),
+.nova-workbench .sn-layout .sn-anomaly.completed:not(.active) .sn-anomaly-status,
+.nova-workbench .sn-anomaly.completed summary::after,
+.bh-workbench .bh-node.owned small{color:var(--success-text)}
+.orbital-workbench .og-upgrade-card.og-acquired .og-upgrade-icon{
+  background:var(--success-hover);border-color:var(--success-line)
+}
+.orbital-workbench .og-production-board .og-upgrade-card.og-affordable:not(.og-acquired){
+  background:var(--era-ready-bg);border-color:var(--era-selection-line)
+}
+.orbital-workbench .og-production-board .og-upgrade-card.og-affordable:not(.og-acquired):hover{
+  background:color-mix(in srgb,var(--era-card-accent) 13%,var(--surface));border-color:var(--era-card-accent)
+}
+
+/* Inspection adds a ring, it does not replace the underlying status fill. */
+.orbital-workbench .og-production-board :is(.og-orbit-row,.og-mechanic-panel,.og-upgrade-card,.og-collapse-card).og-picked,
+.nova-workbench .sn-layout .sn-anomaly.picked,
+.bh-workbench .bh-node.selected{
+  outline:2px solid var(--era-card-accent);
+  outline-offset:1px;
+  box-shadow:none;
+}
+.orbital-workbench .og-production-board :is(.og-orbit-row,.og-mechanic-panel,.og-upgrade-card,.og-collapse-card).og-picked,
+.nova-workbench .sn-layout .sn-anomaly.picked{border-color:var(--era-selection-line)!important}
+.orbital-workbench .og-production-board .og-upgrade-card.og-acquired.og-picked,
+.nova-workbench .sn-layout .sn-anomaly.completed.picked:not(.active){border-color:var(--success-line)!important}
+.orbital-workbench .og-production-board .og-upgrade-card.og-acquired.og-picked:hover,
+.nova-workbench .sn-layout .sn-anomaly.completed.picked:not(.active):hover{border-color:var(--success-text)!important}
+.orbital-workbench .og-production-board .og-upgrade-card.og-picked:not(.og-acquired):not(.og-affordable),
+.nova-workbench .sn-layout .sn-anomaly.picked:not(.completed):not(.active){background:var(--surface2)}
+.bh-workbench .bh-node.selected:not(.owned){border-color:var(--era-selection-line)}
+.orbital-workbench #orbCoreMechanic.og-picked{outline-color:var(--era-card-accent);box-shadow:none}
+.nova-workbench .sn-element.picked{outline-color:var(--era-card-accent)}
+.orbital-workbench .og-star-node.og-focused .og-star-focus,
+.orbital-workbench .og-star-node:focus-visible .og-star-focus{
+  stroke:var(--era-card-accent);filter:drop-shadow(0 0 4px var(--era-selection-line))
+}
+.orbital-workbench #orbCollapse.og-prestige-action,
+.orbital-workbench #starCollapseAction.og-prestige-action{
+  --prestige-color:var(--era-card-accent);
+  --prestige-bg:color-mix(in srgb,var(--era-card-accent) 24%,var(--surface));
+}
+
+/* Keep scientific element/constellation colors on the glyphs; mark completion separately. */
+.nova-workbench .sn-milestone.on i{background:var(--success-text);border-color:var(--success-text);box-shadow:none}
+.nova-workbench .sn-milestone.on b{color:var(--success-text)}
+.bh-workbench .bh-dots i.done{background:var(--success-text)}
+.nova-workbench .sn-element.owned{border-color:var(--success-line)}
+.nova-workbench .sn-element.owned:hover:not(:disabled){border-color:var(--success-text)}
+.orbital-workbench .og-node-inspector .og-constellation.og-complete .og-constellation-head small{color:var(--success-text)}
+
+/* Catalog/collection inspection is not ownership. Preserve rarity and effect colors. */
+[data-late-era] :is(.late-relic-item,.late-relic-set-pick,.late-object,.late-route-node,.late-catalog-category[data-catalog-category],.fv-type,.fv-research-card,.fv-rewrite-card):hover:not(:disabled):not([aria-pressed=true]){
+  border-color:var(--era-selection-line);
+  background:color-mix(in srgb,var(--era-card-accent) 6%,var(--surface2));
+}
+[data-late-era] :is(.late-relic-item,.late-relic-set-pick,.late-object,.late-route-node,.late-catalog-category[data-catalog-category],.fv-type,.fv-research-card,.fv-rewrite-card)[aria-pressed=true]{
+  border-color:var(--era-card-accent);
+  background:color-mix(in srgb,var(--era-card-accent) 10%,var(--surface2));
+  outline:1px solid var(--era-card-accent);
+  outline-offset:1px;
+}
+[data-late-era] :is(.late-relic-item,.late-relic-set-pick,.late-object,.late-route-node,.late-catalog-category[data-catalog-category],.fv-type,.fv-research-card,.fv-rewrite-card):focus-visible{
+  outline:2px solid var(--era-card-accent);outline-offset:2px
+}
+
+/* VIII/IX live in the VII view but inherit their own local era accent. */
+[data-late-era] :is(.late-superheavy-card,.late-crown-stage):hover:not(:disabled){
+  border-color:color-mix(in srgb,var(--era-card-accent) 65%,var(--line));
+  background:color-mix(in srgb,var(--era-card-accent) 7%,var(--surface));
+}
+[data-late-era] :is(.late-superheavy-card,.late-crown-stage):focus-visible{
+  outline:2px solid var(--era-card-accent);outline-offset:2px
+}
+
+/* Shared compact catalog cards; a reference is never a purchase state. */
+:root{--era-item-radius:8px;--era-item-padding:10px;--era-item-title-size:13px}
+[data-late-era=X] :is(.fv-type,.fv-research-card,.fv-rewrite-card,.fv-valley,.fv-mode-row>div){
+  background:var(--surface2);border:1px solid var(--line);border-radius:var(--era-item-radius);
+  padding:var(--era-item-padding);min-width:0;box-shadow:none;
+}
+[data-late-era=X] :is(.fv-type,.fv-research-card,.fv-rewrite-card)[aria-pressed=true]{
+  border-color:var(--era-card-accent);background:color-mix(in srgb,var(--era-card-accent) 10%,var(--surface2));
+}
+[data-late-era=X] :is(.fv-type,.fv-research-card,.fv-rewrite-card):hover:not(:disabled):not([aria-pressed=true]){
+  border-color:var(--era-selection-line);background:color-mix(in srgb,var(--era-card-accent) 6%,var(--surface2));
+}
+[data-late-era=X] :is(.fv-item-name,.fv-item-title>strong){
+  color:var(--text);font-size:var(--era-item-title-size);font-weight:650;line-height:1.35;overflow-wrap:anywhere;min-width:0
+}
+[data-late-era=X] .fv-item-title{display:flex;align-items:center;gap:6px;min-width:0}
+[data-late-era=X] :is(.fv-item-title,.fv-research-heading)>.fv-dot{width:10px;height:10px}
+[data-late-era=X] :is(.fv-type-factor,.fv-rewrite-factor){font-size:14px;font-weight:650;color:var(--era-card-accent);font-variant-numeric:tabular-nums}
+[data-late-era=X] .fv-mechanic-card{
+  border:1px solid var(--line);border-radius:var(--era-item-radius);background:var(--field);padding:var(--era-card-padding)
+}
+@media(max-width:750px){:root{--era-item-padding:8px}}
+
+/* VI: distortion identity follows the game palette; normal cards stay neutral.
+   Pair accents always come from both actual source distortions. */
+.late-multi-panel .late-dist-button .db-badge,
+.late-multi-panel .late-reward-source-badges .db-badge{
+  background:transparent!important;border:0;box-shadow:none!important;color:var(--text);
+}
+.late-multi-panel .late-dist-button .db-glyph,
+.late-multi-panel .late-reward-source-badges .db-glyph{
+  color:var(--db-accent);border-color:var(--db-accent);background:color-mix(in srgb,var(--db-accent) 10%,transparent);
+  box-shadow:none;text-shadow:none;
+}
+.late-multi-panel .late-distortion .late-dist-button:hover:not([aria-pressed=true]){
+  background:color-mix(in srgb,var(--dist) 8%,var(--surface2));border-color:color-mix(in srgb,var(--dist) 45%,var(--line));
+}
+.late-multi-panel .late-distortion .late-dist-button[aria-pressed=true]{
+  background:color-mix(in srgb,var(--dist) 22%,var(--surface2));border-color:var(--dist);
+}
+.late-multi-panel .late-distortion .late-dist-adjust[data-delta="-1"]{background:var(--surface2);border-color:var(--line)}
+.late-multi-panel .late-distortion .late-dist-adjust[data-delta="1"]{
+  background:color-mix(in srgb,var(--dist) 30%,var(--surface2));border-color:color-mix(in srgb,var(--dist) 65%,var(--line));
+}
+.late-multi-panel .late-distortion .late-dist-adjust[data-delta="1"]:hover:not(:disabled){
+  background:color-mix(in srgb,var(--dist) 44%,var(--surface2));border-color:var(--dist)
+}
+.late-multi-panel .late-distortion .late-dist-adjust[data-delta="-1"]:hover:not(:disabled){
+  background:color-mix(in srgb,var(--muted) 12%,var(--surface2));border-color:var(--line-light)
+}
+.late-multi-panel [data-reward-theme]{
+  --reward-tint:linear-gradient(110deg,color-mix(in srgb,var(--reward-a) 8%,var(--field)),color-mix(in srgb,var(--reward-b) 8%,var(--field)));
+  --reward-hover-tint:linear-gradient(110deg,color-mix(in srgb,var(--reward-a) 13%,var(--field)),color-mix(in srgb,var(--reward-b) 13%,var(--field)));
+  --reward-line:color-mix(in srgb,var(--reward-accent) 32%,var(--line));
+  --reward-selected-tint:linear-gradient(110deg,color-mix(in srgb,var(--reward-a) 19%,var(--field)),color-mix(in srgb,var(--reward-b) 19%,var(--field)));
+}
+.late-multi-panel [data-reward-kind] .late-reward-symbol{
+  background:linear-gradient(110deg,color-mix(in srgb,var(--reward-a) 20%,var(--surface2)),color-mix(in srgb,var(--reward-b) 20%,var(--surface2)));
+}
+.late-multi-panel [data-reward-kind=COMBO] .late-reward-symbol{
+  border:1px solid transparent;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--reward-a) 20%,var(--surface2)),color-mix(in srgb,var(--reward-b) 20%,var(--surface2))) padding-box,
+    linear-gradient(110deg,var(--reward-a),var(--reward-b)) border-box;
+}
+.late-multi-panel :is(.late-constant-row,.late-related-combo)[data-reward-theme]{background:var(--reward-tint);border-color:var(--reward-line)}
+.late-multi-panel :is(.late-constant-row,.late-related-combo)[data-reward-theme]:hover:not([aria-pressed=true]){
+  background:var(--reward-hover-tint);border-color:var(--reward-accent);
+}
+.late-multi-panel .late-constant-row[data-reward-theme][aria-pressed=true]{
+  border-color:var(--reward-accent);background:var(--reward-selected-tint);
+}
+.late-multi-panel .late-constant-row[data-reward-theme=COMBO][aria-pressed=true]{
+  border:1px solid transparent;
+  background:var(--reward-selected-tint) padding-box,linear-gradient(110deg,var(--reward-a),var(--reward-b)) border-box;
+}
+.late-multi-panel :is(.late-constant-row,.late-related-combo)[data-reward-theme]:focus-visible{
+  outline:2px solid var(--reward-accent);outline-offset:2px;
+}
+.late-multi-panel .late-constant-detail[data-reward-theme]{
+  background:var(--reward-tint);
+}
+
+/* VI names carry their identity without flooding the whole card in bright text. */
+.late-multi-panel .late-reward-card[data-reward-kind] .late-reward-constant-name,
+.late-multi-panel .late-reward-card[data-reward-kind] .late-pair-name{
+  color:var(--reward-accent);
+}
+.late-multi-panel .late-reward-card[data-reward-kind=COMBO] :is(.late-reward-constant-name,.late-pair-name){
+  background:linear-gradient(110deg,var(--reward-a),var(--reward-b));
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.late-multi-panel .late-reward-source-badges .db-badge-name{color:var(--db-accent);font-weight:550}
+.late-multi-panel .late-dist-button .db-badge-name{color:var(--db-accent)}
+.late-multi-panel .late-reward-card[data-reward-kind] .late-reward-body{border-top-color:color-mix(in srgb,var(--reward-accent) 22%,var(--line))}
+.late-multi-panel .late-constant-row .late-reward-body{align-content:start}
+@media(forced-colors:active){
+  .late-multi-panel .late-reward-card[data-reward-kind=COMBO] :is(.late-reward-constant-name,.late-pair-name){background:none;color:ButtonText}
+}
+
+/* VI draft: nested section labels must not compete with the main panel title. */
+.late-multi-panel :is(.late-draft-effects,.late-draft-reward-region)>.late-group-title{
+  color:var(--muted);font-size:12px;font-weight:600;line-height:1.4;margin:0 0 9px
+}
+.late-multi-panel .late-dist-summary-caption{
+  font-size:12px;font-weight:600;color:var(--muted)
+}
+.late-multi-panel .late-dist-removal-title{font-size:11px;font-weight:500;color:color-mix(in srgb,var(--removal-accent,var(--muted)) 75%,var(--muted))}
+.late-multi-panel .late-dist-summary-metric strong{font-weight:650}
+.late-multi-panel .late-dist-clear{font-size:13px!important;font-weight:550;color:var(--muted)!important}
+.late-multi-panel .late-dist-clear:hover:not(:disabled){color:var(--text)!important;border-color:var(--era-accent,var(--late))}
+.late-multi-panel .late-dist-button .db-badge{font-size:13px!important;font-weight:600;gap:8px}
+.late-multi-panel .late-dist-button .db-glyph{width:28px;height:28px;flex-basis:28px;font-size:16px}
+.late-multi-panel .late-dist-adjust{font-size:16px!important;font-weight:550}
+.late-multi-panel .late-dist-button[aria-pressed=true]{background:color-mix(in srgb,var(--dist) 17%,var(--surface2))}
+/* Pair membership is visual only; both color endpoints remain visible. */
+.late-multi-panel .late-dist-current-list .late-selected-pair{
+ border:1px solid transparent;border-radius:8px;padding:8px;display:grid;gap:6px;
+ background:linear-gradient(110deg,color-mix(in srgb,var(--pair-a) 13%,var(--field)),color-mix(in srgb,var(--pair-b) 13%,var(--field))) padding-box,
+ linear-gradient(110deg,color-mix(in srgb,var(--pair-a) 48%,var(--line)),color-mix(in srgb,var(--pair-b) 48%,var(--line))) border-box;
+}
+.late-multi-panel .late-selected-pair-title{
+ justify-self:start;width:fit-content;max-width:100%;
+ border:0;padding:0 2px 3px;font-size:12px;font-weight:600;
+ background:linear-gradient(90deg,var(--pair-a),var(--pair-b));
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.late-multi-panel .late-selected-pair-body{gap:6px}
+.late-multi-panel .late-dist-selected-effect,
+.late-multi-panel .late-selected-pair-body .late-dist-selected-effect{
+ background:color-mix(in srgb,var(--dist) 8%,var(--field));
+ border:1px solid color-mix(in srgb,var(--dist) 32%,var(--line));
+ border-radius:var(--era-item-radius);padding:8px;display:grid;grid-template-rows:auto auto;gap:5px;min-width:0
+}
+.late-multi-panel .late-selected-pair-body .late-dist-selected-effect{
+ background:color-mix(in srgb,var(--dist) 4%,transparent);
+ border-color:color-mix(in srgb,var(--dist) 22%,var(--line))
+}
+.late-multi-panel .late-dist-current-head{min-height:24px;align-items:center}
+.late-multi-panel .late-dist-current-name{gap:6px}
+.late-multi-panel .late-dist-current-name strong{font-size:12px;font-weight:600;color:var(--dist)}
+.late-multi-panel .late-dist-current-level{font-size:11px;font-weight:500;color:var(--dist)}
+.late-multi-panel .late-dist-effect-body{border-top:1px solid color-mix(in srgb,var(--dist) 20%,var(--line));padding-top:5px;gap:0}
+.late-multi-panel .late-dist-effect-body .late-dist-current-effect{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 6px}
+.late-multi-panel .late-dist-effect-body .late-reward-effect-value{font-size:14px;font-weight:650;color:var(--dist)}
+.late-multi-panel .late-draft-rewards{border-top-color:var(--line);margin-top:12px;padding-top:12px}
+.late-multi-panel .late-draft-reward-grid .late-related-combo{padding:var(--era-item-padding);border-radius:var(--era-item-radius)}
+.late-multi-panel .late-draft-reward-grid .late-reward-top{min-height:0}
+.late-multi-panel .late-draft-reward-grid .late-reward-card[data-reward-kind]{gap:8px}
+.late-multi-panel .late-draft-reward-grid .late-reward-card[data-reward-kind] .late-reward-top{grid-template-rows:minmax(32px,auto) minmax(18px,auto);min-height:0}
+.late-multi-panel .late-dist-selected-effect .late-reward-symbol{width:24px;height:24px;font-size:14px}
+.late-multi-panel .late-draft-scroll .late-reward-card[data-reward-kind] .late-reward-symbol{width:32px;height:32px;font-size:18px}
+@media(max-width:500px){
+ .late-multi-panel .late-selected-pair-body{grid-template-columns:1fr}
+ .late-multi-panel .late-dist-button .db-badge{font-size:12px!important;gap:5px}
+ .late-multi-panel .late-dist-button .db-glyph{width:24px;height:24px;flex-basis:24px;font-size:14px}
+}
+
+/* V relic bookshelf: quiet neutral labels; green denotes set rewards, not selection. */
+.late-relic-panel{
+  --relic-label:#c9cbd7;
+  --relic-set-label:#c2c5d2;
+  --relic-bonus:#73dcb1;
+}
+.late-relic-panel .late-relic-set .late-relic-title{
+  color:var(--relic-label);font-size:12px;font-weight:550
+}
+.late-relic-panel .late-relic-set .late-relic-item{
+  color:var(--relic-label)!important;font-size:12px!important;font-weight:400
+}
+.late-relic-panel .late-relic-set-pick{
+  color:var(--relic-set-label)!important;font-size:13px!important;font-weight:600
+}
+.late-relic-panel .late-relic-set-pick[aria-pressed=true]{
+  color:var(--relic-label)!important
+}
+.late-relic-panel .late-relic-set-reward{
+  color:var(--relic-bonus)!important;font-size:12px!important;font-weight:450;
+  line-height:1.45!important;min-height:0!important;padding:3px 0;
+}
+.late-relic-panel .late-relic-set-reward strong{
+  color:inherit;font-size:inherit;font-weight:600
+}
+.late-relic-panel .late-relic-set-reward:hover:not(:disabled){
+  background:transparent;color:color-mix(in srgb,var(--relic-bonus) 88%,white)!important;
+  text-decoration:underline;text-underline-offset:3px
+}
+@media(max-width:750px){
+  .late-relic-panel .late-relic-set .late-relic-title{font-size:11px}
+}
+
+@media(forced-colors:active){.late-multi-panel .late-selected-pair-title{background:none;color:CanvasText}}

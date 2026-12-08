@@ -3,7 +3,7 @@
  * state is mutated here. Late-era factors are explicitly preview-only. */
 (function(){
 'use strict';
-const eras=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const eras=['A','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const tex=s=>'\\text{'+String(s).replace(/[\\{}%_&#$]/g,m=>'\\'+m)+'}';
 const path=(era,category,group,title)=>({era,category,group,title});
 const up=(i)=>path('I','OF_INDEX_UPGRADES','upgrade:'+i,()=>upgradeName(i));
@@ -26,6 +26,7 @@ const catalogCategory=c=>path('VI','LATE_CATALOG','catalog:'+c,()=>t('LATE_CAT_'
 const set=i=>path('V','LATE_RELICS','relic-set:'+i,()=>t('LATE_RELIC_SET_'+i));
 const probes=kind=>OGLateEraData.probeEffects.flatMap((v,i)=>v===kind?[path('VI','LATE_PROBE','probe:destination:'+i,()=>t('LATE_PROBE_'+i))]:[]);
 const special=(era,group,title)=>path(era,'OF_MENU_COMMON',group,()=>t(title));
+const achievement=k=>({ ...path('A','NAV_ACHIEVEMENTS','achievement:'+k,()=>t('ACH_FORMULA_'+({allOrbit:'ALL_ORBIT',alignment:'ALIGNMENT',click:'CLICK',dust:'DUST',novaCore:'NOVA_CORE',revolution:'REVOLUTION'})[k])),rule:()=> '×'+OGAchievementEffects.value(k)});
 const veteran=()=>special('VI','primordial:veteran','CF_VETERAN_TITLE');
  const rewrite=r=>({...path('X','FV_TYPES','rewrite:'+r.id,()=>t('FV_COMPLETE_DECAY')),effectId:'X|rewrite:'+r.id+'|'+r.scope,effectScopeLabel:r.attribute,rule:'×'+r.factor});
  const rewritesFor=scope=>OGFalseVacuumData.rewrites.filter(r=>r.scope===scope).map(rewrite);
@@ -91,10 +92,10 @@ function factorSections(kind){
   add('CLOCK',[...a.clock,...a.lateClock]);add('POWER',a.latePower);add('BASE',[special('III','snRecordFormula','SN_NOVA_PROGRESS_FORMULAS')]);
  }else if(kind==='dust'){
   add('BASE',[special('I','orbRewardFormula','FORMULA_REWARD')]);
-  add('REWARD',[...a.dust,...relicsFor('dust'),...setsFor('dust'),constant(3),object(0,6),object(1,2)]);add('PASSIVE',[con('STAR_PYXIS'),milestone(110),milestone(206),...relicsFor('passiveDust'),...setsFor('passiveDust')]);
+  add('REWARD',[achievement('dust'),...a.dust,...relicsFor('dust'),...setsFor('dust'),constant(3),object(0,6),object(1,2)]);add('PASSIVE',[con('STAR_PYXIS'),milestone(110),milestone(206),...relicsFor('passiveDust'),...setsFor('passiveDust')]);
  }else if(kind==='cores'){
   add('BASE',[special('III','snCoreFormula','SN_CORE_NOVA_FORMULAS'),special('III','snRecordFormula','SN_NOVA_PROGRESS_FORMULAS')]);
-  add('REWARD',[...a.nova,element('Fe'),...[174,270,290].map(milestone),tree('ACCEL',4),...relicsFor('nova'),...setsFor('nova'),constant(4),catalogCategory(0),...probes('nova'),object(0,0),object(0,1),object(0,5),object(3,2),object(3,7)]);
+  add('REWARD',[achievement('novaCore'),...a.nova,element('Fe'),...[174,270,290].map(milestone),tree('ACCEL',4),...relicsFor('nova'),...setsFor('nova'),constant(4),catalogCategory(0),...probes('nova'),object(0,0),object(0,1),object(0,5),object(3,2),object(3,7)]);
  }else if(kind==='dark'){
   add('BASE',[special('IV','currency','BH_F_CURRENCIES')]);add('REWARD',[element('Au'),research(1,6),research(2,3),research(2,6),stage(3),trial(1),tree('ACCEL',5),...relicsFor('dark'),...setsFor('dark'),constant(5),catalogCategory(3),nature(6),...probes('dark'),object(2,1),object(4,0),object(4,6)]);
  }else if(kind==='origin'){
@@ -164,60 +165,50 @@ const setRows=(...effects)=>OGRelicEffects.sets().flatMap((items,i)=>{
 function termSections(items){
  return eras.map(era=>({era,items:items.filter(x=>x.era===era).map(x=>({...x,roles:x.roles||[]}))})).filter(x=>x.items.length);
 }
+/* Source catalogue only: expressions live in registered formula definitions. */
 function energyTerms(){
- const a=entries(),n=N,l=t('LATE_RELIC_LEVEL'),prod=n('GAME_PRODUCT'),sum=n('GAME_SUM');
- const term=(id,lines,items=[],operation='multiply',links=[])=>({id,title:termName(id),lines,factorSections:termSections(items),operation,links});
+ const a=entries();
+ const term=(id,items=[])=>({id,title:termName(id),factorSections:termSections(items)});
  return [
- term('total',[
- n('GAME_RAW_MULT')+'='+T('production')+'\\cdot'+T('all')+'\\cdot'+T('tier')+'\\cdot'+T('dust'),
- '\\qquad\\cdot'+T('core')+'\\cdot'+T('mass')+'\\cdot'+T('conj')+'\\cdot'+T('specific')+'_{1}',
- T('total')+'=\\frac{('+n('GAME_RAW_MULT')+'^{'+n('CF_HEAT_EXP')+'}\\cdot'+T('revolution')+')^{'+n('CF_TRIAL_EXP')+'}}{'+T('revolution')+'}'
- ],[],'definition',['production','all','tier','dust','core','mass','conj','specific','revolution','exponents']),
- term('production',[T('production')+'='+prod],[
+ term('total',[]),
+ term('production',[
  ...a.output.filter(x=>!['item:trial:0','item:trial:2','research:1:0'].includes(x.group)),
  row(research(1,0),'×(1 + '+t('BH_F_EARNED')+')^1.5'),
  row(trial(0),'×1e10','GAME_COMPLETED'),row(trial(2),'×1e15','GAME_COMPLETED'),
  tree('ACCEL',0),...relicsFor('energy'),...setRows('energy'),constant(1),...[[0,7],[1,4],[2,0],[3,0],[4,2]].map(([c,i])=>object(c,i))
  ]),
- term('all',[T('all')+'='+prod],[
- ...a.allOrbit,row(special('I','orbCommonFormula','ES_ACHIEVEMENT'),t('GAME_ACHIEVEMENT_INPUT'),'GAME_INPUT'),
+ term('all',[
+ achievement('allOrbit'),...a.allOrbit,
  ({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×(1+'+t('LATE_TOTAL_ORIGIN')+')^2'),effectId:'V|genesis:bonus|all-orbits'}),...[3,6,9,11].map(i=>tree('ACCEL',i)),({...row(path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:0',()=>t('LATE_REPEAT_A')),()=> '×'+OGOriginRepeat.items[0].bonus+'^'+t('CF_CURRENT_LEVEL')),effectId:'V|origin-tree:REPEAT:0|all-orbits'}),
  ...relicsFor('allOrbit'),...setRows('allOrbit'),...probes('orbit').map(v=>row(v,'×10')),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),row(law(4),'×1e10'),crown(1),...[1,4,5].map(i=>vacuum(i,'all-orbits'))
  ]),
- term('revolution',[T('revolution')+'='+T('well')+'\\cdot'+T('conjSpeed')+'\\cdot'+T('overdrive')+'\\cdot'+prod],[
- ...a.revolution,tree('ACCEL',1),...relicsFor('orbitSpeed'),...setRows('orbitSpeed','allOrbitSpeed'),constant(2),catalogCategory(2),...[[0,2],[2,2],[3,3],[4,1]].map(([c,i])=>object(c,i))
- ],'multiply',['well','conjSpeed','overdrive']),
- term('frequency',[T('frequency')+'_{i}=\\frac{'+T('revolution')+'\\cdot'+T('specificSpeed')+'_{i}}{'+n('OR_FORMULA_TERMS_29')+'_{i}}\\cdot'+n('SN_TIME_FLOW'),n('OR_FORMULA_TERMS_29')+'=(1,2,3.5,5.5,8,11,15,20)\\,\\mathrm{s}'],[],'definition',['revolution','specificSpeed','clock']),
- term('tier',[n('OR_FORMULA_TERMS_8')+'=1+(1+'+sum+')\\cdot'+n('CF_TIER_CHALLENGE'),T('tier')+'_{i}='+n('OR_FORMULA_TERMS_8')+'^{\\lfloor '+n('OR_FORMULA_TERMS_27')+'_{i}/10\\rfloor}'],[...a.tier.filter(x=>x.group!=='anomaly:6'),row(anomaly(6),'+0.1','GAME_COMPLETED'),row(anomaly(6),'×0.5','GAME_ACTIVE')],'mixed'),
- term('well',[n('SN_GRAVITY_WELL_SPEED_PER_LEVEL')+'=0.06+'+sum,T('well')+'=1+'+n('SN_GRAVITY_WELL_SPEED_PER_LEVEL')+'\\cdot'+n('OR_FORMULA_TERMS_22')],[...a.well.filter(x=>x.group!=='anomaly:0'),row(anomaly(0),'+0.03','GAME_COMPLETED'),row(anomaly(0),'=1','GAME_ACTIVE')],'mixed'),
- term('conj',[T('conj')+'=1+('+n('GAME_FULL_SYZYGY')+'-1)\\cdot'+n('CF_CONJ_ACTIVE'),n('GAME_FULL_SYZYGY')+'=(3+'+sum+')\\cdot'+prod],[row(star(1),'+2'),row(star(6),'×2'),row(con('STAR_LYRA'),'×1.5'),element('He'),row(anomaly(3),'×2','GAME_COMPLETED'),row(tree('ACCEL',8),'×10'),...relicsFor('syzygy'),constant(6)],'mixed'),
- term('conjSpeed',[T('conjSpeed')+'=1+(0.25+'+sum+')\\cdot'+n('CF_CONJ_ACTIVE')],[star(5)],'add'),
- term('conjCharge',[T('conjCharge')+'=45\\,\\mathrm{s}\\cdot'+prod],[up(5),star(2),row(con('STAR_LYRA'),'×0.7'),element('S'),...relicsFor('syzygyCharge')]),
- term('conjDuration',[T('conjDuration')+'=8\\,\\mathrm{s}+'+sum],[star(4),element('Mg'),row(tree('ACCEL',8),'+10 s'),...relicsFor('syzygyDuration'),object(1,3)],'add'),
- term('overdrive',[T('overdrive')+'=1+\\min('+n('OF_OVERDRIVE_CHARGE')+','+T('overdriveLimit')+')',n('OF_OVERDRIVE_CHARGE')+'_{\\mathrm{next}}=\\min('+T('overdriveLimit')+',','\\quad\\max(0,'+n('OF_OVERDRIVE_CHARGE')+'-'+T('overdriveDecay')+'\\Delta t)+0.02\\cdot'+n('OF_TOUCH_EVENT_COUNT')+'\\cdot'+n('GAME_TOUCH_CHARGE')+')'],[row(star(3),'×2'),row(anomaly(3),'=1','GAME_ACTIVE')],'definition',['overdriveLimit','overdriveDecay','auto']),
- term('overdriveLimit',[T('overdriveLimit')+'=0.1+'+sum],[row(up(3),'+0.1'),row(star(7),'+0.1'),row(element('Li'),'+0.04 × '+t('CF_CURRENT_LEVEL')),element('K'),...relicsFor('overdrive'),...setRows('overdrive'),object(3,5)],'add'),
- term('overdriveDecay',[T('overdriveDecay')+'=0.05\\cdot'+prod],[row(star(7),'×0.5'),row(element('Li'),'×0.85^'+t('CF_CURRENT_LEVEL'))]),
- term('pulse',[T('pulse')+'=(1+'+T('auto')+'\\cdot'+T('touch')+')\\cdot'+n('SN_TIME_FLOW')],[],'definition',['auto','touch','clock']),
- term('touch',[T('touch')+'=\\max(1,0.005\\cdot'+n('OR_SOURCE_INTERNAL_SPARK_RATE')+')\\cdot'+prod],[row(up(3),'×3'),row(star(3),'×10'),...relicsFor('click'),...setRows('click')]),
- term('auto',[T('auto')+'='+sum],[row(element('Cu'),'min(5, '+t('CF_CURRENT_LEVEL')+')'),...relicsFor('autoClick')],'add'),
- term('dust',[T('dust')+'=(1+'+n('STAR_DUST')+')^{0.5+'+sum+'}'],[star(20),element('Ca')],'add'),
- term('core',[T('core')+'=(1+'+n('SN_TERM_CORES')+')^{0.3+'+sum+'}'],[row(element('Ag'),'+0.1 × '+t('CF_CURRENT_LEVEL'))],'add'),
- term('mass',[T('mass')+'=10^{'+n('BH_F_M')+'\\cdot'+prod+'}'],[research(1,10),row(trial(1),'×0.5','GAME_ACTIVE'),row(distortion(4),'×0.95^'+t('CF_CURRENT_LEVEL'))]),
- term('specific',[T('specific')+'_{i}='+prod],[row(anomaly(1),'×2 · '+t('GAME_FIRST_FOUR'),'GAME_COMPLETED'),...[[1,1],[1,6],[1,7],[2,6]].map(([c,i])=>object(c,i))]),
- term('specificSpeed',[T('specificSpeed')+'_{i}='+prod],[row(up(6),'×1.5 · '+t('GAME_ORBITS_5_8')),row(star(24),'×2 · '+t('GAME_ORBITS_7_8')),...relicsFor('innerSpeed','outerSpeed'),object(1,5),object(2,4)]),
- term('exponents',[n('CF_HEAT_EXP')+'=1+0.05\\cdot'+n('GAME_HEAT_DONE'),n('CF_TRIAL_EXP')+'='+prod],[row(anomaly(4),'×0.75','GAME_ACTIVE'),row(anomaly(4),'^1.05','GAME_COMPLETED'),row(trial(3),'×0.9','GAME_ACTIVE'),row(distortion(1),'×0.97^'+t('CF_CURRENT_LEVEL'))],'mixed'),
- term('chain',[n('CF_ORBIT_RATE')+'_{i}=\\frac{'+n('OR_FORMULA_TERMS_28')+'_{i}}{'+n('OR_FORMULA_TERMS_29')+'_{i}}\\cdot'+n('SN_TIME_FLOW'),'\\qquad\\cdot('+T('all')+'\\cdot'+T('tier')+'_{i}\\cdot'+T('revolution')+'\\cdot'+T('specificSpeed')+'_{i}\\cdot'+T('specific')+'_{i})^{'+n('CF_ORBIT_CHALLENGE_EXP')+'}',n('OF_PER_TURN')+'_{i}=\\frac{'+n('CF_ORBIT_RATE')+'_{i}}{'+T('frequency')+'_{i}}'],[],'definition',['all','tier','revolution','specificSpeed','specific','frequency','clock'])
+ term('revolution',[
+ achievement('revolution'),...a.revolution,tree('ACCEL',1),...relicsFor('orbitSpeed'),...setRows('orbitSpeed','allOrbitSpeed'),constant(2),catalogCategory(2),...[[0,2],[2,2],[3,3],[4,1]].map(([c,i])=>object(c,i))
+ ]),
+ term('frequency',[]),
+ term('tier',[...a.tier.filter(x=>x.group!=='anomaly:6'),row(anomaly(6),'+0.1','GAME_COMPLETED'),row(anomaly(6),'×0.5','GAME_ACTIVE')]),
+ term('well',[...a.well.filter(x=>x.group!=='anomaly:0'),row(anomaly(0),'+0.03','GAME_COMPLETED'),row(anomaly(0),'=1','GAME_ACTIVE')]),
+ term('conj',[achievement('alignment'),row(star(1),'+2'),row(star(6),'×2'),row(con('STAR_LYRA'),'×1.5'),element('He'),row(anomaly(3),'×2','GAME_COMPLETED'),row(tree('ACCEL',8),'×10'),...relicsFor('syzygy'),constant(6)]),
+ term('conjSpeed',[star(5)]),
+ term('conjCharge',[up(5),star(2),row(con('STAR_LYRA'),'×0.7'),element('S'),...relicsFor('syzygyCharge')]),
+ term('conjDuration',[star(4),element('Mg'),row(tree('ACCEL',8),'+10 s'),...relicsFor('syzygyDuration'),object(1,3)]),
+ term('overdrive',[row(star(3),'×2'),row(anomaly(3),'=1','GAME_ACTIVE')]),
+ term('overdriveLimit',[row(up(3),'+0.1'),row(star(7),'+0.1'),row(element('Li'),'+0.04 × '+t('CF_CURRENT_LEVEL')),element('K'),...relicsFor('overdrive'),...setRows('overdrive'),object(3,5)]),
+ term('overdriveDecay',[row(star(7),'×0.5'),row(element('Li'),'×0.85^'+t('CF_CURRENT_LEVEL'))]),
+ term('pulse',[]),
+ term('touch',[achievement('click'),row(up(3),'×3'),row(star(3),'×10'),...relicsFor('click'),...setRows('click')]),
+ term('auto',[row(element('Cu'),'min(5, '+t('CF_CURRENT_LEVEL')+')'),...relicsFor('autoClick')]),
+ term('dust',[star(20),element('Ca')]),
+ term('core',[row(element('Ag'),'+0.1 × '+t('CF_CURRENT_LEVEL'))]),
+ term('mass',[research(1,10),row(trial(1),'×0.5','GAME_ACTIVE'),row(distortion(4),'×0.95^'+t('CF_CURRENT_LEVEL'))]),
+ term('specific',[row(anomaly(1),'×2 · '+t('GAME_FIRST_FOUR'),'GAME_COMPLETED'),...[[1,1],[1,6],[1,7],[2,6]].map(([c,i])=>object(c,i))]),
+ term('specificSpeed',[row(up(6),'×1.5 · '+t('GAME_ORBITS_5_8')),row(star(24),'×2 · '+t('GAME_ORBITS_7_8')),...relicsFor('innerSpeed','outerSpeed'),object(1,5),object(2,4)]),
+ term('exponents',[row(anomaly(4),'×0.75','GAME_ACTIVE'),row(anomaly(4),'^1.05','GAME_COMPLETED'),row(trial(3),'×0.9','GAME_ACTIVE'),row(distortion(1),'×0.97^'+t('CF_CURRENT_LEVEL'))]),
+ term('chain',[])
  ];
 }
 const originalTime=()=>N('OR_FORMULA_TERMS_26');
 const activeTermIds=()=>energyTerms().filter(v=>v.id!=='exponents').map(v=>v.id).concat('power','clock');
-function formulaRows(title,base,items,refs=[]){
- return {title,base,sections:termSections(items),refs};
-}
-function flatten(sections){return (sections||[]).flatMap(x=>x.items)}
-function termReference(id,era='I'){
- return {era,category:'',group:'term:'+id,title:()=>termName(id),term:id,rule:()=>'',roles:[]};
-}
 function conjunctionActiveLine(id,format=(value,item)=>value){
  const terms=energyTerms(),items=terms.find(x=>x.id===id).factorSections.flatMap(sec=>sec.items);
  const name=x=>typeof x.title==='function'?x.title():t(x.title),x=z=>format(tex(name(z)),z);
@@ -226,182 +217,35 @@ function conjunctionActiveLine(id,format=(value,item)=>value){
  return T('conj')+'=(3'+add.map(z=>'+'+x(z)).join('')+')'+mul.map(z=>'\\times '+x(z)+(z.condition==='GAME_COMPLETED'?'_{'+N('SN_ANOMALY_REWARD')+'}':'')).join('');
 }
 function conjunctionActiveLines(){return ['conj','conjSpeed'].map(id=>conjunctionActiveLine(id))}
-function flatTerm(v){
- const n=N,id=v.id,items=flatten(v.factorSections),find=(g)=>items.find(x=>x.group===g);
- const normal=items.filter(x=>x.condition!=='GAME_ACTIVE'),active=items.filter(x=>x.condition==='GAME_ACTIVE');
- const out={title:v.title,named:true,refs:['cf-term-'+id],lines:[],equations:[],links:[]};
- const eq=(title,base,rows)=>out.equations.push(formulaRows(title,base,rows));
- const name=T(id),L=n('CF_CURRENT_LEVEL'),nameOf=x=>tex(titleOf(x));
- const plusNames=rows=>rows.map(nameOf).join('+');
- const timesNames=rows=>rows.map(nameOf).join('\\times ');
- switch(id){
- case 'production':case 'all':case 'specific':case 'specificSpeed':
-  eq(v.title,'1',items);break;
- case 'revolution':
-  eq(v.title,'1',[termReference('well'),termReference('conjSpeed'),termReference('overdrive'),...items]);break;
- case 'total':{
-  // Preserve the actual order: heat-death reward acts before speed, trial
-  // power after it, and the display multiplier divides out revolution speed.
-  const factors=['production','all','tier','dust','core','mass','conj','specific'];
-  // Use a multiline fraction with the whole product in its numerator.
-  out.lines=[name+'=\\frac{\\left[\\left(\\begin{gathered}'+factors.slice(0,4).map(T).join('\\times ')+'\\\\\\times '+factors.slice(4).map(x=>T(x)+(x==='specific'?'_1':'')).join('\\times ')+'\\end{gathered}\\right)^{'+n('CF_HEAT_EXP')+'}\\times'+T('revolution')+'\\right]^{'+n('CF_TRIAL_EXP')+'}}{'+T('revolution')+'}',
-  n('CF_HEAT_EXP')+'=\\begin{cases}1.05&'+tex(t('SN_A4')+' · '+t('GAME_COMPLETED'))+'\\\\1&'+n('OR_SOURCE_OTHERWISE')+'\\end{cases}',
-  n('CF_TRIAL_EXP')+'=\\begin{cases}0.75&'+tex(t('SN_A4')+' · '+t('GAME_ACTIVE'))+'\\\\0.9&'+tex(t('BH_TRIAL_3')+' · '+t('GAME_ACTIVE'))+'\\\\1&'+n('OR_SOURCE_OTHERWISE')+'\\end{cases}'];
-  out.conditions=[row(anomaly(4),'^1.05','GAME_COMPLETED'),row(anomaly(4),'^0.75','GAME_ACTIVE'),row(trial(3),'^0.9','GAME_ACTIVE'),row(distortion(1),'×0.97^'+t('CF_CURRENT_LEVEL'))];
-  out.links=factors.concat('revolution');break;}
- case 'frequency':
-  out.lines=[name+'_{i}=\\frac{'+T('revolution')+'\\times'+T('specificSpeed')+'_{i}}{'+n('OR_FORMULA_TERMS_29')+'_{i}}\\times'+n('SN_TIME_FLOW'),n('OR_FORMULA_TERMS_29')+'=(1,2,3.5,5.5,8,11,15,20)\\,\\mathrm{s}'];out.links=['revolution','specificSpeed','clock'];break;
- case 'tier':
-  out.lines=[name+'_{i}='+n('OR_FORMULA_TERMS_8')+'^{\\lfloor '+n('OR_FORMULA_TERMS_27')+'_{i}/10\\rfloor}',
-   n('OR_FORMULA_TERMS_8')+'=1+(1+'+plusNames(normal)+')'+ '\\times\\begin{cases}0.5&'+tex(t('SN_A6'))+'\\\\1&'+n('OR_SOURCE_OTHERWISE')+'\\end{cases}'];
-  out.conditions=items;break;
- case 'well':
-  out.lines=[name+'=1+'+n('SN_GRAVITY_WELL_SPEED_PER_LEVEL')+'\\times'+n('OR_FORMULA_TERMS_22')];
-  eq(t('SN_GRAVITY_WELL_SPEED_PER_LEVEL'),'0.06',normal);out.conditions=active;break;
- case 'conj':{
-  const add=items.filter(x=>factorEffect(x).startsWith('+')),mul=items.filter(x=>!add.includes(x));
-  out.lines=[name+'=1\\quad('+n('OR_SOURCE_OTHERWISE')+')'];
-  eq(v.title,'(3 + '+add.map(x=>titleOf(x)).join(' + ')+')',mul);out.conditions=add;break;}
- case 'conjSpeed':
-  out.lines=[name+'=\\begin{cases}'+conjunctionActiveLines()[1].split('=')[1]+'&'+n('CF_CONJ_ACTIVE')+'\\\\1&'+n('OR_SOURCE_OTHERWISE')+'\\end{cases}'];out.conditions=items;break;
- case 'conjCharge':eq(v.title,'45 s',items);break;
- case 'conjDuration':eq(v.title,'8 s',items);break;
- case 'overdrive':
-  out.lines=v.lines;out.conditions=items;out.links=['overdriveLimit','overdriveDecay','auto'];break;
- case 'overdriveLimit':eq(v.title,'0.1',items);break;
- case 'overdriveDecay':eq(v.title,'0.05',items);break;
- case 'pulse':
-  out.lines=[name+'=(1+'+T('auto')+'\\times'+T('touch')+')\\times'+n('SN_TIME_FLOW')];out.links=['auto','touch','clock'];break;
- case 'touch':
-  out.lines=[name+'=\\max\\left(1,0.005\\times'+n('OR_SOURCE_SPARK_COUNT')+'\\times'+T('total')+'\\times'+T('revolution')+'\\right)'];
-  // Continue the same equation with the unlocked touch factors.
-  eq('', '',items);out.links=['total','revolution'];break;
- case 'auto':eq(v.title,'0',items.map(x=>row(x,x.group==='element:Cu'?'+min(5, '+t('CF_CURRENT_LEVEL')+')':factorEffect(x),x.condition)));break;
- case 'dust':case 'core':
-  out.lines=[name+'=(1+'+n(id==='dust'?'STAR_DUST':'SN_TERM_CORES')+')^{'+(id==='dust'?'0.5':'0.3')+'+'+plusNames(items)+'}'];out.conditions=items;break;
- case 'mass':
-  out.lines=[name+'=10^{'+n('BH_F_M')+'\\times'+n('CF_MASS_EFFECT_EXP')+'}'];
-  eq(t('CF_MASS_EFFECT_EXP'),'1',items.map(x=>x.group==='research:1:10'?row(x,'×1.25'):x));break;
- case 'chain':out.lines=v.lines;out.links=v.links;break;
- case 'power':eq(v.title,'3',normal);out.conditions=active;out.lines=[name+'\\ge1'];break;
- default:out.lines=v.lines;out.conditions=items;
- }
- return out;
-}
 function energyLine({spark=N('OR_SOURCE_SPARK_COUNT'),total=T('total'),frequency=T('frequency')+'_{1}',pulse=T('pulse')}={}){
  return N('OR_ENERGY_S')+'='+spark+'\\times'+total+'\\times'+frequency+'+'+pulse;
 }
-function energy(){
- const n=N;
- return {title:t('OR_ENERGY_S'),named:true,lines:[
- energyLine({pulse:''}).slice(0,-1),
- '\\qquad+'+T('pulse')
- ],refs:['cf-energy'],termIds:['total','frequency','pulse','clock'],links:['production','all','revolution','tier','well','conj','overdrive','touch','chain']};
-}
-function clock(){
- const n=N,a=entries();
- return {title:t('SN_TIME_FLOW'),named:true,lines:[
- n('BH_F_EFFECTIVE_TIME')+'='+n('SN_TIME_FLOW')+'\\cdot'+originalTime(),
- n('CF_PHASE_TIME')+'='+originalTime()
- ],refs:['cf-clock'],factorOperation:'multiply',factorSections:termSections([
+function powerSources(){return [row(special('IV','item:disk','BH_F_DISK'),()=> '+'+t('CF_CURRENT_LEVEL')),row(special('IV','1','BH_F_SPIN'),()=> '+4 × '+t('BH_F_SPIN')),row(research(1,7),'+2'),row(trial(3),'+1','GAME_COMPLETED'),row(tree('ACCEL',10),'+3'),...relicsFor('power'),...setRows('power'),row(object(0,3),'+1'),row(distortion(5),'−2 × '+t('CF_CURRENT_LEVEL')),row(trial(4),'=1','GAME_ACTIVE')];}
+function clockSources(){const a=entries();return [
  ...a.clock.filter(x=>!['primordial:veteran','item:trial:0','1'].includes(x.group)),
  row(special('IV','1','BH_F_POWER'),'×'+t('BH_F_POWER'),'GAME_ACTIVE_PHASE'),row(trial(0),'×0.1','GAME_ACTIVE'),
  ...a.lateClock.filter(x=>!['law:4','genesis:bonus'].includes(x.group)),({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×√(1+min(1000, '+t('LATE_TOTAL_ORIGIN')+'))'),effectId:'V|genesis:bonus|time-flow'}),row(law(4),'×1.25')
- ]),dependencies:[{id:'power',title:t('BH_F_POWER'),operation:'mixed',lines:[n('BH_F_POWER')+'=\\max(1,3+'+n('GAME_SUM')+')',n('BH_F_POWER')+'=1\\quad'+n('GAME_POWER_OVERRIDE')],factorSections:termSections([row(special('IV','item:disk','BH_F_DISK'),()=> '+'+t('CF_CURRENT_LEVEL')),row(special('IV','1','BH_F_SPIN'),()=> '+4 × '+t('BH_F_SPIN')),row(research(1,7),'+2'),row(trial(3),'+1','GAME_COMPLETED'),row(tree('ACCEL',10),'+3'),...relicsFor('power'),...setRows('power'),row(object(0,3),'+1'),row(distortion(5),'−2 × '+t('CF_CURRENT_LEVEL')),row(trial(4),'=1','GAME_ACTIVE')])}],termLinks:['power'],sourceLists:[{title:t('OR_FORMULA_TERMS_26'),operation:'definition',sections:termSections([row(veteran(),()=> '1 + 2 / (1 + (50 / '+t('CF_VETERAN_COUNT')+')³)','GAME_INPUT')])}],note:t('GAME_STATIC_SCOPE')};
-}
-function mass(){
- return {title:t('CF_MASS'),named:true,description:t('CF_MASS_DESC'),lines:[
- N('CF_MASS_LOG')+'=\\log_{10}('+N('BH_UI_MASS')+')',
- N('CF_MASS_GAIN')+'=\\frac{0.00021}{\\ln10}\\cdot'+N('CF_ACTIVE_FLAG')+'\\cdot'+N('BH_F_EFFECTIVE_TIME')+'\\cdot'+N('BH_F_MBONUS')+'\\cdot'+N('CF_DELTA_TIME'),
- N('CF_MASS_NEXT')+'='+N('CF_MASS_LOG')+'+'+N('CF_MASS_GAIN'),N('CF_DELTA_TIME')+'=0.05/'+originalTime()
- ],refs:['cf-mass'],sourceLists:[{title:t('BH_F_MBONUS'),operation:'multiply',sections:termSections([element('U'),research(2,4),row(trial(1),'×0','GAME_ACTIVE'),...entries().lateMass])}],related:[{ref:'cf-clock',label:t('SN_TIME_FLOW')},{ref:'bh-power',label:t('BH_F_POWER')}],note:t('CF_MASS_NOTE')};
-}
-function outputGroup(id,key,lines,sections,note='CF_REWARD_NOTE'){
- return {id,title:t(key),get:()=>{
- const title=t(key),all=sections(),byRole={};
+ ];}
+function massSources(){return [element('U'),research(2,4),row(trial(1),'×0','GAME_ACTIVE'),...entries().lateMass];}
+function freezeSources(){return {required:[row(law(5),'−2'),row(law(10),'−3'),vacuum(2,'freeze-required-rung')],gain:[row(tree('END',0),'×2'),row(law(0),'×2'),row(law(11),'×3'),...['Nh','Mc','Ts'].map(v=>row(heavy(v),'×1.1')),...[0,2,5].map(i=>vacuum(i,'heat')),...heatRewrites()]};}
+function outputSources(id,title){
+ const all=factorSections(id),byRole={};
  for(const {items} of all)for(const item of items)for(const role of item.roles)if(role!=='BASE')(byRole[role]??=[]).push({...item,roles:[role]});
  const name=id==='cores'?t('SN_TERM_MULT'):id==='dark'?t('BH_UI_DARK_MATTER_GAIN'):id==='origin'?t('BH_UI_ORIGIN_GAIN'):t('GAME_GAIN_MULT',{NAME:title});
- let sourceLists=Object.entries(byRole).map(([role,items])=>({title:role==='REWARD'?name:role==='PASSIVE'?t('CF_PASSIVE_FRACTION'):t('CF_FACTOR_'+role),operation:['PASSIVE','THRESHOLD','POWER'].includes(role)?'add':role==='CLOCK'?'definition':'multiply',sections:termSections(items)}));
+ let sourceLists=Object.entries(byRole).map(([role,items])=>({role,title:role==='REWARD'?name:role==='PASSIVE'?t('CF_PASSIVE_FRACTION'):t('CF_FACTOR_'+role),operation:['PASSIVE','THRESHOLD','POWER'].includes(role)?'add':role==='CLOCK'?'definition':'multiply',sections:termSections(items)}));
  const rewardEffect={dust:'dust',cores:'nova',dark:'dark',origin:'origin'}[id];
  if(rewardEffect)sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.flatMap(v=>{
   if(!v.group.startsWith('relic-set:'))return [v];
   const effect=x.operation==='add'?'passiveDust':rewardEffect;
   return setRows(effect).filter(r=>r.group===v.group).map(r=>({...r,roles:v.roles}));
  })})).filter(sec=>sec.items.length)}));
- if(id==='cap')sourceLists=[];
  if(id==='shards')sourceLists=[{title:t('CF_DIST_REWARD_MULT'),operation:'multiply',sections:termSections([row(path('VI','LATE_MULTI_TREE','tree:1',()=>t('LATE_MULTI_1')),'×1.25'),row(path('VI','LATE_MULTI_TREE','tree:6',()=>t('LATE_MULTI_6')),'×1.5'),row(path('VI','LATE_PROBE','probe:rank:0',()=>t('LATE_PROBE_RANK_0')),'×1.12'),row(law(3),'×1.5')])}];
- if(id==='heat')sourceLists=sourceLists.map(x=>({...x,title:x.operation==='multiply'?t('LATE_HEAT_PER_RUNG'):t('LATE_REQUIRED_RUNG'),sections:x.operation==='add'?termSections([row(law(5),'−2'),row(law(10),'−3'),vacuum(2,'freeze-required-rung')]):termSections([row(tree('END',0),'×2'),row(law(0),'×2'),row(law(11),'×3'),...['Nh','Mc','Ts'].map(v=>row(heavy(v),'×1.1')),...[0,2,5].map(i=>vacuum(i,'heat')),...heatRewrites()])}));
- if(id==='dark')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.filter(v=>!['element:Au','research:1:6'].includes(v.group)).map(v=>v.group==='item:trial:1'?row(v,'×2','GAME_COMPLETED'):v.group.startsWith('probe:destination:')?row(v,'×1.7'):v)})).filter(sec=>sec.items.length)}));
+
+ if(id==='dark')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group==='research:1:6'?row(v,()=> '×min(3, 1 + '+t('CF_SINGULARITY_COUNT')+'/10)'):v.group==='item:trial:1'?row(v,'×2','GAME_COMPLETED'):v.group.startsWith('probe:destination:')?row(v,'×1.7'):v)})).filter(sec=>sec.items.length)}));
  if(id==='cores')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group.startsWith('probe:destination:')?row(v,'×1000'):v.group.startsWith('milestone-')?row(v,({'milestone-174':'×2','milestone-270':'×3','milestone-290':'×2'})[v.group]):v)}))}));
  if(id==='origin')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group==='shards'?row(v,()=> '×(1 + 0.3 × '+t('CF_DIST_REWARD_MULT')+' × '+t('CF_DIST_LEVEL_SUM')+')'):v.group==='item:trial:4'?row(v,'×1.5','GAME_COMPLETED'):v.group==='heavy:Fl'?row(v,'×2'):v)}))}));
  if(id==='dust')sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.map(v=>v.group==='group:STAR_PYXIS'?row(v,'+1%'):v.group==='milestone-110'?row(v,'+1%'):v.group==='milestone-206'?row(v,'+10%'):v)}))}));
- return [{title,named:true,lines:lines().map(x=>x.replaceAll(N('CF_REWARD_MULT'),tex(name))),refs:['cf-'+id],sourceLists,related:id==='cap'?[{ref:'cf-clock',label:t('SN_TIME_FLOW')}]:id==='shards'||id==='origin'?[{ref:'vi-shards',label:t('CF_SHARDS')}]:[],note:t(note)}];
- }};
-}
-function flatRoot(id,b){
- const out={...b,equations:[],links:[],conditions:[]};
- delete out.dependencies;delete out.termLinks;delete out.factorSections;delete out.sourceLists;delete out.factorOperation;
- if(id==='clock'){
-  out.equations.push(formulaRows(t('SN_TIME_FLOW'),'1',flatten(b.factorSections).map(x=>x.group==='1'?{...termReference('power','IV'),condition:'GAME_ACTIVE_PHASE'}:x)));
-  out.equations.push(formulaRows(t('OR_FORMULA_TERMS_26'),'',[row(veteran(),()=> '1 + 2 / (1 + (50 / '+t('CF_VETERAN_COUNT')+')³)','GAME_PRIMORDIAL')]));
-  // Primordial flow is a separate clock, not a generic base variable.
-  out.lines=[N('BH_F_EFFECTIVE_TIME')+'='+N('SN_TIME_FLOW')+'\\times'+originalTime()];
-  out.links=['power'];out.conditions=[row(veteran(),'1','GAME_NORMAL_UNIVERSE')];
- }else{
-  for(const list of b.sourceLists||[]){
-   const base=list.operation==='add'?(id==='heat'?'60':'0'):'1';
-   out.equations.push(formulaRows(list.title,base,flatten(list.sections)));
-  }
-  // The continuation equation is already rendered by its named source rows.
-  out.lines=(b.lines||[]).filter(x=>!x.includes(N('GAME_PRODUCT'))&&!x.includes(N('GAME_SUM')));
-  if(id==='mass')out.links=['clock','power'];if(id==='cap')out.links=['clock'];if(id==='dark')out.conditions=[row(research(1,6),'×min(3, 1 + '+t('CF_SINGULARITY_COUNT')+' / 10)')];
- }
- // Keep evidence in the research docs rather than adding boilerplate to each equation.
- delete out.note;delete out.description;
- return out;
-}
-function combinedGroups(){
- const n=N;
- const all=[
- {id:'energy',title:t('CF_ENERGY'),get:()=>[energy()]},
- {id:'mass',title:t('CF_MASS'),get:()=>[flatRoot('mass',mass())]},
- {id:'clock',title:t('CF_CLOCK'),get:()=>[flatRoot('clock',clock())]},
- outputGroup('cap','CF_CAP_GROWTH',()=>[
- n('CF_CAP_RAW')+'=\\min(306,'+n('CF_NEXT_GATE')+'+16,'+n('CF_CAP_START')+'+1.02\\cdot'+n('BH_F_EFFECTIVE_TIME')+'\\cdot'+n('CF_ELAPSED_MIN')+')',
- n('SN_CAP')+'=\\min('+n('CF_NEXT_GATE')+','+n('CF_CAP_RAW')+')',
- n('CF_CAP_RESERVE')+'=\\max(0,'+n('CF_CAP_RAW')+'-'+n('SN_CAP')+')',
- n('SN_RECORD')+'_{\\mathrm{next}}=\\max('+n('SN_RECORD')+',\\min(\\log_{10}'+n('CF_PEAK_ENERGY')+','+n('SN_CAP')+'))'
- ],()=>factorSections('cap'),'SN_CAP_MODEL_NOTE'),
- outputGroup('dust','CF_DUST_GAIN',()=>[
- n('CF_DUST_GAIN')+'=\\lfloor(\\frac{'+n('CF_PEAK_ENERGY')+'}{10^{12}})^{0.12}\\cdot'+n('CF_REWARD_MULT')+'\\rfloor',
- n('CF_DUST_GAIN')+'=0\\quad('+n('CF_PEAK_ENERGY')+'<10^{12})',
- n('CF_PASSIVE_DUST')+'='+n('CF_DUST_GAIN')+'\\cdot'+n('CF_PASSIVE_FRACTION')
- ],()=>factorSections('dust'),'CF_DUST_NOTE'),
- outputGroup('cores','CF_CORE_GAIN',()=>[
- n('SN_TERM_REWARD')+'=\\lfloor10^{0.15(\\min(\\log_{10}'+n('CF_PEAK_ENERGY')+','+n('SN_CAP')+')-40)}\\cdot'+n('CF_REWARD_MULT')+'\\cdot'+n('CF_CAP_EXCESS')+'\\rfloor',
- n('CF_CAP_EXCESS')+'=1+0.1\\max(0,\\log_{10}'+n('CF_PEAK_ENERGY')+'-'+n('SN_CAP')+')',
- n('SN_TERM_REWARD')+'=0\\quad('+n('CF_PEAK_ENERGY')+'<10^{40}\\lor '+n('SN_CAP')+'<40)'
- ],()=>factorSections('cores'),'SN_REWARD_MODEL_NOTE'),
- outputGroup('dark','CF_DARK_GAIN',()=>[
- n('CF_DARK_GAIN')+'=\\lfloor3\\cdot'+n('CF_HORIZON_RATIO')+'^3\\cdot(1+'+n('CF_GOLD_LEVEL')+')\\cdot'+n('CF_REWARD_MULT')+'\\cdot'+n('CF_RESIDUE_MULT')+'\\rfloor',
- n('CF_HORIZON_RATIO')+'=\\begin{cases}1&'+n('CF_BEFORE_HORIZON')+'\\\\\\frac{\\log_{10}'+n('CF_PEAK_ENERGY')+'}{\\log_{10}(1.7976931348623157\\times10^{308})}&'+n('CF_AFTER_HORIZON')+'\\end{cases}',
- n('CF_RESIDUE_MULT')+'=\\min(3,1+0.1\\cdot'+n('CF_SINGULARITY_COUNT')+')'
- ],()=>factorSections('dark'),'CF_DARK_NOTE'),
- outputGroup('origin','GAME_ORIGIN_GAIN',()=>[
- n('GAME_ORIGIN_GAIN')+'=\\lfloor(1+0.4\\cdot'+n('LATE_RUNG')+')\\cdot'+n('CF_REWARD_MULT')+'\\rfloor'
- ],()=>factorSections('origin'),'CF_ORIGIN_NOTE'),
- outputGroup('shards','CF_SHARDS_GAIN',()=>[
- n('CF_SHARDS_GAIN')+'=15\\cdot'+n('CF_ELIGIBLE_HOURS')+'\\cdot(1+0.1\\cdot'+n('CF_DIST_REWARD_MULT')+'\\cdot'+n('CF_DIST_LEVEL_SUM')+')',
- n('CF_DIST_REWARD_MULT')+'='+n('GAME_PRODUCT')
- ],()=>factorSections('shards'),'CF_SHARD_NOTE'),
- outputGroup('heat','CF_HEAT_GAIN',()=>[
- n('CF_HEAT_GAIN')+'=\\lfloor\\max(0,'+n('LATE_RUNG')+'-'+n('LATE_REQUIRED_RUNG')+'+1)\\cdot'+n('LATE_HEAT_PER_RUNG')+'\\rfloor',
- n('LATE_REQUIRED_RUNG')+'=60+'+n('GAME_SUM'),
- n('LATE_HEAT_PER_RUNG')+'=1\\times'+n('GAME_PRODUCT'),
- n('LATE_HEAT_PER_RUNG')+'_{\\mathrm{full}}=1\\times2\\times2\\times3\\times1.1^3='+Number(OGGenesisBonuses.heatMultiplier(OGGenesisBonuses.fullFreeze).toFixed(12))
- ],()=>factorSections('heat'),'CF_HEAT_NOTE')
- ];
- return all.map(g=>['energy','clock','mass'].includes(g.id)?g:{...g,get:()=>g.get().map(b=>flatRoot(g.id,b))}).sort((a,b)=>['energy','clock','cap','mass','dust','cores','dark','origin','shards','heat'].indexOf(a.id)-['energy','clock','cap','mass','dust','cores','dark','origin','shards','heat'].indexOf(b.id)).map(g=>({...g,menuCategory:['energy','clock'].includes(g.id)?'CF_MENU_BASE':['cap','mass'].includes(g.id)?'CF_MENU_PROGRESSION':'CF_MENU_CURRENCY'})).concat(energyTerms().filter(v=>v.id!=='exponents').map(v=>({id:'term:'+v.id,title:v.title,menuCategory:'GAME_EFFECT_MENU',get:()=>[flatTerm(v)]})),[{id:'term:power',title:t('BH_F_POWER'),menuCategory:'GAME_EFFECT_MENU',get:()=>[flatTerm(clock().dependencies[0])]}]);
+ return {name,sourceLists};
 }
 const mk=(era,id,key,category,lines,description='',extra={})=>({id,title:t(key),category,get:()=>[{title:t(key),named:true,description:typeof description==='function'?description():description,lines:typeof lines==='function'?lines():lines,refs:[era.toLowerCase()+'-'+id.replaceAll(':','-')],...extra}]});
 function eraGroups(p){
@@ -474,13 +318,17 @@ function genesisExtra(){
 
  ];
 }
+// Numerical evaluation is separate from the symbolic reference list.
+function evaluateAllOrbit(f){return OGOrbitProduction.fromFrame(f)?.value??null}
 function evaluateEnergy(f){
  if(!f||!f.sourceFactors?.length)return null;
  const W=OGWide,find=(k,d)=>f.sourceFactors.find(([key])=>key===k)?.[1]??d;
- const A=W.mul(...f.sourceFactors.filter(([k])=>k!=='heat'&&k!=='challengePower').map(([,v])=>v)),h=find('heat',1),p=find('challengePower',1),F=f.sourceSpeed??1,T=f.flow??1;
- const boost=W.pow(W.mul(W.pow(A,h),F),p);
+ const all=evaluateAllOrbit(f),hasRoot=all!==null&&f.sourceStarEnergy!==undefined;
+ const factors=f.sourceFactors.filter(([k])=>k!=='heat'&&k!=='challengePower'&&(!hasRoot||!['star','constellation','achievement','lateAllOrbit'].includes(k))).map(([,v])=>v);
+ const A=hasRoot?W.mul(...factors,all,f.sourceStarEnergy):W.mul(...factors),h=find('heat',1),p=find('challengePower',1),F=f.sourceSpeed??1,T=f.flow??1;
+ const boost=W.mul(W.pow(W.mul(W.pow(A,h),F),p),f.sourceSparkSpeed??1);
  const rate=W.mul(W.add(W.mul(f.sourceSpark??0,boost),f.sourceBase??0),T);
- return {A,h,p,F,T,boost,rate};
+ return {A,allOrbitProduction:all,h,p,F,T,boost,rate};
 }
-globalThis.OGCombinedFormulas=Object.freeze({eras,combinedGroups,eraGroups,genesisExtra,fullPath,entries,evaluateEnergy,factorSections,factorEffect,energyTerms,energyLine,termName,activeTermIds,veteranRhs,conjunctionActiveLines,conjunctionActiveLine});
+globalThis.OGCombinedFormulas=Object.freeze({eras,eraGroups,genesisExtra,fullPath,entries,evaluateAllOrbit,evaluateEnergy,factorSections,factorEffect,powerSources,freezeSources,clockSources,massSources,outputSources,energyTerms,energyLine,termName,activeTermIds,veteranRhs,conjunctionActiveLines,conjunctionActiveLine});
 })();

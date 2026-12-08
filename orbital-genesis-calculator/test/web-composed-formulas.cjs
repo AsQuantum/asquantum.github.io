@@ -5,10 +5,10 @@ for(const loc of ['zh','ja','en']){
  await ev("document.querySelector('#language').value='"+loc+"';document.querySelector('#language').dispatchEvent(new Event('change'));OGFormulaPrefab.open('combined','energy')");
  await wait(100);
  const data=await ev("(()=>({titles:[...document.querySelectorAll('[data-formula-page]')].map(e=>e.dataset.formulaPage),errors:[...document.querySelectorAll('.katex-error')].map(e=>e.getAttribute('title')),sources:document.querySelectorAll('[data-source-era]').length,live:document.querySelectorAll('.og-composed-live strong').length,header:document.querySelector('.og-popup-body h3')?.textContent}))()");
- console.log(loc,data);assert.deepEqual(data.titles,['current','combined','I','II','III','IV','V','VI','VII','VIII','IX','X']);assert(data.errors.length===0);assert.equal(data.live,0);
+ console.log(loc,data);assert.deepEqual(data.titles,['current','combined','A','I','II','III','IV','V','VI','VII','VIII','IX','X']);assert(data.errors.length===0);assert.equal(data.live,0);
  assert(await ev("document.querySelectorAll('.og-dependency').length===0"));
- const paths=await ev("(()=>{const f=OGCombinedFormulas.combinedGroups();return f.flatMap(g=>g.get()).flatMap(b=>[...(b.sources||[]),...(b.lateSources||[]),...(b.factorSections||[]).flatMap(s=>s.items),...(b.dependencies||[]).flatMap(d=>d.factorSections.flatMap(s=>s.items)),...(b.sourceLists||[]).flatMap(d=>d.sections.flatMap(s=>s.items)),...(b.equations||[]).flatMap(d=>d.sections.flatMap(s=>s.items)),...(b.conditions||[])]).filter(s=>!s.term).map(s=>[s.era,s.group])})()");
- for(const [era,group] of new Map(paths.map(x=>[x.join('|'),x])).values()){assert(await ev("OGFormulaPrefab.showGroup("+JSON.stringify(era)+","+JSON.stringify(group)+")"),era+' '+group)}
+ const paths=await ev("(()=>{const f=OGFormulaNavigation.list().filter(x=>x.key.startsWith('combined|'));return f.flatMap(g=>OGFormulaNavigation.resolve(g.key).get()).flatMap(b=>[...(b.sources||[]),...(b.lateSources||[]),...(b.factorSections||[]).flatMap(s=>s.items),...(b.dependencies||[]).flatMap(d=>d.factorSections.flatMap(s=>s.items)),...(b.sourceLists||[]).flatMap(d=>d.sections.flatMap(s=>s.items)),...(b.equations||[]).flatMap(d=>d.sections.flatMap(s=>s.items)),...(b.conditions||[])]).filter(s=>!s.term).map(s=>[s.era,s.group,s.target?.key||null])})()");
+ for(const [era,group,target] of new Map(paths.map(x=>[x.join('|'),x])).values()){assert(await ev(target?"OGFormulaNavigation.jump("+JSON.stringify(target)+",{host:'pocket'})":"OGFormulaPrefab.showGroup("+JSON.stringify(era)+","+JSON.stringify(group)+")"),era+' '+group+' '+target)}
  for(const era of ['VI','VII','VIII','IX','X']){const gs=await ev("OGCombinedFormulas.eraGroups('"+era+"').map(g=>g.id).filter(g=>g!=='current')");for(const g of gs){assert(await ev("OGFormulaPrefab.showGroup('"+era+"',"+JSON.stringify(g)+")"),g);assert(await ev("document.querySelectorAll('.katex-error').length===0"),era+' '+g)}}
  for(const g of ['energy','mass','clock','cap','dust','cores','dark','origin','shards','heat']){assert(await ev("OGFormulaPrefab.showGroup('combined','"+g+"')"),g);assert.deepEqual(await ev("[...document.querySelectorAll('.katex-error')].map(e=>({tex:e.textContent,error:e.title}))"),[],loc+' '+g)}
 }
@@ -30,6 +30,9 @@ assert(await ev("!document.querySelector('#simAutoBasicPanel').hidden"));
 await ev("document.querySelector('[data-view-target=freeze]').click()");
 const freezePreview=await ev("(()=>{const S=OGSimulationSession,old=S.mode(),frame={...(S.frame()||{}),genesis:{rung:57,requirementConfig:OGGenesisBonuses.fullRequirement},freeze:{config:OGGenesisBonuses.fullFreeze}};S.register('freeze-preview-test',{getState:()=>({started:true,cursor:1}),getFrame:()=>frame,play(){},pause(){},reset(){},seek(){}});S.select('freeze-preview-test');S.publish();const v={heat:document.querySelector('.late-heat-number').textContent,req:document.querySelector('.late-freeze-requirement b').textContent,expected:OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(57,OGGenesisBonuses.fullRequirement))+' → '+OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(0,OGGenesisBonuses.fullRequirement))};S.select(old);S.publish();return v})()");
 assert.equal(freezePreview.req,freezePreview.expected);assert.equal(freezePreview.heat,'+47');
+// Simulation formatting must not round a symbolic equation or formula constant.
+const exactHeat=await ev("(()=>{const a=OGGenesisBonuses.heatMultiplier(OGGenesisBonuses.fullFreeze);return [a,OGWide.formatSimulationValue(a,lang)]})()");assert(Math.abs(exactHeat[0]-15.972)<1e-10);assert.equal(exactHeat[1],'15.97');
+const formulaSources=require('node:fs').readdirSync(require('node:path').join(__dirname,'../scripts/formulas')).filter(f=>f.endsWith('.js'));for(const file of formulaSources){assert(!/formatSimulationValue|OGWide\.formatLog/.test(require('node:fs').readFileSync(require('node:path').join(__dirname,'../scripts/formulas',file),'utf8')),file)}
 
 assert.equal(await ev("document.querySelectorAll('[data-superheavy]').length"),6);
 assert.equal(await ev("document.querySelectorAll('.late-crown-stage').length"),3);
@@ -37,7 +40,9 @@ assert.equal(await ev("document.querySelectorAll('.late-crown-reward').length"),
 assert.equal(await ev("document.querySelectorAll('#lateVII .og-analysis-heading h2').length"),1);
 assert.deepEqual(await ev("[...document.querySelectorAll('#view-freeze .view-heading .view-index')].map(e=>e.textContent)"),['VII / ORBITAL GENESIS','VIII / ORBITAL GENESIS','IX / ORBITAL GENESIS']);
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-requirement').length"),1);
-assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-main .late-rule-line').length"),6);
+assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-main .late-rule-line').length"),5);
+assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-status-text').length"),1);
+assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-hourly-text').length"),1);
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-panel .late-tab-pane:last-child .late-action').length"),0);
 assert.equal(await ev("document.querySelector('#lateVII .late-freeze-main .late-inline-stats .late-status:last-child strong').textContent"),'15.97');
 assert(await ev("document.querySelector('.late-freeze-requirement b').textContent.includes(' → ')"));

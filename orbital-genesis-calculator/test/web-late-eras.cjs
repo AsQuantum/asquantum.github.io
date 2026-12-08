@@ -8,7 +8,10 @@ for(const [view,era,count] of [['genesis','V',3],['multiverse','VI',2],['freeze'
  await ev("document.querySelector('[data-view-target="+view+"]').click()");
  assert(await ev("!document.querySelector('#view-"+view+"').hidden"));
  assert.equal(await ev("document.querySelectorAll('#late"+era+" > .late-panel').length"),count);
- assert(await ev("[...document.querySelectorAll('#late"+era+" .late-action')].every(b=>b.closest('.late-optimal-freeze')?!b.disabled:b.disabled)"));
+ // Game reset/purchase actions require a running simulation. Independent
+ // calculators have their own state; reset is disabled before any result.
+ assert(await ev("[...document.querySelectorAll('#late"+era+" .late-action')].filter(b=>!b.closest('.late-optimal-freeze')).every(b=>b.disabled)"));
+ if(era==='VII')assert(await ev("(()=>{const a=document.querySelector('#freezeCalcPrimary'),r=document.querySelector('#freezeCalcReset'),s=document.querySelector('#highRungAutoScroll');return !a.disabled&&a.dataset.running==='false'&&r.disabled&&s&&!s.disabled&&s.getAttribute('aria-pressed')==='true'})()"));
 }
 await ev("document.querySelector('[data-view-target=multiverse]').click()");
 assert.equal(await ev("document.querySelector('#daPower').value"),'100');
@@ -39,7 +42,7 @@ assert.equal(await ev("document.querySelector('[data-distortion=\"5\"] .late-dis
 await ev("document.querySelector('[data-da-cycle-run]').click()");
 assert.equal(await ev("document.querySelectorAll('[data-da-cycle-rows] tr').length"),3);
 assert.equal(await ev("document.querySelector('[data-da-cycle-output]').hidden"),false);
-const expectedCycle=await ev("OGGenesisCycleSeries.compare({P:80,n:70,distortion:[0,4,0,0,4,4,0,4]}).firstRatio.toFixed(4)");
+const expectedCycle=await ev("OGGenesisCycleSeries.compare({P:80,n:70,distortion:[0,4,0,0,4,4,0,4],achievementEffects:OGSimulationSettings.achievement()}).firstRatio.toFixed(4)");
 assert.equal(await ev("document.querySelectorAll('[data-da-cycle-rows] tr')[1].cells[2].textContent"),'×'+expectedCycle);
 assert.equal(await ev("document.querySelector('[data-da-cycle-rows] tr').cells[8].textContent"),'2.00');
 
@@ -117,7 +120,7 @@ assert.equal(await ev("OGGenesisFormulas.groups().filter(g=>g.category==='LATE_C
 await ev("OGFormulaPrefab.open('V','relic:general')");
 assert.equal(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula"),'combined|relic-mechanism');
 assert.equal(await ev("document.querySelectorAll('#ogFormulaPopup [data-formula-menu]').length"),0);
-assert.deepEqual(await ev("[...document.querySelectorAll('[data-formula-page]')].filter(e=>e.dataset.formulaPage!=='current').map(e=>e.textContent)"),[await ev("t('MAIN_FORMULA_OUTPUTS')"),'I','II','III','IV','V','VI','VII','VIII','IX','X']);
+assert.deepEqual(await ev("[...document.querySelectorAll('[data-formula-page]')].filter(e=>e.dataset.formulaPage!=='current').map(e=>e.textContent)"),[await ev("t('MAIN_FORMULA_OUTPUTS')"),await ev("t('NAV_ACHIEVEMENTS')"),'I','II','III','IV','V','VI','VII','VIII','IX','X']);
 assert.ok(await ev("OGGenesisFormulas.treeDetail('REPEAT',0).lines.some(x=>x.includes('1.8^{')&&x.includes(t('CF_CURRENT_LEVEL'))&&x.includes(t('LATE_REPEAT_A')))"));
 assert.ok(await ev("OGGenesisFormulas.treeDetail('REPEAT',1).lines.some(x=>x.includes('2.5^{')&&x.includes(t('CF_CURRENT_LEVEL'))&&x.includes(t('LATE_REPEAT_B')))"));
 
@@ -127,7 +130,7 @@ assert.equal(await ev("OGFormulaPrefab.resolveReference('genesis-requirement').p
 assert.equal(await ev("OGFormulaPrefab.resolveReference('freeze-requirement').page"),'VII');
 assert.ok(await ev("OGGenesisFormulas.genesisBonus().lines.every(x=>!x.includes('起源加成基数'))"));
 assert.ok(await ev("OGGenesisFormulas.genesisMechanics().lines.some(x=>x.includes('0.98^{'))&&!OGGenesisFormulas.genesisMechanics().lines.some(x=>x.includes('0.464567941'))"));
-assert.equal(await ev("document.querySelector('.late-genesis-info .late-inline-stats .late-status:nth-child(2) strong').textContent"),'3.70e464');
+assert.equal(await ev("document.querySelector('.late-genesis-info .late-inline-stats .late-status:nth-child(2) strong').textContent"),'1.00e1000');
 
 
 assert.equal(await ev("document.querySelectorAll('.late-relic-set-reward').length"),24);
@@ -153,7 +156,7 @@ assert.equal(await ev("document.querySelector('[data-da-level=\"0\"]').value"),'
 
 assert.equal(await ev("document.querySelectorAll('.late-dist-levels').length"),0);
 assert.equal(await ev("document.querySelector('.late-dist-current-level').textContent"),'Lv 2');
-assert.equal(await ev("document.querySelector('.late-dist-current-effect').textContent"),await ev("dbLevelRule(0,lang,2)"));
+assert.equal(await ev("[...document.querySelector('.late-dist-current-effect').children].map(e=>e.textContent).join(' ')"),await ev("dbLevelRule(0,lang,2)"));
 
 await dist(0,1);assert.deepEqual(await eligible(),{c:[0],p:[]});
 await dist(2,1,2);assert.deepEqual(await eligible(),{c:[0],p:[]});
@@ -161,7 +164,7 @@ assert.equal(await ev("document.querySelector('[data-selected-pair=\"0\"] .late-
 assert.equal(await ev("document.querySelector('[data-selected-pair=\"0\"] .late-selected-pair-body').querySelectorAll('[data-effect-distortion]').length"),2);
 await dist(2,1);assert.deepEqual(await eligible(),{c:[0,2],p:[0]});
 assert.equal(await ev("document.querySelectorAll('.late-dist-row-effect').length"),0);
-assert.deepEqual(await ev("[...document.querySelectorAll('[data-effect-distortion]')].map(x=>[+x.dataset.effectDistortion,x.querySelector('.late-dist-current-level').textContent,x.querySelector('.late-dist-current-effect').textContent])"),await ev("[[0,'Lv 3',dbLevelRule(0,lang,3)],[2,'Lv 3',dbLevelRule(2,lang,3)]]"));
+assert.deepEqual(await ev("[...document.querySelectorAll('[data-effect-distortion]')].map(x=>[+x.dataset.effectDistortion,x.querySelector('.late-dist-current-level').textContent,[...x.querySelector('.late-dist-current-effect').children].map(e=>e.textContent).join(' ')])"),await ev("[[0,'Lv 3',dbLevelRule(0,lang,3)],[2,'Lv 3',dbLevelRule(2,lang,3)]]"));
 await ev("document.querySelectorAll('.late-dist-button')[1].click()");
 assert.deepEqual(await ev("[...document.querySelectorAll('[data-effect-distortion]')].map(e=>+e.dataset.effectDistortion)"),[0,2]);
 
@@ -169,9 +172,9 @@ await dist(0,1,2);
 assert.equal(await ev("document.querySelector('[data-distortion=\"0\"] .late-dist-level').textContent"),'Lv 4');
 await dist(6,1,3);await dist(7,1,3);
 assert.deepEqual(await eligible(),{c:[0,2,6,7],p:[0,1,2,3]});
-assert.deepEqual(await ev("[...document.querySelectorAll('[data-effect-distortion]')].map(e=>+e.dataset.effectDistortion)"),[0,2,6,7]);
+assert.deepEqual(await ev("[...document.querySelectorAll('[data-effect-distortion]')].map(e=>+e.dataset.effectDistortion)"),[0,2,2,6,6,7,7,0]);
 assert.deepEqual(await ev("[...document.querySelectorAll('[data-selected-pair]')].map(x=>+x.dataset.selectedPair).sort((a,b)=>a-b)"),[0,1,2,3]);
-assert.deepEqual(await ev("(()=>{const old=OGDistortionDraft.snapshot();OGDistortionDraft.update({levels:[0,1,4,3,3,0,0,0]});const o={pairs:[...document.querySelectorAll('[data-selected-pair]')].map(x=>[+x.dataset.selectedPair,[...x.querySelectorAll('[data-pair-member]')].map(y=>+y.dataset.pairMember)]),effects:[...document.querySelectorAll('[data-effect-distortion]')].map(e=>+e.dataset.effectDistortion).sort((a,b)=>a-b),loose:document.querySelectorAll('.late-overlap-pair').length,standalone:[...document.querySelectorAll('.late-dist-current-list > [data-effect-distortion]')].map(e=>+e.dataset.effectDistortion)};OGDistortionDraft.update(old);return o})()"),{pairs:[[6,[4,1]],[7,[3,4]]],effects:[1,2,3,4],loose:0,standalone:[2]});
+assert.deepEqual(await ev("(()=>{const old=OGDistortionDraft.snapshot();OGDistortionDraft.update({levels:[0,1,4,3,3,0,0,0]});const o={pairs:[...document.querySelectorAll('[data-selected-pair]')].map(x=>[+x.dataset.selectedPair,[...x.querySelectorAll('[data-pair-member]')].map(y=>+y.dataset.pairMember)]),effects:[...document.querySelectorAll('[data-effect-distortion]')].map(e=>+e.dataset.effectDistortion).sort((a,b)=>a-b),loose:document.querySelectorAll('.late-overlap-pair').length,standalone:[...document.querySelectorAll('.late-dist-current-list > [data-effect-distortion]')].map(e=>+e.dataset.effectDistortion)};OGDistortionDraft.update(old);return o})()"),{pairs:[[6,[4,1]],[7,[3,4]]],effects:[1,2,3,4,4],loose:0,standalone:[2]});
 
 assert.equal(await ev("document.querySelectorAll('.late-dist-removal-title:not([hidden])').length"),4);
 assert.equal(await ev("document.querySelector('.late-dist-summary-caption').textContent"),'4种扭曲');
@@ -206,7 +209,7 @@ await ev("document.querySelector('.late-dist-clear').click()");
 assert.equal(await ev("document.querySelectorAll('.late-relic-levels').length"),0);
 assert.deepEqual(await ev("(()=>{const x=document.querySelector('#lateRelicLevel');return [x.min,x.max,x.value]})()"),['1','20','12']);
 await ev("document.querySelector('[data-relic=\"26\"]').click();const x=document.querySelector('#lateRelicLevel');x.value=20;x.dispatchEvent(new Event('input'))");
-assert.ok(await ev("document.querySelector('[data-relic=\"26\"] .late-relic-effect').textContent.includes('×'+Number((1.05**20).toPrecision(12)))"));
+assert.equal(await ev("document.querySelector('[data-relic=\"26\"] .late-relic-number').textContent"),'×'+Number((1.05**20).toFixed(2)));
 assert.ok(await ev("[...document.querySelectorAll('.late-relic-lv')].every(e=>e.textContent.trim()==='Lv 20')"));
 await ev("OGFormulaPrefab.open('V','relic:26')");
 assert.equal(await ev("document.querySelectorAll('.late-relic-detail').length"),0);
@@ -232,6 +235,7 @@ assert.equal(await ev("document.querySelectorAll('#late-origin-tree .late-tab-co
 assert.equal(await ev("document.querySelectorAll('.late-polish-costs,.late-relic-empty,.late-primordial-card').length"),0);
 await evalSet('primordialVeteran','2.53');
 assert.equal(await ev("OGSimulationSettings.veteran().count"),74);
+await evalSet('simStartPreset','full-map');
 assert.equal(await ev("OGSimulationSettings.nova().timeFlow"),1);
 await evalSet('simStartPreset','primordial');
 assert.ok(await ev("OGSimulationSettings.nova().fromStart&&OGSimulationSettings.nova().universeMode==='primordial'&&Math.abs(OGSimulationSettings.nova().timeFlow-2.5285011617731374)<1e-12"));
@@ -239,21 +243,14 @@ await evalSet('primordialVeteran','3.00');
 assert.equal(await ev("OGSimulationSettings.veteran().count"),369);
 await evalSet('primordialVeteran','3.01');
 assert.ok(await ev("OGSimulationSettings.nova().timeFlow===1&&document.querySelector('#primordialVeteranResult').classList.contains('invalid')"));
-await evalSet('primordialVeteran','2.53');await evalSet('simStartPreset','start');
+await evalSet('primordialVeteran','2.53');await evalSet('simStartPreset','full-map');
 assert.equal(await ev("OGSimulationSettings.nova().timeFlow"),1);
-assert.deepEqual(await ev("[getComputedStyle(document.querySelector('#view-multiverse')).getPropertyValue('--late').trim(),getComputedStyle(document.querySelector('#view-freeze')).getPropertyValue('--late').trim(),getComputedStyle(document.querySelector('#lateVIShards')).color,getComputedStyle(document.querySelector('#lateVIIHeat')).color]"),['#8ad6a6','#a7ddff','rgb(239, 207, 119)','rgb(243, 161, 125)']);
+assert.deepEqual(await ev("[getComputedStyle(document.querySelector('#view-multiverse')).getPropertyValue('--late').trim(),getComputedStyle(document.querySelector('#view-freeze')).getPropertyValue('--late').trim(),getComputedStyle(document.querySelector('#lateVIShards')).color,getComputedStyle(document.querySelector('#lateVIIHeat')).color]"),['#57d98c','#a7ddff','rgb(239, 207, 119)','rgb(243, 161, 125)']);
 await ev("document.querySelector('.late-volume-tabs button:first-child').click();document.querySelector('[data-object-index=\"4:7\"]').click()");
 assert.equal(await ev("document.querySelector('.late-object-effect').textContent"),'起源获取 ×2');
 assert.equal(await ev("document.querySelector('#orbitalSection h1').textContent"),'轨道');
 assert.equal(await ev("document.querySelector('#starSection h2').textContent"),'星图');
-assert.equal(await ev("document.querySelectorAll('#snAchievementMultiplier').length"),1);
-assert.equal(await ev("document.querySelector('#snAchievementMultiplier').value"),'1');
-await evalSet('snAchievements',37);await evalSet('snAchievementMultiplier',2.5);
-assert.deepEqual(await ev("(()=>{const s=OGSimulationSettings.common();return [s.achievements,s.achievementMultiplier]})()"),[37,2.5]);
-await evalSet('snAchievementMultiplier',0.8);
-assert.equal(await ev("document.querySelector('#snAchievementMultiplier').value"),'1');
-assert.deepEqual(await ev("(()=>{const s=OGSimulationSettings.common();return [s.achievements,s.achievementMultiplier]})()"),[37,1]);
-await evalSet('snAchievementMultiplier',3.75);
+ assert(await ev("(()=>{const a=OGSimulationSettings.achievement(),s=OGSimulationSettings.common();return a.count===284&&a.multiplier===OGAchievementEffects.snapshot.multiplier&&s.achievements===0&&s.achievementMultiplier===1&&OGOrbitProduction.achievementKinds.every(k=>OGOrbitProduction.achievementFactor(s.achievementEffects,k)===1)&&!document.querySelector('#snAchievements,#snAchievementMultiplier,#og-pocket-snAchievements,#og-pocket-snAchievementMultiplier')})()"));
 assert.equal(await ev("document.querySelectorAll('[data-late-era] .late-config-grid,[data-late-config]').length"),0);
 assert.equal(await ev("typeof globalThis.OGLateEraDraft"),'undefined');
 for(const [view,ids] of [['genesis',['lateVEnergy','lateVOrigin','lateVTotalOrigin','lateVTotalGenesis','lateVTime']],['multiverse',['lateVIEnergy','lateVIShards','lateVITotalShards','lateVITime']],['freeze',['lateVIIEnergy','lateVIIHeat','lateVIITotalHeat','lateVIITotalFreeze','lateVIITime']]]){
@@ -273,8 +270,7 @@ await ev("OGFormulaPrefab.close()");
 assert.equal(await ev("document.querySelectorAll('#snFlow').length"),0);
 await c('Page.reload');await wait(1000);
 assert(await ev("!!document.querySelector('#view-simulation .og-unified-automation')&&!!document.querySelector('#view-simulation .og-unified-simulator')"));
-assert.equal(await ev("document.querySelector('#snAchievementMultiplier').value"),'3.75');
-assert.equal(await ev("document.querySelector('#snAchievements').value"),'37');
+ assert(await ev("(()=>{const a=OGSimulationSettings.achievement(),s=OGSimulationSettings.common();return a.count===284&&a.multiplier===OGAchievementEffects.snapshot.multiplier&&s.achievements===0&&s.achievementMultiplier===1&&OGOrbitProduction.achievementKinds.every(k=>OGOrbitProduction.achievementFactor(s.achievementEffects,k)===1)&&!document.querySelector('#snAchievements,#snAchievementMultiplier,#og-pocket-snAchievements,#og-pocket-snAchievementMultiplier')})()"));
 for(const code of ['en','ja','zh']){
  await evalSet('language',code);
  const missing=await ev("[...document.querySelectorAll('[data-late-era] [data-i]')].filter(e=>!hasTranslation(e.dataset.i)).map(e=>e.dataset.i)");
@@ -283,7 +279,7 @@ for(const code of ['en','ja','zh']){
  assert.deepEqual(formulaErrors,[]);
 
 }
-console.log('PASS era navigation, preview tabs, locale keys, resource strips, law rows, complete acceleration/nature lists, shared Simulation view and independent achievement multiplier');
+console.log('PASS era navigation, preview tabs, locale keys, resource strips, law rows, complete acceleration/nature lists, shared Simulation view and fixed achievement snapshot');
 await ev("OGFormulaPrefab.close();document.querySelector('[data-view-target=blackhole]').click()");
 const clicks=await ev(`(()=>{
  const S=OGSimulationSession,old=S.mode(),base=S.frame(),B=OGBlackHole,commands=[];let f={...base,blackhole:{...B.defaults(),born:true,mass:100,peak:100,dm:'1000000'}};

@@ -17,6 +17,15 @@ console.log('PASS requirement factors and two recorded high-rung thresholds, fre
 assert.equal(G.heatMultiplier({}),1);
 assert.ok(Math.abs(G.heatMultiplier(G.fullFreeze)-15.972)<1e-10);
 assert.equal(G.heatMultiplier({Nh:true}),1.1);
+const bubble=d=>(1+.1*d/8)*(1-.1*d/8);
+assert.equal(G.heatMultiplier({...G.fullFreeze,bubble:bubble(4)}).toFixed(2),'15.93');
+assert.equal(G.heatMultiplier({...G.fullFreeze,bubble:bubble(6)}).toFixed(2),'15.88');
+const observed=G.heatMultiplier({...G.fullFreeze,bubble:bubble(4)});
+assert.equal(G.freezeReward(62,55,observed),127);
+assert.equal(G.freezeReward(63,55,observed),143);
+assert.equal(G.freezeReward(69,55,observed),238);
+assert.equal(G.freezeReward(70,55,observed),254);
+assert.equal(G.freezeReward(70,55,G.heatMultiplier(G.fullFreeze)),255);
 const preview=G.freezePreview({rung:57,requirementConfig:G.fullRequirement,freezeConfig:G.fullFreeze});
 assert.equal(preview.minimum,55);assert.equal(preview.reward,47);
 assert.equal(preview.resetRequirementLog,1000);
@@ -36,3 +45,8 @@ for(const [pre,reward,post] of [[9.30e23,4.63e10,1.02e22]]){
  assert.equal(G.productionFromOrigin(G.retainOrigin(G.creditOrigin(Math.sqrt(pre)-1,reward),true)).toExponential(2),post.toExponential(2));
 }
 console.log('PASS cumulative Origin bonuses, first-law retention, historical and two-cycle evidence');
+
+for(const [e,expected] of [[1e6,'1.00e1000000'],[9999999,'1.00e9999999'],[1e7,'1e1.00e7'],[1.2345e7,'1e1.23e7'],[1e8,'1e1.00e8'],[1.234e12,'1e1.23e12']])assert.equal(G.formatRequirement(e),expected);
+assert.equal(OGWide.log(OGWide.from(1.2345e7)),1.2345e7);
+assert.equal(OGWide.from(1e7),'1.00000000000000e10000000');
+console.log('PASS display-only nested exponent notation and unchanged exact storage');

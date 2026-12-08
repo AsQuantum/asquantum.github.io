@@ -1,10 +1,11 @@
+:root{--resource-energy:#73e5ef}
 /* Shared metric strip and resource icon tokens, independent of era and element ID. */
 .og-resource-strip{display:grid;grid-template-columns:repeat(calc(var(--resource-count,4) - 1),minmax(0,1fr)) minmax(max-content,1.25fr);border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 18px;overflow:hidden}
 .og-resource-cell{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border-right:1px solid var(--line);min-width:0}
 .og-resource-cell:last-child{border-right:0}
 .og-resource-cell>span{font-size:13px;color:var(--muted);line-height:1.3}
 .og-resource-strip .og-resource-value{font-size:clamp(17px,2vw,26px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--text)}
-.og-resource-value[data-resource=energy]{color:#73e5ef!important}
+.og-resource-value[data-resource=energy]{color:var(--resource-energy)!important}
 .og-resource-value:is([data-resource=nova],[data-resource=nova-count]){color:#ffad86!important}
 .og-resource-value:is([data-resource=dust],[data-resource=dust-count]){color:#efc477!important}
 .og-resource-value:is([data-resource=dark],[data-resource=dark-count]){color:#c8a5fa!important}
@@ -20,3 +21,16 @@
 .og-resource-value[data-resource=heat-count]{color:#a7ddff!important}
 .og-resource-value[data-resource=shards]::before{content:"◇";margin-right:.3em}
 .og-resource-value[data-resource=heat]::before{content:"✦";margin-right:.3em}
+
+/* X currency identity; screenshot-matched relative palette, no runtime simulation required. */
+:root{--currency-vacuum:#d5e1ed;--currency-stardust-crystal:#b5ddfa;--currency-supernova-ash:#f1d4b1}
+.og-resource-value[data-resource=vacuum]{color:var(--currency-vacuum)}
+.og-resource-value[data-resource=crystal]{color:var(--currency-stardust-crystal)}
+.og-resource-value[data-resource=ash]{color:var(--currency-supernova-ash)}
+.og-resource-value:is([data-resource=vacuum],[data-resource=crystal],[data-resource=ash])::before{
+ content:"";display:inline-block;width:.78em;height:.78em;margin-right:.3em;vertical-align:.01em;background:currentColor;
+ mask:var(--currency-glyph) center/contain no-repeat;-webkit-mask:var(--currency-glyph) center/contain no-repeat
+}
+[data-resource=vacuum]{--currency-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M6 8 A7 7 0 0 1 11 5' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")}
+[data-resource=crystal]{--currency-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 2 11 9 18 11 11 13 9 20 7 13 0 11 7 9ZM20 1 21 5 24 6 21 7 20 11 19 7 16 6 19 5ZM18 13 19.5 17 24 18.5 19.5 20 18 24 16.5 20 12 18.5 16.5 17Z'/%3E%3C/svg%3E")}
+[data-resource=ash]{--currency-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0 14 8 20.5 3.5 16 10 24 12 16 14 20.5 20.5 14 16 12 24 10 16 3.5 20.5 8 14 0 12 8 10 3.5 3.5 10 8Z'/%3E%3C/svg%3E")}

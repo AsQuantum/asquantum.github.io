@@ -6,7 +6,7 @@ assert(await ev("document.querySelectorAll('#bhRoot input,#bhRoot select,#bhRoot
 for(const i of ['1','2','currency']){await ev("OGFormulaPrefab.open('IV','"+i+"')");assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&document.querySelectorAll('#ogFormulaPopup [data-pocket-root]').length==="+(i==='currency'?9:6)+"&&document.querySelectorAll('#ogFormulaPopup .og-formula-index').length===0&&document.querySelectorAll('#ogFormulaPopup .og-named-equation').length>0&&!document.querySelector('#ogFormulaPopup .katex-error')"))}
 await ev("globalThis.bhFixture={...OGBlackHole.defaults(),mass:50,peak:50,dm:'10000',earned:'12000',cores:'1e254',research2:[0],swallowed:254};OGSimulationSession.register('fixture',{getState:()=>({cursor:67.89}),getFrame:()=>({energy:'1e309',blackhole:bhFixture}),play(){},pause(){},reset(){},seek(){}});OGSimulationSession.select('fixture');document.querySelector('[data-view-target=blackhole]').click()");
 await wait(250);
-assert(await ev("ogBlackHoleState().mass===50&&ogBlackHoleState().peak===50&&document.querySelectorAll('.bh-stage.done').length===6&&document.querySelector('#bhDark').textContent==='10000'&&document.querySelector('#bhDarkTotal').textContent==='12000'&&document.querySelector('#bhTime').textContent==='01:07.890'"));
+assert(await ev("ogBlackHoleState().mass===50&&ogBlackHoleState().peak===50&&document.querySelectorAll('.bh-stage.done').length===6&&document.querySelector('#bhDark').textContent==='1.00e4'&&document.querySelector('#bhDarkTotal').textContent==='1.20e4'&&document.querySelector('#bhTime').textContent==='01:07.890'"));
 await ev("OGFormulaPrefab.close()");
 // Compare actual rendered fill edges against milestone card edges, at both breakpoints.
 for(const width of [1440,400]){

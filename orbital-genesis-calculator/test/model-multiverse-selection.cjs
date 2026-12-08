@@ -15,6 +15,23 @@ assert.deepEqual(preview.after,{levels:0,origin:1,shards:1});
 assert.deepEqual(sample,[0,0,0,0,0,0,0,2]);
 assert.equal(S.removalPreview(sample,0),null);
 assert.equal(S.shardAccrual(3600),15);
-console.log('PASS reward sources and immutable removal preview');
+let carry=0,total=0;
+for(let i=0;i<100;i++){
+ const x=S.settleShards(carry,2.4,S.empty());carry=x.carry;total+=x.gain;
+}
+assert.equal(total,1);assert(Math.abs(carry)<1e-10);
+const boosted=S.settleShards(.75,120,[0,0,0,0,0,0,0,2]);
+assert.equal(boosted.gain,1);assert(Math.abs(boosted.carry-.565)<1e-10);
+let bank=0;
+for(const age of [100,100]){
+ const x=S.settleShardTime(bank,age,S.empty());assert.equal(x.gain,0);bank=x.carry;
+}
+const overshoot=S.settleShardTime(bank,60,S.empty());
+assert.equal(overshoot.pending,260);assert.equal(overshoot.gain,1);assert.equal(overshoot.carry,0);
+assert.equal(S.settleShardTime(0,220,S.empty()).gain,0);
+// 150 prior seconds were undistorted; final 10s at two levels.
+assert.equal(S.settleShardTime(150,10,sample).gain,1);
+assert.equal(S.settleShards(150/240,10,sample).gain,0);
+console.log('PASS reward sources, both shard accumulator hypotheses and immutable removal preview');
 
 const mixed=S.rewardMultipliers([3,4,0,0,0,0,0,0]);assert.equal(mixed.levels,7);assert.ok(Math.abs(mixed.origin-7.615)<1e-12);assert.ok(Math.abs(mixed.shards-3.205)<1e-12);

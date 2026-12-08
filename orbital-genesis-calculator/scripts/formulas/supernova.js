@@ -8,7 +8,12 @@ function element(e){
   if(!e.formula)return [];
   const expr=(e.symbol==='Ni'?'\\max(1,R-39)^{0.5L}':e.symbol==='Si'?'\\begin{cases}10^{2L},&L>0\\\\0,&L=0\\end{cases}':e.formula).replace(/L/g,nf(e,levelTail())).replace(/Q/g,tx('SN_TERM_CORES')).replace(/A/g,tx('SN_TERM_ACH')).replace(/R/g,tx('SN_RECORD'));
   const effects=OGOrbitalFormulas.elementEffects(e.symbol),lines=effects.length?OGOrbitalFormulas.effectLines(effects):e.symbol==='Au'?[scoped('Au','BH_F_DMGAIN')+'='+expr,tx('BH_F_DMGAIN')+'\\times '+scoped('Au','BH_F_DMGAIN')]:e.symbol==='U'?[scoped('U','BH_F_MBONUS')+'='+expr,tx('BH_F_MBONUS')+'\\times '+scoped('U','BH_F_MBONUS')]:e.symbol==='Si'?[tx('SN_SILICON_START_DUST')+'='+expr]:e.symbol==='Fe'?[rewardEffect()+'='+expr,tx('SN_TERM_MULT')+'\\times '+rewardEffect()]:[expr];if(e.cost){const level=nf(e,levelTail()),price={He:'\\lfloor2\\times2.5^{'+level+'}\\rfloor',H:'5^{'+level+'}',C:'3\\times5^{'+level+'}',O:'\\lfloor10\\times2.5^{'+level+'}\\rfloor',K:'3\\times10^{22}\\times3^{'+level+'}',Ni:'10^{29}\\times4^{'+level+'}',Ar:'250\\times4^{'+level+'}',Li:'5\\times3^{'+level+'}',N:'8\\times3^{'+level+'}',Ne:'25\\times3^{'+level+'}',Na:'30\\times3^{'+level+'}',Mg:'40\\times3^{'+level+'}',Si:'80\\times4^{'+level+'}',S:'120\\times3^{'+level+'}',Cl:'4\\times10^{16}\\times3^{'+level+'}',Al:'5\\times10^8\\times4^{'+level+'}',Ca:'8\\times10^{34}\\times4^{'+level+'}',Fe:'20\\times8^{'+level+'}',Cu:'3\\times10^{38}\\times5^{'+level+'}',Ag:'10^4\\times5^{'+level+'}',Au:'10^5\\times6^{'+level+'}',U:'10^6\\times5^{'+level+'}'}[e.cost];if(price)lines.push(tx('SN_TERM_COST')+'='+price)}
- return lines;
+ const {elementTex,elementLevel}=OGFormulaNotation,symbol=e.symbol;
+ if(symbol==='Au'||symbol==='Al'){
+  const gold=symbol==='Au',key=gold?'MAIN_DARK_MULT':'SN_ORBIT_COST_GROWTH';
+  return [tx(e.nameKey)+'_{'+tx(key)+'}='+(gold?'1+':'1-0.01\\times ')+elementLevel(symbol),...lines.filter(l=>l.startsWith(tx('SN_TERM_COST')+'=')).map(l=>elementTex(symbol,l))];
+ }
+ return lines.map(l=>elementTex(symbol,(symbol==='Cu'?l.replace(/\\min\(5,([^)]*)\)/g,'$1'):l).replaceAll(tx('SN_RECORD'),tx('MAIN_NOVA_RECORD_EXP'))));
 }
 // Model and display use the same relief constants. The elapsed challenge
 // clock already contains the primordial time-flow multiplier.
@@ -40,8 +45,11 @@ function anomaly(i){
  [energy+'\\cdot'+reward,reward+'=1.2^{'+stars+'}']
  ];
 
+
+ // The neutral state is part of the rule provider; item presentation
+ // explicitly selects the active and reward equations.
  const normal=['1','\\infty','1','1','1','0','1','1'][i];
- return [...rules[i],rule+'='+normal+'\\quad(\\text{'+t('OF_OUTSIDE_CHALLENGE')+'})',...rewards[i],challengeGoalLine().replace(tx('MAIN_CHALLENGE_INITIAL_EXP'),String(SupernovaModel.goals[i]))];
+ return [...rules[i],rule+'='+normal+'\\quad('+tx('OF_OUTSIDE_CHALLENGE')+')',...rewards[i],tx('MAIN_CHALLENGE_INITIAL_EXP')+'='+SupernovaModel.goals[i]];
 }
 // A single III reference group, with only III-owned equations. Cross-era
 // quantities (including time flow) are references to their canonical definitions.
@@ -101,7 +109,7 @@ function detail(kind,id){
  const e=els.find(e=>e.symbol===id);
  if(!e)return {title:t('FORMULA_CURRENT'),lines:[],named:false};
  const lines=element(e);
- return {title:name(e),description:e.effectKey?t(e.effectKey,e.effectParams):t('SN_PENDING_FORMULAS'),lines,related:OGOrbitalFormulas.related(OGOrbitalFormulas.elementRefs[e.symbol]||[]),named:false};
+ return {title:name(e),description:e.effectKey?t(e.effectKey,e.effectParams):t('SN_PENDING_FORMULAS'),lines,related:OGOrbitalFormulas.related(OGOrbitalFormulas.elementRefs[e.symbol]||[]),named:['Au','Al'].includes(e.symbol)};
 }
 
 globalThis.OGNovaFormulas=Object.freeze({element,heavyDetail,anomaly,challengeGoalLine,references,detail,milestoneReferences});

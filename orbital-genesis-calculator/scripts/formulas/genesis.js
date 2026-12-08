@@ -4,7 +4,10 @@
 const tx=k=>'\\text{'+t(k)+'}';
 let selected=0;
 const targets={energy:['total-rate'],click:['touch-energy'],overdrive:['overdrive-limit'],autoClick:['core-pulse','overdrive-auto-charge'],allOrbit:['all-output'],orbitSpeed:['orbit-speed'],innerSpeed:['orbit-speed'],outerSpeed:['outer-orbit-speed'],syzygyCharge:['conj-charge'],syzygyDuration:['conj-duration'],orbit:['orbit-rate','orbit-per-turn'],syzygy:['conj-energy','conj-speed'],dust:['reward'],passiveDust:['passive-dust','passive-fraction'],nova:['nova-reward','nova-reward-factor'],flow:['time-flow'],dark:['bh-dm-gain'],power:['bh-power'],active:['bh-active'],mass:['bh-mass-growth'],origin:['bh-origin-gain']};
-function detail(i){const item=OGRelicEffects.data()[i],name=tx('LATE_RELIC_'+i);return {title:t('LATE_RELIC_'+i),description:t('LATE_RELIC_EFFECT_'+item[0]),lines:[name+'='+(item[1]==='reduction'?item[2]+'^{'+tx('LATE_RELIC_LEVEL')+'}':OGRelicEffects.formula(item,tx('LATE_RELIC_LEVEL')))],refs:['relic-'+i],named:true,related:OGOrbitalFormulas.related(targets[item[0]]||[])}}
+function detail(i){
+ const item=OGRelicEffects.data()[i],title=t('LATE_RELIC_'+i);
+ return {title,description:t('LATE_RELIC_EFFECT_'+item[0]),lines:OGFormulaEffects.get('V','relic:'+i).map(e=>e.lhs+'='+e.rhs),refs:['relic-'+i],named:true,related:OGOrbitalFormulas.related(targets[item[0]]||[])};
+}
 const treeGroups=[['INHERIT',12],['ACCEL',12],['EXPLORE',10],['REPEAT',2],['END',2]];
 const treeKey=(g,i)=>g==='REPEAT'?'LATE_REPEAT_'+(i?'B':'A'):'LATE_'+g+'_'+i;
 const treeEffect=(g,i)=>g==='REPEAT'?'LATE_E_REPEAT_'+(i?'B':'A'):'LATE_E_'+g+'_'+i;
@@ -27,7 +30,8 @@ function treeDetail(g,i){
  const k=treeKey(g,i),e=treeEffect(g,i),spec=g==='EXPLORE'&&i===5?[['',tx('LATE_EXPLORE_5')+'=1.5']]:treeMath[g]?.[i]||[];
  const localize=f=>f.replace('q_{\\rm tree}',tx('LATE_FORMULA_MASS_INHERIT')).replace('\\Delta q',tx('LATE_FORMULA_MASS_INHERIT_EXTRA')).replace('M\\geq',tx('LATE_FORMULA_PREV_MASS')+'\\geq').replace('O_{\\rm reward}',tx('LATE_FORMULA_ORIGIN_REWARD')).replace('O_{\\rm peak}',tx('LATE_FORMULA_PEAK_ORIGIN')).replace('B_{\\rm set}',tx('LATE_RELIC_SET_BOOSTED')).replace('b_{\\rm set}',tx('LATE_FORMULA_SET_BASE')).replace(/\bL\b/g,tx(g==='INHERIT'?'LATE_FORMULA_ELEMENT_LEVEL':'LATE_FORMULA_EFFECT_LEVEL'));
  const lines=spec.map(([effect,f])=>{f=localize(f);return f.includes('=')||f.includes('\\geq')?f:(effect?tx('LATE_RELIC_EFFECT_'+effect)+'=':'')+f});
- if(g==='REPEAT')lines.splice(0,lines.length,...repeatEffects(i).map(e=>e.lhs+'='+e.rhs));
+ const canonical=OGFormulaEffects.get('V','origin-tree:'+g+':'+i);
+ if(canonical.length)lines.splice(0,lines.length,...canonical.map(e=>e.lhs+'='+e.rhs));
  if(!lines.length)lines.push('\\text{'+t(e).replaceAll('%','\\%')+'}');
  return {title:t(k),description:t(e),lines,refs:lines.map((_,j)=>j===0?'origin-tree-'+g.toLowerCase()+'-'+i:null),named:true,related:[...OGOrbitalFormulas.related([...new Set(spec.flatMap(([effect])=>targets[effect]||[]))]),...(g==='EXPLORE'&&i===5?[{ref:'relic-general',label:t('LATE_RELICS')}]:[])]};
 }
@@ -38,11 +42,11 @@ function setRhs(base){
  return '('+v+')^{'+tx('LATE_EXPLORE_5')+'}';
 }
 function setDetail(i){
- const rs=OGRelicEffects.sets()[i],lines=[],refs=[],related=[];
+ const rs=OGRelicEffects.sets()[i],effects=OGFormulaEffects.get('V','relic-set:'+i),lines=[],refs=[],related=[];
  rs.forEach(([effect,observed,base],j)=>{
-  const pieces=(j+1)*2,head=tx('LATE_FORMULA_SET_COUNT')+'\\geq '+pieces+':\\quad '+tx('LATE_RELIC_EFFECT_'+effect);
-  if(base!=null){lines.push(head+'='+setRhs(base));refs.push('relic-set-'+i+'-'+pieces)}
-  else{lines.push(head+'\\quad\\text{'+observed.replaceAll('%','\\%')+'}');refs.push('relic-set-'+i+'-'+pieces)}
+  const pieces=(j+1)*2,record=effects[j];
+  lines.push(record.lhs+'='+record.rhs+'\\quad('+pieces+'\\, '+tx('MAIN_SET_PIECES')+')');
+  refs.push('relic-set-'+i+'-'+pieces);
   related.push(...OGOrbitalFormulas.related(targets[effect]||[]));
  });
  return {title:t('LATE_RELIC_SET_'+i),description:t('LATE_RELIC_RESONANCE_RULE'),lines,refs,named:true,related:[{ref:'relic-general',label:t('LATE_RELICS')},...related]};

@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict');
+const S=require('../scripts/formulas/formula-schema.js'),R=require('../scripts/formulas/module-registry.js');
+const row=(era,group)=>S.source({era,group,title:()=>group,rule:'×2'});
+assert.deepEqual(S.sourceSheet({title:'x',items:[row('VI','one'),row('A','two'),row('IV','three'),row('VI','four')]}).sections.map(s=>[s.era,s.items.map(i=>i.group)]),[['A',['two']],['IV',['three']],['VI',['one','four']]]);
+const leaf=S.definition('combined|x','X',()=>[S.equationBlock({title:'X',lines:['x=2']})]);
+const link=S.semantic(ref=>'y='+ref('x',leaf));assert.equal(link.tex,'y=x');assert.deepEqual(link.targets,[leaf]);
+const inline=S.sourceSheet({title:'List',items:[row('IV','one')]});
+const separate=S.sourceSheet({title:'List',items:[row('IV','one')],placement:'reference'});
+const block=S.equationBlock({title:'Y',lines:[link],sheets:[inline,separate]});
+assert.equal(S.sheetPlacement(block,inline),'inline');assert.equal(S.sheetPlacement(block,separate),'reference');
+assert.throws(()=>S.sourceSheet({items:[],placement:'reference'}));
+assert.throws(()=>S.source({era:'IV',group:'x',title:'X'}));
+assert.throws(()=>S.source({era:'IV',group:'x',title:'X',rule:'×2',formulaSource:0}));
+assert.throws(()=>S.aggregate({key:'x',title:'X',operation:'custom'}));
+R.registerVariable({key:'combined|x',attachTo:'combined|parent',factory:()=>leaf});
+assert.throws(()=>R.registerVariable({key:'combined|x',attachTo:'combined|parent',factory:()=>leaf}));
+assert.throws(()=>R.registerVariable({key:'combined|parent',attachTo:'combined|x',factory:()=>leaf}));
+const parent=S.definition('combined|parent','Parent',()=>[]);
+assert.equal(R.decorate(parent,{...S,ref:()=>leaf}).get()[0].semanticLines[0].targets[0].key,leaf.key);
+const adopted=S.definition('combined|adopted','Adopted',()=>[]);
+R.registerDefinition({key:adopted.key,factory:()=>adopted});
+assert.equal(R.resolve('combined','adopted',S),adopted);
+assert(R.definitionSpecs().some(x=>x.key===adopted.key));
+assert(!R.variableSpecs().some(x=>x.key===adopted.key));
+assert.throws(()=>R.registerDefinition({key:adopted.key,factory:()=>adopted}));
+assert.throws(()=>R.registerVariable({key:adopted.key,attachTo:'combined|parent',factory:()=>adopted}));
+R.registerAlias({key:'combined|legacy|sheet:0',target:adopted.key});
+assert.equal(R.canonicalKey('combined|legacy|sheet:0'),adopted.key);
+assert.throws(()=>R.registerAlias({key:'combined|legacy|sheet:0',target:adopted.key}));
+R.registerAlias({key:'combined|alias-one',target:'combined|alias-two'});
+assert.throws(()=>R.registerAlias({key:'combined|alias-two',target:'combined|alias-one'}));
+// Existing non-ERA identities are also canonical registry keys.
+for(const key of ['game-step','orbit-table|test','orbit-chain|0|count']){
+ const def=S.definition(key,key,()=>[]);
+ R.registerDefinition({key,factory:()=>def});
+ assert.equal(R.resolveDefinition(key,S),def);
+ const alias='I|legacy:'+key.replaceAll('|',':');
+ R.registerAlias({key:alias,target:key});
+ assert.equal(R.resolveDefinition(alias,S),def);
+}
+assert.throws(()=>R.registerDefinition({key:'orbit-chain||count',factory:()=>leaf}));
+assert.throws(()=>R.registerAlias({key:'broken',target:'orbit-chain||count'}));
+console.log('PASS schema, grouping, explicit placement, references, registry validation');

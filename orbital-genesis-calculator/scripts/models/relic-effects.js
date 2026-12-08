@@ -11,12 +11,12 @@ function value(item,l){
  default:return {kind,amount:n*lv};
  }
 }
-const decimal=x=>Number(x.toPrecision(12)).toString();
-function display(item,l){const v=value(item,l),x=v.amount;
+function display(item,l,places=null){const v=value(item,l),x=v.amount;
+ const decimal=n=>Number(places===null?n.toPrecision(12):n.toFixed(places)).toString();
  switch(v.kind){
  case 'pow10':return '×1e'+v.exponent;
  case 'initial10':return '1e'+v.exponent;
- case 'pow':return '×'+(x>=1e5?x.toExponential(8).replace(/\.?0+e/,'e').replace('e+','e'):decimal(x));
+ case 'pow':return '×'+(x>=1e5?x.toExponential(places===null?8:places).replace(/\.?0+e/,'e').replace('e+','e'):decimal(x));
  case 'reduction':return '−'+decimal(x)+'%';
  case 'addPercent':return '+'+decimal(x)+'%';
  case 'seconds':return '+'+decimal(x)+'s';

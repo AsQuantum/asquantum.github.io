@@ -10,9 +10,13 @@
 <link rel="stylesheet" href="styles/theme-experiment.css">
 <link rel="stylesheet" href="styles/blackhole.css">
 <link rel="stylesheet" href="styles/control-workspace.css">
+<link rel="stylesheet" href="styles/formula-tree.css">
 <link rel="stylesheet" href="styles/resource-strip.css">
 <link rel="stylesheet" href="styles/late-eras.css">
-</head><body><header class="app-header"><div class="app-header-inner"><div class="brand"><span class="brand-icon">◉</span><span>ORBITAL GENESIS<small>CALCULATOR</small></span></div><div class="app-header-actions"><span class="pill" id="gameVersionBadge"></span><button id="resetData" class="reset-data-btn" type="button"><span id="resetDataFill"></span><span id="resetDataText"></span></button><select id="language" aria-label="Language" data-i-aria="A11Y_LANGUAGE"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option></select></div><details class="og-nav-menu" id="ogNavMenu"><summary id="ogNavLabel" data-i="NAV_ORBIT_COMBINED"></summary><nav class="app-nav" aria-label="Calculator sections" data-i-aria="A11Y_SECTIONS"><button type="button" data-view-target="simulation" data-i="CONTROL_PANEL"></button><button type="button" data-view-target="orbital" data-i="NAV_ORBIT_COMBINED"></button><button type="button" data-view-target="supernova" data-i="NAV_SUPERNOVA"></button><button type="button" data-view-target="blackhole" data-i="NAV_BLACKHOLE"></button><button type="button" data-view-target="genesis" data-i="NAV_GENESIS"></button><button type="button" data-view-target="multiverse" data-i="NAV_MULTIVERSE"></button><button type="button" data-view-target="freeze" data-i="NAV_FREEZE_GROUP"></button><button type="button" data-view-target="false-vacuum" data-i="NAV_FALSE_VACUUM"></button></nav></details><div hidden class="og-internal-nav"><button type="button" data-view-target="orbital" data-orbital-section="orbit" data-i="NAV_ORBIT_I"></button><button type="button" data-view-target="orbital" data-orbital-section="map" data-i="NAV_STAR_II"></button></div></div></header><main class="wrap app-shell"><section class="app-view simulation-workbench" id="view-simulation" data-view="simulation" hidden>
+<link rel="stylesheet" href="styles/era-cards.css">
+<link rel="stylesheet" href="styles/catalog.css">
+<link rel="stylesheet" href="styles/achievements.css">
+</head><body><header class="app-header"><div class="app-header-inner"><div class="brand"><span class="brand-icon">◉</span><span>ORBITAL GENESIS<small>CALCULATOR</small></span></div><div class="app-header-actions"><span class="pill" id="gameVersionBadge"></span><button id="resetData" class="reset-data-btn" type="button"><span id="resetDataFill"></span><span id="resetDataText"></span></button><select id="language" aria-label="Language" data-i-aria="A11Y_LANGUAGE"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option></select></div><details class="og-nav-menu" id="ogNavMenu"><summary id="ogNavLabel" data-i="NAV_ORBIT_COMBINED"></summary><nav class="app-nav" aria-label="Calculator sections" data-i-aria="A11Y_SECTIONS"><button type="button" data-view-target="simulation" data-i="CONTROL_PANEL"></button><button type="button" data-view-target="achievements" data-i="NAV_ACHIEVEMENTS"></button><button type="button" data-view-target="orbital" data-i="NAV_ORBIT_COMBINED"></button><button type="button" data-view-target="supernova" data-i="NAV_SUPERNOVA"></button><button type="button" data-view-target="blackhole" data-i="NAV_BLACKHOLE"></button><button type="button" data-view-target="genesis" data-i="NAV_GENESIS"></button><button type="button" data-view-target="multiverse" data-i="NAV_MULTIVERSE"></button><button type="button" data-view-target="freeze" data-i="NAV_FREEZE_GROUP"></button><button type="button" data-view-target="false-vacuum" data-i="NAV_FALSE_VACUUM"></button></nav></details><div hidden class="og-internal-nav"><button type="button" data-view-target="orbital" data-orbital-section="orbit" data-i="NAV_ORBIT_I"></button><button type="button" data-view-target="orbital" data-orbital-section="map" data-i="NAV_STAR_II"></button></div></div></header><main class="wrap app-shell"><section class="app-view simulation-workbench" id="view-simulation" data-view="simulation" hidden>
 <div class="view-heading og-workspace-heading"><div><span class="view-index">CONTROL PANEL / ORBITAL GENESIS</span><h1 data-i="CONTROL_PANEL"></h1></div></div>
 <nav class="og-control-sections og-full-control-tabs" id="ogFullControlTabs" role="tablist"><button type="button" role="tab" data-full-section="automation" data-i="CONTROL_AUTO" aria-selected="false"></button><button type="button" role="tab" data-full-section="simulation" data-i="CONTROL_SIM" aria-selected="true"></button><button type="button" role="tab" data-full-section="formula" data-i="CONTROL_FORMULAS" aria-selected="false"></button></nav>
 <div class="og-full-sim-controls"><div id="ogFullAuto" role="tabpanel" hidden><section class="og-panel og-unified-automation"><div class="og-panel-title"><span class="og-kicker">01</span><h2 data-i="OR_AUTOMATION"></h2></div>
@@ -22,8 +26,8 @@
 <div id="simAutoBasicPanel" role="tabpanel" aria-labelledby="simAutoBasicTab"><div id="orbGameAuto"><div id="orbGameAutoGrid" class="og-game-auto-grid"></div></div></div>
 <div id="simAutoVoidPanel" role="tabpanel" aria-labelledby="simAutoVoidTab" hidden><div id="simVoidAutoGrid" class="og-game-auto-grid"></div></div><div id="simAutoGenesisPanel" role="tabpanel" aria-labelledby="simAutoGenesisTab" hidden><div id="simGenesisAutoGrid" class="og-game-auto-grid"></div></div></div>
 <div id="simInitialAutoPanel" hidden><div id="simInitialAutoGrid" class="og-game-auto-grid"></div></div></section>
-</div><div id="ogFullSim" role="tabpanel"><section class="og-panel og-simulator og-unified-simulator"><div class="og-panel-title"><span class="og-kicker">02</span><h2 data-i="NAV_SIMULATION"></h2></div><div class="og-mode-switch" role="tablist"><button id="orbModeCustom" type="button" role="tab" data-i="OR_MODE_SIM" aria-selected="true"></button><button id="orbModeRoute" type="button" role="tab" data-i="SIM_CASE_MODE" aria-selected="false"></button></div><div class="og-sim-config og-shared-sim-settings"><label><span data-i="SN_ACHIEVEMENTS"></span><input id="snAchievements" data-orbital-ui type="number" min="0" max="10000" step="1" value="0"></label><div class="og-sim-achievement-field"><label><span data-i="SN_ACHIEVEMENT_MULTIPLIER"></span><input id="snAchievementMultiplier" data-orbital-ui type="number" min="1" step="any" value="1"></label><button id="simVeteranJump" type="button" data-i="LATE_VETERAN" data-i-title="SIM_VETERAN_JUMP" data-i-aria="SIM_VETERAN_JUMP"></button></div></div><div id="simModePanel">
-<div class="og-sim-config"><label><span data-i="SIM_START_PRESET"></span><select id="simStartPreset"><option value="start" data-i="SIM_NORMAL_UNIVERSE"></option><option value="primordial" data-i="SIM_PRIMORDIAL_UNIVERSE"></option><option value="full-map" data-i="SIM_FULL_MAP"></option><option value="normal-full" data-i="SIM_NORMAL_FULL"></option><option value="normal-inherited" data-i="SIM_NORMAL_INHERITED"></option></select></label></div>
+</div><div id="ogFullSim" role="tabpanel"><section class="og-panel og-simulator og-unified-simulator"><div class="og-panel-title"><span class="og-kicker">02</span><h2 data-i="NAV_SIMULATION"></h2></div><div class="og-mode-switch" role="tablist"><button id="orbModeCustom" type="button" role="tab" data-i="OR_MODE_SIM" aria-selected="true"></button><button id="orbModeRoute" type="button" role="tab" data-i="SIM_CASE_MODE" aria-selected="false"></button></div><div class="og-sim-config og-shared-sim-settings"><div class="og-sim-achievement-field"><button id="simVeteranJump" type="button" data-i="LATE_VETERAN" data-i-title="SIM_VETERAN_JUMP" data-i-aria="SIM_VETERAN_JUMP"></button></div></div><div id="simModePanel">
+<div class="og-sim-config"><label><span data-i="SIM_START_PRESET"></span><select id="simStartPreset"><option value="primordial" data-i="SIM_PRIMORDIAL_UNIVERSE"></option><option value="full-map" data-i="SIM_FULL_MAP"></option><option value="normal-full" data-i="SIM_NORMAL_FULL"></option><option value="normal-inherited" data-i="SIM_NORMAL_INHERITED"></option></select></label></div>
 <div class="og-timeline sn-timeline"><div class="og-timeline-top"><button id="snPlay" type="button" class="og-play" data-i="OR_PLAY"></button><button id="snReset" type="button" data-i="OR_RESTART"></button><span id="snTimelineLabel">00:00.000 / 00:00.000</span><label class="og-window"><span data-i="SIM_WINDOW"></span><input id="snMinutes" data-orbital-ui type="number" min=".1" max="60" step=".1" value="3"></label><label class="og-speed"><span data-i="OR_PLAY_SPEED"></span><select id="snSpeeds"><option value="1">1×</option><option value="5" selected>5×</option><option value="15">15×</option><option value="60">60×</option></select></label></div><input id="snTimeline" data-orbital-ui type="range" min="0" max="1" value="0" step="1" aria-label="Replay" data-i-aria="A11Y_REPLAY"></div>
  <details class="og-metric-details" open><summary data-i="SIM_READOUTS"></summary><div id="snOutputs" class="og-output-grid og-unified-metrics"></div></details>
  <div class="og-chart-head"><h3 data-i="STAR_CURVE"></h3><div id="snChartLegend"></div></div><div id="snChart" class="og-shared-chart"></div></div>
@@ -31,7 +35,18 @@
     <details class="og-metric-details" open><summary data-i="SIM_READOUTS"></summary><div id="starResults" class="og-output-grid og-unified-metrics" aria-live="polite"></div></details>
     <div class="og-chart-head"><h3 data-i="STAR_CURVE"></h3><div id="orbChartLegend"></div></div><div id="starCurve"></div></div></section>
 </div><div id="ogFullFormula" role="tabpanel" hidden></div></div><div hidden id="ogLegacySimulationInputs"><details class="og-panel og-game-auto sn-game-automation" id="snGameAuto" open><summary data-i="SN_GAME_AUTO"></summary><div class="og-game-auto-grid"><div class="og-auto-box og-duplicate-star-auto" hidden><div class="og-auto-head"><strong data-i="SN_GAME_STARS"></strong><label class="sn-game-switch og-auto-control"><span class="og-auto-status" aria-live="polite"></span><input id="snGameStars" type="checkbox" checked><span class="og-switch-indicator" aria-hidden="true"></span></label></div><button type="button" class="og-auto-gate-link sn-milestone-link" data-milestone-target="45" hidden>e45</button><small data-i="SN_GAME_STARS_DESC"></small></div><div class="og-auto-box"><div class="og-auto-head"><strong data-i="SN_GAME_NOVA"></strong><label class="sn-game-switch og-auto-control"><span class="og-auto-status" aria-live="polite"></span><input id="snGameNova" type="checkbox" checked><span class="og-switch-indicator" aria-hidden="true"></span></label></div><button type="button" class="og-auto-gate-link sn-milestone-link" data-milestone-target="45" hidden>e45</button></div><div class="og-auto-box"><div class="og-auto-head"><strong data-i="SN_AUTO_H"></strong><label class="sn-game-switch og-auto-control"><span class="og-auto-status" aria-live="polite"></span><input id="snHydrogen" type="checkbox" checked><span class="og-switch-indicator" aria-hidden="true"></span></label></div><button type="button" class="og-auto-gate-link sn-milestone-link" data-milestone-target="78" hidden>e78</button></div></div></details><div class="og-factory-actions"><button type="button" id="orbFactoryBuy" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span id="orbFactoryBuyLabel"></span></button><button type="button" id="orbFactoryConjunction" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span id="orbFactoryConjunctionLabel"></span></button><button type="button" id="orbFactoryStars" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span id="orbFactoryStarsLabel"></span></button><button id="orbAutoCollapse" type="button" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span data-i="OR_AUTO_RECOMMENDED"></span></button><span id="orbAutoCollapseHint" class="og-auto-hint" hidden></span></div><div class="og-factory-actions"><button type="button" id="snFactoryStars" hidden class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span data-i="SN_FACTORY_STARS"></span></button><button type="button" id="snAuto" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span data-i="SN_AUTO_CAP"></span></button><button type="button" id="snFactoryElements" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span id="snFactoryElementsLabel"></span></button><button type="button" id="snChallenges" class="og-auto-collapse" aria-pressed="true"><span class="og-switch-indicator" aria-hidden="true"></span><span data-i="SN_AUTO_CHALLENGES"></span></button></div><div id="orbCustomControls"><input id="starDust" type="number" value="0"><input id="starRounds" type="number" value="0"><input id="starEarned" type="number" value="0"></div><input id="starFlow" type="number" min=".01" max="100" value="2.53"><input id="snFromStart" type="checkbox" checked><input id="snStartCap" type="number" min="40" max="290" value="40"><input id="snGrowth" type="number" min="0" max="10" value="1.02"></div></section>
-<section class="app-view orbital-workbench" id="view-orbital" data-view="orbital" hidden>
+<section class="app-view achievement-workbench" id="view-achievements" data-view="achievements" hidden><div class="view-heading"><span class="view-index">ACHIEVEMENTS / ORBITAL GENESIS</span><h1 data-i="NAV_ACHIEVEMENTS"></h1></div><section class="late-panel"><header class="late-panel-head"><span class="late-kicker">01 / ACHIEVEMENTS</span><h2 data-i="NAV_ACHIEVEMENTS"></h2></header><div id="achievementCatalog" class="og-catalog ach-catalog">
+ <div class="ach-summary"></div>
+ <div class="og-catalog-controls ach-controls">
+  <button type="button" class="ach-button" data-ach-category="all" data-ach-label="ACH_ALL"></button>
+  <button type="button" class="ach-button" data-ach-category="memento" data-ach-label="ACH_MEMENTO"></button>
+  <button type="button" class="ach-button" data-ach-category="title" data-ach-label="ACH_TITLE"></button>
+  <input type="search" class="og-catalog-search ach-search" autocomplete="off">
+  <div class="og-catalog-pager ach-pager"></div>
+ </div>
+ <div class="og-catalog-results ach-results"></div>
+ </div>
+ <template id="ogCatalogCardTemplate"><button type="button" class="og-catalog-card ach-button ach-card"><div class="og-catalog-card-copy ach-card-copy"></div></button></template></section></section><section class="app-view orbital-workbench" id="view-orbital" data-view="orbital" hidden>
   <div class="view-heading" id="orbitalSection"><span class="view-index">I / ORBITAL GENESIS</span><h1 data-i="OR_SECTION_ORBITS"></h1></div>
   <div class="og-resource-strip" style="--resource-count:4">
 <div class="og-resource-cell"><span data-i="STAR_DUST"></span><strong id="orbDust" class="og-resource-value" data-resource="dust">0</strong></div>
@@ -127,7 +142,7 @@
 <div class="og-resource-cell"><span data-i="LATE_TOTAL_FRAGMENTS"></span><strong id="lateVITotalShards" class="og-resource-value" data-resource="shards">—</strong></div>
 <div class="og-resource-cell"><span data-i="SN_TIME"></span><strong id="lateVITime" class="og-resource-value" data-resource="time">00:00.000</strong></div>
 </div><div id="lateVI"></div><div class="og-analysis-heading"><span class="og-analysis-kicker" data-i="CONTROL_ANALYSIS_TOOLS"></span><h2 id="distortionAnalyticTitle" data-i="DA_TITLE"></h2></div><section id="distortionAnalytic" class="card da-card da-compact" aria-labelledby="distortionAnalyticTitle">
-<header class="da-header"><div><p class="mini" data-i="DA_COMPACT_NOTE"></p></div><label class="da-power"><span data-i="BH_F_POWER"></span><input id="daPower" type="number" min="1" step="any" value="100"></label></header>
+<header class="da-header"><div><p class="mini" data-i="DA_COMPACT_NOTE"></p></div><label class="da-power"><span data-i="BH_F_POWER"></span><input id="daPower" type="number" min="32.6" step="any" value="100"></label></header>
 <div class="da-tabs" role="tablist"><button type="button" data-da-tab="single" role="tab" aria-selected="true" data-i="DA_TAB_SINGLE"></button><button type="button" data-da-tab="pair" role="tab" aria-selected="false" data-i="DA_TAB_PAIR"></button><button type="button" data-da-tab="quad" role="tab" aria-selected="false" data-i="DA_TAB_QUAD"></button><button type="button" data-da-tab="custom" role="tab" aria-selected="false" data-i="DA_TAB_CUSTOM"></button></div>
 <div data-da-pane="single" role="tabpanel"><div class="da-table-legend"><span data-i="DA_FIRST_SHORT"></span><span data-i="DA_SAME_SHORT"></span></div><div class="da-scroll"><table class="da-matrix"><thead><tr><th data-i="DB_COL_NAME"></th><th>Lv 1</th><th>Lv 2</th><th>Lv 3</th><th>Lv 4</th></tr></thead><tbody data-da-singles></tbody></table></div></div>
 <div data-da-pane="pair" role="tabpanel" hidden><div class="da-table-legend"><span data-i="DA_FIRST_SHORT"></span><span data-i="DA_SAME_SHORT"></span></div><div class="da-scroll"><table class="da-matrix"><thead><tr><th data-i="DB_COL_NAME"></th><th>Lv 1</th><th>Lv 2</th><th>Lv 3</th><th>Lv 4</th></tr></thead><tbody data-da-combos></tbody></table></div></div>
@@ -154,7 +169,14 @@
 </div>
 <div id="falseVacuum"></div>
 </section>
-<footer class="footer"><div data-i="footer">社区独立制作的理论计算工具，与游戏开发者无关。游戏预估、玩家实测与理论模型分别标记。数据仅保存在当前浏览器本地。</div><div style="margin-top:7px">Orbital Genesis Calculator — MIT — GitHub Pages ready - By AsQuantum</div></footer></main><script defer src="scripts/core.js"></script>
+<footer class="footer"><div data-i="footer">社区独立制作的理论计算工具，与游戏开发者无关。游戏预估、玩家实测与理论模型分别标记。数据仅保存在当前浏览器本地。</div><div style="margin-top:7px">Orbital Genesis Calculator — MIT — GitHub Pages ready - By AsQuantum</div></footer></main><!-- Canonical formula components shared by main and pocket views. Keep class names stable. -->
+<template id="ogFormulaTemplate-heading"><div class="og-formula-detail-heading"><h3></h3></div></template>
+<template id="ogFormulaTemplate-branch"><section class="og-tree-branch"><div class="og-tree-branch-head"></div></section></template>
+<template id="ogFormulaTemplate-sheet"><section class="og-equation-sheet og-tree-sheet"></section></template>
+<template id="ogFormulaTemplate-era"><section class="og-equation-era"><h4 class="og-equation-era-title"></h4></section></template>
+<template id="ogFormulaTemplate-source"><div class="og-equation-row"><div class="og-equation-source"></div></div></template>
+<template id="ogFormulaTemplate-references"><div class="og-tree-references"><div class="og-tree-reference-buttons"></div><div class="og-tree-reference-children"></div></div></template>
+<script defer src="scripts/core.js"></script>
 <script defer src="scripts/i18n/en-us.js"></script>
 <script defer src="scripts/i18n/zh-cn.js"></script>
 <script defer src="scripts/i18n/jp.js"></script>
@@ -166,13 +188,38 @@
 <script defer src="scripts/ui/localization-help.js"></script>
 <script defer src="scripts/app.js"></script>
 <script defer src="scripts/ui/navigation.js"></script>
+<script defer src="scripts/features/achievement-data.js"></script>
+<script defer src="scripts/ui/catalog-view.js"></script>
+<script defer src="scripts/features/achievements.js"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
 <script defer src="scripts/ui/math.js"></script>
+
+<script defer src="scripts/formulas/formula-schema.js"></script>
+<script defer src="scripts/formulas/formula-notation.js"></script>
 <script defer src="scripts/ui/orbital-formulas.js"></script>
+<script defer src="scripts/formulas/module-registry.js"></script>
+<script defer src="scripts/formulas/achievements.js"></script>
+<script defer src="scripts/formulas/void-mechanisms.js"></script>
+<script defer src="scripts/formulas/observation-mechanisms.js"></script>
+<script defer src="scripts/formulas/freeze-mechanisms.js"></script>
+<script defer src="scripts/features/false-vacuum-data.js"></script>
+<script defer src="scripts/formulas/vacuum-mechanisms.js"></script>
+<script defer src="scripts/formulas/genesis-mechanisms.js"></script>
+<script defer src="scripts/formulas/nova-mechanisms.js"></script>
+<script defer src="scripts/formulas/automation-mechanisms.js"></script>
+<script defer src="scripts/formulas/catalog-source.js"></script>
+<script defer src="scripts/formulas/production-mechanisms.js"></script>
+<script defer src="scripts/formulas/resource-mechanisms.js"></script>
+<script defer src="scripts/formulas/orbit-mechanisms.js"></script>
+<script defer src="scripts/formulas/orbit-chain.js"></script>
+<script defer src="scripts/formulas/formula-directories.js"></script>
+<script defer src="scripts/formulas/formula-effects.js"></script>
+<script defer src="scripts/formulas/reference-aliases.js"></script>
 <script defer src="scripts/formulas/main-definitions.js"></script>
 <script defer src="scripts/formulas/formula-index.js"></script>
-<script defer src="scripts/features/false-vacuum-data.js"></script>
 <script defer src="scripts/ui/shared-panel-view.js"></script>
+<script defer src="scripts/formulas/formula-layout.js"></script>
+<script defer src="scripts/ui/formula-renderer.js"></script>
 <script defer src="scripts/ui/formula-prefab.js"></script>
 <script defer src="scripts/models/universe-constants.js"></script>
 <script defer src="scripts/ui/distortion-display.js"></script>
@@ -180,7 +227,12 @@
 <script defer src="scripts/models/star-data.js"></script>
 <script defer src="scripts/models/orbital-data.js"></script>
 <script defer src="scripts/models/progression.js"></script>
+<script defer src="vendor/decimal/install.js"></script>
+<script defer src="vendor/break-eternity/install.js"></script>
 <script defer src="scripts/models/wide.js"></script>
+<script defer src="scripts/models/orbit-production.js"></script>
+<script defer src="scripts/models/achievement-effects.js"></script>
+<script defer src="scripts/models/orbital-rules.js"></script>
 <script defer src="scripts/models/orbital.js"></script>
 <script defer src="scripts/models/supernova-data.js"></script>
 <script defer src="scripts/models/supernova-progression.js"></script>
@@ -213,13 +265,18 @@
 <script defer src="scripts/features/distortion-analytic.js"></script>
 <script defer src="scripts/models/origin-repeat.js"></script>
 <script defer src="scripts/models/genesis-bonuses.js"></script>
+<script defer src="scripts/models/late-profile.js"></script>
 <script defer src="scripts/models/genesis-cycle-effects.js"></script>
 <script defer src="scripts/models/orbit-chain-integral.js"></script>
 <script defer src="scripts/models/genesis-cycle-round.js"></script>
 <script defer src="scripts/models/genesis-cycle-series.js"></script>
+<script defer src="scripts/models/accelerated-cycle.js"></script>
 <script defer src="scripts/models/genesis-runtime.js"></script>
 <script defer src="scripts/formulas/genesis.js"></script>
 <script defer src="scripts/formulas/composition.js"></script>
+<script defer src="scripts/formulas/effect-items.js"></script>
+<script defer src="scripts/formulas/catalog-items.js"></script>
+<script defer src="scripts/features/high-rung-calculator.js"></script>
 <script defer src="scripts/features/late-eras.js"></script>
 <script defer src="scripts/features/false-vacuum.js"></script>
 <script defer src="scripts/start.js"></script>

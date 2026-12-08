@@ -13,7 +13,7 @@ body{background:radial-gradient(ellipse 76% 540px at 85% -125px,#211b36 0%,trans
 .og-production-board.og-panel{background:transparent!important;border:0!important}
 .og-panel,.card{box-shadow:none}
 button{background:var(--button-bg);border-color:var(--button-border)}
-button:hover:not(:disabled){background:#28213b;border-color:var(--secondary)}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--button-bg) 85%,var(--muted));border-color:var(--line-light)}
 button.active,button[aria-selected=true],.app-nav button.active{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent)!important}
 .app-nav button:not(.active){background:transparent;border-color:transparent}
 .app-nav button:hover:not(.active){background:#191526;border-color:var(--line)}
@@ -48,7 +48,7 @@ th,td,.db-table th,.db-table td{border-color:var(--line)!important}
 
 /* Acquired and selected states use one palette across orbit upgrades and challenges. */
 .orbital-workbench .og-upgrade-card.og-acquired,.sn-layout .sn-anomaly.completed{background:#142c34;border-color:#39847f}
-.og-production-board .og-upgrade-card.og-picked,.sn-layout .sn-anomaly.picked{background:#242034;border:1px solid #e9cb8c!important;outline:0;box-shadow:0 0 0 1px #e9cb8c66}
+
 .sn-layout .sn-anomaly.completed .sn-challenge-action:not(:disabled){background:var(--button-bg)!important;border-color:var(--button-border)!important}
 
 #orbTime,#snTime{white-space:nowrap;min-width:max-content;word-break:normal;overflow-wrap:normal} .og-metric-actions{flex-wrap:nowrap;min-width:max-content;grid-column:auto!important} div:has(> #orbTime),div:has(> #snTime){display:grid!important;grid-template-columns:max-content max-content!important;justify-content:space-between;align-items:center;column-gap:8px} div:has(> #orbTime)>span,div:has(> #snTime)>span{grid-column:1/-1}

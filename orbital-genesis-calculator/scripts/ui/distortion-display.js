@@ -7,7 +7,8 @@ function dbLevelRule(i,unusedLocale,lv=4){
 const dbPairMembers=[[0,2],[2,6],[6,7],[7,0],[3,5],[1,5],[4,1],[3,4]];
 const dbPairExtra=[.02,1.10,.02,.97,.97,1.10,.97,1];
 const dbConstant=(prefix,i,resonance=true,law=false)=>[0,1,2].map(j=>prefix==="DB_CONSTANT"&&j===2?t(prefix+"_"+i+"_"+j,{NUMBER_1:"0.98",NUMBER_2:OGUniverseConstants.format(OGUniverseConstants.effect(i,resonance,law).main)}):t(prefix+"_"+i+"_"+j));
-const dbColors=['#F2A11B','#B9A0DD','#E9D955','#D3E4ED','#64D9A1','#FF8AB1','#79E0DD','#E78ACB'];
-const dbPairColors=['#eebd38','#b1dc99','#b0b5d4','#ec9673','#a0c7f0','#92a5e8','#8ebcbf','#9cdec7'];
+// Color samples from the eight in-game distortion identity dots.
+const dbColors=['#eca842','#c9a2e6','#e4d56d','#c8d5e3','#9edfb1','#78a3e9','#9ddfe2','#ec84d5'];
+const dbPairColors=dbPairMembers.map(([a,b])=>'color-mix(in srgb,'+dbColors[a]+' 50%,'+dbColors[b]+')');
 const dbGlyphs=['◉','◈','◷','✧','⬡','☾','❄','◎'];
 function dbBadge(i,level){const c=dbColors[i];return `<span class="db-badge" style="--db-accent:${c}"><span class="db-glyph">${dbGlyphs[i]}</span><span class="db-badge-name">${debuffName(i)}${level===undefined?'':` <small>Lv${level}</small>`}</span></span>`}

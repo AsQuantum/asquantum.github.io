@@ -14,7 +14,7 @@ await E("document.querySelector('[data-view-target=simulation]').click();documen
 assert.equal(await E("document.querySelectorAll('#ogFullFormula [data-formula-page=combined]').length"),0);
 assert.equal(await E("document.querySelectorAll('#ogFullFormula select,#ogFullFormula [data-formula-page]').length"),0);
 assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch,#ogFullFormula .og-equation-sheet:not(.og-tree-direct-sources)').length"),0);
-assert.deepEqual(await E("[...document.querySelectorAll('#ogFullFormula [data-main-root]')].map(e=>e.dataset.mainRoot)"),['energy','dust','cores','dark','origin','shards','heat','vacuum-energy','clock','term:pulse','term:conj','term:well','catalog:I:orbits','catalog:I:upgrades','orbit-mechanism','catalog:II:stars','catalog:II:constellations','collapse-mechanism','catalog:III:elements','catalog:III:anomalies','catalog:III:milestones','cap','catalog:IV:upgrades','catalog:IV:research1','catalog:IV:research2','catalog:IV:stages','catalog:IV:trials','void-mechanism','catalog:V:tree','catalog:V:relics','relic-mechanism','genesis-mechanism','catalog:VI:distortions','catalog:VI:constants','catalog:VI:combinations','catalog:VI:tree','catalog:VI:nature','catalog:VI:catalog','catalog:VI:probe','observation-mechanism','multiverse-mechanism','catalog:VII:laws','freeze-mechanism','catalog:VIII:heavy','catalog:IX:crown','catalog:X:vacuum','catalog:X:research','catalog:X:mechanism']);
+assert.deepEqual(await E("[...document.querySelectorAll('#ogFullFormula [data-main-root]')].map(e=>e.dataset.mainRoot)"),['energy','dust','cores','dark','origin','shards','heat','vacuum-energy','clock','achievement-mechanism','term:pulse','term:conj','term:well','catalog:I:orbits','catalog:I:upgrades','orbit-mechanism','catalog:II:stars','catalog:II:constellations','collapse-mechanism','catalog:III:elements','catalog:III:anomalies','catalog:III:milestones','cap','catalog:IV:upgrades','catalog:IV:research1','catalog:IV:research2','catalog:IV:stages','catalog:IV:trials','void-mechanism','catalog:V:tree','catalog:V:relics','relic-mechanism','genesis-mechanism','catalog:VI:distortions','catalog:VI:constants','catalog:VI:combinations','catalog:VI:tree','catalog:VI:nature','catalog:VI:catalog','catalog:VI:probe','observation-mechanism','multiverse-mechanism','catalog:VII:laws','freeze-mechanism','catalog:VIII:heavy','catalog:IX:crown','catalog:X:vacuum','catalog:X:research','catalog:X:mechanism']);
 assert.equal(await E("document.querySelectorAll('#ogFullFormula [data-root-formula]').length"),1);
 assert(await E("(()=>{const f=document.querySelector('[data-root-formula=energy] > .og-formula'),rows=f.querySelectorAll('.og-named-equation');return rows.length===1&&f.classList.contains('og-main-single-line')&&rows[0].dataset.tex.includes(t('OR_CORE_PULSE_AUTO_CLICK'))&&!rows[0].classList.contains('og-equation-fragmented')})()"));
 console.log('root links',await E("[...document.querySelectorAll('#ogFullFormula .og-formula-link')].map(x=>x.textContent)"));
@@ -79,6 +79,7 @@ assert(await E("document.querySelector('[data-search-target=\"combined|mass\"] [
 await mathClick('[data-search-target=\"combined|mass\"] > .og-formula',await E("t('SN_TIME_FLOW')"));
 await click('[data-tree-key="combined|clock:flow"] [data-term-link=power]');
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:power\"]');return b&&!b.querySelector(':scope > .og-formula')&&!b.querySelector('.og-tree-branch')&&b.querySelector('[data-source-group=\"item:disk\"]')&&b.querySelector('[data-source-group=\"research:1:7\"]')&&b.querySelector('[data-source-group=\"item:trial:4\"]')&&b.querySelector('.og-equation-start .katex')&&b.querySelector('.og-equation-start').textContent.includes(t('BH_F_POWER'))&&b.querySelector('.og-equation-start').textContent.includes(t('BH_F_ACTIVE_FLOW'))&&!b.querySelector('.og-equation-start').textContent.includes(t('BH_UI_ACCRETION_DISK'))})()"));
+assert.deepEqual(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:power\"]');return [...b.querySelectorAll('[data-factor-era]')].map(e=>e.dataset.factorEra)})()"),['IV','V','VI']);
 const diskPreview=await E("document.querySelector('[data-tree-key=\"combined|term:power\"] [data-source-group=\"item:disk\"]').closest('.og-equation-row').querySelector('.og-equation-value').dataset.previewTex");
 await click('[data-tree-key="combined|term:power"] [data-source-group="item:disk"]');
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"IV|item:disk\"]');return b&&[...b.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.split('=')[1]==="+JSON.stringify(diskPreview)+"&&e.dataset.tex.includes(t('MAIN_BH_POWER_BONUS'))&&e.dataset.tex.endsWith(t('BH_F_DISK')+'}'))})()"));
@@ -108,7 +109,7 @@ await mathClick('[data-root-formula=orbit-mechanism]',await E("t('SN_ORBIT_COST_
 assert(await E("document.querySelector('[data-tree-key=\"orbit-growth\"]')!==null"));
 await click('[data-main-root="term:conj"]');
 await E("document.querySelector('[data-root-formula=\"term:conj\"] [data-formula-target-key=\"combined|term:conjCharge\"]').click()");
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:conjCharge\"]');return b&&b.querySelector('.og-equation-start').textContent.includes('45 s')&&b.querySelector('.og-equation-row')})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:conjCharge\"]');return b&&b.querySelector('.og-equation-start').dataset.tex.includes('45'+String.fromCharCode(92)+','+String.fromCharCode(92)+'mathrm{s}')&&b.querySelector('.og-equation-row')})()"));
 await mathClick('[data-root-formula="term:conj"]',await E("'He ⋅ '+t('ELEMENT_HE_NAME')"));
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=\"term:conj\"]');return !r.querySelector('[data-tree-key=\"combined|term:conjCharge\"]')&&r.querySelector('[data-tree-key=\"III|element:He\"] [data-provenance-era=III]')})()"));
 await click('[data-main-root="term:well"]');
@@ -139,8 +140,10 @@ assert(await E("document.querySelector('[data-tree-key=\"combined|requirement\"]
 await click('[data-main-root=collapse-mechanism]');
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=collapse-mechanism]'),lines=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(e=>e.dataset.tex);return lines.some(x=>x.includes(t('MAIN_AUTO_COLLAPSE'))&&x.includes('300')&&!x.includes('>0'))})()"));
 await click('[data-main-root=freeze-mechanism]');
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=freeze-mechanism]'),lines=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(e=>e.dataset.tex);return lines.some(x=>x.includes(t('FREEZE_BASE_HOURLY'))&&x.includes('3600')&&x.includes(t('MAIN_FREEZE_REQUIRED')))&&lines.some(x=>x.includes(t('FREEZE_BASE_HOURLY'))&&x.endsWith(String.fromCharCode(92)+'ge50'))})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-root-formula=freeze-mechanism]'),lines=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(e=>e.dataset.tex);return lines.some(x=>x.includes(t('FREEZE_BASE_HOURLY'))&&x.includes('3600')&&x.includes(t('MAIN_FREEZE_REQUIRED')))&&lines.some(x=>x.includes(t('FREEZE_BASE_HOURLY'))&&x.includes(String.fromCharCode(92)+'ge50')&&x.includes(String.fromCharCode(92)+'ge15'))})()"));
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=freeze-mechanism]');return !r.querySelector('.og-popup-description')&&r.querySelector('.og-main-formula-subheading').textContent===t('MAIN_AUTO_FREEZE_CANDIDATE')})()"));
+await mathClick('[data-root-formula=freeze-mechanism]',await E("t('MAIN_FREEZE_REQUIRED')"));
+assert(await E("(()=>{const b=[...document.querySelectorAll('[data-tree-key]')].find(e=>e.dataset.treeKey==='combined|heat:required');return !!b&&b.textContent.includes(t('MAIN_FREEZE_REQUIRED'))})()"));
 await mathClick('[data-root-formula=freeze-mechanism]',await E("t('LATE_LAW_6')"));
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"VII|law:6\"]');return b&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=0.1')&&b.querySelector('.og-tree-locate')})()"));
 
@@ -202,7 +205,7 @@ await click('[data-main-root=dark]');
 await E("document.querySelector('[data-root-formula=dark] .og-tree-branch-title')?.click()");
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dark]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_MAX_ENERGY'))&&tex.includes(t('BH_UI_SINGULARITY'))&&tex.includes('1.7976931348623157')&&tex.includes('^3')&&!tex.includes(t('CF_PEAK_ENERGY'))&&!r.textContent.includes(t('CF_HORIZON_RATIO'))&&!tex.includes('cases')})()"));
 await click('[data-main-root=shards]');
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=shards]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_SHARD_DISTORTION_BONUS'))&&!tex.includes(t('CF_DIST_LEVEL_SUM'))&&tex.includes(t('OR_FORMULA_TERMS_23'))&&tex.includes('}{3600}')&&tex.includes('lfloor')})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-root-formula=shards]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_SHARD_DISTORTION_BONUS'))&&!tex.includes(t('CF_DIST_LEVEL_SUM'))&&[...r.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.includes(t('OR_FORMULA_TERMS_23')))&&tex.includes('}{3600}')&&tex.includes('lfloor')&&tex.includes(t('MAIN_SHARD_CARRY'))&&r.querySelectorAll('.og-named-equation').length>=2})()"));
 assert(await E("!document.querySelector('[data-root-formula=shards] > .og-tree-references')"));
 await mathClick('[data-root-formula=shards] > .og-formula',await E("t('MAIN_SHARD_DISTORTION_BONUS')"));
 assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|dist:shards\"]');return r&&r.querySelector('.og-named-equation').dataset.tex.includes('1+0.1')&&r.querySelector('.og-named-equation').dataset.tex.includes(t('MAIN_SHARD_DISTORTION_BONUS'))})()"));
@@ -338,7 +341,7 @@ assert(await E("(()=>{const e=document.querySelector("+JSON.stringify(wellSelect
 await mathClick(wellSelector,await E("t('SN_A0')"));
 assert(await E("document.querySelector('[data-tree-key=\"III|anomaly:0\"] .og-formula').textContent.includes('0')"));
 await mathClick(wellSelector,await E("t('MAIN_WELL_PER_LEVEL')"));
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:well|sheet:0\"]');return b&&b.querySelector('[data-source-group=\"anomaly:0\"]')&&b.querySelector('[data-source-group=\"element:N\"]')&&!b.textContent.includes('每级公转速度')})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|well:per-level\"]');return b&&b.querySelector('[data-source-group=\"anomaly:0\"]')&&b.querySelector('[data-source-group=\"element:N\"]')&&!b.textContent.includes('每级公转速度')})()"));
 await click('#ogFullFormula [data-source-group="relic:6"]');
 assert(await E("document.querySelector('[data-tree-key=\"V|relic:6\"] .og-formula')!==null"));
 await click('[data-tree-key="V|relic:6"] .og-tree-locate');
@@ -380,7 +383,7 @@ for(const locale of ['zh','en','ja']){
  const query=await E("t('LATE_MULTI_2')");
  const indexReport=await E("OGFormulaPrefab.mainFormulaAudit()");
  console.log('formula index',locale,JSON.stringify(indexReport));
- assert(indexReport.definitions>300&&indexReport.directoryRoots===48);
+ assert(indexReport.definitions>300&&indexReport.directoryRoots===49);
  for(const [root,count] of [['catalog:I:orbits',8],['catalog:I:upgrades',10],['catalog:II:stars',37],['catalog:III:elements',28],['catalog:VIII:heavy',6]]){
   await E("document.querySelector('[data-main-root='+CSS.escape("+JSON.stringify(root)+")+']').click()");
   assert.equal(await E("document.querySelectorAll('#ogFullFormula [data-root-formula] .og-tree-reference-buttons [data-formula-target-key]').length"),count,root);

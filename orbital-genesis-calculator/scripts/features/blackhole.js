@@ -2,7 +2,7 @@
 'use strict';
 const M=globalThis.OGBlackHole,root=document.getElementById('bhRoot');
 document.getElementById('bhAutomationOpen')?.addEventListener('click',()=>globalThis.OGSimulationSession?.openAutomation('void'));
-const sci=M.fmt,resource=x=>sci(M.log(x));
+const sci=x=>x===-Infinity?'0':x>=4||x<=-3?OGWide.formatLog(x):OGWide.formatSimulationValue(10**x,lang),resource=x=>sci(M.log(x));
 let s=M.defaults(),sel=[0,0],selectedElement=null;
 function setText(id,v){const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v}
 function syncState(){const frame=globalThis.OGSimulationSession?.frame();const state=globalThis.OGSimulationSession?.state()||{};s={...M.defaults(),...(frame?.blackhole||{})};s.challenge=frame?.challenge??null;s.trialPeak=frame?.peak==null?s.energy:OGWide.log(OGWide.max(1,frame.peak));s.canInteract=!!state.started&&globalThis.ogSimulationMode!=='case';if(frame?.energy!=null)s.energy=OGWide.log(OGWide.max(1,frame.energy));if(frame?.cores!=null&&!frame.blackhole)s.cores=M.storeLog(OGWide.log(frame.cores));const time=Math.max(0,Math.round((state.cursor||0)*1000));setText('bhEnergy',frame?.energy==null?'—':OGWide.cmp(frame.energy,0)===0?'0':sci(s.energy));setText('bhDark',resource(s.dm));setText('bhDarkTotal',resource(s.earned));setText('bhSingularities',Number(frame?.totalSingularities??s.singularities??0).toLocaleString(lang));setText('bhTime',String(Math.floor(time/60000)).padStart(2,'0')+':'+String(Math.floor(time/1000)%60).padStart(2,'0')+'.'+String(time%1000).padStart(3,'0'));}

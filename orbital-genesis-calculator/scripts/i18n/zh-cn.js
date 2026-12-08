@@ -583,7 +583,6 @@ OG_LOCALES.zh = {
   "LATE_RELIC_SET_5": "虚无遗物",
   "LATE_RELIC_SET_6": "创世遗物",
   "LATE_RELIC_SET_7": "观测者遗物",
-  "SIM_NORMAL_UNIVERSE": "正常宇宙",
   "SIM_PRIMORDIAL_UNIVERSE": "原初宇宙",
   "LATE_RELIC_EFFECTS": "遗物效果",
   "LATE_RELIC_REFERENCE": "48件遗物 · 每件最高展示 Lv12。仅展示效果，不模拟发现、抽取或升级。",
@@ -1804,8 +1803,8 @@ OG_LOCALES.zh = {
   "SIM_INITIAL_AUTO": "初期自动化",
   "SIM_START_PRESET": "开始模拟",
   "SIM_FROM_START": "从头开始",
-  "SIM_FULL_MAP": "星图全解锁",
-  "SIM_CASE_FULL_MAP": "星图全解锁局部最优解",
+  "SIM_FULL_MAP": "原初宇宙-星图全解锁",
+  "SIM_CASE_FULL_MAP": "原初宇宙 · 星图全解锁局部最优解",
   "SIM_READOUTS": "模拟数据",
   "SIM_INITIAL_BUY": "初始轨道自动购买",
   "SIM_INITIAL_LOCKED": "锁定",
@@ -2394,7 +2393,7 @@ Object.assign(OG_LOCALES.zh, {
   "CF_AFTER_HORIZON": "视界后",
   "CF_SINGULARITY_COUNT": "奇点次数",
   "CF_SHARDS_GAIN": "次元碎片获取",
-  "CF_ELIGIBLE_HOURS": "有效累计小时",
+  "CF_ELIGIBLE_HOURS": "本轮有效小时",
   "CF_DIST_REWARD_MULT": "扭曲奖励增强",
   "CF_DIST_LEVEL_SUM": "扭曲等级总和",
   "CF_HEAT_GAIN": "潜热获取",
@@ -2595,9 +2594,9 @@ Object.assign(OG_LOCALES.zh, {"MAIN_NOVA_RECORD_EXP": "超新星记录", "MAIN_B
 
 Object.assign(OG_LOCALES.zh, {"MAIN_DISTORTION_REWARD_MULT": "扭曲奖励", "MAIN_SPIN_FEED_NOTE": "新星核ₖ表示第k次捕食实际消耗的新星核，n为本次创世内的捕食次数。手动捕食消耗全部当前余额，自旋累计各次捕食贡献。", "MAIN_SET_PIECES": "件"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_COLLAPSE": "自动引力坍缩", "MAIN_COLLAPSE_CYCLE": "本轮超新星", "MAIN_AFTER_FIRST_SINGULARITY": "首次奇点后", "MAIN_AUTO_COLLAPSE_NOTE": "当前模型以本轮超新星累计获得星尘与当前余额的较大值为基数（至少1），奖励达到50%或本轮引力坍缩满5游戏分钟。正式自动化由设计图或e40里程碑解锁；等待超新星时不抢先引力坍缩。", "MAIN_AUTO_NOVA_NOTE": "正式自动超新星在记录指数45解锁；初期可从e40执行。达到上限或本轮满5游戏分钟才推荐；挑战、试炼、等待奇点时暂停。首次奇点后的恢复超新星采用1游戏秒，属于当前模拟策略。", "MAIN_AUTO_SINGULARITY_NOTE": "首次奇点须全部关口开放且达到能量门槛；首次之后需同时满足能量门槛及30%或2游戏秒。挑战、试炼和待恢复超新星期间不执行。受控录像显示奇点结算也会自动捕食剩余新星核，这是重置行为，并非自动捕食开关的触发条件。", "MAIN_AUTO_FEED_NOTE": "每次超新星按新增奖励的10%捕食，余额不足则取余额；自旋达到99.9%停止。质量e1解锁，10%基数及取整仍待核。", "MAIN_AUTO_BURST_NOTE": "质量e3解锁，早期阈值30为现有模拟默认；超重元素Nh使阈值降至1。初期快速迸发也按1执行。", "MAIN_AUTO_FREEZE_NOTE": "候选策略（尚未接入模拟）：每次创世完成后比较本次与上次的潜热奖励/本轮大冻结累计现实耗时。已有有效历史记录且达到所需阶时，效率差≤0则冻结。不预测未来；首次有效记录仅作为基准。若后续跳阶或奖励倍率变化，效率可能回升。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_COLLAPSE": "自动引力坍缩", "MAIN_COLLAPSE_CYCLE": "本轮超新星", "MAIN_AFTER_FIRST_SINGULARITY": "首次奇点后", "MAIN_AUTO_COLLAPSE_NOTE": "当前模型以本轮超新星累计获得星尘与当前余额的较大值为基数（至少1），奖励达到50%或本轮引力坍缩满5游戏分钟。正式自动化由设计图或e40里程碑解锁；等待超新星时不抢先引力坍缩。", "MAIN_AUTO_NOVA_NOTE": "正式自动超新星在记录指数45解锁；初期可从e40执行。达到上限或本轮满5游戏分钟才推荐；挑战、试炼、等待奇点时暂停。首次奇点后的恢复超新星采用1游戏秒，属于当前模拟策略。", "MAIN_AUTO_SINGULARITY_NOTE": "首次奇点须全部关口开放且达到能量门槛；首次之后需同时满足能量门槛及30%或2游戏秒。挑战、试炼和待恢复超新星期间不执行。受控录像显示奇点结算也会自动捕食剩余新星核，这是重置行为，并非自动捕食开关的触发条件。", "MAIN_AUTO_FEED_NOTE": "每次超新星按新增奖励的10%捕食，余额不足则取余额；自旋达到99.9%停止。质量e1解锁，10%基数及取整仍待核。", "MAIN_AUTO_BURST_NOTE": "质量e3解锁，早期阈值30为现有模拟默认；超重元素Nh使阈值降至1。初期快速迸发也按1执行。", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_INSTANT_GENESIS": "即刻创世", "MAIN_MANUAL_GENESIS": "手动创世", "MAIN_GENESIS_BATCH": "连续创世次数", "MAIN_MANUAL_GENESIS_NOTE": "游戏中单击创世按钮最多连续尝试10阶；每次创世后，若当前阶最快创世时间小于1秒且满足创世条件，则继续，否则停止。此规则来自玩家观察，未接入模拟。", "MAIN_AUTO_FREEZE_NOTE": "候选策略（尚未接入模拟）：每次创世完成后比较本次与上次的潜热奖励/本轮大冻结累计现实耗时。已有有效历史记录且达到所需阶时，效率差≤0则冻结。不预测未来；首次有效记录仅作为基准。若后续跳阶或奖励倍率变化，效率可能回升。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_INSTANT_GENESIS": "即刻创世", "MAIN_MANUAL_GENESIS": "手动创世", "MAIN_GENESIS_BATCH": "连续创世次数", "MAIN_MANUAL_GENESIS_NOTE": "游戏中单击创世按钮最多连续尝试10阶；每次创世后，若当前阶最快创世时间小于1秒且满足创世条件，则继续，否则停止。此规则来自玩家观察，未接入模拟。", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_BH_OTHER_POWER": "其他黑洞威力加成"});
 
@@ -2649,21 +2648,21 @@ Object.assign(OG_LOCALES.zh, {"DA_DERIVED_H": "39步周期反馈系数 H₃₉",
 
 Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_FULL": "初始全解锁（刚大冻结，零质量）", "SIM_NORMAL_INHERITED": "初始全解锁（大冻结后继承质量）", "LATE_REMOVE_CURRENT_DIST": "解除当前扭曲", "LATE_SHARD_REWARD": "本次创世次元碎片"});
 
-Object.assign(OG_LOCALES.zh, {"LATE_AUTO_GENESIS": "自动创世（立刻）", "MAIN_AFTER_BURST": "迸发后", "MAIN_RADIATION_NOTE": "半衰期决定辐射自然衰减的速度：无新辐射时每经过一个半衰期剩余一半。休眠期增加辐射，活跃期不新增；迸发消耗全部辐射并延长活跃期。当前衰减为已接入的候选模型，活跃期细节仍待实测。", "MAIN_AUTO_FREEZE_NOTE": "当前模拟策略：每次创世结算后、下一轮开头比较本次与上次潜热奖励除以本轮大冻结累计耗时的效率。达到所需阶且效率不再提高时为时机；首次有效记录作为基准。自动化开关只决定是否执行，不改变状态判断。不是前瞻最优解。"});
+Object.assign(OG_LOCALES.zh, {"LATE_AUTO_GENESIS": "自动创世（立刻）", "MAIN_AFTER_BURST": "迸发后", "MAIN_RADIATION_NOTE": "半衰期决定辐射自然衰减的速度：无新辐射时每经过一个半衰期剩余一半。休眠期增加辐射，活跃期不新增；迸发消耗全部辐射并延长活跃期。当前衰减为已接入的候选模型，活跃期细节仍待实测。", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
-Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_OPTIMAL": "新版大冻结计算器", "LATE_FREEZE_OPTIMAL_NOTE": "无扭曲、全解锁，先模拟至最低冻结阶并继承质量及起源，再实际逐阶模拟。固定黑洞威力仅用于计算器；以实际有效模拟耗时最大化每小时潜热，不代表游戏推荐时机。", "LATE_FREEZE_OPTIMAL_MAX": "最高计算阶数", "LATE_FREEZE_OPTIMAL_RUN": "计算最优时机", "LATE_FREEZE_OPTIMAL_IDLE": "尚未计算", "LATE_FREEZE_OPTIMAL_RUNNING": "正在计算", "LATE_FREEZE_OPTIMAL_DONE": "计算完成", "LATE_FREEZE_OPTIMAL_PARTIAL": "达到计算预算，仅展示已完成阶数中的最优值", "LATE_FREEZE_OPTIMAL_ERROR": "计算失败", "LATE_FREEZE_OPTIMAL_INVALID": "请输入55–100之间的整数", "LATE_FREEZE_OPTIMAL_BEST": "最优冻结阶"});
+Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_OPTIMAL": "大冻结计算器", "LATE_FREEZE_OPTIMAL_NOTE": "无扭曲、全解锁，先模拟至最低冻结阶并继承质量及起源，再逐阶模拟。输入P为初始继承威力，吸积盘可继续升级；以实际有效模拟耗时最大化每小时潜热，不代表游戏推荐时机。", "LATE_FREEZE_OPTIMAL_MAX": "最高计算阶数", "LATE_FREEZE_OPTIMAL_RUN": "计算最优时机", "LATE_FREEZE_OPTIMAL_IDLE": "尚未计算", "LATE_FREEZE_OPTIMAL_RUNNING": "正在计算", "LATE_FREEZE_OPTIMAL_DONE": "计算完成", "LATE_FREEZE_OPTIMAL_PARTIAL": "达到计算预算，仅展示已完成阶数中的最优值", "LATE_FREEZE_OPTIMAL_ERROR": "计算失败", "LATE_FREEZE_OPTIMAL_INVALID": "最优时机计算需要55～100阶。", "LATE_FREEZE_OPTIMAL_BEST": "最优冻结阶"});
 
 Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_FULL": "VIII全解锁（零质量）", "SIM_NORMAL_INHERITED": "VIII全解锁（继承质量）", "LATE_SIM_RECORDED_AT": "模拟结算时刻"});
 
-Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_WAIT": "已过时机 — 等待仍会增加", "MAIN_AUTO_FREEZE_NOTE": "根据游戏实测，创世完成后首次跨越所需阶时即为大冻结时机，整轮保持；再次创世则已过时机。开启自动化时在该创世边界立刻执行。双子宇宙跳过所需阶仍可触发；随机宇宙特效尚未模拟。数学最优效率独立计算。"});
+Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_PASSED": "已过时机", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_FREEZE_NOTE": "待验证：每次创世结算后，达到最低阶且每小时潜热达到每阶潜热×50，或相邻有效阶的效率下降时，首次标记时机。效率下降为模拟兜底，未获游戏证实。时机整轮保持，后续创世为已过时机。随机宇宙特效未模拟；独立计算器求数学最优。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
-Object.assign(OG_LOCALES.zh, {"NAV_FALSE_VACUUM": "X 假真空", "FREEZE_BASE_HOURLY": "基础每小时收益", "MAIN_AUTO_FREEZE_NOTE": "当前采用候选机制：仅在创世完成时判定，达到最低所需阶且基础每小时收益≥50，首次标记时机。基础收益不含潜热倍率及奖励取整；时间分母至少60秒。时机保持至下一次创世，之后为已过时机。未证实游戏精确阈值，若全周期达不到50可能不自动冻结。数学最优计算独立。", "FV_ENERGY": "真空能量", "FV_CRYSTALS": "星尘结晶", "FV_ASH": "超新星之灰", "FV_TITLE": "假真空", "FV_NOTE": "游戏机制记录 · 不参与模拟", "FV_BUBBLES": "泡", "FV_RESEARCH": "研究", "FV_TERRAIN": "地形", "FV_TYPES": "真空种类", "FV_LAYER": "泡壁扩展", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。崩塌前必震动，崩塌时无能量和效果。", "FV_GENERATION": "生成泡 · 30+分钟", "FV_COLLISION": "碰撞 · 60+分钟", "FV_COMBOS": "碰撞组合", "FV_COMBO_NOTE": "每发现一种不同类型的碰撞组合，泡能量 +2%。", "FV_VALLEYS": "真空谷", "FV_VALLEY_NOTE": "达到碰撞次数要求并消耗真空能量解锁下一谷，每谷提供一种新泡。", "FV_TERRAIN_NOTE": "抵达真真空后，泡继续产生真空能量，并带回星尘结晶与超新星之灰。", "FV_PENDING": "待补充", "FV_RESEARCH_NOTE": "研究12项；待逐项录入效果、花费和解锁要求。", "FV_RESEARCH_0": "泡壁能量 I", "FV_RESEARCH_0_EFFECT": "停止的泡能量 ×1.25", "FV_HEAT": "潜热", "FV_SNAPSHOT": "截图参考值（IV层生成，非模拟产出）", "FV_RULE_TITLE": "真空能量结算", "FV_RULE_NOTE": "公式已记录至研究文档，层数指数基准待确认；本页暂不进行结算计算。", "FV_0": "迅捷真空", "FV_1": "强力真空", "FV_2": "灼热真空", "FV_3": "沉重真空", "FV_4": "清澈真空", "FV_5": "真真空", "FV_EFFECT_0": "时间流速 +20%，潜热获取 −10%（完全衰变时）。", "FV_EFFECT_1": "所有轨道产出 +20%，创世条件 +2%（完全衰变时）。", "FV_EFFECT_2": "潜热获取 +20%；大冻结所需阶 +2（完全衰变时）", "FV_EFFECT_3": "遗物最高等级 +2；时间流速 −10%（完全衰变时）", "FV_EFFECT_4": "观测率 +20%；所有轨道产出 −10%（完全衰变时）", "FV_EFFECT_5": "所有轨道产出 +10%；潜热获取 +10%；没有代价，不相撞就不会崩塌。", "FV_SLOT_NOTE": "泡槽位随时间获得；截图为4槽，完整升级规则待确认。", "FV_STOP": "可停止", "FV_RISK": "可能崩塌"});
+Object.assign(OG_LOCALES.zh, {"NAV_FALSE_VACUUM": "X 假真空", "FREEZE_BASE_HOURLY": "基础每小时收益", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。", "FV_ENERGY": "真空能量", "FV_CRYSTALS": "星尘结晶", "FV_ASH": "超新星之灰", "FV_TITLE": "假真空", "FV_NOTE": "游戏机制记录 · 不参与模拟", "FV_BUBBLES": "泡", "FV_RESEARCH": "研究", "FV_TERRAIN": "地形", "FV_TYPES": "真空种类", "FV_LAYER": "泡壁扩展", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。崩塌前必震动，崩塌时无能量和效果。", "FV_GENERATION": "生成泡 · 30+分钟", "FV_COLLISION": "碰撞 · 60+分钟", "FV_COMBOS": "碰撞组合", "FV_COMBO_NOTE": "每发现一种不同类型的碰撞组合，泡能量 +2%。", "FV_VALLEYS": "真空谷", "FV_VALLEY_NOTE": "达到碰撞次数要求并消耗真空能量解锁下一谷，每谷提供一种新泡。", "FV_TERRAIN_NOTE": "抵达真真空后，泡继续产生真空能量，并带回星尘结晶与超新星之灰。", "FV_PENDING": "待补充", "FV_RESEARCH_NOTE": "研究12项；待逐项录入效果、花费和解锁要求。", "FV_RESEARCH_0": "泡壁能量 I", "FV_RESEARCH_0_EFFECT": "停止的泡能量 ×1.25", "FV_HEAT": "潜热", "FV_SNAPSHOT": "截图参考值（IV层生成，非模拟产出）", "FV_RULE_TITLE": "真空能量结算", "FV_RULE_NOTE": "公式已记录至研究文档，层数指数基准待确认；本页暂不进行结算计算。", "FV_0": "迅捷真空", "FV_1": "强力真空", "FV_2": "灼热真空", "FV_3": "沉重真空", "FV_4": "清澈真空", "FV_5": "真真空", "FV_EFFECT_0": "时间流速 +20%，潜热获取 −10%（完全衰变时）。", "FV_EFFECT_1": "所有轨道产出 +20%，创世条件 +2%（完全衰变时）。", "FV_EFFECT_2": "潜热获取 +20%；大冻结所需阶 +2（完全衰变时）", "FV_EFFECT_3": "遗物最高等级 +2；时间流速 −10%（完全衰变时）", "FV_EFFECT_4": "观测率 +20%；所有轨道产出 −10%（完全衰变时）", "FV_EFFECT_5": "所有轨道产出 +10%；潜热获取 +10%；没有代价，不相撞就不会崩塌。", "FV_SLOT_NOTE": "泡槽位随时间获得；截图为4槽，完整升级规则待确认。", "FV_STOP": "可停止", "FV_RISK": "可能崩塌"});
 
 Object.assign(OG_LOCALES.zh, {"CF_MECHANISM_X": "X 假真空", "FV_HEAVY_RELIC_NOTE": "遗物等级上限 +2（完全衰变时）。", "CF_RELIC_MECHANICS_DESC": "遗物初始等级上限为5，其余永久上限加成独立相加，未解锁时为0。沉重真空临时提高上限2级，已升到的遗物等级不会因效果结束而回退。单轮发现上限、候选栏数量与等级上限分别计算。"});
 
-Object.assign(OG_LOCALES.zh, {"FV_SLOT_NOTE": "基础储备2个泡；泡的储备研究后最多4个。", "FV_GENERATION": "生成泡 · 基础45分钟/个", "FV_COLLISION": "碰撞 · 消耗2个泡", "FV_RESEARCH_NOTE": "12项研究 · 效果以未升级的基础状态或本项升级后目标值描述；前置条件待核实。", "FV_RESEARCH_TOTAL": "总研究费用", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_LAYER_II_REWARD": "II层：星尘低于 1e330 时结晶 +4，达到 1e330 时 +5（单泡）。", "FV_LAYER_III_REWARD": "III层：按本次创世以来的超新星次数带回超新星之灰。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量，可停止泡。", "FV_GENERATION_INTERVAL": "生成间隔（分钟）", "FV_DURATION": "效果持续（分钟）", "FV_WALL_ENERGY": "停止的泡能量", "FV_SLOT_COUNT": "泡储备上限", "FV_WARNING_DURATION": "震动预警（秒）", "FV_COLLISION_MULT": "碰撞能量倍率", "FV_R_nucleation1": "成核 I", "FV_R_EFFECT_nucleation1": "每40分钟生成1个泡（基础45分钟）。", "FV_R_nucleation2": "成核 II", "FV_R_EFFECT_nucleation2": "每35分钟生成1个泡。", "FV_R_nucleation3": "成核 III", "FV_R_EFFECT_nucleation3": "每30分钟生成1个泡。", "FV_R_memory": "泡的记忆", "FV_R_EFFECT_memory": "泡的效果持续60分钟（基础30分钟）。", "FV_R_wall1": "泡壁能量 I", "FV_R_EFFECT_wall1": "停止的泡能量 ×1.25。", "FV_R_wall2": "泡壁能量 II", "FV_R_EFFECT_wall2": "停止的泡能量 ×1.5625（1.25²；显示约1.56）。", "FV_R_reserve": "泡的储备", "FV_R_EFFECT_reserve": "最多储存4个泡（基础2个）。", "FV_R_wall3": "泡壁能量 III", "FV_R_EFFECT_wall3": "停止的泡能量 ×1.953125（1.25³，推定）。", "FV_R_voice": "泡壁之声", "FV_R_EFFECT_voice": "崩塌前20秒开始震动（基础12秒）；解锁自动深层。", "FV_R_collision": "泡的碰撞", "FV_R_EFFECT_collision": "消耗2个泡让两种真空相撞，能量 ×1.25。", "FV_R_stability": "泡壁稳定", "FV_R_EFFECT_stability": "泡壁更不容易崩塌，更容易完全衰变（概率待确认）。", "FV_R_foreknowledge": "改写预知", "FV_R_EFFECT_foreknowledge": "生成泡时即可得知完全衰变改写的物理（具体效果待确认）。"});
+Object.assign(OG_LOCALES.zh, {"FV_SLOT_NOTE": "基础储备2个泡；泡的储备研究后最多4个。", "FV_GENERATION": "生成泡 · 基础45分钟/个", "FV_COLLISION": "碰撞 · 消耗2个泡", "FV_RESEARCH_NOTE": "12项研究 · 效果以未升级的基础状态或本项升级后目标值描述；前置条件待核实。", "FV_RESEARCH_TOTAL": "总研究费用", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_LAYER_II_REWARD": "II层：星尘低于 1e330 时结晶 +4，达到 1e330 时 +5（单泡）。", "FV_LAYER_III_REWARD": "III层：按本次创世以来的超新星次数带回超新星之灰。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量，可停止泡。", "FV_GENERATION_INTERVAL": "生成间隔（分钟）", "FV_DURATION": "泡的效果持续", "FV_WALL_ENERGY": "停止的泡能量", "FV_SLOT_COUNT": "泡储备上限", "FV_WARNING_DURATION": "泡的震动", "FV_COLLISION_MULT": "碰撞能量倍率", "FV_R_nucleation1": "成核 I", "FV_R_EFFECT_nucleation1": "每40分钟生成1个泡（基础45分钟）。", "FV_R_nucleation2": "成核 II", "FV_R_EFFECT_nucleation2": "每35分钟生成1个泡。", "FV_R_nucleation3": "成核 III", "FV_R_EFFECT_nucleation3": "每30分钟生成1个泡。", "FV_R_memory": "泡的记忆", "FV_R_EFFECT_memory": "泡的效果持续60分钟（基础30分钟）。", "FV_R_wall1": "泡壁能量 I", "FV_R_EFFECT_wall1": "停止的泡能量 ×1.25。", "FV_R_wall2": "泡壁能量 II", "FV_R_EFFECT_wall2": "停止的泡能量 ×1.5625（1.25²；显示约1.56）。", "FV_R_reserve": "泡的储备", "FV_R_EFFECT_reserve": "最多储存4个泡（基础2个）。", "FV_R_wall3": "泡壁能量 III", "FV_R_EFFECT_wall3": "停止的泡能量 ×1.953125（1.25³，推定）。", "FV_R_voice": "泡壁之声", "FV_R_EFFECT_voice": "崩塌前20秒开始震动（基础12秒）；解锁自动深层。", "FV_R_collision": "泡的碰撞", "FV_R_EFFECT_collision": "消耗2个泡让两种真空相撞，能量 ×1.25。", "FV_R_stability": "泡壁稳定", "FV_R_EFFECT_stability": "泡壁更不容易崩塌，更容易完全衰变（概率待确认）。", "FV_R_foreknowledge": "改写预知", "FV_R_EFFECT_foreknowledge": "生成泡时即可得知完全衰变改写的物理（具体效果待确认）。"});
 
 Object.assign(OG_LOCALES.zh, {"FV_MECHANISM": "真空机制", "FV_LAYER_NUMBER": "深度", "FV_OPTION_A": "泡选项A", "FV_OPTION_B": "泡选项B", "FV_WALL_LEVEL": "最高泡壁能量研究等级", "FV_COMBO_COUNT": "已解锁碰撞组合数", "FV_TYPE_MULT": "泡类型倍率", "FV_SINGLE": "生成泡", "FV_COLLISION_SHORT": "碰撞", "FV_BASE_RULES": "基础规则", "FV_NUCLEATION_LEVEL": "最高成核研究等级", "FV_INACTIVE": "效果未生效", "FV_LAYER_STEP": "层扩展间隔", "FV_STRENGTH_NOTE": "", "FV_ENERGY_NOTE": "选项从0到5；层数指数与阶数差下限待验证。", "FV_BASE_NOTE": "成核和泡壁能量只取最高研究等级；其他研究已解锁取1，否则0。"});
 
@@ -2681,3 +2680,40 @@ Object.assign(OG_LOCALES.zh, {"MAIN_ORIGIN_DISTORTION_BONUS": "起源扭曲加�
 Object.assign(OG_LOCALES.zh, {"FV_REWRITES": "完全衰变 · 物理改写列表", "FV_COMPLETE_DECAY": "完全衰变", "FV_REWRITE_NOTE": "完全衰变时可能触发的临时物理改写效果。"});
 
 Object.assign(OG_LOCALES.zh, {"FV_NOVA_COUNT": "超新星次数"});
+Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_BELOW": "阶 {MIN} 时可迎来大冻结（当前阶 {RUNG}）", "LATE_FREEZE_NOW_NEXT": "潜热 · 现在 +{NOW} / 下一阶 +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "每小时 +{CURRENT}（上个周期 +{PREVIOUS}）", "LATE_FREEZE_PREVIOUS_ONLY": "上个周期每小时 +{PREVIOUS}", "MAIN_SHARD_CARRY": "次元碎片累计时间", "MAIN_SHARD_ROUND_ELIGIBLE": "本轮有效时间"});
+Object.assign(OG_LOCALES.zh, {"MAIN_SHARD_BEFORE": "创世结算前", "MAIN_SHARD_AFTER": "创世结算后"});
+Object.assign(OG_LOCALES.zh, {"MAIN_SHARD_PENDING": "本次待结算"});
+Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_TAB_OPTIMAL": "最优时机", "LATE_FREEZE_TAB_HIGH": "高阶耗时", "HIGH_RUNG_START": "开始计算", "HIGH_RUNG_STOP": "停止计算", "HIGH_RUNG_RESUME": "继续计算", "HIGH_RUNG_REQUIREMENT": "创世条件", "HIGH_RUNG_DURATION": "本阶耗时", "HIGH_RUNG_TOTAL": "累计耗时", "HIGH_RUNG_CURRENT": "当前阶耗时", "HIGH_RUNG_PROGRESS": "计算进度", "HIGH_RUNG_INITIAL_DISK": "初始吸积盘等级（估计）", "HIGH_RUNG_DISK": "当前吸积盘等级", "HIGH_RUNG_POWER": "当前黑洞威力", "HIGH_RUNG_NOTE": "从0阶开始，初始质量与起源为0。按输入威力估计继承吸积盘等级，自动购买会继续提升威力。逐步运行现有模拟，未模拟随机泡与宇宙特质；高阶可能需要很长计算时间。", "HIGH_RUNG_IDLE": "未开始", "HIGH_RUNG_RUNNING": "计算中", "HIGH_RUNG_STOPPED": "已暂停", "HIGH_RUNG_DONE": "已完成", "HIGH_RUNG_LIMIT": "数值或模拟限制，已保留结果", "HIGH_RUNG_DAY": "天", "HIGH_RUNG_HOUR": "小时", "HIGH_RUNG_MINUTE": "分", "HIGH_RUNG_SECOND": "秒"});
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_CHART": "创世耗时曲线", "HIGH_RUNG_LOG_SCALE": "纵轴为 log(1+秒数)，以时间单位标注。"});
+Object.assign(OG_LOCALES.zh, {"FREEZE_OPT_WARMUP": "继承前预计算"});
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_PAUSE": "暂停计算", "HIGH_RUNG_RESET": "重置"});
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_AUTO_SCROLL": "自动滚动"});
+
+Object.assign(OG_LOCALES.zh, {"NAV_ACHIEVEMENTS":"成就","ACH_NAMES":"名称已核对","ACH_CONDITIONS":"条件已录入","ACH_REWARDS":"奖励已录入","ACH_COMPLETE":"资料完整","ACH_VIDEO_SAMPLE":"录像样本（非当前模拟）","ACH_DATABASE_ONLY":"数据库预览：未接入模拟器；未确认的条件和奖励不参与计算。名称保留录像原文。","ACH_ALL":"全部","ACH_MISSING":"资料未齐","ACH_REVIEW":"名称待复核","ACH_RECORD":"记录（无倍率）","ACH_TITLE":"称号","ACH_UNKNOWN":"未确认","ACH_AFTER_GENESIS":"首次创世后","ACH_CONDITION":"达成条件","ACH_REWARD":"奖励"});
+
+Object.assign(OG_LOCALES.zh, {"OR_PRODUCTION_FACTOR_LABELS_lateEnergy":"后期能量产出","OR_PRODUCTION_FACTOR_LABELS_lateOrbitSpeed":"后期公转加成","OR_PRODUCTION_FACTOR_LABELS_genesisTime":"起源","OR_PRODUCTION_FACTOR_LABELS_lateTime":"后期时间流速","OR_PRODUCTION_FACTOR_LABELS_lateAllOrbit":"后期全轨道产出","OR_PRODUCTION_FACTOR_LABELS_specificOrbit":"火花产出","OR_PRODUCTION_FACTOR_LABELS_sparkSpeed":"火花公转加成","OR_PRODUCTION_FACTOR_LABELS_distortionTime":"扭曲","OR_PRODUCTION_FACTOR_LABELS_originTree":"起源之树","OR_PRODUCTION_FACTOR_LABELS_relic":"遗物","OR_PRODUCTION_FACTOR_LABELS_relicSet":"遗物套组","OR_PRODUCTION_FACTOR_LABELS_constant":"宇宙常数","OR_PRODUCTION_FACTOR_LABELS_constantCombo":"霜冻之时","OR_PRODUCTION_FACTOR_LABELS_celestial":"天体","OR_PRODUCTION_FACTOR_LABELS_catalog":"天体图鉴","OR_PRODUCTION_FACTOR_LABELS_probe":"深空探测","OR_PRODUCTION_FACTOR_LABELS_law":"宇宙法则","OR_PRODUCTION_FACTOR_LABELS_origin":"起源","OR_PRODUCTION_FACTOR_LABELS_originRepeat":"起源重复强化"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_MEMENTO":"纪念","ACH_MEMENTO_GROUP":"最初宇宙的纪念","ACH_MEMENTO_NOTE":"只有游戏最初的宇宙才能获得的纪念，不计入成就数。可以在原初宇宙中再次挑战。","ACH_ALIGNMENT":"行星连珠倍率"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_CLICK":"点击获取量","ACH_DUST":"星尘获取量"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_NOVA_CORE":"新星核获取量","ACH_REVOLUTION":"公转速度"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_ALL_ORBIT":"所有轨道产出"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_ICONS":"徽章已核对"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_NO_MULTIPLIER":"无倍率"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_ALL_TIERS":"全部阶层","ACH_SOURCE_ACHIEVEMENT":"对应成就"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_SEASON":"季节","ACH_SEASON_NOTE":"季节活动中获得的称号。不计入数量。","ACH_MAX_BONUS_HINT":"全部成就奖励生效时的所有轨道产出倍率"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_SEARCH":"搜索成就或称号","ACH_GO_ACHIEVEMENT":"查看对应成就","ACH_GO_TITLE":"查看对应称号"});
+
+Object.assign(OG_LOCALES.zh,{"ACH_NO_MATCH":"没有匹配的成就或称号"});
+
+Object.assign(OG_LOCALES.zh,{"CF_MECHANISM_A": "成就", "ACH_FORMULA_ALL_ORBIT": "成就_所有轨道产出", "ACH_FORMULA_ALIGNMENT": "成就_行星连珠倍率", "ACH_FORMULA_CLICK": "成就_点击获取量", "ACH_FORMULA_DUST": "成就_星尘获取量", "ACH_FORMULA_NOVA_CORE": "成就_新星核获取量", "ACH_FORMULA_REVOLUTION": "成就_公转速度"});
+
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_ACCEL_CYCLES": "加速周期"});
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_CYCLE_PREVIEW":"多周期预测（实验）","HIGH_RUNG_CYCLE_PREVIEW_WAIT":"等待符合条件的奇点重置边界；预测不改变模拟状态。","HIGH_RUNG_CYCLE_PREVIEW_REJECT":"当前区间未通过预测条件","HIGH_RUNG_CYCLE_SAFE":"预计安全周期","HIGH_RUNG_CYCLE_ELEMENT":"元素购买轮次","HIGH_RUNG_CYCLE_GENESIS":"创世轮次"});

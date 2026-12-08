@@ -15,8 +15,8 @@ const challengeReliefStart=180,challengeReliefPerMinute=1,challengeReliefMax=20;
 // Gravity vacuum verified; other anomalies provisionally share the same relief rule.
 const challengeGoalExponent=(i,gameAge=0)=>goals[i]==null?null:goals[i]-Math.min(challengeReliefMax,Math.max(0,gameAge-challengeReliefStart)*challengeReliefPerMinute/60);
 const nextGate=completed=>gates.find((_,i)=>!completed.includes(i))??306;
-const capAt=(t,flow,start,growth)=>Math.min(306,start+t*flow*growth/60);
-const coreFactor=(record,levels={},stars=nodes)=>W.mul((stars.includes(35)?2:1)*(nodes.slice(29,37).every(i=>stars.includes(i))?2:1)*milestoneEffects(record).novaRewardMultiplier,W.pow(1.5,levels.Fe||0));
+const capAt=(t,flow,start,growth)=>typeof flow==='number'?Math.min(306,start+t*flow*growth/60):t<=0?Math.min(306,start):Number(W.max(0,W.cmp(W.mul(t,flow,growth,1/60),306-start)>=0?306:W.add(start,W.mul(t,flow,growth,1/60))));
+const coreFactor=(record,levels={},stars=nodes)=>W.mul((stars.includes(35)?2:1)*(nodes.slice(29,37).every(i=>stars.includes(i))?2:1)*milestoneEffects(record).novaRewardMultiplier,effectOf(levels,'Fe'));
 // Supernova settlement record uses energy at trigger time and actual (not reserve) ceiling.
 const milestoneReached=(peak,cap,exp)=>cap>=exp&&W.cmp(peak??0,10**exp)>=0;
 const milestoneProgress=(peak,cap)=>{
@@ -31,46 +31,86 @@ const challengeRecommended=(i,cap,completed=[],active=null)=>active===null&&!com
 const rewardAt=(peak,cap,record=0,levels={},stars=nodes,rewardMultiplier=1)=>{
  if(W.cmp(peak,1e40)<0||cap<40)return 0;
  // Live gate-e146 samples support a linear 10% of cap reward per excess log decade.
- const h=W.log(peak),overCap=1+.1*Math.max(0,h-cap);
+ const h=W.log(peak),overCap=W.layered(peak)?W.add(1,W.mul(.1,W.sub(W.logValue(peak),cap))):1+.1*Math.max(0,h-cap);
  const raw=W.mul(W.mul(coreFactor(record,levels,stars),W.pow(10,.15*(Math.min(h,cap)-40))),overCap);
  return W.floor(rewardMultiplier===1?raw:W.mul(raw,rewardMultiplier));
 };
 // Retain 1% of the current balance; Silicon sets a minimum, not a replacement or additive bonus.
-const startingDust=(balance,levels={})=>W.max(W.floor(W.mul(balance??0,.01)),(levels.Si||0)>0?10**(2*levels.Si):0);
-const coreBoost=(cores,levels={},record=40)=>W.mul(W.pow(W.add(1,cores),.3+.1*(levels.Ag||0)),W.pow(2,levels.H||0),Math.max(1,record-39)**(.5*(levels.Ni||0)));
-const costs={Al:l=>W.mul(5e8,W.pow(4,l)),Ca:l=>W.mul(8e34,W.pow(4,l)),Cu:l=>W.mul(3e38,W.pow(5,l)),Au:l=>W.mul(1e5,W.pow(6,l)),Na:l=>W.mul(30,W.pow(3,l)),Mg:l=>W.mul(40,W.pow(3,l)),Si:l=>W.mul(80,W.pow(4,l)),S:l=>W.mul(120,W.pow(3,l)),Cl:l=>W.mul(4e16,W.pow(3,l)),Fe:l=>W.mul(20,W.pow(8,l)),He:l=>W.floor(W.mul(2,W.pow(2.5,l))),H:l=>W.pow(5,l),C:l=>W.mul(3,W.pow(5,l)),O:l=>W.floor(W.mul(10,W.pow(2.5,l))),Ar:l=>W.mul(250,W.pow(4,l)),K:l=>W.mul(3e22,W.pow(3,l)),Ni:l=>W.mul(1e29,W.pow(4,l)),Li:l=>W.mul(5,W.pow(3,l)),N:l=>W.mul(8,W.pow(3,l)),Ne:l=>W.mul(25,W.pow(3,l)),Ag:l=>W.mul(1e4,W.pow(5,l)),U:l=>W.mul(1e6,W.pow(5,l))};
-const effects=levels=>({priceExponent:1-.01*(levels.Al||0),dustExponentBonus:.02*(levels.Ca||0),dustMultiplier:W.pow(2,levels.C||0),orbitSpeedMultiplier:1+.1*(levels.O||0),conjunctionMultiplier:1+.5*(levels.He||0),wellBonus:.01*(levels.N||0),conjunctionChargeMultiplier:1-.08*(levels.S||0),conjunctionDurationBonus:2*(levels.Mg||0),tierBonus:.02*(levels.Na||0),overdriveBonus:.04*((levels.Li||0)+(levels.K||0)),overdriveDecay:.85**(levels.Li||0),autoTouchRate:Math.min(5,Math.max(0,levels.Cu||0))});
-const maxLevel=k=>['K','Li','N','Ne','Ag','Na','Mg','Si','S','Al','Ca','Cu'].includes(k)?5:k==='Ni'?4:['He','O','Ar','U','Cl'].includes(k)?10:Infinity;
+const startingDust=(balance,levels={})=>W.max(W.floor(W.mul(balance??0,.01)),(levels.Si||0)>0?10**effectOf(levels,'Si'):0);
+const coreBoost=(cores,levels={},record=40)=>W.mul(W.pow(W.add(1,cores),.3+effectOf(levels,'Ag')),effectOf(levels,'H'),Math.max(1,record-39)**effectOf(levels,'Ni'));
+// Element catalogue: price, cap and effect, in canonical purchase order.
+// Effects are pure and have the same unit as the corresponding game rule.
+const specs=Object.freeze({
+ Al:[5e8,4,5,l=>1-.01*l],Ca:[8e34,4,5,l=>.02*l],Cu:[3e38,5,5,l=>Math.min(5,Math.max(0,l))],
+ Au:[1e5,6,Infinity,l=>W.add(1,l)],Na:[30,3,5,l=>.02*l],Mg:[40,3,5,l=>2*l],Si:[80,4,5,l=>2*l],S:[120,3,5,l=>1-.08*l],
+ Cl:[4e16,3,10,l=>(1+l)**2],Fe:[20,8,Infinity,l=>W.pow(1.5,l)],
+ He:[2,2.5,10,l=>1+.5*l,true],H:[1,5,Infinity,l=>W.pow(2,l)],C:[3,5,Infinity,l=>W.pow(2,l)],
+ O:[10,2.5,10,l=>1+.1*l,true],Ar:[250,4,10,l=>1+.05*l],K:[3e22,3,5,l=>.04*l],
+ Ni:[1e29,4,4,l=>.5*l],Li:[5,3,5,l=>.04*l],N:[8,3,5,l=>.01*l],
+ Ne:[25,3,5,l=>1+.02*l],Ag:[1e4,5,5,l=>.1*l],U:[1e6,5,10,l=>1+.1*l]
+});
+const elementEffect=(k,level=0)=>specs[k][3](level);
+const effectOf=(levels,k)=>elementEffect(k,levels[k]||0);
+const elementRatio=k=>specs[k]?.[1];
+const costs=Object.freeze(Object.fromEntries(Object.entries(specs).map(([k,[base,growth,max,effect,floor]])=>[k,l=>{
+ const v=W.pow(growth,l),cost=base===1?v:W.mul(base,v);
+ return floor?W.floor(cost):cost;
+}])));
+const maxLevel=k=>specs[k]?.[2]??Infinity;
+function elementEnergy(cores,levels={},record=40,achievementCount=0,challenge=null){
+ const stock=W.add(1,cores),silver=effectOf(levels,'Ag'),hydrogen=effectOf(levels,'H'),nickel=Math.max(1,record-39)**effectOf(levels,'Ni'),neon=W.pow(effectOf(levels,'Ne'),Math.max(0,Math.floor(achievementCount))),chlorine=challenge!==null?effectOf(levels,'Cl'):1;
+ const core=W.pow(stock,.3),boost=coreBoost(cores,levels,record);
+ return {coreBoost:boost,energyMultiplier:W.mul(boost,neon,chlorine),energyFactors:[['core',core],['elementEnergy',W.mul(W.pow(stock,silver),hydrogen,nickel,neon,chlorine)]]};
+}
+const effects=levels=>({priceExponent:effectOf(levels,'Al'),dustExponentBonus:effectOf(levels,'Ca'),dustMultiplier:effectOf(levels,'C'),orbitSpeedMultiplier:effectOf(levels,'O'),conjunctionMultiplier:effectOf(levels,'He'),wellBonus:effectOf(levels,'N'),conjunctionChargeMultiplier:effectOf(levels,'S'),conjunctionDurationBonus:effectOf(levels,'Mg'),tierBonus:effectOf(levels,'Na'),overdriveBonus:.04*((levels.Li||0)+(levels.K||0)),overdriveDecay:.85**(levels.Li||0),autoTouchRate:effectOf(levels,'Cu')});
 // Recorded progression: Li requires He Lv1; S requires Si Lv1. Other links provisional. Row gates count completed anomalies.
 const elementPrerequisites={He:'H',Li:'He',C:'He',N:'C',O:'C',Ne:'O',Na:'Ne',Mg:'Ne',Al:'Mg',Si:'Mg',S:'Si',Cl:'S',Ar:'S',K:'Ar',Ca:'Ar',Fe:'Si',Ni:'Fe',Cu:'Fe'};
 const elementChallenge={Na:2,Mg:2,Al:2,Si:2,S:2,Cl:2,Ar:2,K:4,Ca:4,Fe:4,Ni:4,Cu:4};
 function elementLock(k,levels={},completed=[]){
- if((levels[k]||0)>0)return null;
+ if(W.cmp(levels[k]||0,0)>0)return null;
  const challenge=elementChallenge[k];if(challenge!==undefined&&new Set(completed).size<challenge)return {kind:'challenge',required:challenge,remaining:challenge-new Set(completed).size,certain:true};
- const prior=elementPrerequisites[k];if(prior&&!(levels[prior]>=1))return {kind:'element',symbol:prior,certain:k==='Li'||k==='S'};
+ const prior=elementPrerequisites[k];if(prior&&W.cmp(levels[prior]||0,1)<0)return {kind:'element',symbol:prior,certain:k==='Li'||k==='S'};
  if(!costs[k])return {kind:'unknown',certain:false};
  return null;
 }
 function synthesize(state,k){
  const l=state.levels[k]||0,c=costs[k]?.(l);
- return OGProgression.purchase({allowed:!elementLock(k,state.levels,state.completedChallenges)&&l<maxLevel(k),balance:state.cores,cost:c,compare:W.cmp,subtract:(a,b)=>W.floor(W.sub(a,W.floor(b))),commit:balance=>{state.cores=balance;state.levels[k]=l+1}});
+ return OGProgression.purchase({allowed:!elementLock(k,state.levels,state.completedChallenges)&&(maxLevel(k)===Infinity||W.cmp(l,maxLevel(k))<0),balance:state.cores,cost:c,compare:W.cmp,subtract:(a,b)=>W.floor(W.sub(a,W.floor(b))),commit:balance=>{state.cores=balance;state.levels[k]=W.intAdd(l,1)}});
 }
 // Cache unchanged candidate prices within a pass; preserve the original
 // order and debit rounding. Recheck locked prerequisites after each purchase.
-function buyElements(state,limit=2000){
+function buyElements(state,limit=Infinity){
  const keys=Object.keys(costs),entries=keys.map(k=>({k,l:-1,c:null,locked:true}));
  let bought=0;
- const refresh=e=>{const l=state.levels[e.k]||0;e.l=l;e.locked=l>=maxLevel(e.k)||!!elementLock(e.k,state.levels,state.completedChallenges);e.c=e.locked?null:costs[e.k](l)};
+ const refresh=e=>{const l=state.levels[e.k]||0;e.l=l;e.locked=(maxLevel(e.k)!==Infinity&&W.cmp(l,maxLevel(e.k))>=0)||!!elementLock(e.k,state.levels,state.completedChallenges);e.c=e.locked?null:costs[e.k](l)};
  for(const e of entries)refresh(e);
- while(bought<limit){let pick=null;for(const e of entries)if(!e.locked&&(!pick||W.cmp(e.c,pick.c)<0))pick=e;
+ while(W.cmp(bought,limit)<0){
+  let pick=null;for(const e of entries)if(!e.locked&&(!pick||W.cmp(e.c,pick.c)<0))pick=e;
   if(!pick||W.cmp(state.cores,pick.c)<0)break;
-  state.cores=W.floor(W.sub(state.cores,W.floor(pick.c)));state.levels[pick.k]=pick.l+1;bought++;
+  // Only unbounded, already unlocked geometric streams remain after
+  // all affordable finite upgrades and prerequisite first purchases.
+  // A large absolute wallet is not a large purchase burst. Keep the
+   // original cheap, ordered scalar settlement for a small affordable
+   // prefix; reserve Decimal/BigInt for genuinely large counts or
+   // price edges whose unit increments cannot be represented.
+   if(limit===Infinity&&(W.high(state.cores)||W.high(pick.c)||W.log(state.cores)-W.log(pick.c)>512)){
+   const open=entries.filter(e=>!e.locked);
+   const finite=open.some(e=>(maxLevel(e.k)!==Infinity||W.cmp(e.l,0)===0)&&W.cmp(e.c,state.cores)<=0);
+   if(!finite){
+    const streams=open.filter(e=>maxLevel(e.k)===Infinity);
+    if(!streams.length)break;
+    const batch=W.geometricPurchase(state.cores,streams.map(e=>({value:e.c,node:{factor:elementRatio(e.k)},rank:keys.indexOf(e.k),paid:true})));
+    if(batch){state.cores=W.floor(batch.energy);for(let i=0;i<streams.length;i++){const n=batch.counts[i];if(W.cmp(n,0)>0){const e=streams[i];state.levels[e.k]=W.intAdd(e.l,n);bought=W.intAdd(bought,n)}}}
+    break;
+   }
+  }
+  state.cores=W.floor(W.sub(state.cores,W.floor(pick.c)));state.levels[pick.k]=W.intAdd(pick.l,1);bought=W.intAdd(bought,1);
   refresh(pick);for(const e of entries)if(e.locked&&e.l===0&&e!==pick)refresh(e);
  }
  return bought;
 }
 function initial({capStart=50,fromStart=false,startPreset=null}={}){return {cores:0,earnedCores:0,record:0,milestoneRecord:0,starNodes:fromStart?[]:[...nodes],starPrevious:fromStart?[]:[...nodes],cap:Math.min(capStart,gates[0]),capReserve:Math.min(16,Math.max(0,capStart-gates[0])),novaCount:0,novaAge:0,bestNovaTime:null,novaGameAge:0,bestNovaGameTime:null,levels:{H:0,C:0,O:0,He:0,N:0,Ag:0,Ar:0},completedChallenges:[],challenge:null,challengeGameAge:0,dust:0,earned:0,totalEarnedDust:0,totalPeak:0,rounds:0,totalCollapses:0,bestCollapseGameTime:null,lower:null}}
- const lowerOptions=(state,{automation,timeFlow,achievements,achievementMultiplier=1,higherEffects=null})=>{const options={automation,achievementMultiplier,nodes:state.starNodes,previous:state.starPrevious,retained:[],supernovaRecord:state.record,milestoneRecord:state.milestoneRecord,passiveFraction:.01,milestonePassiveFraction:milestoneEffects(state.milestoneRecord).passiveDustFraction,dust:state.dust,earned:state.earned,totalEarnedDust:state.totalEarnedDust,totalPeak:state.totalPeak,rounds:state.rounds,bestCollapseGameTime:state.bestCollapseGameTime??null,baseTimeFlow:timeFlow,timeFlow:timeFlow*(1+.05*(state.levels.Ar||0)),challenge:state.challenge,challengeRewards:state.completedChallenges,energyMultiplier:W.mul(coreBoost(state.cores,state.levels,state.record),W.pow(1+.02*(state.levels.Ne||0),Math.max(0,Math.floor(achievements))),state.challenge!==null?(1+(state.levels.Cl||0))**2:1),energyFactors:[['core',W.pow(W.add(1,state.cores),.3)],['elementEnergy',W.mul(W.pow(W.add(1,state.cores),.1*(state.levels.Ag||0)),W.pow(2,state.levels.H||0),Math.max(1,state.record-39)**(.5*(state.levels.Ni||0)),W.pow(1+.02*(state.levels.Ne||0),Math.max(0,Math.floor(achievements))),state.challenge!==null?(1+(state.levels.Cl||0))**2:1)]],...effects(state.levels),peakLimit:Infinity};
+ const lowerOptions=(state,{automation,timeFlow,achievements,achievementMultiplier=1,achievementEffects=null,higherEffects=null})=>{const a=OGOrbitProduction.fromOptions({achievements,achievementMultiplier,achievementEffects});achievements=a.count;const energy=elementEnergy(state.cores,state.levels,state.record,achievements,state.challenge);const options={automation,achievementMultiplier:a.multiplier,achievementEffects:a,nodes:state.starNodes,previous:state.starPrevious,retained:[],supernovaRecord:state.record,milestoneRecord:state.milestoneRecord,passiveFraction:.01,milestonePassiveFraction:milestoneEffects(state.milestoneRecord).passiveDustFraction,dust:state.dust,earned:state.earned,totalEarnedDust:state.totalEarnedDust,totalPeak:state.totalPeak,rounds:state.rounds,bestCollapseGameTime:state.bestCollapseGameTime??null,baseTimeFlow:timeFlow,timeFlow:timeFlow*effectOf(state.levels,'Ar'),challenge:state.challenge,challengeRewards:state.completedChallenges,energyMultiplier:energy.energyMultiplier,energyFactors:energy.energyFactors,...effects(state.levels),peakLimit:Infinity};
  // Higher layers send named factors, never overwrite lower-layer state or costs.
  if(higherEffects){
   const energy=higherEffects.energyFactors||[];
@@ -80,7 +120,7 @@ function initial({capStart=50,fromStart=false,startPreset=null}={}){return {core
   options.extraSpeedFactors=higherEffects.speedFactors||[];
   options.dustMultiplier=W.mul(options.dustMultiplier,higherEffects.dustMultiplier??1);
   options.energyHardCap=higherEffects.energyHardCap??null;options.productionExponent=higherEffects.productionExponent??1;
-   for(const k of ['allOrbitMultiplier','orbitFactors','orbitSpeeds','initialEnergy','clickMultiplier','lateBatch','unboundedLateBuy'])if(higherEffects[k]!==undefined)options[k]=higherEffects[k];
+   for(const k of ['allOrbitMultiplier','orbitFactors','orbitSpeeds','displayFactorGroups','initialEnergy','clickMultiplier','lateBatch','unboundedLateBuy'])if(higherEffects[k]!==undefined)options[k]=higherEffects[k];
    options.priceExponent*=higherEffects.priceExponent??1;
    options.conjunctionMultiplier*=higherEffects.conjunctionMultiplier??1;
    options.conjunctionChargeMultiplier*=higherEffects.conjunctionChargeMultiplier??1;
@@ -92,6 +132,6 @@ function initial({capStart=50,fromStart=false,startPreset=null}={}){return {core
  }
  return options;
  };
- globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,costs,effects,maxLevel,elementLock,synthesize,buyElements,initial,lowerOptions});
+ globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementLock,synthesize,buyElements,initial,lowerOptions});
 };
 globalThis.OGInstallSupernovaProgression();

@@ -23,7 +23,7 @@ await ev("document.querySelector('[data-view-target=simulation]').click();docume
 const readRoot=async selector=>ev("(()=>{const r=document.querySelector("+JSON.stringify(selector)+");return {tex:[...r.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex),links:[...r.querySelectorAll('[data-formula-target-key]')].map(x=>x.dataset.formulaTargetKey),description:[...r.querySelectorAll('.og-popup-description')].map(x=>x.textContent)}})()");
 for(const locale of ['zh','en','ja']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
- assert.deepEqual(await ev("[...document.querySelectorAll('#ogFormulaPopup [data-formula-page]')].map(e=>e.dataset.formulaPage)"),['current','combined','I','II','III','IV','V','VI','VII','VIII','IX','X']);
+ assert.deepEqual(await ev("[...document.querySelectorAll('#ogFormulaPopup [data-formula-page]')].map(e=>e.dataset.formulaPage)"),['current','combined','A','I','II','III','IV','V','VI','VII','VIII','IX','X']);
  assert.equal(await ev("document.querySelector('#ogFormulaPopup [data-formula-page=VII]').textContent"), 'VII');
  assert.equal(await ev("document.querySelector('#ogFormulaPopup [data-formula-page=I]').getAttribute('aria-label')"),await ev("t('NAV_ORBIT_I')"));
  for(const [era,roots] of rootGroups){

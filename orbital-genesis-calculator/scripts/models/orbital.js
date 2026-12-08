@@ -5,7 +5,9 @@ if(!globalThis.OG_ORBITAL_DATA&&typeof require==='function')require('./orbital-d
 const {base,growth,period,upgradeCosts:uc}=OG_ORBITAL_DATA,dt=OGProgression.TICK_SECONDS;
 // Video-calibrated hypothesis, not the game's disclosed implementation.
 if(!globalThis.OGWide&&typeof require==='function')require('./wide.js');
-const W=OGWide;
+if(!globalThis.OGOrbitProduction&&typeof require==='function')require('./orbit-production.js');
+if(!globalThis.OGOrbitalRules&&typeof require==='function')require('./orbital-rules.js');
+const W=OGWide,OP=OGOrbitProduction,Rules=OGOrbitalRules;
 const priceTransitions=new Map(), purchaseBlocks=new Map();let priceId=0;const purchaseResults=new Map();
 function priceNode(value,factor){let cache=priceTransitions.get(factor);if(!cache){if(priceTransitions.size>=32)priceTransitions.clear();priceTransitions.set(factor,cache=new Map())}let node=cache.get(value);if(!node){node={id:++priceId,value,log:W.log(value),next:null,factor};if(cache.size>=12000)cache.clear();cache.set(value,node)}return node}
 function advancePrice(node){return node.next||(node.next=priceNode(W.mul(node.value,node.factor),node.factor))}
@@ -15,17 +17,71 @@ function advancePrice(node){return node.next||(node.next=priceNode(W.mul(node.va
 function purchasePrefix(wallet,streams,limit){
  const B=W.log(wallet),ln=Math.LN10;
  if(!Number.isFinite(B)||!streams.length||limit<2)return null;
- const first=streams.map(q=>q.log),r=streams.map(q=>Math.log10(q.node.factor));
+ const first=streams.map(q=>q.log),r=streams.map(q=>Math.log10(q.node.factor)),den=r.map(g=>-Math.expm1(-g*ln)),infiniteCost=den.map(d=>Math.log10(1/d));
+ const len=first.length;
+ const countAt=(x,out=new Array(len))=>{for(let i=0;i<len;i++)out[i]=Math.max(0,Math.floor((x-first[i])/r[i])+1);return out};
+ const same=(a,b)=>{for(let i=0;i<len;i++)if(a[i]!==b[i])return false;return true};
  let lo=Math.min(...first)-1,hi=Math.min(B,...first.map((v,i)=>v+limit*r[i])),best=null;
+ let upperCounts=countAt(hi),upperCost,upperN,upperRevision=0,checkedBest=null,checkedRevision=-1;
+ const discreteGuard=B>=0&&B<1e7&&first.every(v=>Number.isFinite(v)&&v>=0)&&r.every(v=>Number.isFinite(v)&&v>0);
+ let lastCounts=null,lastCost=-Infinity,lastN=0;const scratch=new Array(len);
  const plus=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(10**(-Math.abs(a-b)))/ln;
+ // A geometric upper bound narrows the feasible cutoff to a few decades,
+ // rather than the entire wallet exponent. Verify the candidate using the
+ // original discrete predicate before using it as the lower bracket.
+ if(B<1e7&&B>=0&&hi-lo>8){
+  const C=1+den.reduce((v,d,i)=>v+(streams[i].paid===false?0:1/d),0);
+  const x=Math.min(hi,B-Math.log10(C)-1e-7);
+  if(x>lo){
+   const counts=countAt(x),n=counts.reduce((a,b)=>a+b,0);
+   let cost=-Infinity;
+   if(n<=limit){
+    for(let i=0;i<counts.length;i++)if(counts[i]&&streams[i].paid!==false){const k=counts[i],g=r[i];cost=plus(cost,first[i]+(k-1)*g+(k*g*ln>=40?infiniteCost[i]:Math.log10(-Math.expm1(-k*g*ln)/den[i])))}
+    if(plus(cost,x)<=B-1e-9){lo=x;best={counts,n,cost}}
+   }
+  }
+ }
  for(let j=0;j<52;j++){
-  const x=lo+(hi-lo)*.5,counts=first.map((v,i)=>Math.max(0,Math.floor((x-v)/r[i])+1)),n=counts.reduce((a,b)=>a+b,0);
-  let cost=-Infinity;
-  if(n<=limit)for(let i=0;i<counts.length;i++)if(counts[i]&&streams[i].paid!==false){const k=counts[i],g=r[i];cost=plus(cost,first[i]+(k-1)*g+Math.log10(-Math.expm1(-k*g*ln)/-Math.expm1(-g*ln)))}
-  if(n<=limit&&plus(cost,x)<=B-1e-9){lo=x;best={counts,n,cost}}else hi=x;
+  const priorLo=lo,priorHi=hi,x=lo+(hi-lo)*.5,counts=countAt(x,scratch);
+  let cost,n;
+  // Identical discrete purchase counts have identical geometric cost.
+  // Only the cutoff reserve changes; keep the original feasibility test.
+  if(lastCounts&&same(counts,lastCounts)){cost=lastCost;n=lastN}else{
+   n=0;for(let i=0;i<len;i++)n+=counts[i];cost=-Infinity;
+   if(n<=limit)for(let i=0;i<counts.length;i++)if(counts[i]&&streams[i].paid!==false){const k=counts[i],g=r[i];cost=plus(cost,first[i]+(k-1)*g+(k*g*ln>=40?infiniteCost[i]:Math.log10(-Math.expm1(-k*g*ln)/den[i])))}
+   if(lastCounts)for(let i=0;i<len;i++)lastCounts[i]=counts[i];else lastCounts=counts.slice();lastCost=cost;lastN=n;
+  }
+  if(n<=limit&&plus(cost,x)<=B-1e-9){lo=x;if(!best||!same(best.counts,counts))best={counts:counts.slice(),n,cost}}else{hi=x;if(!same(upperCounts,counts))upperRevision++;for(let i=0;i<len;i++)upperCounts[i]=counts[i];upperCost=cost;upperN=n}
+  // Counts are componentwise monotone in the cutoff. Once both bounds
+  // agree, every later feasible midpoint has the same discrete prefix,
+  // including identical geometric costs; further bisection cannot change it.
+  if(best&&same(best.counts,upperCounts))break;
+  // If only one more discrete purchase fits between the two bounds,
+  // test that prefix at a conservative lower bound on its first possible
+  // cutoff. No need to resolve the continuous reserve threshold itself.
+  // Limit the proof to nonnegative price logs below 1e7; 1e-7 is larger
+  // than the roundoff in the count boundary and log-sum in this range.
+  if(discreteGuard&&best&&upperCost!==undefined&&hi-lo<.1&&(checkedBest!==best||checkedRevision!==upperRevision)){
+   checkedBest=best;checkedRevision=upperRevision;
+   let next=-1,valid=true;
+   for(let i=0;i<len;i++){
+    const d=upperCounts[i]-best.counts[i];
+    if(d===0)continue;
+    if(d!==1||next!==-1){valid=false;break}
+    next=i;
+   }
+   if(valid&&next!==-1&&Number.isSafeInteger(best.counts[next])){
+    const edge=first[next]+best.counts[next]*r[next]-1e-7;
+    if(upperN>limit||plus(upperCost,edge)>B+1e-7)break;
+   }
+  }
+  // A rounded midpoint may equal one bracket endpoint. If neither
+  // endpoint moved, all later deterministic iterations are identical.
+  if(lo===priorLo&&hi===priorHi)break;
  }
  return best?.n>=32?best:null;
 }
+const highPurchase=W.geometricPurchase;
 const recommendationTarget=(earned,dust=0,spent=0)=>typeof earned==="number"&&typeof dust==="number"?Math.max(1,Math.ceil(.5*Math.max(0,earned,dust+spent))):W.max(1,W.mul(.5,W.max(earned,W.add(dust,spent))));
 const isRecommended=(reward,target,gameAge)=>W.cmp(reward,0)>0&&(W.cmp(reward,target)>=0||gameAge>=300-1e-7);
  const touchCharge=doubleStar=>.02*(doubleStar?2:1);
@@ -45,18 +101,20 @@ const isRecommended=(reward,target,gameAge)=>W.cmp(reward,0)>0&&(W.cmp(reward,ta
   const fallback=['orbit','well','upgrade'].includes(kind)&&typeof initial.buy==='boolean'?initial.buy:kind==='orbit'?(initial.groups?.[group]??a.factoryBuy)&&(initial.orbits?.[index]??true):initial[kind]??(kind==='conjunction'?a.factoryConjunction:a.factoryBuy);
   return a.linked||a.initialFallback?(unlocked?game:!!fallback):!!fallback||unlocked&&game;
  };
- function simulate({nodes=[],previous=[],seconds=60,dust=0,earned=0,totalEarnedDust=null,totalPeak=0,rounds=0,bestCollapseGameTime=null,retained=[],timeFlow=2.53,baseTimeFlow=timeFlow,untilRecommendation=false,achievementMultiplier=1,energyMultiplier=1,energyFactors=null,extraTimeFactors=[],extraSpeedFactors=[],dustMultiplier=1,orbitSpeedMultiplier=1,conjunctionMultiplier=1,conjunctionChargeMultiplier=1,conjunctionDurationBonus=0,tierBonus=0,wellBonus=0,peakLimit=1e130,stopCondition=null,stopConditionFrame=false,sampleEveryTick=false,passiveFraction=.01,priceExponent=1,dustExponentBonus=0,challenge=null,challengeRewards=[],automation=null,resume=null,resetFrom=null,initialEnergy=null,supernovaRecord=null,milestoneRecord=supernovaRecord,milestonePassiveFraction=0,autoTouchRate=0,overdriveBonus=0,overdriveDecay=1,energyHardCap=null,productionExponent=1,allOrbitMultiplier=1,orbitFactors=null,orbitSpeeds=null,clickMultiplier=1,lateBatch=false,unboundedLateBuy=false}={}){
+ function simulate({nodes=[],previous=[],seconds=60,dust=0,earned=0,totalEarnedDust=null,totalPeak=0,rounds=0,bestCollapseGameTime=null,retained=[],timeFlow=2.53,baseTimeFlow=timeFlow,untilRecommendation=false,achievementMultiplier=1,achievementEffects=null,energyMultiplier=1,energyFactors=null,displayFactorGroups=null,extraTimeFactors=[],extraSpeedFactors=[],dustMultiplier=1,orbitSpeedMultiplier=1,conjunctionMultiplier=1,conjunctionChargeMultiplier=1,conjunctionDurationBonus=0,tierBonus=0,wellBonus=0,peakLimit=1e130,stopCondition=null,stopConditionFrame=false,sampleEveryTick=false,passiveFraction=.01,priceExponent=1,dustExponentBonus=0,challenge=null,challengeRewards=[],automation=null,resume=null,resetFrom=null,initialEnergy=null,supernovaRecord=null,milestoneRecord=supernovaRecord,milestonePassiveFraction=0,autoTouchRate=0,overdriveBonus=0,overdriveDecay=1,energyHardCap=null,productionExponent=1,allOrbitMultiplier=1,orbitFactors=null,orbitSpeeds=null,clickMultiplier=1,lateBatch=false,unboundedLateBuy=false}={}){
 const m=new Set(challenge===7?[]:nodes),p=new Set(challenge===7?[]:previous),owned=Array.from({length:37},(_,i)=>+m.has(i)),has=i=>owned[i],full=(a,b)=>{for(let i=a;i<=b;i++)if(!owned[i])return false;return true};
  const constellation1=full(1,7),constellation2=full(15,21),constellation3=full(22,28),constellation4=full(29,36);
  const sourceExternal=energyFactors?energyFactors.filter(([k])=>k!=='core'):[['external',energyMultiplier]],sourceCore=energyFactors?energyFactors.filter(([k])=>k==='core'):[];
- const higherSpeed=extraSpeedFactors.reduce((v,[,x])=>v*x,1);
+ const achievementSnapshot=OP.fromOptions({achievementMultiplier,achievementEffects});
+ const {extraSpeedFactors:speedSources,conjunctionMultiplier:alignmentEffect,clickMultiplier:clickEffect,dustMultiplier:dustEffect}=OP.lowerModifiers({extraSpeedFactors,conjunctionMultiplier,clickMultiplier,dustMultiplier},achievementSnapshot);
+ const higherSpeed=speedSources.reduce((v,[,x])=>W.mul(v,x),1);
  const completed=new Set(challengeRewards), pricePower=priceExponent*(challenge===2?2:1)*(completed.has(2)?.95:1);
-const externalFlow=Math.max(.01,Math.min(100,Number(baseTimeFlow)||2.53)),elementTime=Math.max(.01,Number(timeFlow)||2.53)/externalFlow,timeFactors=[['timeStar',has(28)?1.25:1],['timeElement',elementTime],['timeAnomaly',completed.has(5)?1.2:1],...extraTimeFactors],displayFlow=timeFactors.reduce((v,[,x])=>v*x,1),flow=externalFlow*displayFlow,clock=has(28)?1.25:1,baseTick=OGProgression.TICK_SECONDS,dt=baseTick*displayFlow,steps=Math.floor(Math.max(0,Math.min(1e7,seconds))*externalFlow/baseTick+1e-10);
+const externalFlow=Math.max(.01,Math.min(100,Number(baseTimeFlow)||2.53)),elementTime=Math.max(.01,Number(timeFlow)||2.53)/externalFlow,timeFactors=[['timeStar',has(28)?1.25:1],['timeElement',elementTime],['timeAnomaly',completed.has(5)?1.2:1],...extraTimeFactors],displayFlow=timeFactors.reduce((v,[,x])=>W.mul(v,x),1),flow=W.mul(externalFlow,displayFlow),clock=has(28)?1.25:1,baseTick=OGProgression.TICK_SECONDS,dt=W.mul(baseTick,displayFlow),wideTime=typeof dt!=='number'||dt>1e15,steps=Math.floor(Math.max(0,Math.min(1e7,seconds))*externalFlow/baseTick+1e-10);
 let E=initialEnergy??10,H=E,S=W.floor(W.max(0,dust)),earnedTotal=W.floor(W.max(earned,S)),lifetimeDust=W.max(totalEarnedDust??earnedTotal,earnedTotal),lifetimePeak=W.max(totalPeak,H),L=0,gp=1000,gr=has(27)?7:10,active=0,D=0,rate=0,elapsed=0,stopped=false;
 const N=Array(8).fill(0),n=Array(8).fill(0),prices=base.slice(),U=Array.from({length:10},(_,i)=>+retained.includes(i));
 if(p.has(12))for(let i=0;i<4;i++){N[i]=n[i]=10;prices[i]*=growth[i]**(10*pricePower)}
-let buys=n.reduce((a,b)=>a+b,0);const orbitRates=Array(8).fill(0),orbitTurns=Array(8).fill(0),orbitPhase=Array(8).fill(0);let sourceSpark=0,sourceBoost=0,sourceBase=0,sourceSpeed=1,sourceFactors=[],speedFactors=[],autoTouchEnergy=touchReward(1,!!U[3],!!has(3));
-const allprod=achievementMultiplier*(has(0)?1.5:1)*(has(21)?1+m.size/25:1)*(constellation2?1.5:1),speed=(has(22)?1.25:1)*(constellation3?1.5:1),dm=(has(29)?2:1)*(has(30)?Math.min(5,1+rounds/10):1)*(has(32)?3:1)*(constellation4?2:1)*(has(36)&&supernovaRecord!==null?Math.max(1,supernovaRecord-39):1),passive=full(8,14),charge=45*conjunctionChargeMultiplier*(has(2)?.8:1)*(constellation1?.7:1),maxorb=challenge===1?4:has(17)?8:has(0)?7:6;
+let buys=n.reduce(W.intAdd,0);const orbitRates=Array(8).fill(0),orbitTurns=Array(8).fill(0),orbitPhase=Array(8).fill(0);let sourceSpark=0,sourceBoost=0,sourceBase=0,sourceSpeed=1,sourceStarEnergy=1,sourceFactors=[],speedFactors=[],autoTouchEnergy=W.mul(touchReward(1,!!U[3],!!has(3)),clickEffect);
+const orbitOutput=OP.evaluate({nodes:[...m],achievementEffects:achievementSnapshot,lateMultiplier:allOrbitMultiplier}),allprod=orbitOutput.early,dm=(has(29)?2:1)*(has(30)?(W.cmp(rounds,40)>=0?5:1+Number(rounds)/10):1)*(has(32)?3:1)*(constellation4?2:1)*(has(36)&&supernovaRecord!==null?Math.max(1,supernovaRecord-39):1),passive=full(8,14),charge=45*conjunctionChargeMultiplier*(has(2)?.8:1)*(constellation1?.7:1),maxorb=challenge===1?4:has(17)?8:has(0)?7:6;
 // Sample on a fixed real-time cadence, independently of replay speed or length.
 // III explicitly tracks dust earned in this nova cycle; inherited nodes are not income.
 const spent=0; // Recommendation is based on earned dust, not inherited star cost.
@@ -64,24 +122,28 @@ let ct=charge*(U[5]?.75:1),sampleEvery=sampleEveryTick?1:Math.max(1,Math.floor(.
 let prePurchaseEnergy=E;
 let roundGameTime=0,roundProductionTime=0,passiveRemainder=0,overdriveCharge=resetFrom?.overdriveCharge||0,autoTouchPhase=resetFrom?.autoTouchPhase||0,autoTouchCount=resetFrom?.autoTouchCount||0;
 if(resume){
- overdriveCharge=resume.overdriveCharge||0;autoTouchPhase=resume.autoTouchPhase||0;autoTouchCount=resume.autoTouchCount||0;autoTouchEnergy=resume.autoTouchEnergy??autoTouchEnergy;E=resume.energy;prePurchaseEnergy=resume.prePurchaseEnergy??E;H=resume.peak;S=W.floor(resume.dust);earnedTotal=W.floor(resume.earned);lifetimeDust=W.max(resume.totalEarnedDust??totalEarnedDust??earnedTotal,earnedTotal);lifetimePeak=W.max(W.max(resume.totalPeak??0,totalPeak),H);passiveRemainder=resume.passiveRemainder||0;L=resume.gravity;gp=W.mul(1000,W.pow(gr,L));active=resume.active;D=resume.reward;rate=resume.gameRate;
- N.splice(0,8,...resume.orbits);n.splice(0,8,...resume.purchases);prices.splice(0,8,...(resume.pricePower!==undefined&&resume.pricePower!==pricePower?base.map((v,i)=>W.mul(v,W.pow(growth[i],n[i]*pricePower))):resume.prices));U.splice(0,10,...resume.upgrades);buys=n.reduce((a,b)=>a+b,0);
- orbitRates.splice(0,8,...resume.orbitRates);orbitTurns.splice(0,8,...resume.orbitTurns);orbitPhase.splice(0,8,...(resume.orbitPhase??resume.orbitTurns.map(v=>v%1)));
- ct=resume.charge*Math.max(.01,charge*(U[5]?.75:1))/Math.max(.01,resume.chargeTotal);roundGameTime=resume.roundGameTime||0;roundProductionTime=resume.roundProductionTime??roundGameTime*displayFlow;bestCollapseGameTime=resume.bestCollapseGameTime??bestCollapseGameTime;sourceSpark=resume.sourceSpark;sourceBoost=resume.sourceBoost;sourceBase=resume.sourceBase;sourceSpeed=resume.sourceSpeed;sourceFactors=resume.sourceFactors||[];speedFactors=resume.speedFactors||[];
+ overdriveCharge=resume.overdriveCharge||0;autoTouchPhase=resume.autoTouchPhase||0;autoTouchCount=resume.autoTouchCount||0;autoTouchEnergy=resume.autoTouchEnergy??autoTouchEnergy;E=resume.energy;prePurchaseEnergy=resume.prePurchaseEnergy??E;H=resume.peak;S=W.floor(resume.dust);earnedTotal=W.floor(resume.earned);lifetimeDust=W.max(resume.totalEarnedDust??totalEarnedDust??earnedTotal,earnedTotal);lifetimePeak=W.max(W.max(resume.totalPeak??0,totalPeak),H);passiveRemainder=resume.passiveRemainder||0;L=resume.gravity;gp=typeof L==='string'||W.high(resume.gravityPrice)?resume.gravityPrice:W.mul(1000,W.pow(gr,L));active=resume.active;D=resume.reward;rate=resume.gameRate;
+ N.splice(0,8,...resume.orbits);n.splice(0,8,...resume.purchases);prices.splice(0,8,...(resume.pricePower!==undefined&&resume.pricePower!==pricePower?base.map((v,i)=>typeof n[i]==='string'&&!/^\d+$/.test(n[i])?W.mul(v,W.pow(growth[i],W.mul(n[i],pricePower))):typeof n[i]==='string'?W.fromExact(new W.Dec(v).log(10).plus(Rules.priceGrowthLog(i,pricePower).times(n[i]))):W.mul(v,W.pow(growth[i],n[i]*pricePower))):resume.prices));U.splice(0,10,...resume.upgrades);buys=n.reduce(W.intAdd,0);
+ orbitRates.splice(0,8,...resume.orbitRates);orbitTurns.splice(0,8,...resume.orbitTurns);orbitPhase.splice(0,8,...(resume.orbitPhase??resume.orbitTurns.map(v=>typeof v==='number'?v%1:0)));
+ ct=resume.charge*Math.max(.01,charge*(U[5]?.75:1))/Math.max(.01,resume.chargeTotal);roundGameTime=resume.roundGameTime||0;roundProductionTime=resume.roundProductionTime??W.mul(roundGameTime,displayFlow);bestCollapseGameTime=resume.bestCollapseGameTime??bestCollapseGameTime;sourceSpark=resume.sourceSpark;sourceBoost=resume.sourceBoost;sourceBase=resume.sourceBase;sourceSpeed=resume.sourceSpeed;sourceStarEnergy=resume.sourceStarEnergy;sourceFactors=resume.sourceFactors||[];speedFactors=resume.speedFactors||[];
  threshold=recommendationTarget(earnedTotal,S,spent);recommended=isRecommended(D,threshold,roundGameTime);
 }
 const enabled=(kind,i)=>automationEnabled(automation,kind,milestoneRecord,m,i);
  const maxOverdrive=()=>.1+.1*U[3]+.1*has(7)+overdriveBonus;
  if(challenge===3){overdriveCharge=0;active=0}else overdriveCharge=Math.min(maxOverdrive(),Math.max(0,overdriveCharge));
- const frame=()=>({time:elapsed,autoTouchPhase,autoTouchCount,overdriveBonus,overdriveDecay,overdriveCharge,overdrive:1+Math.min(maxOverdrive(),overdriveCharge),overdriveMax:1+maxOverdrive(),challenge,roundGameTime,roundProductionTime,bestCollapseGameTime,energy:E,prePurchaseEnergy,peak:H,totalPeak:lifetimePeak,rate:W.mul(rate,flow),gameRate:rate,dust:S,earned:earnedTotal,totalEarnedDust:lifetimeDust,passiveRemainder,passiveDustRate:challenge===null&&W.cmp(H,1e12)>=0?W.mul(D,(passive?passiveFraction:0)+milestonePassiveFraction):0,reward:D,gravity:L,gravityPrice:gp,gravityFactor:1+(.06+.01*U[7]+.02*has(23)+.03*has(26)+wellBonus+(completed.has(0)?.03:0))*L,charge:ct,active:Math.max(0,active),chargeTotal:charge*(U[5]?.75:1),duration:8+4*has(4)+conjunctionDurationBonus,conjunctionEnergy:conjunctionMultiplier*(completed.has(3)?2:1)*(3+2*has(1))*(has(6)?2:1)*(constellation1?1.5:1),conjunctionSpeed:1.25+.25*has(5),flow,externalFlow,displayFlow,timeFactors,pricePower,maxorb,orbits:N.slice(),orbitRates:orbitRates.slice(),orbitTurns:orbitTurns.slice(),orbitPhase:orbitPhase.slice(),sourceSpark,sourceBoost,sourceBase,sourceSpeed,sourceFactors,speedFactors,autoTouchRate,autoTouchEnergy,purchases:n.slice(),prices:prices.slice(),upgrades:U.slice(),nodes:[...m],previous:[...p],rounds,recommended,recommendationTarget:threshold});
-const buyOrbit=Array.from({length:maxorb},(_,i)=>enabled("orbit",i)),buyUpgrade=enabled("upgrade"),buyWell=enabled("well")&&challenge!==0,growthFactors=growth.map(g=>g**pricePower);
+ const frame=()=>({time:elapsed,autoTouchPhase,autoTouchCount,overdriveBonus,overdriveDecay,overdriveCharge,overdrive:1+Math.min(maxOverdrive(),overdriveCharge),overdriveMax:1+maxOverdrive(),challenge,roundGameTime,roundProductionTime,bestCollapseGameTime,energy:E,prePurchaseEnergy,peak:H,totalPeak:lifetimePeak,rate:W.mul(rate,flow),gameRate:rate,dust:S,earned:earnedTotal,totalEarnedDust:lifetimeDust,passiveRemainder,passiveDustRate:challenge===null&&W.cmp(H,1e12)>=0?W.mul(D,(passive?passiveFraction:0)+milestonePassiveFraction):0,reward:D,gravity:L,gravityPrice:gp,gravityFactor:Rules.wellFactor({level:L,upgrade:U[7],star23:has(23),star26:has(26),bonus:wellBonus,anomaly:completed.has(0)}),charge:ct,active:Math.max(0,active),chargeTotal:charge*(U[5]?.75:1),duration:8+4*has(4)+conjunctionDurationBonus,conjunctionEnergy:Rules.conjunctionEnergy({anomaly:completed.has(3),multiplier:alignmentEffect,star1:has(1),star6:has(6),constellation:constellation1}).value,conjunctionSpeed:Rules.conjunctionSpeed(has(5)),flow,externalFlow,displayFlow,timeFactors,pricePower,maxorb,orbits:N.slice(),orbitRates:orbitRates.slice(),orbitTurns:orbitTurns.slice(),orbitPhase:orbitPhase.slice(),sourceSpark,sourceBoost,sourceBase,sourceSpeed,sourceStarEnergy,sourceFactors,speedFactors,displayFactorGroups,allOrbitProduction:orbitOutput.value,orbitProductionContext:{achievementEffects:achievementSnapshot,lateMultiplier:orbitOutput.late},lowerEffectContext:{clickMultiplier,conjunctionMultiplier,dustMultiplier,orbitSpeedMultiplier,extraSpeedFactors},sourceSparkSpeed:orbitSpeeds?.[0]??1,autoTouchRate,autoTouchEnergy,purchases:n.slice(),prices:prices.slice(),upgrades:U.slice(),nodes:[...m],previous:[...p],rounds,recommended,recommendationTarget:threshold});
+const buyOrbit=Array.from({length:maxorb},(_,i)=>enabled("orbit",i)),buyUpgrade=enabled("upgrade"),buyWell=enabled("well")&&challenge!==0,growthFactors=growth.map((g,i)=>Rules.priceGrowth(i,pricePower));
 // Price transitions persist for this production round.
-const pn=prices.map((v,i)=>priceNode(v,growthFactors[i])),upgradeLogs=uc.map(Math.log10),freeWell=!!has(14);
-let gn=priceNode(gp,gr);
+// In unbounded late batching the scalar block and purchase-result caches
+// are disabled. Transient nodes need only their actual price and factor.
+const makePrice=lateBatch?(value,factor)=>({value,log:W.log(value),factor}):priceNode;
+const nextPrice=lateBatch?node=>makePrice(W.mul(node.value,node.factor),node.factor):advancePrice;
+const pn=prices.map((v,i)=>makePrice(v,growthFactors[i])),upgradeLogs=uc.map(Math.log10),freeWell=!!has(14);
+let gn=makePrice(gp,gr);
 // Keep a sorted stream of currently enabled prices. Stable rank reproduces
 // the original scan order (orbits, upgrades, well), including equal prices.
 const candidates=[];
-const less=(a,b)=>typeof a.value==='number'&&typeof b.value==='number'?a.value<b.value||a.value===b.value&&a.rank<b.rank:a.log<b.log||a.log===b.log&&a.rank<b.rank;
+const less=(a,b)=>W.high(a.value)||W.high(b.value)?W.cmp(a.value,b.value)<0||W.cmp(a.value,b.value)===0&&a.rank<b.rank:typeof a.value==='number'&&typeof b.value==='number'?a.value<b.value||a.value===b.value&&a.rank<b.rank:a.log<b.log||a.log===b.log&&a.rank<b.rank;
 function insertCandidate(q,list=candidates){let l=0,h=list.length;while(l<h){const m=(l+h)>>1;if(less(q,list[m]))h=m;else l=m+1}list.splice(l,0,q)}
 for(let i=0;i<maxorb;i++)if(buyOrbit[i])insertCandidate({k:i,rank:i,value:prices[i],log:pn[i].log,node:pn[i]});
 if(buyUpgrade)for(let i=0;i<10;i++)if(!U[i])insertCandidate({k:9+i,rank:8+i,value:uc[i],log:upgradeLogs[i]});
@@ -97,7 +159,7 @@ function purchaseBlock(){
  let max=0,maxLog=-Infinity,count=0;
  for(;count<blockSize&&list.length;count++){
   const q=list.shift();counts[q.k]++;maxLog=Math.max(maxLog,q.log);max=typeof q.value==='number'&&typeof max==='number'?Math.max(max,q.value):Infinity;
-  if(q.node){q.node=advancePrice(q.node);q.value=q.node.value;q.log=q.node.log;insertCandidate(q,list)}
+  if(q.node){q.node=nextPrice(q.node);q.value=q.node.value;q.log=q.node.log;insertCandidate(q,list)}
  }
  block={list,counts,max,maxLog,count};
  if(purchaseBlocks.size>=4096)purchaseBlocks.clear();
@@ -107,12 +169,13 @@ function moveFirst(q){let i=1;while(i<candidates.length&&less(candidates[i],q)){
 function buyAll(){
  if(!candidates.length)return;
  const head=candidates[0],numeric=typeof E==="number"&&typeof head.value==="number";
- if((numeric?head.value>E:head.log>W.log(E))&&!(numeric&&head.value-E<=1e-12*Math.max(1,head.value)))return;
+ if((W.high(E)||W.high(head.value)?W.cmp(head.value,E)>0:numeric?head.value>E:head.log>W.log(E))&&!(numeric&&head.value-E<=1e-12*Math.max(1,head.value)))return;
  // Only large purchase bursts justify building cache keys.
- const key=!lateBatch&&(typeof E==="number"?numeric&&E>=1e20&&E/head.value>=1e8:W.log(E)-head.log>=8)?typeof E+":"+String(E)+"|"+candidates.map(q=>q.rank+":"+(q.node?.id??0)).join(",")+"|"+freeWell:null;
+ const key=!lateBatch&&!W.layered(E)&&(typeof E==="number"?numeric&&E>=1e20&&E/head.value>=1e8:W.log(E)-head.log>=8)?typeof E+":"+String(E)+"|"+candidates.map(q=>q.rank+":"+(q.node?.id??0)).join(",")+"|"+freeWell:null;
  const counts=Array(8).fill(0);let walletLog=typeof E==='number'?null:W.log(E),normalizedWallet=false,dirtyWallet=false;
  const getLog=()=>walletLog??(walletLog=W.log(E));
  const debit=(v,vl)=>{
+  if(W.high(E)||W.high(v)){E=W.sub(E,v);walletLog=null;normalizedWallet=false;dirtyWallet=false;return}
   if(typeof E==='number'&&typeof v==='number'){E=E>v?E-v:0;walletLog=null;return}
   const wl=getLog();if(wl<=vl){E=0;walletLog=-Infinity;dirtyWallet=false;return}
   const next=vl-wl<=-17?wl:wl+Math.log10(1-10**(vl-wl));
@@ -141,14 +204,30 @@ function buyAll(){
    j+=block.count;
   }
  }
- const bulk=()=>{if(lateBatch&&candidates.length&&candidates.every(q=>q.k<=8)){
+ let layeredSettled=false;
+ const bulk=()=>{if((lateBatch||W.layered(E))&&candidates.length&&candidates.every(q=>q.k<=8)){
+  if((unboundedLateBuy||W.layered(E))&&(W.log(E)>=1e14||W.high(E)||candidates.some(q=>W.high(q.value)))){
+   const list=candidates.slice(),batch=highPurchase(E,list.map(q=>({...q,ratioLog:q.k===8?new W.Dec(gr).log(10):Rules.priceGrowthLog(q.k,pricePower),paid:q.k!==8||!freeWell})));
+   if(batch){
+    layeredSettled=!!batch.approximate;
+    E=batch.energy;walletLog=null;normalizedWallet=false;dirtyWallet=false;candidates.length=0;
+    for(let i=0;i<list.length;i++){
+     const q=list[i],c=batch.counts[i],value=batch.next[i];
+     q.node=makePrice(value,q.node.factor);q.value=value;q.log=q.node.log;
+     if(q.k<8){counts[q.k]=W.intAdd(counts[q.k],c);pn[q.k]=q.node;prices[q.k]=value}else{L=W.intAdd(L,c);gn=q.node;gp=value}
+     insertCandidate(q);
+    }
+    return;
+   }
+  }
+
   const batch=purchasePrefix(E,candidates.map(q=>({...q,paid:q.k!==8||!freeWell})),unboundedLateBuy?Number.MAX_SAFE_INTEGER:2000-j);
   if(batch){
    if(batch.cost!==-Infinity)debit(W.from(batch.cost),batch.cost);
    const list=candidates.slice();candidates.length=0;
    for(let i=0;i<list.length;i++){
     const q=list[i],n=batch.counts[i];
-    if(n){const value=W.from(q.log+n*Math.log10(q.node.factor));q.node=priceNode(value,q.node.factor);q.value=value;q.log=q.node.log;
+    if(n){const value=W.from(q.log+n*Math.log10(q.node.factor));q.node=makePrice(value,q.node.factor);q.value=value;q.log=q.node.log;
      if(q.k<8){counts[q.k]+=n;pn[q.k]=q.node;prices[q.k]=value}else{L+=n;gn=q.node;gp=value}
     }
     insertCandidate(q);
@@ -157,25 +236,37 @@ function buyAll(){
   }
  }};
  bulk();
- for(;j<2000;j++){
+ for(;j<2000&&!layeredSettled;j++){
   const q=candidates[0];if(!q)break;const {k,value:v,log:vl}=q;
-  if((typeof v==='number'&&typeof E==='number'?v>E:vl>getLog())&&!(typeof v==='number'&&typeof E==='number'&&v-E<=1e-12*Math.max(1,v)))break;
-  if(k<8){debit(v,vl);counts[k]++;pn[k]=advancePrice(pn[k]);prices[k]=pn[k].value;q.value=prices[k];q.log=pn[k].log;q.node=pn[k];moveFirst(q)}
-  else if(k===8){if(!freeWell)debit(v,vl);L++;gn=advancePrice(gn);gp=gn.value;q.value=gp;q.log=gn.log;q.node=gn;moveFirst(q)}
-  else{candidates.shift();debit(v,vl);U[k-9]=1;if(k===14)ct*=.75;if(unboundedLateBuy)bulk()}
+  if((W.high(E)||W.high(v)?W.cmp(v,E)>0:typeof v==='number'&&typeof E==='number'?v>E:vl>getLog())&&!(typeof v==='number'&&typeof E==='number'&&v-E<=1e-12*Math.max(1,v)))break;
+  if(k<8){debit(v,vl);counts[k]=W.intAdd(counts[k],1);pn[k]=nextPrice(pn[k]);prices[k]=pn[k].value;q.value=prices[k];q.log=pn[k].log;q.node=pn[k];moveFirst(q)}
+  else if(k===8){if(!freeWell)debit(v,vl);L=W.intAdd(L,1);gn=nextPrice(gn);gp=gn.value;q.value=gp;q.log=gn.log;q.node=gn;moveFirst(q)}
+  else{candidates.shift();debit(v,vl);U[k-9]=1;if(k===14)ct*=.75;if(unboundedLateBuy||W.layered(E))bulk()}
  }
 
  if(dirtyWallet)E=W.from(walletLog);
  if(key!==null&&j>=128){if(purchaseResults.size>=4096)purchaseResults.clear();purchaseResults.set(key,{energy:E,counts:counts.slice(),wells:L-oldL,upgrades:U.flatMap((v,i)=>v&&!oldU[i]?[i]:[]),list:candidates.map(q=>({...q})),j})}
  }
  for(let k=0;k<8;k++){
-  const c=counts[k];if(!c)continue;n[k]+=c;buys+=c;
-  if(Number.isSafeInteger(N[k])&&N[k]<=Number.MAX_SAFE_INTEGER-c)N[k]+=c;
+  const c=counts[k];if(!c)continue;n[k]=W.intAdd(n[k],c);buys=W.intAdd(buys,c);
+  if(typeof c==='string'){N[k]=Number.isSafeInteger(N[k])||typeof N[k]==='string'&&/^\d+$/.test(N[k])?W.intAdd(N[k],c):W.add(N[k],c)}
+  else if(Number.isSafeInteger(N[k])&&N[k]<=Number.MAX_SAFE_INTEGER-c)N[k]+=c;
+  else if(typeof N[k]==='string'&&!N[k].includes('e'))N[k]=W.intAdd(N[k],c);
   else for(let i=0;i<c;i++){const next=W.add(N[k],1);if(next===N[k])break;N[k]=next}
  }
 
 }
 const anyPurchase=buyWell||buyUpgrade||buyOrbit.some(Boolean);
+// Constant throughout this child segment. Preserve the original grouping
+// and rounding of each wide operation, merely evaluate it once.
+const orbitExponent=challenge===4?.75:1,exponent=orbitExponent*productionExponent;
+const heatAnomaly=completed.has(4),hasOrbitMultiplier=orbitOutput.late!==1||!!orbitFactors;
+const outputBonuses=Array.from({length:maxorb},(_,i)=>completed.has(1)&&i<4?2:1);
+const combinedOrbit=hasOrbitMultiplier?Array.from({length:maxorb},(_,i)=>W.mul(orbitOutput.late,orbitFactors?.[i]??1)):null;
+const scaledOrbit=combinedOrbit?.map(v=>W.pow(v,orbitExponent));
+const sparkOrbit=combinedOrbit&&!heatAnomaly?W.pow(combinedOrbit[0],exponent):null;
+const anomalyEnergy=completed.has(7)?1.2**nodes.length:1;
+
  const turnSpeed=Array(8).fill(0),completedTurns=Array(8).fill(0);
 const points=[frame()];
 // Automatic purchases are settled at the end of each production tick, including the first tick after a reset or resume.
@@ -183,37 +274,44 @@ for(let step=0;step<steps;step++){
 
  // Copper schedules discrete touches per game second, independent of rendering.
  // Keep the fractional phase when resuming the same round.
- autoTouchPhase+=Math.max(0,autoTouchRate)*dt;
- const touches=Math.floor(autoTouchPhase+1e-10);
- autoTouchPhase=Math.max(0,autoTouchPhase-touches);autoTouchCount+=touches;
- overdriveCharge=challenge===3?0:Math.min(maxOverdrive(),Math.max(0,overdriveCharge-.05*(has(7)?.5:1)*overdriveDecay*dt)+touches*touchCharge(!!has(3)));
-  if(challenge!==3&&active<=1e-9){ct=Math.max(0,ct-dt);if(ct<=1e-9)ct=0;if(ct<=1e-9&&enabled("conjunction")){active=8+4*has(4)+conjunctionDurationBonus;ct=charge*(U[5]?.75:1)}}
- const A=active>1e-9,G=(1+(.06+.01*U[7]+.02*has(23)+.03*has(26)+wellBonus+(completed.has(0)?.03:0))*L)*(U[2]?1.2:1)*speed*orbitSpeedMultiplier*allprod*(A?1.25+.25*has(5):1)*(1+Math.min(maxOverdrive(),overdriveCharge))*higherSpeed,tier=1+(1+.1*U[4]+.1*has(18)+tierBonus+(completed.has(6)?.1:0))*(challenge===6?.5:1);
- for(let i=0;i<maxorb;i++){turnSpeed[i]=(G/allprod)/period[i]*(U[6]&&i>=4?1.5:1)*(has(24)&&i>=6?2:1)*(orbitSpeeds?.[i]??1);completedTurns[i]=0;}
- for(let i=0;i<maxorb;i++){if(W.cmp(N[i],0)<=0)continue;const advance=dt*turnSpeed[i],total=orbitPhase[i]+advance;const cycles=Math.floor(total+1e-10);completedTurns[i]=cycles;orbitPhase[i]=Math.max(0,total-cycles);orbitTurns[i]+=advance;}
- const earnedFactor=(1+W.log(W.add(1,earnedTotal)))**(2*has(19)),dustFactor=W.pow(W.add(1,S),.5+.1*has(20)+dustExponentBonus),tier0=W.pow(tier,Math.floor(n[0]/10));
- let em=W.mul(U[0]?2:1,U[1]?1+.02*buys:1,has(15)?5:1,earnedFactor,dustFactor,has(25)?1+L/10:1);
- em=W.mul(em,energyMultiplier,completed.has(7)?1.2**nodes.length:1);
- if(A)em=W.mul(em,completed.has(3)?2:1,conjunctionMultiplier,3+2*has(1),has(6)?2:1,constellation1?1.5:1);
- const w=has(16)?Math.min(10,1+roundProductionTime/(60*clock)):1,logmul=U[8]?1+Math.max(0,W.log(W.max(E,1))):1;
- const orbitExponent=challenge===4?.75:1,exponent=orbitExponent*productionExponent, outputBonus=i=>completed.has(1)&&i<4?2:1;
- sourceSpark=N[0];sourceBoost=W.pow(W.mul(tier0,G,em,w,logmul,outputBonus(0)),exponent);
- if(completed.has(4)){let totalMultiplier=W.mul(tier0,allprod,em,w,logmul,outputBonus(0));if(allOrbitMultiplier!==1||orbitFactors)totalMultiplier=W.mul(totalMultiplier,allOrbitMultiplier,orbitFactors?.[0]??1);sourceBoost=W.pow(W.mul(W.pow(totalMultiplier,1.05),G/allprod),exponent)}sourceBase=1;sourceSpeed=G/allprod;if(!completed.has(4)&&(allOrbitMultiplier!==1||orbitFactors))sourceBoost=W.mul(sourceBoost,W.pow(W.mul(allOrbitMultiplier,orbitFactors?.[0]??1),exponent));if(orbitSpeeds)sourceBoost=W.mul(sourceBoost,orbitSpeeds[0]??1);
- sourceFactors=[['tier',tier0],['star',W.mul(has(0)?1.5:1,has(21)?1+m.size/25:1,has(15)?5:1,earnedFactor,has(25)?1+L/10:1,w)],['constellation',constellation2?1.5:1],['upgrade',W.mul(U[0]?2:1,U[1]?1+.02*buys:1,logmul)],...sourceExternal,['achievement',achievementMultiplier],['anomaly',W.mul(completed.has(7)?1.2**nodes.length:1,outputBonus(0))],['dust',dustFactor],...sourceCore,['conjunction',A?W.mul(completed.has(3)?2:1,conjunctionMultiplier,3+2*has(1),has(6)?2:1,constellation1?1.5:1):1]];
-  speedFactors=[['well',1+(.06+.01*U[7]+.02*has(23)+.03*has(26)+wellBonus+(completed.has(0)?.03:0))*L],['upgrade',U[2]?1.2:1],['star',has(22)?1.25:1],['constellation',constellation3?1.5:1],['element',orbitSpeedMultiplier],['conjunction',A?1.25+.25*has(5):1],['overdrive',1+Math.min(maxOverdrive(),overdriveCharge)],...extraSpeedFactors];
+ let touches;
+ if(wideTime){
+  touches=W.floor(W.add(autoTouchPhase,W.mul(Math.max(0,autoTouchRate),dt)));
+  autoTouchPhase=0;autoTouchCount=W.add(autoTouchCount,touches);
+  // At such a time step the bounded charge has completely decayed;
+  // any non-negligible touch rate saturates its finite maximum.
+  overdriveCharge=challenge===3?0:W.cmp(touches,0)>0?maxOverdrive():0;
+ }else{
+  autoTouchPhase+=Math.max(0,autoTouchRate)*dt;
+  touches=Math.floor(autoTouchPhase+1e-10);
+  autoTouchPhase=Math.max(0,autoTouchPhase-touches);autoTouchCount=W.add(autoTouchCount,touches);
+  overdriveCharge=challenge===3?0:Math.min(maxOverdrive(),Math.max(0,overdriveCharge-.05*(has(7)?.5:1)*overdriveDecay*dt)+touches*touchCharge(!!has(3)));
+ }
+ if(challenge!==3&&active<=1e-9){ct=wideTime?0:Math.max(0,ct-dt);if(ct<=1e-9)ct=0;if(ct<=1e-9&&enabled("conjunction")){active=8+4*has(4)+conjunctionDurationBonus;ct=charge*(U[5]?.75:1)}}
+ const A=active>1e-9,well=Rules.wellFactor({level:L,upgrade:U[7],star23:has(23),star26:has(26),bonus:wellBonus,anomaly:completed.has(0)});let large=typeof allprod!=='number'||wideTime||typeof higherSpeed!=='number'||typeof well!=='number'||typeof buys==='string'&&!/^\d+$/.test(buys)||W.layered(E)||W.layered(S)||W.layered(earnedTotal);
+ const rev=Rules.revolution({well,upgrade:U[2],star:has(22),constellation:constellation3,element:orbitSpeedMultiplier,active:A,conjunctionStar:has(5),overdrive:1+Math.min(maxOverdrive(),overdriveCharge),higher:higherSpeed,extra:speedSources,allOrbit:allprod,wide:large});large=rev.wide;const revolution=rev.value,G=rev.combined,tier=Rules.tierBase({upgrade:U[4],star:has(18),bonus:tierBonus,anomaly:completed.has(6),challenge:challenge===6});
+ for(let i=0;i<maxorb;i++){turnSpeed[i]=large?W.mul(revolution,1/period[i],U[6]&&i>=4?1.5:1,has(24)&&i>=6?2:1,orbitSpeeds?.[i]??1):revolution/period[i]*(U[6]&&i>=4?1.5:1)*(has(24)&&i>=6?2:1)*(orbitSpeeds?.[i]??1);completedTurns[i]=0;}
+ for(let i=0;i<maxorb;i++){if(W.cmp(N[i],0)<=0)continue;if(wideTime||typeof turnSpeed[i]==='string'||dt*turnSpeed[i]>1e15){const advance=W.mul(dt,turnSpeed[i]);completedTurns[i]=W.floor(advance);orbitPhase[i]=0;orbitTurns[i]=W.add(orbitTurns[i],advance);continue}const advance=dt*turnSpeed[i],total=orbitPhase[i]+advance;const cycles=Math.floor(total+1e-10);completedTurns[i]=cycles;orbitPhase[i]=Math.max(0,total-cycles);orbitTurns[i]=W.add(orbitTurns[i],advance);}
+ const energyRule=Rules.energyProduction({upgrades:U,buys,well:L,earned:earnedTotal,dust:S,dustExponentBonus,star15:has(15),star19:has(19),star20:has(20),star25:has(25),external:energyMultiplier,anomaly:anomalyEnergy,conjunction:{active:A,anomaly:completed.has(3),multiplier:alignmentEffect,star1:has(1),star6:has(6),constellation:constellation1},wide:large});
+ const {value:em,earnedFactor,dustFactor}=energyRule,tier0=Rules.tierMultiplier(tier,n[0]),w=Rules.windEnergy(roundProductionTime,clock,has(16)),logmul=Rules.logEnergy(E,U[8],large);
+ sourceSpark=N[0];if(!heatAnomaly)sourceBoost=W.pow(W.mul(tier0,G,em,w,logmul,outputBonuses[0]),exponent);
+ if(heatAnomaly){let totalMultiplier=W.mul(tier0,allprod,em,w,logmul,outputBonuses[0]);if(hasOrbitMultiplier)totalMultiplier=W.mul(totalMultiplier,orbitOutput.late,orbitFactors?.[0]??1);sourceBoost=W.pow(W.mul(W.pow(totalMultiplier,1.05),revolution),exponent)}sourceBase=1;sourceSpeed=revolution;if(!heatAnomaly&&hasOrbitMultiplier)sourceBoost=W.mul(sourceBoost,sparkOrbit);if(orbitSpeeds)sourceBoost=W.mul(sourceBoost,orbitSpeeds[0]??1);
+ const starEnergyFactors=[energyRule.star,earnedFactor,energyRule.wellFactor,w];sourceStarEnergy=W.mul(...starEnergyFactors);
+ sourceFactors=[['tier',tier0],['star',W.mul(orbitOutput.starFactors[0],orbitOutput.starFactors[1],...starEnergyFactors)],['constellation',orbitOutput.constellation],['upgrade',W.mul(energyRule.fixed,energyRule.purchase,logmul)],...sourceExternal,['achievement',orbitOutput.achievement],['lateAllOrbit',orbitOutput.late],['specificOrbit',orbitFactors?.[0]??1],['anomaly',W.mul(anomalyEnergy,outputBonuses[0])],['dust',dustFactor],...sourceCore,['conjunction',energyRule.conjunction]];
+  speedFactors=rev.factors;
   if(completed.has(4))sourceFactors.push(['heat',1.05]);if(exponent!==1)sourceFactors.push(['challengePower',exponent]);
   const orbitProduction=W.mul(N[0],sourceBoost);orbitRates[0]=orbitProduction;
  // Video 00-19-29: 0.5% of passive game-second production, minimum one; click upgrade x3. Star x10 is explicit. Manual overdrive is modeled separately.
- autoTouchEnergy=touchReward(orbitProduction,!!U[3],!!has(3));if(clickMultiplier!==1)autoTouchEnergy=W.mul(autoTouchEnergy,clickMultiplier);
+ autoTouchEnergy=touchReward(orbitProduction,!!U[3],!!has(3));if(clickEffect!==1)autoTouchEnergy=W.mul(autoTouchEnergy,clickEffect);
  // Early fixed core pulse and copper automatic touches are independent.
  sourceBase=W.add(1,W.mul(autoTouchEnergy,autoTouchRate));
- rate=W.add(orbitProduction,sourceBase);E=W.add(E,W.add(dt,W.mul(autoTouchEnergy,touches)));if(completedTurns[0]>0)E=W.add(E,W.mul(orbitProduction,completedTurns[0]/turnSpeed[0]));
- for(let i=1;i<maxorb;i++){orbitRates[i]=W.mul(N[i],1/period[i],W.pow(W.mul(G,W.pow(tier,Math.floor(n[i]/10)),U[6]&&i>=4?1.5:1,has(24)&&i>=6?2:1,outputBonus(i)),orbitExponent));if(allOrbitMultiplier!==1||orbitFactors)orbitRates[i]=W.mul(orbitRates[i],W.pow(W.mul(allOrbitMultiplier,orbitFactors?.[i]??1),orbitExponent));if(orbitSpeeds)orbitRates[i]=W.mul(orbitRates[i],orbitSpeeds[i]??1);if(completedTurns[i]>0)N[i-1]=W.add(N[i-1],W.mul(orbitRates[i],completedTurns[i]/turnSpeed[i]));}
- if(challenge===5)E=W.mul(E,.9**dt);
+ rate=W.add(orbitProduction,sourceBase);E=W.add(E,W.add(dt,W.mul(autoTouchEnergy,touches)));if(W.cmp(completedTurns[0],0)>0)E=W.add(E,W.mul(orbitProduction,wideTime||typeof turnSpeed[0]==='string'||dt*turnSpeed[0]>1e15?dt:completedTurns[0]/turnSpeed[0]));
+ for(let i=1;i<maxorb;i++){orbitRates[i]=W.mul(N[i],1/period[i],W.pow(W.mul(G,Rules.tierMultiplier(tier,n[i]),U[6]&&i>=4?1.5:1,has(24)&&i>=6?2:1,outputBonuses[i]),orbitExponent));if(hasOrbitMultiplier)orbitRates[i]=W.mul(orbitRates[i],scaledOrbit[i]);if(orbitSpeeds)orbitRates[i]=W.mul(orbitRates[i],orbitSpeeds[i]??1);if(W.cmp(completedTurns[i],0)>0)N[i-1]=W.add(N[i-1],W.mul(orbitRates[i],wideTime||typeof turnSpeed[i]==='string'||dt*turnSpeed[i]>1e15?dt:completedTurns[i]/turnSpeed[i]));}
+ if(challenge===5)E=W.mul(E,W.pow(.9,dt));
  if(energyHardCap!==null&&W.cmp(E,energyHardCap)>0)E=energyHardCap;
- if(A)active-=dt;H=W.max(H,E);lifetimePeak=W.max(lifetimePeak,H);D=W.cmp(H,1e12)>=0?W.floor(W.mul(dustMultiplier,dm,U[9]?2:1,W.pow(W.mul(H,1e-12),.12))):0;
- if(challenge===null&&(passive||milestonePassiveFraction>0)&&W.cmp(H,1e12)>=0){const raw=W.add(passiveRemainder,W.mul(D,((passive?passiveFraction:0)+milestonePassiveFraction)*dt));const gain=W.floor(raw);passiveRemainder=W.sub(raw,gain);S=W.add(S,gain);earnedTotal=W.add(earnedTotal,gain);lifetimeDust=W.add(lifetimeDust,gain)}
- elapsed=(step+1)*baseTick/externalFlow;roundGameTime+=baseTick;roundProductionTime+=dt;
+ if(A)active=wideTime?0:active-dt;H=W.max(H,E);lifetimePeak=W.max(lifetimePeak,H);D=W.cmp(H,1e12)>=0?W.floor(W.mul(dustEffect,dm,U[9]?2:1,W.pow(W.mul(H,1e-12),.12))):0;
+ if(challenge===null&&(passive||milestonePassiveFraction>0)&&W.cmp(H,1e12)>=0){const raw=W.add(passiveRemainder,W.mul(D,W.mul((passive?passiveFraction:0)+milestonePassiveFraction,dt)));const gain=W.floor(raw);passiveRemainder=W.sub(raw,gain);S=W.add(S,gain);earnedTotal=W.add(earnedTotal,gain);lifetimeDust=W.add(lifetimeDust,gain)}
+ elapsed=(step+1)*baseTick/externalFlow;roundGameTime+=baseTick;roundProductionTime=W.add(roundProductionTime,dt);
  prePurchaseEnergy=E; // snapshot this tick before automatic debits
  if(anyPurchase)buyAll();
  const wasRecommended=recommended;
@@ -223,7 +321,7 @@ for(let step=0;step<steps;step++){
  if((step+1)%sampleEvery===0||step===steps-1||W.cmp(H,peakLimit)>0||recommended!==wasRecommended||(untilRecommendation&&recommended)||hit)points.push(boundaryFrame||frame());
  if(hit)break;
  if(untilRecommendation&&recommended)break;
- if(W.cmp(H,peakLimit)>0||!Number.isFinite(W.log(H))&&H!==0){stopped=true;break}
+ if(W.cmp(H,peakLimit)>0||!W.finite(H)){stopped=true;break}
 }
 return {elapsed,energy:E,peak:H,totalPeak:lifetimePeak,rate:W.mul(rate,flow),dust:S,earned:earnedTotal,totalEarnedDust:lifetimeDust,passiveRemainder,passiveDustRate:challenge===null&&W.cmp(H,1e12)>=0?W.mul(D,(passive?passiveFraction:0)+milestonePassiveFraction):0,reward:D,gravity:L,orbits:N,purchases:n,upgrades:U,points,stopped};
 }
@@ -241,10 +339,10 @@ function simulateFactory(options={}){
   const total=options.seconds??60;
   for(let guard=0;guard<100000;guard++){
    const stars=options.automation?.initialFallback?(state.record>=45?options.automation.stars:options.autoStars):options.autoStars;let pick=stars?nextStar(state):null;
-   while(pick&&pick.cost<=state.dust){state=manualAction(state,'star',pick.i);points.push({...state,time:offset,event:'star',star:pick.i});pick=nextStar(state)}
+   while(pick&&W.cmp(state.dust,pick.cost)>=0){state=manualAction(state,'star',pick.i);points.push({...state,time:offset,event:'star',star:pick.i});pick=nextStar(state)}
    const collapse=options.automation?.initialFallback?(state.nodes.includes(11)||state.record>=40?options.automation.collapse:options.autoCollapse):options.automation?.linked?options.autoCollapse:options.autoCollapse||state.nodes.includes(11)&&options.automation?.collapse;
-   if(collapse&&state.recommended&&state.reward>0){const gain=state.reward;state=manualAction(state,'collapse');collapseTimes.push({time:offset,gain});points.push({...state,time:offset,event:'collapse',gain});continue}
-   res=simulate({...options,nodes:state.nodes,previous:state.previous,resume:state,rounds:state.rounds,seconds:Math.max(0,total-offset),untilRecommendation:collapse,stopCondition:f=>!!pick&&f.dust>=pick.cost});
+   if(collapse&&state.recommended&&W.cmp(state.reward,0)>0){const gain=state.reward;state=manualAction(state,'collapse');collapseTimes.push({time:offset,gain});points.push({...state,time:offset,event:'collapse',gain});continue}
+   res=simulate({...options,nodes:state.nodes,previous:state.previous,resume:state,rounds:state.rounds,seconds:Math.max(0,total-offset),untilRecommendation:collapse,stopCondition:f=>!!pick&&W.cmp(f.dust,pick.cost)>=0});
    points.push(...res.points.map(f=>({...f,time:offset+f.time})));offset+=res.elapsed;state=res.points.at(-1);
    if(res.stopped||res.elapsed<=0||offset>=total-1e-9)break;
   }
@@ -254,7 +352,7 @@ function simulateFactory(options={}){
  if(!options.autoCollapse)return simulate(options);
  const total=Math.max(0,options.seconds??60),nodes=options.nodes.slice(),spent=nodes.reduce((s,i)=>s+OG_STAR_DATA.cost[i],0);
  let {previous=[],dust=0,earned=0,totalPeak=0,rounds=0,bestCollapseGameTime=null,retained=[],timeFlow=2.53}=options;
- earned=Math.max(earned,dust+spent);
+ earned=W.max(earned,W.add(dust,spent));
  let offset=0,res,points=[],collapseTimes=[],resume=options.resume||null,resetFrom=options.resetFrom||null;
  while(true){
   res=simulate({...options,nodes,previous,dust,earned,totalPeak,rounds,bestCollapseGameTime,retained,timeFlow,resume,resetFrom,seconds:Math.max(0,total-offset),untilRecommendation:true});resume=null;
@@ -262,7 +360,7 @@ function simulateFactory(options={}){
   offset+=res.elapsed;
   if(res.stopped||!res.points.at(-1).recommended||res.elapsed<=0)break;
   const gain=res.reward;resetFrom=res.points.at(-1);collapseTimes.push({time:offset,gain});bestCollapseGameTime=bestCollapseTime(res.points.at(-1));
-  dust=W.add(res.dust,gain);earned=W.add(res.earned,gain);totalPeak=res.totalPeak;rounds++;previous=nodes.slice();
+  dust=W.add(res.dust,gain);earned=W.add(res.earned,gain);totalPeak=res.totalPeak;rounds=W.intAdd(rounds,1);previous=nodes.slice();
   retained=nodes.includes(13)?res.upgrades.flatMap((v,i)=>v?[i]:[]):[];
   // Include a reset at the exact horizon even if no additional tick fits.
   if(offset>=total-1e-9){
@@ -274,13 +372,24 @@ function simulateFactory(options={}){
 }
 // Exact geometric cost, bounded by wallet; use incremental sums to match auto-buy.
 function productionDisplay(f){
- const active=Number(f.flow)>0,clock=active?Number(f.displayFlow??1):1,external=Number(f.externalFlow??1);
- const internalSpeed=Math.max(1e-12,Number(f.sourceSpeed)||1),multiplier=W.cmp(f.sourceBoost??0,0)>0?W.from(W.log(f.sourceBoost)-Math.log10(internalSpeed)):0;
- const speed=internalSpeed*clock,core=W.mul(f.sourceBase??0,clock),spark=W.mul(f.sourceSpark??0,multiplier,speed);
- return {clock,external,multiplier,speed,core,spark,total:W.mul(f.gameRate??0,clock),rates:(f.orbitRates||[]).map(x=>W.mul(x,clock)),timeFactors:active?f.timeFactors||[]:[],realRate:f.rate??0};
+ const active=W.cmp(f.flow??0,0)>0,clock=active?(f.displayFlow??1):1,external=Number(f.externalFlow??1);
+ const internalSpeed=W.max(1e-12,f.sourceSpeed||1),wide=typeof internalSpeed==='string'||typeof clock==='string'||W.layered(f.sourceBoost);
+ const multiplier=W.cmp(f.sourceBoost??0,0)>0?(wide?W.div(f.sourceBoost,internalSpeed):W.from(W.log(f.sourceBoost)-Math.log10(internalSpeed))):0;
+ const speed=W.mul(internalSpeed,clock),core=W.mul(f.sourceBase??0,clock),spark=W.mul(f.sourceSpark??0,multiplier,speed);
+ const expand=items=>(items||[]).flatMap(([k,v])=>{
+   const detail=f.displayFactorGroups?.[k];if(!detail?.length)return [[k,v]];
+   if(W.layered(v)||detail.some(([,x])=>W.layered(x)))return W.cmp(W.mul(...detail.map(([,x])=>x)),v)===0?detail:[[k,v]];
+   const actual=detail.reduce((n,[,x])=>n+W.log(x),0);
+   return Math.abs(actual-W.log(v))<=1e-9*Math.max(1,Math.abs(actual))?detail:[[k,v]];
+ });
+ return {clock,external,multiplier,allOrbitProduction:f.allOrbitProduction??1,speed,core,spark,total:W.mul(f.gameRate??0,clock),rates:(f.orbitRates||[]).map(x=>W.mul(x,clock)),sourceFactors:expand(f.sourceFactors),speedFactors:expand(f.speedFactors),timeFactors:active?expand(f.timeFactors):[],internalSpeed,postSparkSpeed:f.sourceSparkSpeed??1,realRate:f.rate??0};
 }
 function affordableOrbit(f,i){
- const first=f.prices[i];if(i<0||i>=f.maxorb||W.cmp(first,0)<=0)return {count:0,cost:first};
+ const first=f.prices[i];if(i<0||i>=f.maxorb||W.cmp(first,0)<=0||W.cmp(first,f.energy)>0)return {count:0,cost:first,next:first};
+ if(W.high(f.energy)||W.high(first)||W.log(f.energy)-W.log(first)>4000*Math.log10(Rules.priceGrowth(i,f.pricePower??1))){
+  const b=highPurchase(f.energy,[{value:first,node:{factor:Rules.priceGrowth(i,f.pricePower??1)},ratioLog:Rules.priceGrowthLog(i,f.pricePower??1),paid:true}]);
+  return b?{count:b.counts[0],cost:b.counts[0]?b.cost:first,next:b.next[0],energy:b.energy}:{count:0,cost:first,next:first};
+ }
  let count=0,cost=0,next=first;
  while(count<4000&&W.cmp(next,W.sub(f.energy,cost))<=0){cost=W.add(cost,next);count++;next=W.mul(next,growth[i]**(f.pricePower??1))}
  return {count,cost:count?cost:first,next};
@@ -288,19 +397,25 @@ function affordableOrbit(f,i){
 function bestCollapseTime(f){const age=Math.max(0,f.roundGameTime||0);return f.bestCollapseGameTime==null?age:Math.min(f.bestCollapseGameTime,age)}
 function manualAction(f,kind,i){
  const q={...f,orbits:f.orbits.slice(),purchases:f.purchases.slice(),prices:f.prices.slice(),upgrades:f.upgrades.slice(),nodes:f.nodes.slice(),previous:f.previous.slice()};
- if(kind==='touch'){const reward=touchReward(q.orbitRates[0]||0,!!q.upgrades[3],q.nodes.includes(3));q.energy=W.add(q.energy,reward);q.peak=W.max(q.peak,q.energy);q.totalPeak=W.max(q.totalPeak??0,q.peak);const cap=Math.max(.1,(q.overdriveMax??1.1)-1);q.overdriveCharge=q.challenge===3?0:Math.min(cap,(q.overdriveCharge||0)+touchCharge(q.nodes.includes(3)));q.overdrive=1+q.overdriveCharge;q.autoTouchEnergy=reward}
-  else if(kind==='orbit'){const buy=affordableOrbit(q,i);if(!buy.count)return null;q.energy=W.sub(q.energy,buy.cost);q.orbits[i]=W.add(q.orbits[i],buy.count);q.purchases[i]+=buy.count;q.prices[i]=buy.next}
- else if(kind==='allOrbits'){let count=0;for(let j=0;j<20000;j++){let k=-1,v=Infinity;for(let i=0;i<q.maxorb;i++)if(W.cmp(q.prices[i],v)<0){v=q.prices[i];k=i}if(k<0||W.cmp(v,q.energy)>0)break;q.energy=W.sub(q.energy,v);q.orbits[k]=W.add(q.orbits[k],1);q.purchases[k]++;q.prices[k]=W.mul(q.prices[k],growth[k]**(q.pricePower??1));count++}if(!count)return null}
+ if(kind==='touch'){const reward=W.mul(touchReward(q.orbitRates[0]||0,!!q.upgrades[3],q.nodes.includes(3)),q.lowerEffectContext?.clickMultiplier??1,OP.achievementFactor(q.orbitProductionContext?.achievementEffects,'click'));q.energy=W.add(q.energy,reward);q.peak=W.max(q.peak,q.energy);q.totalPeak=W.max(q.totalPeak??0,q.peak);const cap=Math.max(.1,(q.overdriveMax??1.1)-1);q.overdriveCharge=q.challenge===3?0:Math.min(cap,(q.overdriveCharge||0)+touchCharge(q.nodes.includes(3)));q.overdrive=1+q.overdriveCharge;q.autoTouchEnergy=reward}
+  else if(kind==='orbit'){const buy=affordableOrbit(q,i);if(!buy.count)return null;q.energy=buy.energy??W.sub(q.energy,buy.cost);q.orbits[i]=typeof buy.count==='string'&&Number.isSafeInteger(q.orbits[i])?W.intAdd(q.orbits[i],buy.count):W.add(q.orbits[i],buy.count);q.purchases[i]=W.intAdd(q.purchases[i],buy.count);q.prices[i]=buy.next}
+ else if(kind==='allOrbits'){
+ if(W.high(q.energy)||q.prices.slice(0,q.maxorb).reduce((v,c,i)=>v+Math.max(0,(W.log(q.energy)-W.log(c))/Math.log10(Rules.priceGrowth(i,q.pricePower??1))),0)>20000){
+  const list=Array.from({length:q.maxorb},(_,i)=>({value:q.prices[i],node:{factor:Rules.priceGrowth(i,q.pricePower??1)},ratioLog:Rules.priceGrowthLog(i,q.pricePower??1),rank:i,paid:true})),b=highPurchase(q.energy,list);
+  if(!b||!b.counts.some(Boolean))return null;
+  q.energy=b.energy;for(let i=0;i<list.length;i++){q.purchases[i]=W.intAdd(q.purchases[i],b.counts[i]);q.orbits[i]=typeof b.counts[i]==='string'&&Number.isSafeInteger(q.orbits[i])?W.intAdd(q.orbits[i],b.counts[i]):W.add(q.orbits[i],b.counts[i]);q.prices[i]=b.next[i]}
+ }else{let count=0;for(let j=0;j<20000;j++){let k=-1,v=Infinity;for(let i=0;i<q.maxorb;i++)if(W.cmp(q.prices[i],v)<0){v=q.prices[i];k=i}if(k<0||W.cmp(v,q.energy)>0)break;q.energy=W.sub(q.energy,v);q.orbits[k]=W.add(q.orbits[k],1);q.purchases[k]=W.intAdd(q.purchases[k],1);q.prices[k]=W.mul(q.prices[k],growth[k]**(q.pricePower??1));count++}if(!count)return null}}
  else if(kind==='upgrade'){if(q.upgrades[i]||W.cmp(q.energy,uc[i])<0)return null;q.energy=W.sub(q.energy,uc[i]);q.upgrades[i]=1;if(i===5){q.charge*=.75;q.chargeTotal*=.75}}
- else if(kind==='well'){if(W.cmp(q.energy,q.gravityPrice)<0)return null;if(!q.nodes.includes(14))q.energy=W.sub(q.energy,q.gravityPrice);q.gravity++;q.gravityPrice=W.mul(q.gravityPrice,q.nodes.includes(27)?7:10)}
+ else if(kind==='well'){if(W.cmp(q.energy,q.gravityPrice)<0)return null;if(!q.nodes.includes(14))q.energy=W.sub(q.energy,q.gravityPrice);q.gravity=W.intAdd(q.gravity,1);q.gravityPrice=W.mul(q.gravityPrice,q.nodes.includes(27)?7:10)}
  else if(kind==='conjunction'){if(q.challenge===3||q.active>0||q.charge>1e-9)return null;q.active=q.duration;q.charge=q.chargeTotal}
  else if(kind==='star'){const c=OG_STAR_DATA.cost[i];if(q.nodes.includes(i)||W.cmp(q.dust,c)<0||i!==0&&!OG_STAR_DATA.edges.some(([a,b])=>a===i&&q.nodes.includes(b)||b===i&&q.nodes.includes(a)))return null;q.dust=W.sub(q.dust,c);q.nodes.push(i)}
- else if(kind==='collapse'){if(q.challenge!=null||W.cmp(q.reward,0)<=0)return null;return simulate({nodes:q.nodes,previous:q.nodes,dust:W.add(q.dust,q.reward),earned:W.add(q.earned,q.reward),totalEarnedDust:W.add(q.totalEarnedDust??q.earned,q.reward),totalPeak:W.max(q.totalPeak??0,q.peak),rounds:q.rounds+1,bestCollapseGameTime:bestCollapseTime(q),retained:q.nodes.includes(13)?q.upgrades.flatMap((v,i)=>v?[i]:[]):[],baseTimeFlow:q.externalFlow??1,timeFlow:(q.externalFlow??1)*(q.timeFactors?.find(([k])=>k==="timeElement")?.[1]??1),extraTimeFactors:(q.timeFactors||[]).filter(([k])=>!["timeStar","timeElement","timeAnomaly"].includes(k)),autoTouchRate:q.autoTouchRate,overdriveBonus:q.overdriveBonus,overdriveDecay:q.overdriveDecay,resetFrom:q,seconds:0}).points[0]}
+ else if(kind==='collapse'){if(q.challenge!=null||W.cmp(q.reward,0)<=0)return null;return simulate({...q.lowerEffectContext,nodes:q.nodes,previous:q.nodes,achievementEffects:q.orbitProductionContext?.achievementEffects,allOrbitMultiplier:q.orbitProductionContext?.lateMultiplier??1,dust:W.add(q.dust,q.reward),earned:W.add(q.earned,q.reward),totalEarnedDust:W.add(q.totalEarnedDust??q.earned,q.reward),totalPeak:W.max(q.totalPeak??0,q.peak),rounds:W.intAdd(q.rounds,1),bestCollapseGameTime:bestCollapseTime(q),retained:q.nodes.includes(13)?q.upgrades.flatMap((v,i)=>v?[i]:[]):[],baseTimeFlow:q.externalFlow??1,timeFlow:(q.externalFlow??1)*(q.timeFactors?.find(([k])=>k==="timeElement")?.[1]??1),extraTimeFactors:(q.timeFactors||[]).filter(([k])=>!["timeStar","timeElement","timeAnomaly"].includes(k)),autoTouchRate:q.autoTouchRate,overdriveBonus:q.overdriveBonus,overdriveDecay:q.overdriveDecay,resetFrom:q,seconds:0}).points[0]}
  else return null;
  q.prePurchaseEnergy=q.energy;
+ if(kind==='star'&&q.orbitProductionContext)q.allOrbitProduction=OP.fromFrame(q).value;
  return q;
 }
-globalThis.OrbitalModel={purchasePrefix,productionDisplay,touchReward,nextStar,simulate,simulateFactory,manualAction,bestCollapseTime,affordableOrbit,recommendationTarget,isRecommended,automationUnlocked,automationEnabled,base,growth,period,upgradeCosts:uc,dt};
+globalThis.OrbitalModel={purchasePrefix,highPurchase,rules:Rules,productionDisplay,touchReward,nextStar,simulate,simulateFactory,manualAction,bestCollapseTime,affordableOrbit,recommendationTarget,isRecommended,automationUnlocked,automationEnabled,base,growth,period,upgradeCosts:uc,dt};
  OGProgression.registerForecast('orbital',simulateFactory);
 };
 globalThis.OGInstallOrbital();

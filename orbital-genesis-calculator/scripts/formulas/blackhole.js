@@ -100,6 +100,7 @@ function itemBlocks(key){
  const i=['disk','photon','tidal'].indexOf(key);
  if(i>=0){
   const lv=T(['DISK','PHOTON','TIDAL'][i]),symbol=up(i,['POWER','ACTIVE','SLEEP'][i]),v=[lv,'3\\times '+lv,pow('0.85',lv)][i],target=[p,T('ACTIVE'),T('SLEEP')][i];
+  if(i===0)return [item(title,[tx('BH_UI_ACCRETION_DISK')+'_{'+tx('MAIN_BH_POWER_BONUS')+'}='+lv,tx('SN_TERM_COST')+'=2\\times '+pow('4',lv)+'\\;'+T('DM')],[],'',t('BH_F_D2'))];
   return [item(title,[...effect(symbol,v,target,i===2?'\\times':'+'),tx('SN_TERM_COST')+'='+['2','2','3'][i]+'\\times '+pow(i===0?'4':'3',lv)+'\\;'+T('DM')],[[ 'bh-power','bh-phase-flow'],['bh-active','bh-extension'],['bh-sleep']][i],'',t('BH_F_D2'))];
  }
  const x=info[key];return x?[item(title,x[0],x[1],'',x[2])]:references(1);

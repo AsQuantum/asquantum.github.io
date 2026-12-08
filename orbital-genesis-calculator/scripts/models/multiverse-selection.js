@@ -1,6 +1,8 @@
 /* Next-universe draft selection. Acquisition and active universe state are separate. */
 globalThis.OGInstallMultiverseSelection=function(){
 'use strict';
+if(!globalThis.OGWide&&typeof require==='function')require('./wide.js');
+const W=OGWide;
 const slots=4,maxLevel=4,constantLevel=3;
 const empty=()=>Array(8).fill(0);
 function valid(a){return Array.isArray(a)&&a.length===8&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=maxLevel)&&a.filter(x=>x>0).length<=slots}
@@ -29,10 +31,24 @@ function removalPreview(a,i,scale=observedRewardScale){
  const current=normalize(a),removed=current.slice();if(!Number.isInteger(i)||i<0||i>=8||!current[i])return null;
  removed[i]=0;return {levels:removed,before:rewardMultipliers(current,scale),after:rewardMultipliers(removed,scale)};
 }
-function shardAccrual(eligibleElapsedSeconds){return Math.max(0,eligibleElapsedSeconds)*15/3600}
-function shardReward(eligibleElapsedSeconds,a,scale=observedRewardScale){return shardAccrual(eligibleElapsedSeconds)*rewardMultipliers(a,scale).shards}
-function unlocked(genesisCount){return genesisCount>=unlockGenesisCount}
+function shardAccrual(eligibleElapsedSeconds){return typeof eligibleElapsedSeconds==='number'?Math.max(0,eligibleElapsedSeconds)*15/3600:W.mul(W.max(0,eligibleElapsedSeconds),15/3600)}
+function shardReward(eligibleElapsedSeconds,a,scale=observedRewardScale){return W.mul(shardAccrual(eligibleElapsedSeconds),rewardMultipliers(a,scale).shards)}
+// Fractions are carried across completed universes; only the integer part
+// is credited to the spendable balance. The epsilon handles tick-sum error.
+function settleShards(carry,eligibleElapsedSeconds,a,scale=observedRewardScale){
+ const pending=W.add(W.max(0,carry||0),shardReward(eligibleElapsedSeconds,a,scale));
+ const gain=W.floor(W.add(pending,1e-10));
+ return {pending,gain,carry:W.sub(pending,gain)};
+}
+// Candidate B: bank unweighted time and price it using the universe
+// completed at settlement. Reset the time bank only on a positive payout.
+function settleShardTime(bank,eligibleElapsedSeconds,a,scale=observedRewardScale){
+ const pending=W.add(W.max(0,bank||0),W.max(0,eligibleElapsedSeconds));
+ const gain=W.floor(W.add(shardReward(pending,a,scale),1e-10));
+ return {pending,gain,carry:W.cmp(gain,0)>0?0:pending};
+}
+function unlocked(genesisCount){return W.cmp(genesisCount,unlockGenesisCount)>=0}
 function nextUniverse(a,genesisCount){return unlocked(genesisCount)?normalize(a):empty()}
-globalThis.OGMultiverseSelection=Object.freeze({slots,maxLevel,constantLevel,empty,valid,normalize,used,canAdjust,adjust,rewards,effects,effectTex,levelSum,rewardSources,rewardScale,observedRewardScale,rewardMultipliers,removalPreview,shardAccrual,shardReward,unlockGenesisCount,unlocked,nextUniverse});
+globalThis.OGMultiverseSelection=Object.freeze({slots,maxLevel,constantLevel,empty,valid,normalize,used,canAdjust,adjust,rewards,effects,effectTex,levelSum,rewardSources,rewardScale,observedRewardScale,rewardMultipliers,removalPreview,shardAccrual,shardReward,settleShards,settleShardTime,unlockGenesisCount,unlocked,nextUniverse});
 };
 globalThis.OGInstallMultiverseSelection();

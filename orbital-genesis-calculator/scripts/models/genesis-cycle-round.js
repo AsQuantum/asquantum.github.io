@@ -47,14 +47,14 @@ function config(options={}){
  const input={...options},levels=options.elementLevels;
  if(levels)options={...options,H:levels.H||0,Clevel:levels.C||0,He:levels.He||0,Li:levels.Li||0,Nlevel:levels.N||0,Olevel:levels.O||0,Ne:levels.Ne||0,Na:levels.Na||0,Mg:levels.Mg||0,Al:levels.Al||0,Si:levels.Si||0,Slevel:levels.S||0,Ar:levels.Ar||0,Klevel:levels.K||0,Ca:levels.Ca||0,Fe:levels.Fe||0,Ni:levels.Ni||0,Cu:levels.Cu||0,Ag:levels.Ag||0,U:levels.U||0};
  const c=R.fullConfig(options),L=c.L;
- const Clevel=options.Clevel??50,Fe=options.Fe??0;
- const initialDustLog=options.initialDustLog??Math.max(3*L,2*(options.Si??5));
- const dustRewardLog=log(2*3*2*2*Math.max(1,100-39))+Clevel*log(2)+relic('dust',L)+set('dust')+30+2+3;
+ const Clevel=options.Clevel??50,Fe=options.Fe??0,af=k=>OGOrbitProduction.achievementFactor(c.achievementEffects,k);
+ const initialDustLog=options.initialDustLog??Math.max(3*L,E.elementEffect('Si',options.Si??5));
+ const dustRewardLog=log(2*3*2*2*Math.max(1,100-39))+Clevel*log(2)+relic('dust',L)+set('dust')+30+2+3+log(af('dust'));
  // Fixed Nova reward sources, excluding milestone-dependent x12.
- const novaRewardLog=log(2*2*5)+Fe*log(1.5)+3+relic('nova',L)+set('nova')+18+5+3*OGLateEraData.probeEffects.filter(x=>x==='nova').length+log(3*10*1e3*100*1e4);
+ const novaRewardLog=log(2*2*5)+Fe*log(1.5)+3+relic('nova',L)+set('nova')+18+5+3*OGLateEraData.probeEffects.filter(x=>x==='nova').length+log(3*10*1e3*100*1e4)+log(af('novaCore'));
  return {...c,input,elementLevels:levels?{...levels}:null,autoElements:!!options.autoElements,feedFraction:0,resetEnergyLog:options.resetEnergyLog??c.initialEnergyLog,initialDarkLog:options.initialDarkLog??-Infinity,initialEarnedDarkLog:options.initialEarnedDarkLog??-Infinity,initialSingularities:options.initialSingularities??0,initialDustLog,recordStart:options.recordStart??100,capStart:options.capStart??100,capGrowth:options.capGrowth??1.02,
   dustRewardLog:options.dustRewardLog??dustRewardLog,novaRewardLog:options.novaRewardLog??novaRewardLog,
-  dustExp:.6+.02*(options.Ca??5),coreExp:.3+.1*(options.Ag??5),Ni:options.Ni??4,Si:options.Si??5,
+  dustExp:.6+E.elementEffect('Ca',options.Ca??5),coreExp:.3+E.elementEffect('Ag',options.Ag??5),Ni:options.Ni??4,Si:options.Si??5,
   Cu:options.Cu??5,autoClick:(options.Cu??5)+2*L,novaPolicy:options.novaPolicy??'none',capMax:306,
   // Unknown carry-in balances and late XI bonuses are explicit override inputs.
   energyStart:options.energyStart??c.initialEnergyLog,coreStart:options.coreStart??-Infinity,
@@ -99,7 +99,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
   well=0;purchaseHistory=[];transferHistory=[];phases=Array(8).fill(0);age=0;charge=c.syzygyCharge;active=0;overdrive=c.overdriveMode==='full'?c.overdriveLimit:0;
  }
  function refresh(){c=config({...initialConfig.input,elementLevels:levels??undefined,dmLog:dmEarned,singularities});s=R.state(D,c);z=s.z;dt=s.dt;tier=log(c.tier);decay=c.sources.energySources.dust+c.sources.energySources.cores+c.sources.energySources.nickel+c.sources.energySources.star19;}
- function buyElements(){if(!levels||!c.autoElements)return;const st={levels,cores:W.from(core),completedChallenges:[0,1,2,3,4,5,6,7]};let count=0;while(count<2000){let k=null,price=null;for(const v of Object.keys(E.costs)){if((levels[v]||0)>=E.maxLevel(v)||E.elementLock(v,levels,st.completedChallenges))continue;const p=E.costs[v](levels[v]||0);if(k===null||W.cmp(p,price)<0){k=v;price=p}}if(k===null||!E.synthesize(st,k))break;count++}if(count===2000)throw Error('element purchase bound');core=W.log(st.cores);elementPurchases+=count;refresh();}
+ function buyElements(){if(!levels||!c.autoElements)return;const st={levels,cores:W.from(core),completedChallenges:[0,1,2,3,4,5,6,7]};const count=E.buyElements(st);if(typeof count!=='number'||!Number.isSafeInteger(count)||Object.values(levels).some(l=>!Number.isSafeInteger(l)))throw new RangeError('Reduced research model exceeds safe integer levels; use full runtime');core=W.log(st.cores);elementPurchases+=count;refresh();}
  reset(true);
  const snap=()=>({t:ticks*c.step,productionAge:age,windMultiplier:windMultiplier(age,c),m,energy:e,peak,cap,capProgress:(cap-c.capStart)/Math.max(1,c.capMax-c.capStart),record,dust,core,purchases:p.slice(),stocks:N.slice(),well,active,charge,overdrive,overdriveLimit:c.overdriveLimit,novas,singularities,dm,dmEarned,elementLevels:levels?{...levels}:null,elementPurchases,totalGrowth,autoFed,singularityFed,pendingNova,collapseChecks,collapseRecommended,maxCollapseRatio,lastCollapseRatio,maxPurchasesPerTick,purchaseTicksOver2000,collapses:0});
  if(trace)rows.push(snap());
@@ -112,9 +112,9 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
    // Copper/relic automatic touches still produce discrete energy rewards.
    overdrive=c.overdriveMode==='full'?c.overdriveLimit:Math.min(c.overdriveLimit,Math.max(0,overdrive-c.overdriveDecay*dt)+.04*touches);
   if(c.syzygy&&active<=0){charge-=dt;if(charge<=0){active=c.syzygyDuration;charge=c.syzygyCharge}}
-  const old=N.slice(),speed=c.speedLog-c.sources.speedSources.overdrive+log(1+overdrive)-(active>0?0:c.sources.speedSources.syzygy)+log(1+c.wellPerLevel*well),
+  const old=N.slice(),speed=c.speedLog-c.sources.speedSources.overdrive+log(1+overdrive)-(active>0?0:c.sources.speedSources.syzygy)+log(OGOrbitalRules.wellFromCoefficient(well,c.wellPerLevel)),
    other=c.energyLog-decay+2*log(1+add(0,earned))+c.dustExp*add(0,dust)+c.coreExp*add(0,core)+.5*c.Ni*log(Math.max(1,record-39))-c.sources.energySources.wind+log(windMultiplier(age,c))-(active>0?0:c.sources.energySources.syzygy)
-    +log(1+.02*p.reduce((a,b)=>a+b,0))+log(1+well/10)+log(1+Math.max(0,e));
+    +log(OGOrbitalRules.purchaseEnergy(p.reduce((a,b)=>a+b,0)))+log(OGOrbitalRules.wellEnergy(well))+log(1+Math.max(0,e));
   const freq=O.period.map((v,i)=>speed+c.specificSpeed[i]-log(v));
   const cycles=freq.map((f,i)=>{
    const x=10**(f+log(dt))+phases[i],whole=Math.floor(x);
@@ -127,7 +127,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
   const rate=old[0]+z*(c.allLog+other+stageCorrection+c.specific[0]+tier*Math.floor(p[0]/10))+s.f.energyExponent*speed+c.specificSpeed[0]+s.beta*m;
   let gain=rate+cycles[0]-freq[0];
   if(touches>0){
-   const touch= Math.max(0,rate-c.specificSpeed[0]+log(.005))+log(3*10)+relic('click',c.L)+set('click');
+   const touch= Math.max(0,rate-c.specificSpeed[0]+log(.005))+log(3*10)+relic('click',c.L)+set('click')+log(OGOrbitProduction.achievementFactor(c.achievementEffects,'click'));
    gain=add(gain,touch+log(touches));
   }
   if(c.productionMode==='integral'){
@@ -137,7 +137,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
    const k=[unitRate+cycles[0]-freq[0]-log(dt),...Array.from({length:7},(_,j)=>{const i=j+1;return c.allLog+c.specific[i]+tier*Math.floor(p[i]/10)+cycles[i]-log(dt)})];
    const result=Chain.propagate([-Infinity,...old],k,dt);
    let touchGain=-Infinity;
-   if(touches>0){const touch=Math.max(0,rate-c.specificSpeed[0]+log(.005))+log(3*10)+relic('click',c.L)+set('click');touchGain=touch+log(touches);}
+   if(touches>0){const touch=Math.max(0,rate-c.specificSpeed[0]+log(.005))+log(3*10)+relic('click',c.L)+set('click')+log(OGOrbitProduction.achievementFactor(c.achievementEffects,'click'));touchGain=touch+log(touches);}
    gain=add(result[0],touchGain);next=result.slice(1);
   }
   e=add(e,add(log(dt),gain));N=next;peak=Math.max(peak,e);active=Math.max(0,active-dt);
@@ -186,14 +186,14 @@ function threshold(n,D,c,m0=0,{record=c.recordStart,core=c.coreStart}={}){
  const beta=s.beta,w=beta*s.v/(1-alpha);
  if(!(w>0))throw Error('non-subcritical energy feedback');
  const logex=x=>x>16?x:Math.log(Math.expm1(ln*x))/ln;
- const well=Math.max(0,Math.floor((e-3)/log(7))+1),speed=log(1+c.wellPerLevel*well);
+ const well=Math.max(0,Math.floor((e-3)/log(7))+1),speed=log(OGOrbitalRules.wellFromCoefficient(well,c.wellPerLevel));
  const p=s.price.map((r,i)=>Math.max(1,(e-s.base[i])/r));
  const passive=.01+.02*c.L+.30+(record>=110?.01:0)+(record>=206?.1:0);
  const dustConstant=c.dustRewardLog+log(Math.max(1,record-39)/61)-.12*12+log(passive*dt)-Math.log(-Math.expm1(-.12*w*ln))/ln;
  const dustAt=dustConstant+.12*e;
  const decay=c.sources.energySources.dust+c.sources.energySources.cores+c.sources.energySources.nickel+c.sources.energySources.star19;
  const other=-decay+2*log(1+add(0,dustAt))+c.dustExp*dustConstant+c.coreExp*add(0,core)+.5*c.Ni*log(Math.max(1,record-39))
-  +log(1+.02*p.reduce((a,b)=>a+b,0))+log(1+well/10)+log(1+e);
+  +log(OGOrbitalRules.purchaseEnergy(p.reduce((a,b)=>a+b,0)))+log(OGOrbitalRules.wellEnergy(well))+log(1+e);
  let B=log(p[7]),ss=0;
  for(let i=7;i>=1;i--){ss+=a[i]*w;B+=s.ci[i]+speed-logex(ss)}
  B+=s.ci[0]+z*other+s.f.energyExponent*speed+c.autoClickLog-logex(w);

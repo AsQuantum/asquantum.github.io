@@ -38,7 +38,7 @@ console.log('HUD',hud);assert(hud.coins.length===4&&hud.actual>0&&hud.rate.start
 // Inject a valid session frame with the black-hole model's native string ledger.
 // Both wallets must display ordinary and wide values, including zero.
 await ev("globalThis.__walletSession=OGSimulationSession;globalThis.__walletFrame=OGSimulationSession.frame();document.querySelector('.app-nav [data-view-target=orbital]').click()");
-for(const [dm,expected] of [['0','0'],['9','9'],['1.25e400','1.25e400']]){
+for(const [dm,expected] of [['0','0'],['9','9'],['1.25e400','1.25e400'],['8.840e28068','8.84e28068'],['1e12345678','1e1.23e7']]){
  const read=await ev("(()=>{const f={...__walletFrame,darkMatter:undefined,blackhole:{...OGBlackHole.defaults(),born:true,dm:"+JSON.stringify(dm)+"}};globalThis.OGSimulationSession={...__walletSession,frame:()=>f};ogProjectNova(f,f.time);OGFormulaPrefab.open();return [document.querySelector('#ogHud-dark').textContent,document.querySelector('#orbWalletDark').textContent]})()");
  assert.deepEqual(read,[expected,expected],dm);
 }

@@ -23,3 +23,7 @@ VIII 永劫与 IX 再诞尚无完整连续数学模型；X 仅展示已知机制
 
 - [层级模拟内核与 IV 接入契约](SIMULATION-ARCHITECTURE.md)：运行层、经济规则、重置、挑战和父层事件边界。
 - [全模拟工程审计与性能基准](SIMULATION-ENGINE-AUDIT.md)
+
+- [功能模块接入契约](MODULE-INTEGRATION.md)：公式注册、模型快照、HTML/CSS 模板与验收。
+
+- [公式系统 API 与接入规范](FORMULA-API.md)：稳定 ID、新变量、引用、来源列表、定位与回归测试。

@@ -4,7 +4,7 @@
 if(typeof module!=='undefined'&&module.exports){require('./genesis-cycle-round.js');require('./origin-repeat.js')}
 const R=OGGenesisCycleEffects,S=OGGenesisCycleRound,M=OGMultiverseSelection;
 const zero=M.empty(),Repeat=OGOriginRepeat;
-function originBase(L=12){const r=OGRelicEffects.multiplier('origin',L),set=OGRelicEffects.setMultiplier('origin');return 2*1.5*2*1.5*2*3*r*set*OGUniverseConstants.effect(7,true,true).main*2*1.25*1.5*2*3*2*3;}
+const originBase=L=>OGLateProfile.fullOriginBase(L);
 
 function series(P,{end=80,initial=0,q=.84,massFloor=0,policy='none',distortion=zero,from=50,originRewardBase=0,originStart=undefined,originBalance=0,repeatLevels=[0,0],autoRepeat=false,autoElements=false,initialElements={},...options}={}){
  let C=originStart??options.C??1e11, balance=originBalance,repeat=repeatLevels.slice(),elements={...initialElements};
@@ -17,7 +17,7 @@ function series(P,{end=80,initial=0,q=.84,massFloor=0,policy='none',distortion=z
   elapsed+=a.time;
   const asymptote=(1-threshold.alpha)*threshold.e/threshold.beta;
   const base=originRewardBase==='formula'?originBase(c.L):originRewardBase;
-  const reward=Math.floor(base*(1+.4*n)*(a.m>=90?1.5:1)*1.2**(autoRepeat?repeat[1]:0)*M.rewardMultipliers(D).origin);
+  const reward=OGGenesisBonuses.originReward({base,rung:n,blackHoleMultiplier:a.m>=90?1.5:1,repeatMultiplier:Repeat.bonus(1,autoRepeat?repeat[1]:0),distortionMultiplier:M.rewardMultipliers(D).origin});
   rows.push({n,C,balance,repeat:repeat.slice(),elementStart:autoElements?{...elements}:null,originReward:reward,D:D.slice(),start,actualStart:start*M.effects(D).initialMassLogMultiplier,end:a.m,time:a.time,elapsed,energy:a.peak,req:threshold.e,
    affine:threshold.m,leading:asymptote,relativeToLeading:a.m/asymptote,cap:a.cap,record:a.record,novas:a.novas,singularities:a.singularities,elementPurchases:a.elementPurchases,elementLevels:a.elementLevels,maxPurchasesPerTick:a.maxPurchasesPerTick,purchaseTicksOver2000:a.purchaseTicksOver2000,growth:a.totalGrowth,dmEarned:a.dmEarned,dm:a.dm,core:a.core,dust:a.dust,ledger:a.ledger,events:a.events});
   m=q*a.m;C+=reward;balance+=reward;

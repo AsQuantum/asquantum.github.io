@@ -16,7 +16,7 @@ function load(storage){
  setInitialBuy(initial.buy);
  const replay={blackhole:Object.fromEntries(Object.keys(ivDefaults()).map(k=>[k,false])),linked:true,initialFallback:true,groups:[true,true],orbits:Array(8).fill(true),well:true,upgrade:true,conjunction:true,collapse:false,stars:false,initial:{buy:true,conjunction:true,collapse:false,stars:false,singularity:false,blackholeBuy:false,fastBurst:false}};
  function save(){storage.setItem('og-game-auto',JSON.stringify(game));storage.setItem('og-initial-automation',JSON.stringify(initial));storage.setItem('og-auto-collapse',initial.collapse);storage.setItem('og-factory-buy',initial.buy);storage.setItem('og-factory-conjunction',initial.conjunction);storage.setItem('og-factory-stars',initial.stars)}
- function snapshot(){return {automation:{...game,blackhole:{...game.blackhole},groups:game.groups.slice(),orbits:game.orbits.slice(),initial:{...initial,groups:initial.groups.slice(),orbits:initial.orbits.slice()},factoryBuy:initial.buy,factoryConjunction:initial.conjunction,initialFallback:true,linked:true},autoStars:initial.stars,autoCollapse:initial.collapse}}
+ function snapshot(){return {automation:{...game,blackhole:{...game.blackhole},genesis:{...game.genesis},groups:game.groups.slice(),orbits:game.orbits.slice(),initial:{...initial,groups:initial.groups.slice(),orbits:initial.orbits.slice()},factoryBuy:initial.buy,factoryConjunction:initial.conjunction,initialFallback:true,linked:true},autoStars:initial.stars,autoCollapse:initial.collapse}}
  return {game,initial,replay,save,snapshot,setInitialBuy};
 }
 globalThis.OGAutomationPreferences=Object.freeze({load});

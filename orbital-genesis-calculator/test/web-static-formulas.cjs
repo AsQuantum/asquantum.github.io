@@ -10,9 +10,9 @@ console.log(summary);assert(summary.n>=20);assert(summary.direct.includes('eleme
 assert(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula==='combined|term:revolution'"));
 for(const locale of ['zh','en','ja']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
- const ids=await ev("OGCombinedFormulas.combinedGroups().map(g=>g.id)");
+ const ids=await ev("OGFormulaNavigation.list().filter(x=>(x.key.startsWith('combined|term:')&&!x.key.includes('#'))||['combined|energy','combined|dust','combined|cores','combined|dark','combined|origin','combined|shards','combined|heat','combined|clock','combined|cap','combined|mass'].includes(x.key)).map(x=>x.key.slice(9))");
  for(const id of ids){
-  assert(await ev("OGFormulaPrefab.showGroup('combined',"+JSON.stringify(id)+")"));
+  assert(await ev("OGFormulaPrefab.showGroup('combined',"+JSON.stringify(id)+")"),locale+" "+id);
   const data=await ev("(()=>({errors:[...document.querySelectorAll('.katex-error')].map(e=>({tex:e.textContent,error:e.title})),text:document.querySelector('.og-popup-body').textContent,live:document.querySelectorAll('.og-composed-live,.og-popup-value,.og-dependency').length}))()");
   assert.deepEqual(data.errors,[],locale+' '+id);assert.equal(data.live,0);
   assert(!/乘法列表|下列乘积|下列增量之和|每游戏秒火花产出|基础时间流速|Product below|Sum of increments below|Multiplication list|Base time flow|下記の積|乗算一覧/.test(data.text),locale+' '+id+' '+data.text.slice(0,200));

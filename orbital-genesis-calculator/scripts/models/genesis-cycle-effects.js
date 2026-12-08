@@ -2,35 +2,33 @@
 (function(){
 'use strict';
 if(typeof module!=='undefined'&&module.exports){
- require('./orbital-data.js');require('../features/late-era-data.js');require('./relic-effects.js');require('./genesis-bonuses.js');require('./universe-constants.js');require('./multiverse-selection.js');
+ require('./orbital-data.js');require('./orbital-rules.js');require('../features/late-era-data.js');require('./relic-effects.js');require('./genesis-bonuses.js');require('./universe-constants.js');require('./multiverse-selection.js');require('./late-profile.js');require('./supernova-progression.js');
 }
-const O=OG_ORBITAL_DATA,M=OGMultiverseSelection,G=OGGenesisBonuses,log=Math.log10,ln=Math.LN10;
+const OP=OGOrbitProduction,Rules=OGOrbitalRules,E=OGSupernovaProgression,O=OG_ORBITAL_DATA,M=OGMultiverseSelection,G=OGGenesisBonuses,log=Math.log10,ln=Math.LN10;
 const zero=M.empty(),sum=a=>a.reduce((x,y)=>x+y,0),pl=a=>sum(a.map(log));
 const add=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(10**(-Math.abs(a-b)))/ln;
 const logex=x=>x>16?x:Math.log(Math.expm1(ln*x))/ln;
 const relic=OGRelicEffects.logMultiplier,set=OGRelicEffects.setLogMultiplier;
 // Frozen permanent bonuses, derived from existing effect catalogue. Remaining
 // dynamic modifiers explicitly passed as log multipliers, not assumed known.
-function fullConfig({P=80,L=12,C=1e11,pulse=35,achievement=1,H=0,Ar=10,U=10,Na=5,Al=5,
+function fullConfig({P=80,L=12,C=1e11,pulse=35,achievement=1,achievementEffects=null,H=0,Ar=10,U=10,Na=5,Al=5,
   energyExtraLog=0,allExtraLog=0,speedExtraLog=0,flowExtra=1,massExtra=1,crown=true, dustLog=0,earnedDustLog=dustLog,coreLog=0,dmLog=0,singularities=0,achievementCount=0,Ag=5,Ca=5,Ni=4,Ne=5,Olevel=10,Nlevel=5,He=10,Cu=5,Li=5,Klevel=5,Mg=5,Slevel=5,syzygy=true,wind=10}={}){
- const allSources={stars:pl([1.5,1+37/25,1.5]),achievement:log(achievement),tree:28,pulse:2*pulse,genesis:2*log(1+C),relic:relic('allOrbit',L),set:set('allOrbit'),
- probe:OGLateEraData.probeEffects.filter(x=>x==='orbit').length,G:log(OGUniverseConstants.effect(0,true,true).main),catalog:3,objects:pl([3,10,100]),law:10,crown:crown?10:0,other:allExtraLog};
- const energySources={tree:10,relic:relic('energy',L),set:set('energy'),h:log(OGUniverseConstants.effect(1,true,true).main),
- objects:41,trials:25,stages:25,researchFixed:40,anomaly:37*log(1.2),hydrogen:H*log(2),upgrade:log(2),star15:log(5),star19:2*log(1+add(0,earnedDustLog)),wind:log(wind),dust:(.6+.02*Ca)*add(0,dustLog),cores:(.3+.1*Ag)*add(0,coreLog),nickel:.5*Ni*log(306-39),neon:achievementCount*log(1+.02*Ne),dark:1.5*add(0,dmLog),syzygy:syzygy?pl([5,2,1.5,2,1+.5*He,10])+relic('syzygy',L)+log(OGUniverseConstants.effect(6,true,true).main):0,other:energyExtraLog};
- const speedSources={stars:pl([1.2,1.25,1.5]),tree:log(2),relic:relic('orbitSpeed',L),set:set('orbitSpeed','allOrbitSpeed'),
- c:log(OGUniverseConstants.effect(2,true,true).main),catalog:log(2),objects:pl([1.5,1.2,1.5,3]),oxygen:log(1+.1*Olevel),singularities:log(1+log(1+singularities)),overdrive:log(1+.1+.1+.1+.04*(Li+Klevel)+.2*L+3+.25),syzygy:syzygy?log(1.5):0,other:speedExtraLog};
- const c={P,L,C,pulse,q:.84,flow:1.25*1.2*1.5*Math.sqrt(1+Math.min(1000,C))*1.05**L*1.1*1.25*1.1*(1+.05*Ar)*flowExtra,
- massBonus:1.25*2*1.1**L*1.1*1.2*(1+.1*U)*massExtra,k:.00021/ln,step:.05,
- tier:2.3+.02*Na,Al,wellPerLevel:.06+.01+.02+.03+.03+.01*Nlevel,heat:1.05,initialEnergyLog:Math.max(15,10*L),allLog:sum(Object.values(allSources)),energyLog:sum(Object.values(energySources)),speedLog:sum(Object.values(speedSources)),
+ const all=OP.analytical({L,C,pulse,achievement,achievementEffects,crown,allExtraLog}),allSources=all.sources,permanent=OGLateProfile.permanentSources(L);
+ const ach=OP.fromOptions({achievementEffects,achievements:achievementCount,achievementMultiplier:achievement}),af=k=>OP.achievementFactor(ach,k);achievementCount=ach.count;
+ const energySources={...permanent.energy,trials:25,stages:25,researchFixed:40,anomaly:37*log(1.2),hydrogen:H*log(2),upgrade:log(2),star15:log(5),star19:2*log(1+add(0,earnedDustLog)),wind:log(wind),dust:(.6+E.elementEffect('Ca',Ca))*add(0,dustLog),cores:(.3+E.elementEffect('Ag',Ag))*add(0,coreLog),nickel:E.elementEffect('Ni',Ni)*log(306-39),neon:achievementCount*log(E.elementEffect('Ne',Ne)),dark:1.5*add(0,dmLog),syzygy:syzygy?pl([5,2,1.5,2,E.elementEffect('He',He),10,af('alignment')])+relic('syzygy',L)+log(OGUniverseConstants.effect(6,true,true).main):0,other:energyExtraLog};
+ const speedSources={stars:pl([1.2,Rules.starRevolution({star:true,constellation:true})]),...permanent.speed,achievement:log(af('revolution')),oxygen:log(E.elementEffect('O',Olevel)),singularities:log(1+log(1+singularities)),overdrive:log(1+.1+.1+.1+.04*(Li+Klevel)+.2*L+3+.25),syzygy:syzygy?log(Rules.conjunctionSpeed(true)):0,other:speedExtraLog};
+ const c={P,L,C,pulse,achievementEffects:ach,q:.84,flow:1.25*1.2*1.5*Math.sqrt(1+Math.min(1000,C))*1.05**L*1.1*1.25*1.1*(E.elementEffect('Ar',Ar))*flowExtra,
+ massBonus:1.25*2*1.1**L*1.1*1.2*(E.elementEffect('U',U))*massExtra,k:.00021/ln,step:.05,
+ tier:Rules.tierBase({upgrade:1,star:true,bonus:E.elementEffect('Na',Na),anomaly:true}),Al,wellPerLevel:Rules.wellPerLevel({upgrade:1,star23:true,star26:true,bonus:E.elementEffect('N',Nlevel),anomaly:true}),heat:1.05,initialEnergyLog:Math.max(15,10*L),allLog:all.log,energyLog:sum(Object.values(energySources)),speedLog:sum(Object.values(speedSources)),
  specific:[log(2),log(2)+2,log(2)+5,log(2),0,0,0,3],
- specificSpeed:[0,0,log(2),0,log(1.5),log(1.5),log(3),log(9)],
+ specificSpeed:OGLateProfile.specificSpeedLogs(L),
  sources:{allSources,energySources,speedSources},requirement:{...G.fullRequirement,relicLevel:L}};
- c.specificSpeed=c.specificSpeed.map((x,i)=>x+relic(i<4?'innerSpeed':'outerSpeed',L));c.autoClickLog=add(0,log(.005*3*10*(Cu+2*L))+relic('click',L)+set('click')-c.specificSpeed[0]);c.syzygy=syzygy;c.syzygyCharge=45*.75*.8*.7*(1-.08*Slevel)*.9**L;c.syzygyDuration=8+4+2*Mg+10+5*L+3;c.overdriveLimit=.1+.1+.1+.04*(Li+Klevel)+.2*L+3+.25;c.overdriveDecay=.05*.5*.85**Li;return c;
+ c.autoClickLog=add(0,log(.005*3*10*(Cu+2*L))+relic('click',L)+set('click')+log(af('click'))-c.specificSpeed[0]);c.syzygy=syzygy;c.syzygyCharge=45*.75*.8*.7*(E.elementEffect('S',Slevel))*.9**L;c.syzygyDuration=8+4+E.elementEffect('Mg',Mg)+10+5*L+3;c.overdriveLimit=.1+.1+.1+.04*(Li+Klevel)+.2*L+3+.25;c.overdriveDecay=.05*.5*.85**Li;return c;
 }
 function state(D,c){
  if(!M.valid(D)||!(c.P>=1))throw Error('invalid levels/power');
  const f=M.effects(D),p=Math.max(1,c.P-f.powerReduction),dt=c.flow*f.timeMultiplier*p*c.step;
- const price=O.growth.map(x=>log(x)*.95*(1-.01*c.Al)*f.priceGrowthMultiplier),base=O.base.map(log),a=price.map(x=>log(c.tier)/(10*x));
+ const price=O.growth.map(x=>log(x)*.95*(E.elementEffect('Al',c.Al))*f.priceGrowthMultiplier),base=O.base.map(log),a=price.map(x=>log(c.tier)/(10*x));
  const z=c.heat*f.energyExponent,alpha=sum(a.slice(1))+z*a[0],beta=z*(1.25*f.massEffectExponent+.05),g=c.k*dt/c.step*c.massBonus*f.massGrowthMultiplier;
  const ci=O.period.map((v,i)=>c.allLog+c.specific[i]+c.speedLog+c.specificSpeed[i]+log(dt/v)-a[i]*base[i]);
  ci[0]=z*(c.allLog+c.energyLog+c.specific[0]-a[0]*base[0])+f.energyExponent*c.speedLog+c.specificSpeed[0]+log(dt);

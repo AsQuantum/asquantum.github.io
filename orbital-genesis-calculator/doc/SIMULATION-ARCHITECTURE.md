@@ -46,3 +46,8 @@
 - tools/build-html.cjs 生成 HTML；测试脚本覆盖模型、时间边界、预测、语言、公式索引及主/口袋展开、真实定位、移动端布局。
 - 公式审计检查所有目录可达、无缺失引用、规范效果 ID 和三语言渲染；工程性能及旧基准见 [模拟引擎审计](SIMULATION-ENGINE-AUDIT.md)。
 - 当前数学定义与证据边界分纪元记录在 doc/README.md；原始观察与拟合在 research/doc/modeling，不将录像快照当默认配置。
+
+
+### Independent calculator multi-cycle preview
+
+The two Freeze analysis calculators (high-rung time and optimal Freeze) share an opt-in, default-off 150-cycle interval diagnostic. Each worker slice tries at most three eligible singularity reset anchors, stopping after an accepted estimate. The anchor is cloned; the estimate is returned as diagnostic metadata only. Interval endpoints are not full resume snapshots and must not be committed to the simulation. All events, elapsed time, Genesis rows and Freeze results continue to use the existing exact single-cycle map or 50 ms fallback. The main simulation does not request this diagnostic. The prediction assumes the current model order: automatic feed before element synthesis.

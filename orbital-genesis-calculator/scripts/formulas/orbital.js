@@ -104,7 +104,7 @@ const starEffects=i=>({
  6:[effect(I(6,'conjEnergy'),'2','M_{\\mathrm{conj}}')],
  7:[effect(I(7,'cap'),'0.1',T('OF_OVERDRIVE_CAP'),'+'),effect(I(7,'decay'),'0.5',T('OR_EFFECT_DECAY'))],
  15:[effect(I(15,'energy'),'5',T('OR_TOTAL_MULTIPLIER'))],
- 16:[effect(I(16,'energy'),'\\min(10,1+\\frac{t}{60c})',T('OR_TOTAL_MULTIPLIER'))],
+ 16:[effect(scoped(sf(16),'MAIN_ENERGY_OUTPUT'),'\\min(10,1+'+T('MAIN_WIND_MINUTES')+')',T('OR_TOTAL_MULTIPLIER'))],
  18:[effect(I(18,'tier'),'0.1','B_{\\mathrm{base}}','+')],
  19:[effect(I(19,'energy'),'(1+\\log_{10}(1+S_{\\mathrm{cycle}}))^2',T('OR_TOTAL_MULTIPLIER'))],
  20:[effect(I(20,'dustExp'),'0.1',T('SN_STARDUST_EXPONENT'),'+')],
@@ -120,7 +120,7 @@ const starEffects=i=>({
  30:[effect(I(30,'dust'),'\\min(5,1+\\frac{r}{10})','M_{\\mathrm{dust}}')],
  32:[effect(I(32,'dust'),'3','M_{\\mathrm{dust}}')],
  35:[effect(I(35,'cores'),'2',T('SN_TERM_MULT'))],
- 36:[effect(I(36,'dust'),'\\max(1,'+T('SN_RECORD')+'-39)','M_{\\mathrm{dust}}')]
+ 36:[effect(I(36,'dust'),'\\max(1,'+T('MAIN_NOVA_RECORD_EXP')+'-39)','M_{\\mathrm{dust}}')]
 })[i]||[];
 const elementEffects=s=>({
  H:[effect(El('H','energy'),'2^{'+L('H')+'}',T('OR_TOTAL_MULTIPLIER'))],
@@ -269,7 +269,7 @@ function selectedStar(i){
  if(!items.length)return nodeFormula(i);
  const lines=effectLines(items);
  if(i===0)lines.push('i_{\\max}\\ge7');
- if(i===16)lines.push('c='+I(28,'time'));
+ if(i===16)return lines.slice(0,1);
  return lines;
 }
 function references(){return refs()}
@@ -324,5 +324,5 @@ function current(selection){
  }
  return pick('orbEnergyFormula');
 }
-globalThis.OGOrbitalFormulas=Object.freeze({gameMinutesTex,timeFlowLines,flowResearch,flowBlackhole,flowTrial,sourceLines,energyGroup,researchEnergy,stageEnergy,trialEnergy,ft,sf,ef,lev,af,flag,activeFlag,anomalyOrbit,challengePower,heatPower,costPower,sparkRateTex,orbitRateTex,upgradeParam,starParam,active,mulFactor,addFactor,val,benefit,touchParam,anomalyParam,rewardParam,ruleParam,doneFlag,rewardMul,rewardAdd,ruleMul,upgradeFormula,nodeFormula,collapseRewardTex,costTex,references,current,constellation,constellationKeys,constellationFactor:c,related,elementRefs,anomalyRefs,effectLines,elementEffects,upgradeEffects:upEffects,starEffects,star:i=>({title:starName(i),description:t('STAR_EFFECT_'+i),note:[31,33,34].includes(i)?t('FORMULA_RESET_OVERRIDE'):i===16?t('FORMULA_WINDBOX_NOTE'):[3,7].includes(i)?t('FORMULA_OVERDRIVE_NOTE'):'',lines:selectedStar(i),related:related(starRefs[i]||[]),named:false})});
+globalThis.OGOrbitalFormulas=Object.freeze({gameMinutesTex,timeFlowLines,flowResearch,flowBlackhole,flowTrial,sourceLines,energyGroup,researchEnergy,stageEnergy,trialEnergy,ft,sf,ef,lev,af,flag,activeFlag,anomalyOrbit,challengePower,heatPower,costPower,sparkRateTex,orbitRateTex,upgradeParam,starParam,active,mulFactor,addFactor,val,benefit,touchParam,anomalyParam,rewardParam,ruleParam,doneFlag,rewardMul,rewardAdd,ruleMul,upgradeFormula,nodeFormula,collapseRewardTex,costTex,references,current,constellation,constellationKeys,constellationFactor:c,related,elementRefs,anomalyRefs,effectLines,elementEffects,upgradeEffects:upEffects,starEffects,star:i=>i===16?{title:starName(i),lines:selectedStar(i),named:true,related:related(starRefs[i]||[])}:({title:starName(i),description:t('STAR_EFFECT_'+i),note:[31,33,34].includes(i)?t('FORMULA_RESET_OVERRIDE'):i===16?t('FORMULA_WINDBOX_NOTE'):[3,7].includes(i)?t('FORMULA_OVERDRIVE_NOTE'):'',lines:selectedStar(i),related:related(starRefs[i]||[]),named:false})});
 })();

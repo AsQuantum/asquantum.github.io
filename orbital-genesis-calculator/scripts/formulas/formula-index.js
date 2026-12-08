@@ -1,10 +1,9 @@
-/* Locale-specific formula catalogue with stable keys and explicit dependencies.
- * Legacy providers still supply some definitions; indexing does not mutate them. */
+/* Locale-specific formula catalogue with stable keys and explicit dependencies. */
 (function(){
 'use strict';
 const normalize=s=>String(s??'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
 const labels=tex=>[...String(tex??'').matchAll(/\\text\{([^{}]*)\}/g)].map(x=>x[1]);
-function create({seeds,resolveItem,resolveTerm,resolveRef,deriveBlock,rootIds=[]}){
+function create({seeds,resolveItem,resolveTerm,resolveRef,rootIds=[]}){
  const records=new Map(),errors=[],missingTargets=[],queue=[],queued=new Set(),effectIds=new Set(),roots=new Set(rootIds.map(x=>'combined|'+x));
  function add(target,record,kind='explicit'){
   if(!target?.key||typeof target.get!=='function'){if(record)missingTargets.push({from:record.key,kind});return;}
@@ -22,18 +21,16 @@ function create({seeds,resolveItem,resolveTerm,resolveRef,deriveBlock,rootIds=[]
   try{
    for(const [bi,b] of target.get().entries()){
     if(b.definitionContext&&b.definitionContext.key!==target.key)add(b.definitionContext,rec,'mechanism');
-    for(const x of deriveBlock?.(b,b.definitionContext||target,target)||[])add(x,rec,'derived');
+    if(b.formulaSchema!==1)throw new Error('Non-schema formula block: '+target.key);
     for(const {name,target:x} of b.treeTargets||[]){add(x,rec,'explicit');if(name&&x?.key===target.key)rec.aliases.add(name)}
     for(const id of b.effectIds||[])effectIds.add(id);
     for(const line of b.semanticLines||[])for(const x of line?.targets||[])add(x,rec,'semantic');
     for(const x of b.mainReferences||[])add(x,rec,'mechanism');
-    for(const id of b.termIds||[])if(id)add(resolveTerm(id),rec,'legacy-candidate');
-    for(const id of b.links||[])if(id)add(resolveTerm(id),rec,'related');
-    for(const x of [...(b.sources||[]),...(b.lateSources||[]),...(b.conditions||[]),...(b.directRules||[])])add(x.target||(x.term?resolveTerm(x.term):resolveItem(x.era,x.group)),rec,'source');
+    for(const x of b.directRules||[])add(x.target||(x.term?resolveTerm(x.term):resolveItem(x.era,x.group)),rec,'source');
     for(const [si,sheet] of (b.equations||[]).entries()){
-     if(sheet.title&&b.lines?.length){
+     if((globalThis.OGFormulaSchema?.sheetPlacement(b,sheet)??(sheet.title&&b.lines?.length?'reference':'inline'))==='reference'){
       const key=(b.definitionContext?.key||target.key)+'|sheet:'+si;
-      add({key,title:sheet.title,era:'combined',group:key,get:()=>[{title:sheet.title,equations:[sheet]}]},rec,'source-sheet');
+      add({key,title:sheet.title,era:'combined',group:key,get:()=>[OGFormulaSchema.equationBlock({title:sheet.title,sheets:[{...sheet,placement:'inline'}]})]},rec,'source-sheet');
      }
      for(const sec of sheet.sections||[])for(const x of sec.items||[])add(x.target||(x.term?resolveTerm(x.term):resolveItem(x.era,x.group)),rec,'source');
     }

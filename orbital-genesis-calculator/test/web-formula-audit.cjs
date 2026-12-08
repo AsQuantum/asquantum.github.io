@@ -7,8 +7,8 @@ let count=0;
 for(const locale of ['zh','en','ja']){
  await ev("document.querySelector('#language').value="+JSON.stringify(locale)+";document.querySelector('#language').dispatchEvent(new Event('change'))");
  const audit=await ev("OGFormulaPrefab.mainFormulaAudit()");
- for(const name of ['unreachableDefinitions','missingTargets','unresolved','errors','pocketMissing','currentMissing'])assert.deepEqual(audit[name],[],locale+' '+name);
- assert.equal(audit.directoryRoots,48);
+ for(const name of ['unreachableDefinitions','missingTargets','unresolved','errors','unregisteredAttachments','unreachableRegisteredDefinitions','unresolvedAliases','pocketMissing','currentMissing'])assert.deepEqual(audit[name],[],locale+' '+name);
+ assert.equal(audit.directoryRoots,49);
  assert.equal(audit.definitions,audit.reachableFromDirectory);
  const keys=await ev("OGFormulaPrefab.mainFormulaKeys()");
  for(let i=0;i<keys.length;i+=24){
