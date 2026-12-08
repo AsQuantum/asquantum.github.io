@@ -62,3 +62,5 @@
 /* Accretion uses equal visual stage segments, including the card gaps. */
 .bh-accretion-mobile{display:none}.bh-accretion-progress>i{transition:none}
 @media(max-width:650px){.bh-accretion-desktop{display:none}.bh-accretion-mobile{display:block;grid-column:1/-1;margin-bottom:4px}}
+
+.bh-trial-threshold{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.bh-trial-threshold[data-ready=true]{color:#89f5ce}

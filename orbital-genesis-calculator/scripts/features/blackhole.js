@@ -5,7 +5,7 @@ document.getElementById('bhAutomationOpen')?.addEventListener('click',()=>global
 const sci=M.fmt,resource=x=>sci(M.log(x));
 let s=M.defaults(),sel=[0,0],selectedElement=null;
 function setText(id,v){const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v}
-function syncState(){const frame=globalThis.OGSimulationSession?.frame();const state=globalThis.OGSimulationSession?.state()||{};s={...M.defaults(),...(frame?.blackhole||{})};s.canInteract=!!state.started&&globalThis.ogSimulationMode!=='case';if(frame?.energy!=null)s.energy=OGWide.log(OGWide.max(1,frame.energy));if(frame?.cores!=null&&!frame.blackhole)s.cores=M.storeLog(OGWide.log(frame.cores));const time=Math.max(0,Math.round((state.cursor||0)*1000));setText('bhEnergy',frame?.energy==null?'—':OGWide.cmp(frame.energy,0)===0?'0':sci(s.energy));setText('bhDark',resource(s.dm));setText('bhDarkTotal',resource(s.earned));setText('bhSingularities',Number(frame?.totalSingularities??s.singularities??0).toLocaleString(lang));setText('bhTime',String(Math.floor(time/60000)).padStart(2,'0')+':'+String(Math.floor(time/1000)%60).padStart(2,'0')+'.'+String(time%1000).padStart(3,'0'));}
+function syncState(){const frame=globalThis.OGSimulationSession?.frame();const state=globalThis.OGSimulationSession?.state()||{};s={...M.defaults(),...(frame?.blackhole||{})};s.challenge=frame?.challenge??null;s.trialPeak=frame?.peak==null?s.energy:OGWide.log(OGWide.max(1,frame.peak));s.canInteract=!!state.started&&globalThis.ogSimulationMode!=='case';if(frame?.energy!=null)s.energy=OGWide.log(OGWide.max(1,frame.energy));if(frame?.cores!=null&&!frame.blackhole)s.cores=M.storeLog(OGWide.log(frame.cores));const time=Math.max(0,Math.round((state.cursor||0)*1000));setText('bhEnergy',frame?.energy==null?'—':OGWide.cmp(frame.energy,0)===0?'0':sci(s.energy));setText('bhDark',resource(s.dm));setText('bhDarkTotal',resource(s.earned));setText('bhSingularities',Number(frame?.totalSingularities??s.singularities??0).toLocaleString(lang));setText('bhTime',String(Math.floor(time/60000)).padStart(2,'0')+':'+String(Math.floor(time/1000)%60).padStart(2,'0')+'.'+String(time%1000).padStart(3,'0'));}
 function markSelection(){const key=globalThis.ogBlackholeSelectedItem?.();for(const e of root.querySelectorAll('[data-bh-formula-key]')){const on=e.dataset.bhFormulaKey===key&&(selectedElement?.isConnected&&selectedElement.dataset.bhFormulaKey===key?e===selectedElement:e===root.querySelector('[data-bh-formula-key="'+key+'"]'));e.classList.toggle('bh-inspected',on);if(e.getAttribute('aria-pressed')!==String(on))e.setAttribute('aria-pressed',String(on))}}
 function key(e){if(e.nodeType!==1)return '';return e.id||e.dataset.bhNode&&'node:'+e.dataset.bhNode||e.dataset.bhAction&&'action:'+e.dataset.bhAction||e.dataset.bhFormulaKey&&'item:'+e.dataset.bhFormulaKey||''}
 function compatible(a,b){return a.nodeType===b.nodeType&&(a.nodeType!==1||(a.tagName===b.tagName&&key(a)===key(b)))}
@@ -41,6 +41,13 @@ root.addEventListener('click',e=>{
  if(e.target.closest('button'))return;
  const item=e.target.closest('[data-bh-formula-key]');if(item){inspect(item.dataset.bhFormulaKey,false,item);return}
  const group=e.target.closest('[data-bh-inspect]')||e.target.closest('.bh-panel');if(group){const i=group.dataset.bhInspect==null?['bhProgressPanel','bhMainPanel','bhFeedingPanel','bhResearch2Panel','bhTrialsPanel'].indexOf(group.id):Number(group.dataset.bhInspect);if(i>=0){globalThis.ogSelectBlackholeGroup?.(i);markSelection();globalThis.OGFormulaPrefab?.selectCurrent('IV')}}
+});
+// Double-click a research node to purchase, using the same validated command
+// as its detail button. A single click remains inspection-only.
+root.addEventListener('dblclick',e=>{
+ const r=e.target.closest('[data-bh-node]');if(!r)return;
+ const [tier,index]=r.dataset.bhNode.split(':').map(Number);syncState();
+ if(s.canInteract&&s.born&&M.canResearch(s,tier,index)){globalThis.ogNovaControls?.branch({kind:'bhResearch',tier,index});render()}
 });
 root.addEventListener('keydown',e=>{if(e.target.matches('[data-bh-inspect],[data-bh-formula-key]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}});
 document.addEventListener('og:view',e=>{if(e.detail==='blackhole')render()});

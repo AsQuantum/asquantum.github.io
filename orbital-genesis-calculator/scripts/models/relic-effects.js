@@ -1,0 +1,39 @@
+(function(){
+'use strict';
+const data=()=>OGLateEraData.relics;
+const level=v=>Math.max(1,Math.min(20,Math.round(Number(v)||1)));
+function value(item,l){
+ const [,kind,n]=item;const lv=level(l);
+ switch(kind){
+ case 'pow10':case 'initial10':return {kind,exponent:n*lv};
+ case 'pow':return {kind,amount:n**lv};
+ case 'reduction':return {kind,amount:100*(1-n**lv)};
+ default:return {kind,amount:n*lv};
+ }
+}
+const decimal=x=>Number(x.toPrecision(12)).toString();
+function display(item,l){const v=value(item,l),x=v.amount;
+ switch(v.kind){
+ case 'pow10':return '×1e'+v.exponent;
+ case 'initial10':return '1e'+v.exponent;
+ case 'pow':return '×'+(x>=1e5?x.toExponential(8).replace(/\.?0+e/,'e').replace('e+','e'):decimal(x));
+ case 'reduction':return '−'+decimal(x)+'%';
+ case 'addPercent':return '+'+decimal(x)+'%';
+ case 'seconds':return '+'+decimal(x)+'s';
+ default:return '+'+decimal(x);
+ }
+}
+function formula(item,L='L'){const [,kind,n]=item;const product=L==='L'?n+L:n+'\\times '+L;
+ switch(kind){
+ case 'pow10':case 'initial10':return '10^{'+product+'}';
+ case 'pow':return n+'^{'+L+'}';
+ case 'reduction':return '-(1-'+n+'^{'+L+'})\\times100\\%';
+ case 'addPercent':return '+'+product+'\\%';
+ case 'seconds':return '+'+product+'\\,\\mathrm{s}';
+ default:return '+'+product;
+ }
+}
+const sets=()=>OGLateEraData.relicSetRewards;
+const setValue=(set,index,resonance=true)=>{const [effect,observed,base]=sets()[set][index];return {effect,observed,base,amount:base==null?null:base**(resonance?1.5:1)}};
+globalThis.OGRelicEffects=Object.freeze({data,level,value,display,formula,sets,setValue});
+})();

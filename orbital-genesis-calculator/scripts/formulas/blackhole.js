@@ -16,7 +16,7 @@ function references(i){
  const p=power(),q=spin(),n=total(),r=rad(),M=mass();
  const groups=[
  [block(t('BH_F_G1'),[
-  ['bh-power',p+'=\\min('+rule(4)+',3+'+A(up(0,'POWER'),T('SPINPOWER'),R(1,7,'POWER'),reward(3))+')'],
+  ['bh-power',p+'=\\begin{cases}1,&'+rule(4)+'\\\\\\max(1,3+'+A(up(0,'POWER'),T('SPINPOWER'),R(1,7,'POWER'),reward(3),tx('MAIN_BH_OTHER_POWER'))+'),&'+tx('OF_OUTSIDE_CHALLENGE')+'\\end{cases}'],
   ['bh-phase-flow',O().flowBlackhole()+'=\\begin{cases}'+p+',&'+tx('BH_UI_ACTIVE')+'\\\\1,&'+tx('BH_UI_DORMANT')+'\\end{cases}'],
   ['bh-active',T('ACTIVE')+'=10+'+A(up(1,'ACTIVE'),R(1,9,'ACTIVE'))],
   ['bh-sleep',T('SLEEP')+'=90\\times '+up(2,'SLEEP')],
@@ -64,17 +64,25 @@ function stageBlock(i){
  const refs=[['bh-power','bh-swallowed'],['bh-dm-gain'],['bh-extension'],['bh-dm-gain'],['energy-accretion'],['bh-spin-speed'],['energy-accretion'],['bh-origin-gain']];
  return item(stageTitle(i),effects[i],refs[i],t(stageKeys[i])+' · '+t('BH_STAGE_UNLOCK_NOTE',{VALUE:'e'+OGBlackHole.milestones[i]}));
 }
-function trialBlock(i){
+function trialRecommendation(i){
+  const trial=OGBlackHoleData.trials[i],target=tx('BH_UI_ENERGY_TARGET'),recommended=tx('BH_TRIAL_RECOMMENDED_ENERGY'),peak=scope(tx('MAIN_MAX_ENERGY'),tx('BH_UI_SINGULARITY'));
+  const conditions=[tx('BH_TRIAL_AVAILABLE_CONDITION'),peak+'\\ge '+recommended];
+  if(trial.recommendationMass!=null)conditions.push(tx('BH_UI_PEAK_MASS')+'\\ge10^{'+trial.recommendationMass+'}');
+  return {title:t('RESET_RECOMMENDED'),mainSectionLabel:t('RESET_RECOMMENDED'),named:true,mainStrict:true,mainAllLines:true,showDescription:true,
+   description:t(trial.recommendationEnergyVerified?'BH_TRIAL_RECOMMEND_VERIFIED':'BH_TRIAL_RECOMMEND_CANDIDATE'),
+   lines:[recommended+'=10^{\\left\\lceil1.15\\times\\log_{10}('+target+')\\right\\rceil}=10^{'+trial.recommendationEnergy+'}',tx('RESET_RECOMMENDED')+':\\quad '+conditions.join('\\quad\\land\\quad ')]};
+ }
+ function trialBlock(i){
  const trial=OGBlackHoleData.trials[i],p=power(),M=mass();
  const rules=[effect(O().flowTrial(),'0.1',tx('SN_TIME_FLOW')),[rule(1,'MBONUS')+'=0',rule(1,'MEF')+'=0.5'],[rule(2)+'=0'],[rule(3)+'=0.9',pow(T('PRODUCTION_MULT'),rule(3))],[rule(4)+'=1']];
  const rewards=[effect(O().trialEnergy(0),'10^{10}',O().energyGroup('TRIAL')),effect(reward(1),'2',T('DMGAIN')),effect(O().trialEnergy(2),'10^{15}',O().energyGroup('TRIAL')),effect(reward(3),'1',p,'+'),effect(reward(4),'1.5',T('ORIGIN'))];
  const refs=[['time-flow','energy-trials'],['bh-mass-growth','bh-mass-effect','bh-dm-gain'],['energy-research','bh-horizon','energy-trials'],['source-total','bh-power'],['bh-power','bh-phase-flow','bh-origin-gain']];
- return item(t(trial.name),[tx('STAR_ENERGY')+'\\ge10^{'+trial.goal+'}',...rules[i],...(i===1?[rule(1,'MBONUS')+'=1',rule(1,'MEF')+'=1']:i===0?[O().flowTrial()+'=1']:i===4?[rule(4)+'=\\infty']:[rule(i)+'=1']).map(x=>x+'\\quad(\\text{'+t('OF_OUTSIDE_CHALLENGE')+'})'),...rewards[i]],refs[i],t(trial.rule)+' / '+t('BH_UI_REWARD')+': '+t(trial.reward),t('BH_F_D9')+(i===2?' '+t('OF_SILENCE_NEUTRAL_NOTE'):''));
+ return item(t(trial.name),[tx('BH_UI_ENERGY_TARGET')+'=10^{'+trial.goal+'}',...rules[i],...(i===1?[rule(1,'MBONUS')+'=1',rule(1,'MEF')+'=1']:i===0?[O().flowTrial()+'=1']:i===4?[rule(4)+'=\\infty']:[rule(i)+'=1']).map(x=>x+'\\quad(\\text{'+t('OF_OUTSIDE_CHALLENGE')+'})'),...rewards[i]],refs[i],t(trial.rule)+' / '+t('BH_UI_REWARD')+': '+t(trial.reward),t('BH_F_D9')+(i===2?' '+t('OF_SILENCE_NEUTRAL_NOTE'):''));
 }
 const itemTitles={phase:'BH_F_G1','phase-flow':'BH_F_ACTIVE_FLOW',power:'BH_F_POWER',mass:'BH_UI_MASS','mass-effect':'BH_UI_MASS_ENERGY_MULTIPLIER',disk:'BH_UI_ACCRETION_DISK',photon:'BH_UI_PHOTON_SPHERE',tidal:'BH_UI_TIDAL_DISRUPTION',singularity:'BH_UI_SINGULARITY',horizon:'BH_UI_EVENT_HORIZON',spin:'BH_F_SPIN',extension:'BH_F_EXTENSION',radiation:'BH_UI_RADIATION',redefine:'BH_UI_REDEFINE'};
 function itemBlocks(key){
  if(key.startsWith('stage:'))return [stageBlock(Number(key.split(':')[1]))];
- if(key.startsWith('trial:'))return [trialBlock(Number(key.split(':')[1]))];
+ if(key.startsWith('trial:'))return [trialBlock(Number(key.split(':')[1])),trialRecommendation(Number(key.split(':')[1]))];
  const title=t(itemTitles[key]||'BH_F_G1'),p=power();
  const info={
   phase:[[],['bh-active','bh-sleep','bh-phase-flow'],t('BH_F_D1')],
@@ -107,9 +115,10 @@ globalThis.ogSelectBlackholeGroup=i=>{
  selected=null;selectedItem=null;safeStorage.setItem('og-bh-formula-item','');safeStorage.setItem('og-bh-formula-selection','null');
 };
 globalThis.ogBlackholeSelectedItem=()=>selectedItem;
+globalThis.ogCurrentBlackholeFormulaId=()=>selected?'IV|research:'+selected.join(':'):selectedItem?'IV|item:'+selectedItem:selectedGroup===0?null:selectedGroup===2?'combined|void-mechanism':'combined|mass';
 const indexItem=(key,category,title)=>({id:'item:'+key,title,category,locate:['bh','item:'+key],get:()=>itemBlocks(key)});
 globalThis.ogBlackholeFormulaGroups=()=>[
- {id:'current',title:t('FORMULA_CURRENT'),get:()=>selected?[researchBlock(...selected)]:selectedItem?itemBlocks(selectedItem):selectedGroup===0?[item(t('BH_F_G0'),[],[],t('BH_F_D0'))]:selectedGroup===3?[researchBlock(2,0)]:selectedGroup===4?[trialBlock(0)]:itemBlocks(selectedGroup===2?'spin':'mass')},
+ {id:'current',title:t('FORMULA_CURRENT'),get:()=>selected?[researchBlock(...selected)]:selectedItem?itemBlocks(selectedItem):selectedGroup===0?[item(t('BH_F_G0'),[],[],t('BH_F_D0'))]:selectedGroup===3?[researchBlock(2,0)]:selectedGroup===4?[trialBlock(0),trialRecommendation(0)]:itemBlocks(selectedGroup===2?'spin':'mass')},
  ...['1','2','currency'].map((id,i)=>({id,title:t(i===2?'BH_F_CURRENCIES':'BH_F_G'+(i+1)),get:()=>references(i+1)})),
  ...['disk','photon','tidal'].map(k=>indexItem(k,'OF_INDEX_BH_UPGRADES',t(itemTitles[k]))),
  ...[1,2].flatMap(i=>Array.from({length:12},(_,j)=>({id:'research:'+i+':'+j,title:t('BH_R'+i+'_'+j),category:i===1?'OF_INDEX_BH_RESEARCH1':'OF_INDEX_BH_RESEARCH2',locate:['bh','node:'+i+':'+j],get:()=>[researchBlock(i,j)]}))),
@@ -127,5 +136,5 @@ globalThis.ogBlackholeFormulaLinks=()=>Object.fromEntries([
  ...OGBlackHoleData.trials.map((trial,i)=>[t(trial.name),['bh','item:trial:'+i]]),
  ...Array.from({length:8},(_,i)=>[stageTitle(i),['bh','item:stage:'+i]])
 ]);
-globalThis.OGBlackholeFormulas=Object.freeze({references,researchBlock,itemBlocks,stageBlock,trialBlock});
+globalThis.OGBlackholeFormulas=Object.freeze({references,researchBlock,itemBlocks,stageBlock,trialBlock,trialRecommendation});
 })();

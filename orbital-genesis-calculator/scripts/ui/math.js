@@ -7,6 +7,9 @@
    const tex=normalize(source);
    return katex.renderToString((large?'\\displaystyle ':'')+tex,options);
  };
+ globalThis.renderSemanticTex=function(source){
+   return katex.renderToString('\\displaystyle '+normalize(source),{...options,trust:ctx=>ctx.command==='\\htmlClass'&&/^og-semantic-ref-\d+$/.test(ctx.class)});
+ };
  globalThis.dbMath=formula=>'<span class="equation-render">'+renderTex(formula)+'</span>';
  globalThis.renderEquationLines=function(root,lines){
    root.replaceChildren();

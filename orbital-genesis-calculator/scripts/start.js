@@ -1,7 +1,4 @@
-// Initial load must calibrate after localStorage inputs are restored.
-// Later language switches do not recalibrate; direct K_obs edits remain manual.
-pendingUserCalibration=true;
-translate();recalc();setView(safeStorage.getItem('og-view')||'parameters');
+translate();setView(safeStorage.getItem('og-view')||'orbital');
 
 // v69: fixed two-section navigation and body-level tooltips that cannot be clipped by cards or sticky header.
 (function(){

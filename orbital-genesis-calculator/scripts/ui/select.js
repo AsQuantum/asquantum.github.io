@@ -69,7 +69,7 @@ function scan(){for(const [select,entry] of entries)if(!select.isConnected){if(c
  }).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('og:language',()=>{for(const e of entries.values())sync(e);close()});
 // Route native label activation to the themed menu instead of the OS picker.
-const labelEntry=target=>{const label=target.closest?.('label');return label?entries.get(label.control):null};
+const labelEntry=target=>{const caption=target.closest?.('.og-formula-menu-caption');if(caption)return entries.get(caption.closest('.og-formula-menu')?.querySelector('select'));const label=target.closest?.('label');return label?entries.get(label.control):null};
 document.addEventListener('click',e=>{
  const native=entries.get(e.target);if(native){e.preventDefault();return}
  const entry=labelEntry(e.target);if(!entry||e.target.closest('button,input,textarea,a,select,[role="button"]'))return;

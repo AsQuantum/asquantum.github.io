@@ -16,7 +16,6 @@ function translate(){
  document.querySelectorAll('[data-i-aria],[data-i-title]').forEach(el=>{if(el.dataset.iAria)el.setAttribute('aria-label',t(el.dataset.iAria));if(el.dataset.iTitle)el.title=t(el.dataset.iTitle)});
  $('language').value=lang;$('gameVersionBadge').textContent=t('GAME_VERSION');
  if(!$('resetData').classList.contains('armed'))$('resetDataText').textContent=t('RESET_DATA');
- $('freezeTableLabel').textContent=t('DETAIL_RESULTS');$('obsDisclaimer').textContent=t('OBS_DISCLAIMER');
- updateTooltips();applyTimeCalibration();derivedUpdate();computeDebuffs();computeFreeze();
+ updateTooltips();
  document.dispatchEvent(new CustomEvent('og:language',{detail:lang}));
 }

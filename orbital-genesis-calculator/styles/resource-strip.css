@@ -13,3 +13,10 @@
 .og-resource-value[data-resource=dust]::before{content:"✦"!important;color:inherit;margin-right:.3em}
 .og-resource-value[data-resource=dark]::before{content:"☾"!important;color:inherit;margin-right:.3em}
 @media(max-width:750px){.og-resource-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.og-resource-cell{padding:11px 12px;border-bottom:1px solid var(--line)}.og-resource-strip .og-resource-value{font-size:20px}.og-resource-cell:last-child:nth-child(odd){grid-column:1/-1}}
+
+.og-resource-value:is([data-resource=origin],[data-resource=origin-count]){color:#f1f1ef!important}
+.og-resource-value:is([data-resource=shards],[data-resource=shards-count]){color:#efcf77!important}
+.og-resource-value:is([data-resource=heat]){color:#f3a17d!important}
+.og-resource-value[data-resource=heat-count]{color:#a7ddff!important}
+.og-resource-value[data-resource=shards]::before{content:"◇";margin-right:.3em}
+.og-resource-value[data-resource=heat]::before{content:"✦";margin-right:.3em}

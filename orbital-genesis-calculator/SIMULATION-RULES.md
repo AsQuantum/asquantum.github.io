@@ -101,3 +101,5 @@ Initial automation settings are independent of game automation. Before each corr
 - 数值实现与模型、Worker、UI 的边界见 doc/SIMULATION-ARCHITECTURE.md；性能基准见 doc/SIMULATION-ENGINE-AUDIT.md。没有新增大重置共享冷却，四阶段规则和首次自动奇点1s特例不变。
 
 - 2026-12-06 工程规则：累计奇点 `totalSingularities` 位于完整模拟快照，不等于 IV 局内 `blackhole.singularities`。成功奇点同时增加两者；未来高层重置可显式继承累计、清除局内。模拟时长以整数基础 tick 预算限制，避免浮点相减损失末尾一帧。任意分段的浮点状态逐位一致性尚未完全证明。
+
+- 2026-12-06 过载继承修订（用户暂定，原版待确认）：超新星（含首次奇点后的补偿超新星）将核心过载充能清零至 ×1.00；保留 Cu/Li/K 等级及自动触碰相位、累计次数。坍缩、奇点、非日食挑战暂维持原有继承逻辑，日食仍强制禁止过载。单次触碰收益、充能、衰减与频率不修改。

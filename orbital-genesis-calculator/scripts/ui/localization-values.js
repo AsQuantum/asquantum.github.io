@@ -41,8 +41,8 @@ const I18N_VALUES = {
     "NUMBER_2": "0.79"
   },
   "GAME_VERSION": {
-    "NUMBER_1": "3.1",
-    "NUMBER_2": "2"
+    "NUMBER_1": "6.1",
+    "NUMBER_2": "0"
   },
   "STAR_MODEL_NOTE": {
     "NUMBER_1": "0.1"
@@ -218,35 +218,35 @@ const I18N_VALUES = {
   },
   "DB_CONSTANT_0_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "3.16e22"
+    "NUMBER_2": "1e15"
   },
   "DB_CONSTANT_1_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "1.00e45"
+    "NUMBER_2": "1e30"
   },
   "DB_CONSTANT_2_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "5.20"
+    "NUMBER_2": "3"
   },
   "DB_CONSTANT_3_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "1.00e15"
+    "NUMBER_2": "1e10"
   },
   "DB_CONSTANT_4_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "1.00e9"
+    "NUMBER_2": "1e6"
   },
   "DB_CONSTANT_5_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "31.62"
+    "NUMBER_2": "10"
   },
   "DB_CONSTANT_6_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "1.00e3"
+    "NUMBER_2": "100"
   },
   "DB_CONSTANT_7_2": {
     "NUMBER_1": "0.98",
-    "NUMBER_2": "2.83"
+    "NUMBER_2": "2"
   },
   "DB_PAIR_CONSTANT_0_2": {
     "NUMBER_1": "2"

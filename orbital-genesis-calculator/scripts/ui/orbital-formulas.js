@@ -44,7 +44,26 @@ function chunks(tex){
  }
  result.push(tex.slice(start));return result.filter(x=>x.trim())
 }
+function attachSemanticLinks(root){
+ const line=root.ogSemantic,context=root.closest('.og-formula')?.ogTreeNavigate;
+ if(!line||!context)return false;
+ const nodes=[...root.querySelectorAll('.katex-html [class*="og-semantic-ref-"]')];
+ for(const span of nodes){
+  const id=[...span.classList].find(c=>/^og-semantic-ref-\d+$/.test(c));
+  const target=id&&line.targets[Number(id.slice('og-semantic-ref-'.length))];
+  if(!target||!context.canSemantic(target))continue;
+  span.dataset.formulaTargetKey=target.key;
+  span.classList.add('og-formula-link');span.setAttribute('role','button');span.tabIndex=0;
+  span.setAttribute('aria-label',span.textContent);
+  span.setAttribute('aria-expanded',String(root.ogSelectedLink?.key===target.key&&root.ogSelectedLink?.semanticId===id));
+  const go=e=>{e.preventDefault();e.stopPropagation();context.semantic(target,root,span)};
+  span.addEventListener('click',go);span.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+ }
+ return true;
+}
 function attachLinks(root){
+ if(attachSemanticLinks(root))return;
+
  const links=new Map(),words=terms();
  localeList("STAR_NAME",37).forEach((v,i)=>links.set(v,['star',i]));
  localeList("UPGRADE_NAME",10).forEach((v,i)=>links.set(v,['upgrade',i]));
@@ -88,8 +107,43 @@ function attachLinks(root){
  const normalizeLabel=x=>x.replace(/[‘’ʼ′]/g,"'").replace(/[“”]/g,'"').replace(/[·⋅∙・]/g,'·').replace(/[\u200b\u200c\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim();
  const normalizedLinks=new Map([...links].map(([k,v])=>[normalizeLabel(k),v]));
  const labels=[...root.querySelectorAll('.katex-html .mord.text')];
+ const equationHost=root.closest('.og-formula');
+ const treeContext=equationHost?.ogTreeNavigate;
+ const termContext=equationHost?.ogTermNavigate;
+ const equal=treeContext&&[...root.querySelectorAll('.katex-html .mrel')].find(x=>['=','≈'].includes(x.textContent.trim()));
+ const onLeft=span=>!!equal&&!!(span.compareDocumentPosition(equal)&Node.DOCUMENT_POSITION_FOLLOWING);
+
+ if(treeContext?.leftLabels?.size){
+  const names=new Map([...treeContext.leftLabels.keys()].map(k=>[normalizeLabel(k),k]));
+  for(const span of labels){
+   const name=names.get(normalizeLabel(span.textContent));
+   if(!name||!onLeft(span))continue;
+   span.classList.add('og-formula-link');span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-expanded','false');
+   const go=e=>{e.preventDefault();e.stopPropagation();treeContext.leftLabel(name,root,span)};
+   span.addEventListener('click',go);span.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+  }
+ }
+ if(treeContext?.labels?.size){const labelsByName=new Map([...treeContext.labels.keys()].map(k=>[normalizeLabel(k),k]));for(const span of labels){const name=labelsByName.get(normalizeLabel(span.textContent));if(!name||onLeft(span))continue;span.classList.add('og-formula-link');span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-expanded','false');treeContext.trackLabel?.(name,span);const go=e=>{e.preventDefault();e.stopPropagation();treeContext.label(name,root,span)};span.addEventListener('click',go);span.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)})}}
+ if(termContext){
+  const terms=new Map(termContext.ids.map(id=>[normalizeLabel(id==='clock'?t('SN_TIME_FLOW'):OGCombinedFormulas.termName(id)),id]));
+  for(const span of labels){
+   const id=terms.get(normalizeLabel(span.textContent));if(!id||span.closest('.og-formula-link')||treeContext&&(onLeft(span)||!treeContext.canTerm(id)))continue;
+   span.classList.add('og-formula-link');span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',span.textContent);
+   const go=e=>{e.preventDefault();e.stopPropagation();treeContext?treeContext.term(id,root,span):globalThis.OGFormulaPrefab?.jumpTerm(id,termContext.root)};
+   span.addEventListener('click',go);span.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+  }
+ }
+
+ const composed=new Map((root.ogComposedPaths||[]).map(x=>[normalizeLabel(globalThis.OGCombinedFormulas.fullPath(x)),x]));
  for(const span of labels){
-  let target=normalizedLinks.get(normalizeLabel(span.textContent));if(normalizeLabel(span.textContent)===normalizeLabel(t('ES_MASS'))&&span.parentElement?.querySelector('.msupsub')?.textContent.includes(t('OR_TOTAL_MULTIPLIER')))target=['ref','energy-mass'];if(!target||span.closest('.og-formula-link')||target[0]==='ref'&&root.dataset.formulaRef===target[1])continue;
+  const item=composed.get(normalizeLabel(span.textContent));if(!item||span.closest('.og-formula-link')||treeContext&&(onLeft(span)||!treeContext.canSource(item)))continue;
+  span.classList.add('og-formula-link');span.setAttribute('role','button');span.tabIndex=0;span.setAttribute('aria-label',globalThis.OGCombinedFormulas.fullPath(item));treeContext?.trackSource?.(item,span);
+  const go=e=>{e.preventDefault();e.stopPropagation();treeContext?treeContext.source(item,root,span):globalThis.OGFormulaPrefab?.followGroup(item.era,item.group)};
+  span.addEventListener('click',go);span.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+ }
+
+ for(const span of labels){
+  let target=normalizedLinks.get(normalizeLabel(span.textContent));if(normalizeLabel(span.textContent)===normalizeLabel(t('ES_MASS'))&&span.parentElement?.querySelector('.msupsub')?.textContent.includes(t('OR_TOTAL_MULTIPLIER')))target=['ref','energy-mass'];if(!target||span.closest('.og-formula-link')||target[0]==='ref'&&root.dataset.formulaRef===target[1]||treeContext&&(onLeft(span)||!treeContext.canItem(...target)))continue;
   // KaTeX superscript/subscript lists must retain their native inline layout.
   // If an element has a level suffix, outline the entire atom including the subscript.
   let atom=span;
@@ -99,37 +153,47 @@ function attachLinks(root){
    if(parent?.classList.contains('mord')&&[...parent.children].some(c=>c.classList.contains('msupsub'))&&parent.firstElementChild===span)atom=parent;
   }
   if(atom.closest('.og-formula-link'))continue;
-  atom.classList.add('og-formula-link');atom.setAttribute('role','button');atom.tabIndex=0;atom.setAttribute('aria-label',normalizeLabel(atom.textContent));
-  const go=e=>{e.preventDefault();e.stopPropagation();if(root.closest('.og-formula-popup')&&globalThis.OGFormulaPrefab?.isMobile()&&target[0]!=='ref')globalThis.OGFormulaPrefab.close();if(target[0]==='bh')globalThis.ogInspectBlackhole?.(target[1]);else if(target[0]==='element')globalThis.ogInspectElement?.(target[1]);else if(target[0]==='anomaly')globalThis.ogInspectAnomaly?.(target[1]);else globalThis.ogInspectOrbital?.(...target)};
+  atom.classList.add('og-formula-link');atom.setAttribute('role','button');atom.tabIndex=0;atom.setAttribute('aria-label',normalizeLabel(atom.textContent));treeContext?.trackItem?.(...target,atom);
+  const go=e=>{e.preventDefault();e.stopPropagation();if(treeContext){treeContext.item(...target,root,atom);return}const F=globalThis.OGFormulaPrefab;if(root.closest('.og-control-formulas')&&F){F.navigateItem(...target);return}if(target[0]==='bh')globalThis.ogInspectBlackhole?.(target[1]);else if(target[0]==='element')globalThis.ogInspectElement?.(target[1]);else if(target[0]==='anomaly')globalThis.ogInspectAnomaly?.(target[1]);else globalThis.ogInspectOrbital?.(...target)};
   atom.addEventListener('click',go);atom.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+ }
+ if(treeContext){
+  const selection=root.ogSelectedLink;
+  const atoms=[...root.querySelectorAll('.katex-html .og-formula-link')];
+  for(const atom of atoms)atom.setAttribute('aria-expanded','false');
+  if(selection){
+   const peers=atoms.filter(x=>x.textContent.replace(/\s/g,'')===selection.label);
+   peers[selection.index]?.setAttribute('aria-expanded','true');
+  }
  }
 }
 globalThis.ogLinkFormulaTerms=attachLinks;
 function applyEquation(row,tex){
  row.replaceChildren();
- const piece=document.createElement('span');piece.className='og-math-piece';piece.innerHTML=renderTex(tex);row.append(piece);attachLinks(row);
+ const piece=document.createElement('span');piece.className='og-math-piece';piece.innerHTML=row.ogSemantic?renderSemanticTex(row.ogSemantic.linkedTex):renderTex(tex);row.append(piece);attachLinks(row);
 }
 function fitEquation(row){
  const tex=row.dataset.tex;
  if(!tex||!row.isConnected||row.clientWidth===0)return;
  applyEquation(row,tex);
  if(tex.includes('\\begin{cases}')){row.classList.add('og-piecewise');return}
- if(row.scrollWidth<=row.clientWidth+2)return;
+ if(row.closest('.og-main-single-line')||row.scrollWidth<=row.clientWidth+2||/\\(?:left|right)\b/.test(tex))return;
  row.replaceChildren();
- for(const c of chunks(tex)){
-  const piece=document.createElement('span');piece.className='og-math-piece';piece.innerHTML=renderTex(c);row.append(piece);
+ for(const c of chunks(row.ogSemantic?.linkedTex||tex)){
+  const piece=document.createElement('span');piece.className='og-math-piece';piece.innerHTML=row.ogSemantic?renderSemanticTex(c):renderTex(c);row.append(piece);
  }
+ if(row.querySelector('.katex-error')){applyEquation(row,tex);return}
  row.classList.add('og-equation-fragmented');attachLinks(row);
 }
 const equationObserver=new ResizeObserver(entries=>{for(const {target} of entries){const width=target.clientWidth;if(width&&Number(target.dataset.fitWidth)!==width){target.dataset.fitWidth=width;target.classList.remove('og-equation-fragmented');fitEquation(target)}}});
 globalThis.releaseOrbitalEquations=function(root){root.querySelectorAll('.og-named-equation').forEach(row=>equationObserver.unobserve(row));delete root.dataset.equationsKey};
-globalThis.renderOrbitalEquations=function(root,lines,orbit=null,refs=null,named=false){
- const key=JSON.stringify([lang,orbit,lines,refs,named]);if(root.dataset.equationsKey===key&&root.querySelector('.og-named-equation'))return;
+globalThis.renderOrbitalEquations=function(root,lines,orbit=null,refs=null,named=false,paths=[],semantics=[]){
+ const key=JSON.stringify([lang,orbit,lines,refs,named,semantics.map(x=>x?.linkedTex)]);if(root.dataset.equationsKey===key&&root.querySelector('.og-named-equation'))return;
  releaseOrbitalEquations(root);root.dataset.equationsKey=key;
  root.replaceChildren();root.classList.add('og-readable-formula');
  for(const [i,line] of lines.entries()){if(!line)continue;
   const row=document.createElement('div');row.className='og-named-equation';if(refs?.[i])row.dataset.formulaRef=refs[i];row.dataset.tex=named?line:localize(line,orbit);if(orbit!==null)row.dataset.orbit=orbit;
-  row.setAttribute('aria-label',row.dataset.tex.replace(/\\text\{([^}]+)\}/g,'$1'));
+  row.ogComposedPaths=paths;row.ogSemantic=semantics[i];row.setAttribute('aria-label',row.dataset.tex.replace(/\\text\{([^}]+)\}/g,'$1'));
   applyEquation(row,row.dataset.tex);root.append(row);
   fitEquation(row);row.dataset.fitWidth=row.clientWidth;equationObserver.observe(row);
  }

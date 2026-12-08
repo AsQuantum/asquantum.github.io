@@ -6,6 +6,7 @@ function load(storage){
  const get=k=>storage.getItem(k)!=='false',game={orbits:Array(8).fill(true),groups:[true,true],well:true,upgrade:true,conjunction:true,collapse:true,stars:true};
  try{const a=JSON.parse(storage.getItem('og-game-auto')||'null');if(a&&a.orbits?.length===8&&a.groups?.length===2)Object.assign(game,a)}catch{}
  game.stars=game.stars??true;
+ game.genesis=Object.fromEntries(['genesis','repeat','freeze'].map(k=>[k,game.genesis?.[k]===true]));
  const legacyFastBurst=game.blackhole?.fastBurst===true;
  game.blackhole=Object.fromEntries(Object.entries(ivDefaults()).map(([k,v])=>[k,typeof game.blackhole?.[k]==='boolean'?game.blackhole[k]:v]));
  const buy=get('og-factory-buy'),initial={buy,groups:[buy,buy],orbits:Array(8).fill(true),well:buy,upgrade:buy,conjunction:get('og-factory-conjunction'),collapse:get('og-auto-collapse'),stars:get('og-factory-stars'),singularity:true,blackholeBuy:true,fastBurst:legacyFastBurst};

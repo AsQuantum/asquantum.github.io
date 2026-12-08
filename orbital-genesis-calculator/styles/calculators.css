@@ -697,3 +697,61 @@ body>.og-mode-menu-popup .og-mode-menu-item[aria-selected="true"]{color:#a8f3df!
 .db-title-level {color-scheme:dark!important;background-color:#0a2338!important;color:#eff8ff!important;cursor:pointer!important;}
 .db-title-level:hover,.db-title-level:focus-visible {background-color:#15354b!important;color:#fff!important;border-color:#9bcbe2!important;}
 .db-title-level option,.db-title-level option:hover,.db-title-level option:checked,.db-title-level option:focus {background-color:#0a2338!important;color:#eff8ff!important;}
+
+/* VI independent high-rung analytic calculator */
+.da-card{margin:16px 0;min-width:0}.da-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.da-toolbar label{display:flex;align-items:center;gap:8px}.da-toolbar input{width:110px}.da-pickers,.da-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.da-picker,.da-results>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #435064;border-radius:8px}.da-picker{border-left:3px solid var(--db-accent)}.da-results>div{flex-direction:column;align-items:flex-start}.da-results strong{font-size:1.25rem;font-variant-numeric:tabular-nums}.da-scroll{overflow-x:auto;max-width:100%;margin:8px 0}.da-scroll table{width:100%;border-collapse:collapse;font-size:.85rem}.da-scroll th,.da-scroll td{padding:8px 10px;border-bottom:1px solid #435064;text-align:left;white-space:nowrap}.da-math{min-width:max-content}.da-card details{margin:12px 0}.da-card summary{cursor:pointer}.da-card h4{margin-top:16px}
+
+.da-label{display:block;margin-bottom:6px;white-space:normal}.da-substitution{font-size:.8rem;color:var(--muted);margin-bottom:5px;font-variant-numeric:tabular-nums}.da-plan{cursor:pointer;text-align:left;background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+.da-named-equation{margin:4px 0 8px;min-width:max-content}.da-rule{font-size:.8rem;margin-top:6px}.da-weights,.da-rules{display:flex;flex-wrap:wrap;gap:10px 16px;margin:10px 0}.da-weights>div,.da-rule-link{max-width:100%;overflow-x:auto;padding:6px 8px}.da-rule-link{cursor:pointer;background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px}.da-card .da-scroll td{vertical-align:top}.da-card .da-scroll .da-named-equation .katex{font-size:.9em}
+
+.da-derivation-line{margin:12px 4px;min-width:max-content}.da-rules .da-rule-link{cursor:default}
+
+.da-plan-members{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.da-plan-members .db-badge{font-size:11px}
+
+/* Compact comparison matrix: one row per plan, formulas only on inspection. */
+.da-compact{padding:18px;min-width:0}
+.da-header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:15px}.da-header h3{margin:0 0 5px}.da-header p{margin:0;color:var(--muted)}
+.da-power{display:grid;gap:5px;flex:none;font-size:12px;color:var(--muted)}.da-power input{width:98px}
+.da-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px}.da-tabs button{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 5px;color:var(--muted);font-size:13px}.da-tabs button[aria-selected=true]{border-bottom-color:#83d9ad;color:#83d9ad;background:color-mix(in srgb,#83d9ad 6%,transparent)}
+.da-compact [hidden]{display:none!important}
+.da-table-legend{display:flex;justify-content:flex-end;gap:15px;font-size:11px;color:var(--muted);padding:0 6px}.da-table-legend span:first-child{color:#e6c776}
+.da-matrix{table-layout:fixed;min-width:530px}.da-matrix th:first-child{width:29%}
+.da-compact .da-matrix th,.da-compact .da-matrix td{padding:6px;text-align:center;border-color:var(--line);vertical-align:middle;white-space:normal}
+.da-compact .da-matrix th:first-child{text-align:left}.da-matrix thead th{font-size:11px;color:var(--muted);font-weight:500}
+.da-matrix tbody tr:hover{background:color-mix(in srgb,var(--surface2) 50%,transparent)}
+.da-matrix-name{display:grid;gap:4px;min-width:0;text-align:left;font-size:13px}.da-matrix-name .da-plan-members{margin:0;gap:2px 5px}
+.da-matrix-name .db-badge{background:none;border:0;box-shadow:none;padding:0;font-size:11px;white-space:normal}
+.da-matrix .da-plan{display:grid;width:100%;gap:2px;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:8px 4px;background:var(--field);font-variant-numeric:tabular-nums;line-height:1.25}
+.da-matrix .da-plan strong{font-size:14px;color:#e6c776}.da-matrix .da-plan span{font-size:12px;color:var(--muted)}
+.da-matrix .da-plan:hover,.da-matrix .da-plan[aria-pressed=true]{border-color:#83d9ad;background:color-mix(in srgb,#83d9ad 7%,var(--field))}
+.da-inspector{border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:12px;background:var(--field);min-width:0}
+.da-inspector header{display:flex;justify-content:space-between;gap:10px;align-items:start}.da-inspector header strong{font-size:15px}.da-inspect-members{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.da-inspect-members .db-badge{font-size:11px}
+.da-inspector header button{border:0;background:none;color:var(--muted);font-size:19px;padding:0 5px}
+.da-inspect-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.da-inspect-results:empty{display:none}.da-inspect-results>div{display:grid;gap:4px}.da-inspect-results small,.da-inspect-equations small{color:var(--muted);font-size:11px}.da-inspect-results strong{color:#83d9ad;font-size:17px;font-variant-numeric:tabular-nums}
+.da-inspect-equations{display:grid;gap:6px;margin-top:12px}.da-inspect-equations>div{overflow-x:auto;border-top:1px solid var(--line);padding-top:7px}.da-inspect-equations .da-named-equation{margin:5px 0;font-size:13px}
+.da-compact details{border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0}.da-compact summary{font-size:12px;color:var(--muted)}
+.da-compact .da-results{grid-template-columns:repeat(4,minmax(0,1fr))}.da-compact .da-results>div{border-color:var(--line);background:var(--field)}
+.da-compact .da-picker{padding:7px;font-size:12px;border-color:var(--line);border-left-color:var(--db-accent)}
+@media(max-width:650px){.da-compact{padding:12px}.da-header{gap:8px;align-items:start}.da-header p{font-size:11px}.da-power input{width:72px}.da-tabs button{font-size:11px}.da-matrix{min-width:470px}.da-matrix .da-plan strong{font-size:12px}.da-inspect-results,.da-compact .da-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.da-compact .da-matrix .da-inspect-row>td{text-align:left;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.da-inspect-row .da-inspector{margin:0;border-color:color-mix(in srgb,#83d9ad 45%,var(--line))}
+.da-inspect-row .da-inspect-equations>div{max-width:100%}
+.da-inspect-row .da-scroll{max-width:100%;overflow:auto}
+
+.da-compact .da-results,.da-compact .da-inspect-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+.da-compact .da-results strong{font-size:23px;color:#e6c776}
+.da-inspect-equations{gap:12px}
+.da-inspect-equations .da-equation-section{min-width:0;border:1px solid var(--line);border-radius:7px;padding:12px 14px;background:var(--surface2);overflow:hidden}
+.da-equation-section h4{font-size:14px;margin:0 0 7px!important;color:var(--text)}
+.da-equation-section p{margin:7px 0;line-height:1.6}
+.da-compact .da-named-equation,.da-compact .da-derivation-line,.da-compact .da-math{min-width:0;max-width:100%;overflow-x:auto;font-size:16px}
+.da-compact .katex-display{margin:9px 0;text-align:left}
+.da-compact .katex-display>.katex{text-align:left;font-size:1.08em}
+.da-formula-refs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.da-formula-refs button{font-size:12px;color:var(--late,#83d9ad);border:1px solid var(--line);background:var(--field);padding:5px 8px}
+.da-compact .da-formula-details table{table-layout:fixed}
+.da-compact .da-formula-details th:last-child{width:22%}
+.da-compact .da-formula-details td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){.da-compact .da-named-equation,.da-compact .da-derivation-line,.da-compact .da-math{font-size:15px}}

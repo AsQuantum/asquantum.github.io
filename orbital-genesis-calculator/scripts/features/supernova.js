@@ -30,7 +30,7 @@ function drawPeriodic(){
   const b=el('div','sn-empty-element',null,root);b.style.setProperty('--col',col);b.style.setProperty('--row',row);b.setAttribute('aria-hidden','true');
  }
  for(const e of els){
-  const b=el('button','sn-element'+(!e.effectKey?' unknown':''),null,root);b.type='button';b.dataset.symbol=e.symbol;b.style.setProperty('--col',e.col);b.style.setProperty('--row',e.row);b.style.setProperty('--element',colors[e.category]);b.setAttribute('aria-label',name(e)+' ('+e.symbol+')');el('small','',e.z,b);el('strong','',e.symbol,b);el('span','sn-level','',b);b.addEventListener('click',()=>select(e.symbol));
+  const b=el('button','sn-element'+(!e.effectKey&&e.category!=='late'?' unknown':''),null,root);b.type='button';b.dataset.symbol=e.symbol;b.style.setProperty('--col',e.col);b.style.setProperty('--row',e.row);b.style.setProperty('--element',colors[e.category]);b.setAttribute('aria-label',name(e)+' ('+e.symbol+')');el('small','',e.z,b);el('strong','',e.symbol,b);el('span','sn-level','',b);b.addEventListener('click',()=>select(e.symbol));
  }
  const lg=$n('snLegend');lg.replaceChildren();for(const [key,color] of Object.entries(colors)){const b=el('span','',null,lg);el('i','',null,b).style.background=color;el('span','',t('SN_CAT_'+key.toUpperCase()),b)}
  const ar=$n('snAnomalies');ar.replaceChildren();for(let i=0;i<8;i++){
@@ -61,6 +61,9 @@ function lockLabel(lock){
 function paintElements(){
  let count=0;for(const b of $n('snPeriodic').querySelectorAll('.sn-element')){
   const e=els.find(e=>e.symbol===b.dataset.symbol),l=frame?.levels[e.symbol]||0,c=model.costs[e.cost]?.(l),max=e.max!==null&&l>=e.max,locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[]):null,ready=started&&!!frame&&!locked&&!max&&c!=null&&W.cmp(frame.cores,c)>=0;
+  if(e.category==='late'){
+   count++;b.classList.add('owned','maxed','sn-superheavy-complete');b.classList.remove('unknown','locked','challenge-locked','affordable','unaffordable');b.classList.toggle('picked',pickedAnomaly===null&&e.symbol===picked);b.setAttribute('aria-pressed',String(pickedAnomaly===null&&e.symbol===picked));b.querySelector('.sn-level').textContent='✓';b.title=name(e)+uiSeparator()+t('MAIN_HEAVY_COMPLETED');continue;
+  }
   if(l>0)count++;b.classList.toggle('locked',!!locked);b.classList.toggle('challenge-locked',locked?.kind==='challenge');b.classList.toggle('owned',l>0);b.classList.toggle('affordable',ready);b.classList.toggle('unaffordable',started&&!ready&&!locked);b.classList.toggle('maxed',max);b.classList.toggle('picked',pickedAnomaly===null&&e.symbol===picked);b.setAttribute('aria-pressed',String(pickedAnomaly===null&&e.symbol===picked));b.querySelector('.sn-level').textContent=l?'Lv'+l:'';
   b.title=name(e)+uiSeparator()+(locked?lockLabel(locked):max?t('SN_MAX_LEVEL'):c!=null?t('SN_TERM_COST')+': '+fmt(c):t('SN_PRICE_PENDING'));
  }
@@ -77,8 +80,12 @@ function elementValue(symbol,l){
  return (symbol==='Si'?t('STAR_DUST')+' ':unit)+fmt(m[symbol]());
 }
 globalThis.ogCurrentNovaFormula=()=>OGNovaFormulas.detail(lastFormula.kind,lastFormula.id);
+globalThis.ogCurrentNovaFormulaId=()=> 'III|'+lastFormula.kind+':'+lastFormula.id;
 function detail(){
  const e=els.find(e=>e.symbol===lastPicked);$n('snDetailContent').hidden=!e;$n('snNoSelection').hidden=!!e;text('snNoSelection',t("SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST"));if(!e)return;const l=frame?.levels[lastPicked]||0;const tile=$n('snTile');text('snAtomicNumber',e.z);text('snAtomicSymbol',e.symbol);text('snAtomicName',name(e));tile.style.setProperty('--element',colors[e.category]);$n('snDetailContent').style.setProperty('--element',colors[e.category]);text('snCategoryCaption',(t("SN_CATEGORIES")));$n('snEvidence').hidden=!!e.effectKey;text('snElementName',t('SN_CAT_'+e.category.toUpperCase()));text('snElementLevel','Lv '+l+' / '+(e.max===Infinity?'∞':e.max??'—'));text('snEvidence',t(e.effectKey?'SN_EFFECT_KNOWN':'SN_PENDING'));text('snEffect',e.effectKey?t(e.effectKey,e.effectParams):t('SN_PENDING_FORMULAS'));const v=elementValue(e.symbol,l),next=elementValue(e.symbol,l+1);text('snEffectValues',v===null?'':(l>0?(t("SN_CURRENT"))+v:'')+(l<model.maxLevel(e.symbol)?' → '+(t("SN_NEXT"))+next:''));
+ if(e.category==='late'){
+  $n('snEvidence').hidden=true;text('snElementLevel',t('MAIN_HEAVY_COMPLETED'));text('snEffect',t('LATE_ELEMENT_'+e.symbol));text('snEffectValues','');text('snElementCost',t('MAIN_HEAVY_COMPLETED'));$n('snSynthesize').hidden=true;$n('snSynthesize').disabled=true;return;
+ }
  const locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[]):null;let c=locked?lockLabel(locked):e.max!==null&&l>=e.max?t('SN_MAX_LEVEL'):e.cost?t('SN_TERM_COST')+': '+fmt(model.costs[e.cost](l))+' '+t('SN_CORES'):t('SN_PRICE_PENDING');
  text('snElementCost',c);const btn=$n('snSynthesize');btn.textContent=t('SN_SYNTHESIZE')+uiSeparator()+name(e);btn.hidden=!!locked||!e.cost||l>=model.maxLevel(e.symbol);btn.disabled=!started||!frame||!!locked||!e.cost||l>=model.maxLevel(e.symbol)||W.cmp(frame.cores,model.costs[e.cost](l))<0;
 }
@@ -98,7 +105,7 @@ function paintCap(){
  $n('snRecordMarker').style.left=capPosition(frame.cap)+'%';
  const i=model.gates.indexOf(frame.nextGate),blocked=frame.cap>=frame.nextGate-1e-8&&i>=0;$n('snRecordMarker').style.display=blocked||frame.capReserve>0?'block':'';
  text('snGateInfo',(blocked?'🔒 ':'')+t(blocked?'SN_GATE_BLOCKED':'SN_GATE_NEXT',{EXP:frame.nextGate})+(i>=0?uiSeparator()+t('SN_A'+i):''));
- $n('snGateInfo').classList.toggle('blocked',blocked);$n('snCapGrowth').title=(t("SN_PER_REAL_MINUTE_INCLUDING_EXTRA_TIME_FLOW"))+(blocked||frame.cap>=306?0:read('snGrowth',0,10,1.02)*(started?frame.flow:result.points[0].flow)).toFixed(3);text('snCapReserve',frame.capReserve>0?(t("SN_STORED_GROWTH"))+frame.capReserve.toFixed(1)+' / 16':'');text('snCapGrowth',t('SN_CAP_PER_MIN',{VALUE:(frame.cap>=306?0:read('snGrowth',0,10,1.02)*(started?frame.flow:result.points[0].flow)/read('snFlow',.01,100,2.53)).toFixed(1)}));
+ $n('snGateInfo').classList.toggle('blocked',blocked);$n('snCapGrowth').title=(t("SN_PER_REAL_MINUTE_INCLUDING_EXTRA_TIME_FLOW"))+(blocked||frame.cap>=306?0:read('snGrowth',0,10,1.02)*(started?frame.flow:result.points[0].flow)).toFixed(3);text('snCapReserve',frame.capReserve>0?(t("SN_STORED_GROWTH"))+frame.capReserve.toFixed(1)+' / 16':'');text('snCapGrowth',t('SN_CAP_PER_MIN',{VALUE:(frame.cap>=306?0:read('snGrowth',0,10,1.02)*(started?frame.flow:result.points[0].flow)/OGSimulationSettings.common().timeFlow).toFixed(1)}));
  $n('snNovaBlocked').hidden=frame.challenge==null;$n('snManualNova').hidden=!started||globalThis.ogSimulationOwner!=='supernova'||!!globalThis.ogOrbitalSession||W.cmp(frame.novaReward,0)<=0||frame.challenge!==null;$n('snManualNova').disabled=$n('snManualNova').hidden;const pending=$n('snManualNova').hidden,pct=started&&!globalThis.ogOrbitalSession?Math.max(0,Math.min(100,W.log(W.max(1,frame.energy))/40*100)):0;$n('snNovaPending').hidden=!pending;$n('snCurrentStatus').hidden=pending;text('snNovaPendingLabel',t("SN_NEXT_SUPERNOVA"));text('snNovaPercent',pct.toFixed(1)+'%');text('snNovaEnergy',t('STAR_ENERGY')+' '+fmt(frame.energy)+' / 1.00e40');$n('snNovaProgress').style.width=pct+'%';$n('snManualNova').dataset.ready=String(!!frame.novaRecommended);$n('snNovaRecommended').hidden=pending||!frame.novaRecommended;
 }
  function paintAutomation(){if(!frame)return;
@@ -179,18 +186,22 @@ function branch(manual=null){if(globalThis.ogSimulationMode==='case'||globalThis
  const at=cursor,input=started?(playing&&novaLive?novaLive:frame):result.points[0];cancelNovaExtension();novaForecast.cancel();novaPending=null;if(manual)started=true;
  const snap=model.simulate({...opts(),resume:input,manual,seconds:0});
  // Store only successful explicit path purchases or redefinition, never speculative replay.
- if(manual&&(manual.kind==='bhRedefine'&&snap.events.some(e=>e.kind==='bhRedefine')||manual.kind==='bhResearch'&&manual.tier===2&&manual.index>=4&&manual.index<=7&&snap.events.some(e=>e.kind==='bhResearch')))safeStorage.setItem('og-bh-research-choices',JSON.stringify(snap.points.at(-1).blackhole.researchChoices||{}));
+ if(manual?.kind==='bhRedefine'&&snap.events.some(e=>e.kind==='bhRedefine'))safeStorage.removeItem('og-bh-research-choices');
+ else if(manual?.kind==='bhResearch'&&manual.tier===2&&manual.index>=4&&manual.index<=7&&snap.events.some(e=>e.kind==='bhResearch')){
+  const choices=OGSimulationSettings.nova().researchChoices;choices[manual.index<6?0:1]=manual.index;
+  safeStorage.setItem('og-bh-research-choices',JSON.stringify(choices));
+ }
 
  result.points.length=novaPrefixEnd(result.points,at);result.points.push({...snap.points.at(-1),time:at});result.events=result.events.filter(e=>e.time<at);for(const e of snap.events)result.events.push({...e,time:at+e.time});result.elapsed=at;result.limit=false;novaLive=result.points.at(-1);novaDebt=0;lastChartDraw=0;sync();extend();
 }
 // Persist III configuration independently of I/II. Never persist replay cursor/state.
-const snNumberIds=['snFlow','snMinutes','snAchievements','snAchievementMultiplier'];
+const snNumberIds=['snMinutes','snAchievements','snAchievementMultiplier'];
 for(const id of snNumberIds){
  const e=$n(id),key='og-'+id,v=safeStorage.getItem(key);
  const normalize=x=>{if(x===null||String(x).trim()===''||!Number.isFinite(Number(x)))return null;let n=Math.max(e.min===''?-Infinity:Number(e.min),Math.min(e.max===''?Infinity:Number(e.max),Number(x)));return id==='snAchievements'?Math.floor(n):n};
  const saved=normalize(v);if(saved!==null)e.value=String(saved);
  const persist=commit=>{const n=normalize(e.value);if(n!==null){if(commit)e.value=String(n);safeStorage.setItem(key,n)}else if(commit){e.value=String(normalize(safeStorage.getItem(key))??Number(e.defaultValue));safeStorage.setItem(key,e.value)}};
- e.addEventListener('input',()=>persist(false));e.addEventListener('change',()=>persist(true));
+ e.addEventListener('input',()=>{if(id==='snAchievementMultiplier'&&e.value!==''&&Number(e.value)<1)e.value='1';persist(false)});e.addEventListener('change',()=>persist(true));
 }
 for(const id of ['snGameNova','snHydrogen']){const e=$n(id),k='og-'+id,v=safeStorage.getItem(k);if(v==='true'||v==='false')e.checked=v==='true';e.addEventListener('change',()=>safeStorage.setItem(k,e.checked))}
 for(const id of ['snAuto','snFactoryElements','snChallenges']){const e=$n(id),k='og-'+id,v=safeStorage.getItem(k);if(v==='true'||v==='false')e.setAttribute('aria-pressed',v)}
@@ -198,8 +209,8 @@ const speedSelect=$n('snSpeeds'),savedSpeed=safeStorage.getItem('og-snSpeeds');
 if([...speedSelect.options].some(o=>o.value===savedSpeed))speedSelect.value=savedSpeed;
 speed=Number(speedSelect.value);globalThis.syncStyledSelect?.(speedSelect);
 speedSelect.addEventListener('change',()=>safeStorage.setItem('og-snSpeeds',speedSelect.value));
-globalThis.ogNovaControls={play,pause:()=>{if(novaPending)novaPending.want=false;pause()},seek:userNovaSeek,branch:manual=>branch(manual),refreshAutomation:refreshNovaAutomation,invalidateAutomation:()=>{novaAutomationDirty=true;},reset:()=>{globalThis.ogOrbitalSession=false;globalThis.ogSimulationOwner='supernova';globalThis.ogResetLower?.();run();globalThis.ogUpdateSimulationLocks?.()},suspend:()=>{cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true)},ensure:()=>{if(!result)run();else{seek(cursor);if(!playing)extend()}},refreshView:()=>{lastChartDraw=0;if(result)seek(cursor)},previewCase:f=>{if(globalThis.ogSimulationMode!=='case'||!f||$n('view-supernova').hidden)return;started=false;frame=f;if(!$n('view-supernova').hidden)paint()},speed:v=>{speed=Number(v);$n('snSpeeds').value=String(v);globalThis.syncStyledSelect?.($n('snSpeeds'));safeStorage.setItem('og-snSpeeds',v)},flow:v=>{$n('snFlow').value=String(v);safeStorage.setItem('og-snFlow',v);branch()},window:v=>{$n('snMinutes').value=String(v);safeStorage.setItem('og-snMinutes',v);if(result){cancelNovaExtension();extend(true)}},getFrame:()=>frame,getFrames:()=>result?.points||[],getState:()=>({pending:!!novaPending?.want,cursor,duration:novaEnd(),computedEnd:result?.elapsed||0,speed,flow:$n('snFlow').value,minutes:$n('snMinutes').value,playing:novaPending?.want??playing,started})};
-$n('snFlow').addEventListener('change',()=>{if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls.rebuild();return}started?branch():run()});
+globalThis.ogNovaControls={play,pause:()=>{if(novaPending)novaPending.want=false;pause()},seek:userNovaSeek,branch:manual=>branch(manual),refreshAutomation:refreshNovaAutomation,invalidateAutomation:()=>{novaAutomationDirty=true;},reset:()=>{globalThis.ogOrbitalSession=false;globalThis.ogSimulationOwner='supernova';globalThis.ogResetLower?.();run();globalThis.ogUpdateSimulationLocks?.()},suspend:()=>{cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true)},ensure:()=>{if(!result)run();else{seek(cursor);if(!playing)extend()}},refreshView:()=>{lastChartDraw=0;if(result)seek(cursor)},previewCase:f=>{if(globalThis.ogSimulationMode!=='case'||!f||$n('view-supernova').hidden)return;started=false;frame=f;if(!$n('view-supernova').hidden)paint()},speed:v=>{speed=Number(v);$n('snSpeeds').value=String(v);globalThis.syncStyledSelect?.($n('snSpeeds'));safeStorage.setItem('og-snSpeeds',v)},window:v=>{$n('snMinutes').value=String(v);safeStorage.setItem('og-snMinutes',v);if(result){cancelNovaExtension();extend(true)}},getFrame:()=>frame,getFrames:()=>result?.points||[],getState:()=>({pending:!!novaPending?.want,cursor,duration:novaEnd(),computedEnd:result?.elapsed||0,speed,flow:OGSimulationSettings.common().timeFlow,minutes:$n('snMinutes').value,playing:novaPending?.want??playing,started})};
+
 for(const id of ['snAchievements','snAchievementMultiplier'])$n(id).addEventListener('change',()=>{if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls.rebuild();return}if(globalThis.ogOrbitalSession){novaAutomationDirty=true;return}started?branch():run()});
 function refreshNovaAutomation(){if(globalThis.ogOrbitalSession){novaAutomationDirty=true;if(frame&&!$n('view-supernova').hidden)paint();return}novaAutomationDirty=false;if(cursor>0||started)branch();else run()}
 $n('snGameStars').addEventListener('change',()=>{globalThis.ogSetGameStars?.($n('snGameStars').checked,false);refreshNovaAutomation()});
@@ -219,3 +230,5 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();lastPai
 document.addEventListener('og:view',e=>{if(e.detail==='supernova'){if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls?.refresh();return}if(!result||(!globalThis.ogOrbitalSession&&novaAutomationDirty)||(globalThis.ogOrbitalSession&&(started||result.elapsed===0)))run();else{paint();plot();if(!playing)extend()}}});
 new ResizeObserver(()=>{if(result&&workspaceVisible())plot()}).observe($n('snChart'));
 })();
+
+;(()=>{const a=document.getElementById('simStartPreset'),b=document.getElementById('simPriorRungField'),c=document.getElementById('simPriorRung');if(!a||!b||!c)return;const sync=()=>{b.hidden=a.value!=='normal-inherited'};a.addEventListener('change',sync);sync()})();

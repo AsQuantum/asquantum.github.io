@@ -126,3 +126,21 @@ for(const born of [false,true])for(const highest of [0,.999,1,1.999,2])for(const
  assert.equal(state.research1.length>0,expected.research);
 }
 console.log('PASS 80 initial black hole purchase/handoff combinations');
+
+ // The panel and auto-trial scheduler share exactly the same recommendation.
+ const trialPrerequisites=[[],[],[0],[1],[2,3]],trialEnergy=[179,202,541,662,961],trialMass=[0,0,26,38,70];
+ for(let i=0;i<5;i++){
+  const x={...M.defaults(),born:true,mass:trialMass[i],peak:trialMass[i],research1:[8],trials:trialPrerequisites[i]};
+  assert.equal(OGBlackHoleData.trials[i].recommendationEnergy,trialEnergy[i]);
+  assert.equal(M.trialRecommended(x,i,null,trialEnergy[i]),true);
+  assert.equal(M.trialRecommended(x,i,null,trialEnergy[i]-1e-6),false);
+  assert.equal(M.trialRecommended(x,i,0,trialEnergy[i]),false);
+  assert.equal(M.trialRecommended({...x,trial:0},i,null,trialEnergy[i]),false);
+  assert.equal(M.trialRecommended({...x,trials:[...x.trials,i]},i,null,trialEnergy[i]),false);
+  if(i>=2){
+   assert.equal(M.trialRecommended({...x,mass:trialMass[i]-1e-6,peak:trialMass[i]-1e-6},i,null,trialEnergy[i]),false);
+   assert.equal(M.trialRecommended({...x,research1:[]},i,null,trialEnergy[i]),false);
+   assert.equal(M.trialRecommended({...x,trials:[]},i,null,trialEnergy[i]),false);
+  }
+ }
+ console.log('PASS all five trial recommendation thresholds, eligibility and boundaries');

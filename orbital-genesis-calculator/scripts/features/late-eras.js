@@ -1,0 +1,492 @@
+/* V–VII preview UI. Read-only presentation; no effects applied to I–IV.
+ * Never hydrate actual simulation state from late-game recording examples.
+ * Numeric data and rules will move into dedicated model modules when validated. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),key=(group,i)=>'LATE_'+group+'_'+i;
+function node(tag,cls,parent,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(parent)parent.append(e);return e}
+function formulaClick(e,p,g){e.tabIndex=0;e.setAttribute('role','button');const action=()=>globalThis.OGFormulaPrefab?.selectCurrent(p,g);e.addEventListener('click',action);e.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();action()}})}
+function label(parent,k,tag='span',cls=''){const e=node(tag,cls,parent,t(k));e.dataset.i=k;return e}
+function metric(parent,k,value='—'){const e=node('div','late-metric',parent);label(e,k);return node('strong','late-value',e,value)}
+function panel(parent,k){const e=node('section','late-panel',parent);e.id=parent.id+'-'+k.toLowerCase();label(e,k,'h2');return e}
+function note(parent,k){return label(parent,k,'p','late-note')}
+function group(parent,k){return label(parent,k,'h3','late-group-title')}
+function tabs(parent,items){const bar=node('div','late-tabs',parent);bar.setAttribute('role','tablist');const content=node('div','late-tab-content',parent);const panes=[];
+ items.forEach(([k,build],i)=>{const btn=node('button','',bar);label(btn,k);btn.type='button';btn.role='tab';const pane=node('div','late-tab-pane',content);pane.id=parent.id+'-pane-'+i;pane.role='tabpanel';btn.setAttribute('aria-controls',pane.id);pane.hidden=i!==0;btn.setAttribute('aria-selected',String(i===0));btn.addEventListener('click',()=>{for(const [b,p] of panes){p.hidden=p!==pane;b.setAttribute('aria-selected',String(p===pane))}});panes.push([btn,pane]);build(pane)});return content}
+function list(parent,items,{grid=false,onSelect=null}={}){const box=node('div','late-inspect-layout',parent),left=node('div',grid?'late-node-grid':'late-node-list',box),right=node('div','late-detail',box);let selected=-1;
+ function pick(i){selected=i;right.replaceChildren();const [k,eff,raw]=items[i];label(right,k,'h3');if(eff)label(right,eff,'p');else if(raw)node('p','',right,raw);else node('p','late-note',right,'—');for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(i===j))}
+ items.forEach(([k,eff,raw],i)=>{const b=node('button','late-node',left);b.type='button';b.setAttribute('aria-pressed','false');label(b,k,'strong');if(eff)label(b,eff,'small');else if(raw)node('small','',b,raw);b.onclick=()=>{pick(i);onSelect?.(i)}});
+ if(items.length)pick(0);else node('p','late-note',right,'—');
+ // The details are dynamic and must follow the active locale.
+ document.addEventListener('og:language',()=>{if(selected>=0)pick(selected)});return box}
+function rows(g,n){return Array.from({length:n},(_,i)=>[key(g,i),hasTranslation('LATE_E_'+g+'_'+i)?'LATE_E_'+g+'_'+i:null])}
+const count=(parent,k,n)=>metric(parent,k,'— / '+n);
+const countPlain=(parent,k)=>metric(parent,k);
+function shell(id){return $(id)}
+function unknown(parent,k){const e=node('div','late-empty',parent);note(e,k);return e}
+function disabled(parent,k){const b=label(parent,k,'button','late-action');b.type='button';b.disabled=true;return b}
+function stats(parent,keys){const g=node('div','late-stats',parent);for(const k of keys)metric(g,k);return g}
+function dial(parent,k){const box=node('div','late-dial',parent);const core=node('div','late-dial-core',box);node('strong','',core,'—');label(core,k);return box}
+function progress(parent,k){label(parent,k,'div','late-progress-label');const bar=node('div','late-progress',parent);node('i','',bar);return bar}
+const D=OGLateEraData;
+const rewardPrefix=kind=>kind==='CONST'?'DB_CONSTANT':'DB_PAIR_CONSTANT';
+function rewardCard(parent,kind,i,{detail=false,members=false}={}){
+ const pre=rewardPrefix(kind),c=node('div','late-reward-card',parent);
+ const item=dbConstant(pre,i,true,true),color=kind==='CONST'?dbColors[i]:dbPairColors[i];
+ c.dataset.rewardKind=kind;c.style.setProperty('--reward-accent',color);
+ const top=node('div','late-reward-top',c);
+ node('span','late-reward-symbol',top,item[0]);
+ const info=node('div','late-reward-name',top);
+ node('strong','late-reward-constant-name',info,item[1]);
+ if(members){
+  const sources=node('div','late-reward-sources',top);
+  if(kind==='COMBO')node('strong','late-pair-name',sources,debuffName(8+i));
+  const badges=node('div','late-reward-source-badges',sources);
+  for(const j of kind==='COMBO'?D.comboPairs[i]:[i])distortionBadge(badges,j);
+ }
+ const body=node('div','late-reward-body',c);
+ const effect=(name,value)=>{
+  const row=node('div','late-reward-main',body);
+  node('span','late-reward-effect-label',row,name);
+  node('strong','late-reward-effect-value',row,value);
+ };
+ if(kind==='CONST'){
+  const main=OGUniverseConstants.effect(i,true,true);
+  const keys=['allOrbit','energy','orbitSpeed','dust','nova','dark','syzygy','origin'];
+  effect(t('LATE_RELIC_EFFECT_'+keys[i]),'×'+OGUniverseConstants.format(main.main));
+  const req=node('div','late-reward-requirement',body);label(req,'LATE_REQUIREMENT');node('strong','',req,'×0.98');
+  if(detail){
+   const base=node('div','late-reward-base',body);label(base,'LATE_CONST_BASE');node('strong','',base,'×'+OGUniverseConstants.format(OGUniverseConstants.base[i]));
+   const amp=node('div','late-reward-base',body);label(amp,'LATE_CONST_BOTH');node('strong','',amp,'^3');
+  }
+ }else{
+  // Preserve the localized effect label and separate only its numerical value.
+  const match=item[2].match(/^(.*?)\s*([+×−-]\s*\d[^\n]*)$/u);
+  effect(match?match[1].trim():item[2],match?match[2]:'');
+ }
+ return c;
+}
+function distortionBadge(parent,i){
+ const c=node('span','late-dist-badge',parent);c.innerHTML=dbBadge(i);return c;
+}
+function pairBadges(parent,i){
+ const pair=node('div','late-combo-pair late-named-pair',parent);
+ node('strong','late-pair-name',pair,debuffName(8+i));
+ const members=node('div','late-pair-members',pair);
+ for(const j of D.comboPairs[i])distortionBadge(members,j);
+ return pair;
+}
+function currentDistortionEffect(parent,i,lv){
+ const h=node('div','late-dist-current-head late-reward-top',parent);
+ const name=node('div','late-dist-current-name',h);
+ const glyph=node('span','late-dist-current-glyph late-reward-symbol',name,dbGlyphs[i]);glyph.setAttribute('aria-hidden','true');
+ node('strong','',name,debuffName(i));node('strong','late-dist-current-level',h,'Lv '+lv);
+ const effect=node('p','late-dist-current-effect',parent);
+ if(lv>0)effect.textContent=dbLevelRule(i,lang,lv);else label(effect,'LATE_NO_ACTIVE_DISTORTION');
+ if(lv>0){const a=OGMultiverseSelection.rewardMultipliers(Array.from({length:8},(_,j)=>j===i?lv:0));const r=node('div','late-dist-reward-line late-vi-card-foot',parent);label(r,'LATE_ORIGIN_BONUS');node('strong','',r,'+'+Number(((a.origin-1)*100).toFixed(3))+'%');label(r,'LATE_SHARD_BONUS');node('strong','',r,'+'+Number(((a.shards-1)*100).toFixed(3))+'%')}
+}
+
+function header(p,kicker,key){const h=node('header','late-panel-head',p);node('span','late-kicker',h,kicker);label(h,key,'h2');return h}
+function bar(parent,k){const e=node('div','late-progress-meta',parent);label(e,k);node('strong','',e,'—');const track=node('div','late-progress',parent);node('i','',track);return track}
+function status(parent,k,value='—'){const e=node('div','late-status',parent);label(e,k);node('strong','',e,value);return e}
+function actions(parent,keys){const a=node('div','late-actions',parent);keys.forEach(k=>disabled(a,k));return a}
+function titleless(parent,k,cls=''){const p=panel(parent,k);p.firstElementChild.remove();if(cls)p.classList.add(cls);return p}
+function strip(parent,fields){const p=node('div','late-inline-stats',parent);for(const [k,v] of fields)status(p,k,v);return p}
+function blankLine(p,k){const a=node('div','late-rule-line',p);label(a,k);node('b','',a,'—');return a}
+function textCard(parent,k,eff,cls=''){const c=node('div','late-detail '+cls,parent);label(c,k,'h3');if(eff)label(c,eff,'p');else node('p','late-note',c,'—');return c}
+const V=shell('lateV');
+const genesis=titleless(V,'LATE_GENESIS','late-genesis-panel');
+header(genesis,'01 / V','LATE_GENESIS');
+const g=node('div','late-genesis-main',genesis),d=dial(g,'LATE_PROGRESS');
+d.querySelector('strong').textContent='✳';d.classList.add('late-genesis-progress-dial');d.setAttribute('role','progressbar');d.setAttribute('aria-valuemin','0');d.setAttribute('aria-valuemax','100');
+const detail=node('div','late-genesis-info',g);
+const genesisProgress=bar(detail,'LATE_PROGRESS'),genesisProgressText=genesisProgress.previousElementSibling.querySelector('strong');genesisProgress.setAttribute('role','progressbar');genesisProgress.setAttribute('aria-valuemin','0');genesisProgress.setAttribute('aria-valuemax','100');
+const genesisCondition=strip(detail,[['LATE_RUNG','0'],['LATE_REQUIREMENT','—']]);const genesisConditionValues=genesisCondition.querySelectorAll('strong');
+genesisCondition.children[1].tabIndex=0;genesisCondition.children[1].setAttribute('role','button');const showMechanics=()=>{OGGenesisFormulas.setMechanics();OGFormulaPrefab.selectCurrent('V')};genesisCondition.children[1].onclick=showMechanics;genesisCondition.children[1].onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showMechanics()}};
+const bonus=node('div','late-bonus-table',detail),bonusValues=[];
+for(const k of ['LATE_CURRENT_BONUS','LATE_NEXT_BONUS']){const row=node('div','late-bonus-row',bonus);label(row,k,'strong');bonusValues.push([blankLine(row,'LATE_OUTPUT').querySelector('b'),blankLine(row,'LATE_FLOW').querySelector('b')]);row.tabIndex=0;row.setAttribute('role','button');const choose=()=>{OGGenesisFormulas.setBonus();OGFormulaPrefab.selectCurrent('V')};row.onclick=choose;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}}}
+const genesisAction=disabled(detail,'LATE_GENESIS_RESET');genesisAction.onclick=()=>globalThis.ogNovaControls?.branch({kind:'genesis'});
+const origin=titleless(V,'LATE_ORIGIN_TREE','late-tree-panel');header(origin,'02 / V','LATE_ORIGIN_TREE');
+
+const sub=node('div','late-inner',origin);sub.id='late-origin-tree';
+const treeGroups=['INHERIT','ACCEL','EXPLORE','REPEAT','END'];
+function treeSelect(g,i){OGGenesisFormulas.setTree(g,i);OGFormulaPrefab.selectCurrent('V')}
+tabs(sub,[
+ ['LATE_INHERIT',q=>list(q,rows('INHERIT',12),{onSelect:i=>treeSelect('INHERIT',i)})],
+ ['LATE_ACCEL',q=>list(q,rows('ACCEL',12),{onSelect:i=>treeSelect('ACCEL',i)})],
+ ['LATE_EXPLORE',q=>list(q,rows('EXPLORE',10),{onSelect:i=>treeSelect('EXPLORE',i)})],
+ ['LATE_REPEAT',q=>{list(q,[['LATE_REPEAT_A','LATE_E_REPEAT_A'],['LATE_REPEAT_B','LATE_E_REPEAT_B']],{onSelect:i=>treeSelect('REPEAT',i)});actions(q,['LATE_BUY_ALL','LATE_AUTO_REPEAT'])}],
+ ['LATE_END',q=>list(q,rows('END',2),{onSelect:i=>treeSelect('END',i)})]
+]);
+globalThis.ogInspectOriginTree=id=>{const [g,i]=String(id).split(':');const j=treeGroups.indexOf(g);if(j<0)return;document.querySelector('[data-view-target=genesis]').click();sub.querySelectorAll('.late-tabs button')[j].click();const b=sub.querySelectorAll('.late-tab-pane')[j].querySelectorAll('.late-node')[Number(i)];b?.click();b?.scrollIntoView({block:'nearest'})};
+
+const relic=titleless(V,'LATE_RELIC_EFFECTS','late-relic-panel');header(relic,'03 / V','LATE_RELIC_EFFECTS');
+const relicControl=node('label','late-relic-slider',relic);
+label(relicControl,'LATE_RELIC_LEVEL');const relicRange=node('input','',relicControl);relicRange.type='range';relicRange.min='1';relicRange.max='20';relicRange.step='1';relicRange.id='lateRelicLevel';relicRange.value='12';
+const relicLevel=node('strong','',relicControl,'Lv 12');
+const relicRender=[],relicSelect=[];
+const relicPage=p=>{
+ const sets=node('div','late-relic-sets',p),buttons=[],values=[],levels=[];let selected=0;
+ function draw(){const lv=+relicRange.value;buttons.forEach(({b,i})=>b.setAttribute('aria-pressed',String(selected===i)));values.forEach(({e,i})=>e.textContent=OGRelicEffects.display(D.relics[i],lv));levels.forEach(e=>e.textContent=' Lv '+lv)}
+ function pick(i=selected){selected=i;sets.querySelectorAll('.late-relic-set-pick').forEach(b=>b.setAttribute('aria-pressed','false'));OGGenesisFormulas.setSelection(i,+relicRange.value);OGFormulaPrefab.selectCurrent('V');draw()}
+ for(let set=0;set<8;set++){
+  const group=node('section','late-relic-set',sets);group.dataset.relicSet=set;
+  const heading=node('div','late-relic-set-title',group);const setButton=label(heading,'LATE_RELIC_SET_'+set,'button','late-relic-set-pick');setButton.type='button';setButton.dataset.setSelect=set;setButton.setAttribute('aria-pressed','false');setButton.onclick=()=>{selected=-1;sets.querySelectorAll('.late-relic-set-pick').forEach(b=>b.setAttribute('aria-pressed',String(b===setButton)));OGGenesisFormulas.setSet(set);OGFormulaPrefab.selectCurrent('V');draw()};
+  const grid=node('div','late-relic-grid',group);
+  // Original bookshelf: blue/blue/yellow above white/white/white.
+  for(const j of [3,4,5,0,1,2]){
+   const i=set*6+j,item=D.relics[i],b=node('button','late-relic-item',grid);b.type='button';b.dataset.relic=i;
+   const title=node('div','late-relic-title',b);const dot=node('i','late-rarity rarity-'+D.relicRarity[i],title);dot.setAttribute('aria-hidden','true');label(title,'LATE_RELIC_'+i);levels.push(node('span','late-relic-lv',title));
+   const effect=node('span','late-relic-effect',b);label(effect,'LATE_RELIC_EFFECT_'+item[0]);values.push({e:node('strong','late-relic-number',effect),i});b.onclick=()=>pick(i);buttons.push({b,i})
+  }
+  const rewards=node('div','late-relic-set-rewards',group);
+  D.relicSetRewards[set].forEach(([effect,display],j)=>{const row=node('button','late-relic-set-reward',rewards);row.type='button';row.dataset.setPieces=(j+1)*2;const title=node('span','late-set-pieces',row);node('span','',title,String((j+1)*2));label(title,'LATE_RELIC_SET_PIECES');node('span','',row,' · ');label(row,'LATE_RELIC_EFFECT_'+effect);node('strong','',row,' '+display);row.onclick=()=>setButton.click()})
+ }
+ relicRender.push(draw);relicSelect.push(pick);draw();document.addEventListener('og:language',draw);
+};
+relicPage(relic);
+relicRange.addEventListener('input',()=>{relicLevel.textContent='Lv '+relicRange.value;relicRender.forEach(f=>f());updateResources()});
+globalThis.ogInspectRelic=i=>{if(!Number.isInteger(i)||i<0||i>=48)return;document.querySelector('[data-view-target=genesis]').click();relicSelect[0](i);relic.querySelector('[data-relic="'+i+'"]').scrollIntoView({block:'nearest'})};
+globalThis.ogInspectRelicSet=i=>{document.querySelector('[data-view-target=genesis]').click();const b=relic.querySelector('[data-set-select="'+i+'"]');b?.click();b?.scrollIntoView({block:'nearest'})};
+const VI=shell('lateVI');
+const multi=titleless(VI,'LATE_MULTI','late-multi-panel');header(multi,'01 / VI','LATE_MULTI_CONSOLE');
+
+tabs(multi,[
+ ['LATE_NEXT_UNIVERSE',p=>{
+  const S=OGMultiverseSelection,draft=OGDistortionDraft;let {levels,power}=draft.snapshot();
+  const box=node('div','late-inspect-layout late-distortion-layout',p),left=node('div','late-distortions',box),right=node('div','late-detail late-dist-detail',box);let selected=0;
+  const buttons=[],controls=[];
+  const slots=node('div','late-inline-stats late-slot-status',left),slotValue=node('div','late-status',slots);label(slotValue,'LATE_SLOTS');const slotNumber=node('strong','',slotValue);
+  right.classList.add('late-draft-viewport');const scroll=node('div','late-draft-scroll',right);const effectsHost=node('div','late-draft-effects',scroll),rewards=node('div','late-draft-rewards',scroll);
+  const footer=node('div','late-panel-footer late-dist-summary',p);
+  const totals=node('div','late-dist-summary-grid',footer);
+  const head=node('div','late-dist-summary-caption',totals);
+  const cells=[];
+  function summaryMetric(k){const cell=node('div','late-dist-summary-metric',totals);label(cell,k,'span');const value=node('strong','',cell);cells.push(value);return value}
+  summaryMetric('DA_FIRST_SHORT');summaryMetric('DA_SAME_SHORT');summaryMetric('LATE_ORIGIN_BONUS');summaryMetric('LATE_SHARD_BONUS');
+  const removalRows=Array.from({length:4},()=>({title:node('div','late-dist-summary-caption late-dist-removal-title',totals),values:Array.from({length:4},()=>node('div','late-dist-removal-value',totals))}));
+  const clear=label(footer,'LATE_NEXT_NO_DIST','button','late-action late-dist-clear');clear.type='button';
+  const multiplier=v=>'×'+(Math.round((v+Number.EPSILON)*100)/100).toFixed(2);
+  const timeDisplay=a=>{const r=OGDistortionAnalytic.calculate(a,power);return [multiplier(r.first),multiplier(r.same)]};
+  function renderSummary(){
+   const r=S.rewardMultipliers(levels),active=levels.flatMap((lv,i)=>lv>0?[i]:[]);
+   head.textContent=active.length?t('LATE_DIST_SELECTED_COUNT',{COUNT:active.length}):t('LATE_DIST_NO_DISTORTION');
+   const [first,same]=timeDisplay(levels);cells[0].title=cells[1].title=t('DA_NOTE');cells[0].textContent=first;cells[1].textContent=same;cells[2].textContent=multiplier(r.origin);cells[3].textContent=multiplier(r.shards);
+   removalRows.forEach(({title,values},j)=>{
+    const i=active[j],preview=i===undefined?null:S.removalPreview(levels,i);
+    title.hidden=!preview;values.forEach(e=>e.hidden=!preview);if(!preview)return;
+    title.textContent=t('LATE_DIST_REMOVE_PREVIEW',{NAME:debuffName(i)});
+    const before=[...timeDisplay(levels),multiplier(preview.before.origin),multiplier(preview.before.shards)];
+    const after=[...timeDisplay(preview.levels),multiplier(preview.after.origin),multiplier(preview.after.shards)];
+    values.forEach((e,k)=>{e.textContent=before[k]+' → '+after[k];e.dataset.direction=k<2?'neutral':'loss'});
+   });
+  }
+  function inspect(i){selected=i;effectsHost.replaceChildren();rewards.replaceChildren();
+   group(effectsHost,'LATE_SELECTED_DISTORTIONS');
+   const active=levels.flatMap((lv,j)=>lv>0?[j]:[]);
+   const effects=node('div','late-dist-current-list',effectsHost);
+   if(!active.length)label(effects,'LATE_DIST_NO_DISTORTION','p','late-note');
+   const matched=D.comboPairs.flatMap((m,j)=>m.every(k=>levels[k]>0)?[j]:[]);
+    // Connected components preserve every matched pair, including shared members.
+    // Each distortion effect is rendered only once.
+    const remaining=new Set(active),groups=[];
+    while(remaining.size){
+     const members=new Set([remaining.values().next().value]);
+     let changed=true;while(changed){changed=false;for(const j of matched){const m=D.comboPairs[j];if(m.some(k=>members.has(k)))for(const k of m)if(!members.has(k)){members.add(k);changed=true}}}
+     const ids=[...members].sort((a,b)=>a-b);ids.forEach(k=>remaining.delete(k));
+     groups.push({members:ids,pairs:matched.filter(j=>D.comboPairs[j].every(k=>members.has(k)))});
+    }
+    const effect=(parent,j)=>{
+     const section=node('section','late-dist-selected-effect',parent);section.dataset.effectDistortion=j;section.style.setProperty('--dist',dbColors[j]);
+     currentDistortionEffect(section,j,levels[j]);
+    };
+    for(const item of groups){
+     if(!item.pairs.length){effect(effects,item.members[0]);continue}
+     const group=node('section','late-selected-pair',effects);
+     if(item.pairs.length===1){
+      const j=item.pairs[0],members=D.comboPairs[j];group.dataset.selectedPair=j;
+      group.style.setProperty('--pair-a',dbColors[members[0]]);group.style.setProperty('--pair-b',dbColors[members[1]]);
+      node('div','late-selected-pair-title',group,debuffName(8+j));
+      const body=node('div','late-selected-pair-body',group);members.forEach(k=>effect(body,k));
+     }else{
+      group.classList.add('late-shared-pair-group');
+      const header=node('div','late-shared-pair-headers',group);
+      for(const j of item.pairs){
+       const members=D.comboPairs[j],row=node('div','late-shared-pair-heading',header);row.dataset.selectedPair=j;
+       row.style.setProperty('--pair-a',dbColors[members[0]]);row.style.setProperty('--pair-b',dbColors[members[1]]);
+       node('div','late-selected-pair-title',row,debuffName(8+j));
+       const badges=node('div','late-shared-pair-members',row);members.forEach(k=>{const e=node('span','late-shared-pair-member',badges);e.dataset.pairMember=k;e.style.setProperty('--member',dbColors[k]);node('span','late-shared-pair-glyph',e,dbGlyphs[k]);node('span','',e,debuffName(k))});
+      }
+      const body=node('div','late-selected-pair-body late-shared-pair-body',group);
+      item.members.forEach(k=>effect(body,k));
+     }
+    }
+    const eligible=S.rewards(levels);
+   rewards.hidden=!eligible.constants.length&&!eligible.combinations.length;
+   if(eligible.constants.length){
+    const region=node('section','late-draft-reward-region',rewards);group(region,'LATE_SINGLE_CONSTANTS');
+    const grid=node('div','late-eligible-grid late-draft-reward-grid',region);
+    for(const j of eligible.constants){const row=node('div','late-related-combo',grid);row.dataset.eligibleConstant=j;rewardCard(row,'CONST',j,{members:true});formulaClick(row,'VI','constant:'+j)}
+   }
+   if(eligible.combinations.length){
+    const region=node('section','late-draft-reward-region',rewards);group(region,'LATE_COMBINATIONS');
+    const grid=node('div','late-eligible-grid late-draft-reward-grid',region);
+    for(const j of eligible.combinations){const row=node('div','late-related-combo',grid);row.dataset.eligibleCombo=j;rewardCard(row,'COMBO',j,{members:true});formulaClick(row,'VI','combo:'+j)}
+   }
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));renderSummary()}
+  function render(){slotNumber.textContent=S.used(levels)+' / '+S.slots;clear.disabled=S.used(levels)===0;controls.forEach(({dots,level,minus,plus},i)=>{level.textContent='Lv '+levels[i];dots.forEach((d,k)=>d.classList.toggle('filled',k<levels[i]));minus.disabled=!S.canAdjust(levels,i,-1);plus.disabled=!S.canAdjust(levels,i,1)});inspect(selected)}
+  function commit(a){draft.update({levels:a})}
+  for(let i=0;i<8;i++){const row=node('div','late-distortion',left);row.dataset.distortion=i;row.style.setProperty('--dist',dbColors[i]);const b=node('button','late-dist-button',row);b.type='button';distortionBadge(b,i);const dots=node('span','late-dist-dots',b),dotsList=[];for(let k=0;k<S.maxLevel;k++)dotsList.push(node('i','',dots));const level=node('span','late-dist-level',b);b.onclick=()=>{inspect(i);OGFormulaPrefab.selectCurrent('VI','distortion:'+i)};buttons.push(b);
+   const minus=node('button','late-dist-adjust',row,'−'),plus=node('button','late-dist-adjust',row,'+');minus.type=plus.type='button';minus.dataset.delta='-1';plus.dataset.delta='1';for(const [button,delta] of [[minus,-1],[plus,1]]){button.setAttribute('aria-label',t('A11Y_DEBUFF_LEVEL',{NAME:debuffName(i)})+' '+button.textContent);button.onclick=()=>{if(S.canAdjust(levels,i,delta)){selected=i;commit(S.adjust(levels,i,delta));OGFormulaPrefab.selectCurrent('VI','distortion:'+i)}}}
+   controls.push({dots:dotsList,level,minus,plus})
+  }
+  clear.onclick=()=>{commit(S.empty());OGFormulaPrefab.selectCurrent('VI','multiverse-mechanism')};render();document.addEventListener('og:distortion-draft',()=>{({levels,power}=draft.snapshot());render()});document.addEventListener('og:language',()=>{buttons.forEach((b,i)=>{b.querySelector('.late-dist-badge').innerHTML=dbBadge(i);for(const el of [controls[i].minus,controls[i].plus])el.setAttribute('aria-label',t('A11Y_DEBUFF_LEVEL',{NAME:debuffName(i)})+' '+el.textContent)});render()});
+ }],
+ ['LATE_CURRENT_UNIVERSE',p=>{
+  const g=node('div','late-inspect-layout late-current-layout',p),l=node('div','',g),r=node('div','',g),card=node('div','late-detail late-nature-feature',l);const grid=node('div','late-nature-grid',l);
+  let selected=0;const buttons=[];
+  function pick(i){selected=i;card.replaceChildren();if(i<0){metric(card,'LATE_NATURE');return}label(card,key('NATURE',i),'h3');label(card,'LATE_E_NATURE_'+i,'p');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+  for(let i=0;i<10;i++){const b=label(grid,key('NATURE',i),'button','late-node'+(i>=7?' late-rare':'') );b.type='button';b.onclick=()=>{pick(i);globalThis.OGFormulaPrefab?.selectCurrent('VI','nature:'+i)};buttons.push(b)}
+
+  group(r,'LATE_CURRENT_DIST');const current=node('div','late-current-effects',r);
+   const remove=disabled(r,'LATE_REMOVE_CURRENT_DIST');remove.onclick=()=>globalThis.ogNovaControls?.branch({kind:'removeDistortion'});
+   group(r,'LATE_REQUIREMENT');const calc=node('div','late-detail late-requirement-chain',r);const fields=['LATE_RUNG','LATE_BASE_REQUIREMENT','LATE_CONSTANT_FACTOR','LATE_DIST_FACTOR','LATE_FINAL_REQUIREMENT'].map(k=>blankLine(calc,k).querySelector('b'));
+   const shards=blankLine(r,'LATE_SHARD_REWARD').querySelector('b');let previousKey='';
+   function refreshCurrent(){
+    const f=globalThis.OGSimulationSession?.frame(),v=f?.genesis,levels=v?.distortions??S_EMPTY(),key=lang+':'+levels.join(',');
+    if(previousKey!==key){previousKey=key;current.replaceChildren();for(let i=0;i<8;i++)if(levels[i]){const row=node('section','late-dist-selected-effect',current);row.style.setProperty('--dist',dbColors[i]);currentDistortionEffect(row,i,levels[i])}if(!levels.some(Boolean))label(current,'LATE_DIST_NO_DISTORTION','p')}
+    remove.disabled=!v||!levels.some(Boolean)||!globalThis.OGSimulationSession?.state()?.started;
+    const G=OGGenesisBonuses,rung=v?.rung??0,config=v?.requirementConfig??($('simStartPreset')?.value==='primordial'?{}:{...G.fullRequirement,relicLevel:Number(relicRange.value)});
+    fields[0].textContent=String(rung);fields[1].textContent=G.formatRequirement(G.requirementLog(rung));
+    fields[2].textContent='×'+G.requirementMultiplier({...config,distortionLevel:0}).toFixed(5);
+    fields[3].textContent='×'+(1+.05*levels[7]).toFixed(2);fields[4].textContent=G.formatRequirement(v?.requirementLog??G.requirementLog(rung,config));
+    shards.textContent='+'+(f?.multiverse?.reward??0);
+   }
+   function S_EMPTY(){return OGMultiverseSelection.empty()}
+   for(const name of ['og:simulation-frame','og:language','og:view'])document.addEventListener(name,refreshCurrent);refreshCurrent();
+  pick(0);document.addEventListener('og:language',()=>pick(selected))
+ }],
+ ['LATE_CONSTANTS',p=>{
+  const g=node('div','late-constant-columns',p),l=node('div','late-constant-section',g),r=node('div','late-constant-section',g);group(l,'LATE_SINGLE_CONSTANTS');group(r,'LATE_COMBINATIONS');
+  const buttons=[],selected=node('div','late-detail late-constant-detail',p);let current=null;
+  function pick(kind,i){current=[kind,i];selected.replaceChildren();rewardCard(selected,kind,i,{detail:true,members:true});if(kind==='CONST')note(selected,'LATE_CONST_RULE');buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.item===kind+i)))}
+  function drawButton(b,kind,i){b.replaceChildren();rewardCard(b,kind,i,{members:true})}
+  for(const [kind,parent] of [['CONST',l],['COMBO',r]]){const list=node('div','late-constant-list',parent);for(let i=0;i<8;i++){const b=node('button','late-constant-row',list);b.type='button';b.dataset.item=kind+i;drawButton(b,kind,i);b.onclick=()=>{pick(kind,i);OGFormulaPrefab.selectCurrent('VI',(kind==='CONST'?'constant:':'combo:')+i)};buttons.push(b)}}
+  pick('CONST',0);document.addEventListener('og:language',()=>{for(const b of buttons){const kind=b.dataset.item.slice(0,-1),i=Number(b.dataset.item.slice(-1));drawButton(b,kind,i)}pick(...current)});
+ }],
+ ['LATE_MULTI_TREE',p=>{list(p,rows('MULTI',7),{onSelect:i=>OGFormulaPrefab.selectCurrent('VI','tree:'+i)});}],
+ ['LATE_PRIMORDIAL',p=>{group(p,'LATE_PRIMORDIAL_CHALLENGES');const challenge=node('div','late-primordial-achievements',p);for(const k of ['LATE_LIGHTSPEED','LATE_UNMOVED','LATE_PRIMORDIAL_TRIALS','LATE_PRIMORDIAL_GENESIS','LATE_PRIMORDIAL_TRIPLE_CROWN'])label(challenge,k,'div','late-detail');
+ const card=node('div','late-detail late-veteran',p);group(card,'LATE_VETERAN');const field=node('label','late-veteran-field',card);label(field,'LATE_VETERAN_INPUT');const input=node('input','',field);input.id='primordialVeteran';input.type='number';input.min='1';input.max='3';input.step='.01';input.value=safeStorage.getItem('og-veteran-display')??'2.53';const result=node('div','late-veteran-result',card);result.id='primordialVeteranResult';
+ function render(){const v=OGPrimordialVeteran.infer(input.value);result.replaceChildren();result.classList.toggle('invalid',!v.valid);input.setAttribute('aria-invalid',String(!v.valid));if(v.valid){status(result,'LATE_VETERAN_COUNT',String(v.count));status(result,'LATE_VETERAN_ACTUAL','×'+Number(v.flow.toPrecision(12)))}else note(result,'LATE_VETERAN_INVALID')}
+ input.addEventListener('focus',()=>OGFormulaPrefab.selectCurrent('VI','primordial:veteran'));input.addEventListener('input',render);input.addEventListener('change',()=>{safeStorage.setItem('og-veteran-display',input.value);render();document.dispatchEvent(new CustomEvent('og:veteran-change'))});document.addEventListener('og:language',render);render();} ]
+]);
+// Observatory is a separate game panel, with a shared left sidebar and two right-hand tabs.
+const obs=titleless(VI,'LATE_OBSERVATORY','late-observatory-panel');header(obs,'02 / VI','LATE_OBSERVATORY');
+const obsGrid=node('div','late-observatory-layout',obs),side=node('aside','late-observatory-side',obsGrid),main=node('div','late-observatory-main',obsGrid);main.id='late-observatory';
+
+const volumes=node('div','late-volume-tabs',side),volButtons=[];let volume=0,picked=null,pickedCategory=null;
+for(let i=0;i<5;i++){const b=node('button','late-volume',volumes);b.type='button';node('strong','',b,String(i+1));label(b,'LATE_CATALOG_BOOK');b.onclick=()=>{volume=i;picked=null;pickedCategory=null;drawCatalog();showObject(null);OGFormulaPrefab.selectCurrent('VI','catalog:VI:catalog')};volButtons.push(b)}
+const objectDetail=node('div','late-detail late-object-detail',side),catalog=node('div','late-catalog-content'),route=node('div','late-route-content');
+const objectKey=(c,i)=>'LATE_OBJECT_'+(volume?volume+'_':'')+c+'_'+i;
+const categoryKey=c=>'LATE_CAT_'+(volume?volume+'_':'')+c;
+const volumeRarity=()=>D.catalogVolumesRarity[volume];
+function showObject(pair){picked=pair;pickedCategory=null;objectDetail.replaceChildren();if(!pair){label(objectDetail,'LATE_DETAIL','h3');if(!volumeRarity())note(objectDetail,'MAIN_CATALOG_VOLUME_UNVERIFIED');return}const [c,i]=pair,r=volumeRarity()[c][i];const title=node('h3','late-object-title',objectDetail);node('i','late-rarity rarity-'+r,title);label(title,objectKey(c,i));const meta=node('div','late-object-meta',objectDetail);label(meta,categoryKey(c));node('span','',meta,' · ');label(meta,'LATE_RARITY_'+r);if(volume){label(objectDetail,'LATE_CATALOG_NO_EFFECT','p','late-object-description');return}const effect='LATE_E_OBJECT_'+c+'_'+i,desc='LATE_D_OBJECT_'+c+'_'+i;if(hasTranslation(effect))label(objectDetail,effect,'strong','late-object-effect');else node('p','late-note',objectDetail,'—');if(hasTranslation(desc))label(objectDetail,desc,'p','late-object-description')}
+function drawCatalog(){catalog.replaceChildren();volButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===volume)));const rarity=volumeRarity();if(!rarity)note(catalog,'MAIN_CATALOG_VOLUME_UNVERIFIED');const grid=node('div','late-catalog-matrix',catalog);
+ for(let c=0;c<5;c++){const col=node('div','late-catalog-column',grid),h=node('div','late-catalog-category',col);if(rarity)label(h,categoryKey(c),'strong');else node('strong','',h,'—');if(volume===0){label(h,'LATE_CAT_EFFECT_'+c,'small','late-category-effect');h.dataset.catalogCategory=c;h.setAttribute('aria-pressed',String(pickedCategory===c));formulaClick(h,'VI','catalog:'+c);const selectCategory=()=>{picked=null;pickedCategory=c;catalog.querySelectorAll('.late-object,[data-catalog-category]').forEach(x=>x.setAttribute('aria-pressed',String(x===h)));objectDetail.replaceChildren();label(objectDetail,categoryKey(c),'h3');label(objectDetail,'LATE_CAT_EFFECT_'+c,'strong','late-object-effect')};h.addEventListener('click',selectCategory);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')selectCategory()})}for(let i=0;i<8;i++){const b=node('button','late-object',col);b.type='button';b.dataset.objectIndex=c+':'+i;if(rarity){node('i','late-rarity rarity-'+rarity[c][i],b);label(b,objectKey(c,i),'span');b.onclick=()=>{catalog.querySelectorAll('.late-object,[data-catalog-category]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showObject([c,i]);OGFormulaPrefab.selectCurrent('VI','object:'+(volume?volume+':':'')+c+':'+i)}}else{node('span','late-object-unknown',b,String(c*8+i+1).padStart(2,'0'));label(b,'LATE_UNKNOWN_OBJECT','small');b.disabled=true}}}
+}
+function probePanel(p){group(p,'LATE_PROBE_RANKS');const ranks=node('div','late-probe-ranks',p);for(let i=0;i<4;i++){const card=node('div','late-detail',ranks);node('strong','',card,String((i+1)*5));label(card,'LATE_PROBE_RANK_'+i,'small');formulaClick(card,'VI','probe:rank:'+i)}group(p,'LATE_PROBE_ROUTE');const grid=node('div','late-probe-route',p),detail=node('div','late-detail late-probe-selected',p);let selected=0;const buttons=[];function pick(i){selected=i;detail.replaceChildren();node('span','late-kicker',detail,String(i+1).padStart(2,'0')+' / 20');label(detail,'LATE_PROBE_'+i,'h3');label(detail,'LATE_PROBE_E_'+D.probeEffects[i],'p');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}for(let i=0;i<20;i++){const b=node('button','late-route-node',grid);b.type='button';b.dataset.probeIndex=String(i);node('span','late-route-num',b,String(i+1));label(b,'LATE_PROBE_'+i,'strong');label(b,'LATE_PROBE_E_'+D.probeEffects[i],'small');b.onclick=()=>{pick(i);OGFormulaPrefab.selectCurrent('VI','probe:destination:'+i)};buttons.push(b)}pick(0);document.addEventListener('og:language',()=>pick(selected))}
+tabs(main,[['LATE_CATALOG',p=>p.append(catalog)],['LATE_PROBE',p=>{p.append(route);probePanel(route)}]]);
+drawCatalog();showObject([0,0]);catalog.querySelector('.late-object')?.setAttribute('aria-pressed','true');document.addEventListener('og:language',()=>{const prev=picked,cat=pickedCategory;drawCatalog();if(cat!==null&&volume===0){const el=catalog.querySelector('[data-catalog-category="'+cat+'"]');el?.click();return}showObject(prev);if(prev)catalog.querySelector('[data-object-index="'+prev.join(':')+'"]')?.setAttribute('aria-pressed','true')});
+function lawGrid(p){
+ const grid=node('div','late-law-grid',p),detail=node('div','late-detail late-law-detail',p),items=rows('LAW',12),buttons=[];let selected=0;
+ function pick(i){selected=i;detail.replaceChildren();label(detail,items[i][0],'h3');if(items[i][1])label(detail,items[i][1],'p');else node('p','late-note',detail,'—');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+ for(let row=0;row<2;row++){const line=node('div','late-law-row',grid);node('span','late-law-axis',line,row?'B':'A');for(let i=row*6;i<row*6+6;i++){const b=node('button','late-node',line);b.type='button';b.dataset.lawIndex=i;label(b,items[i][0],'strong');b.onclick=()=>{pick(i);OGFormulaPrefab.selectCurrent('VII','law:'+i)};buttons.push(b)}}
+ pick(0);document.addEventListener('og:language',()=>pick(selected))
+}
+const VII=shell('lateVII');let freezeFields=null,freezeHistoryFields=null,freezeHistoryKey='';
+// Same outside-the-card era headings as Orbital / Star Map.
+function eraHeading(parent,era,key,id){
+ const h=node('div','view-heading og-star-heading late-mechanism-heading',parent);h.id=id;
+ node('span','view-index',h,era+' / ORBITAL GENESIS');label(h,key,'h2');return h;
+}
+const freeze=titleless(VII,'LATE_FREEZE','late-freeze-panel');
+header(freeze,'01','LATE_HEAT_ALTAR');
+tabs(freeze,[
+ ['LATE_FREEZE',p=>{
+ const grid=node('div','late-two late-freeze-main',p),a=node('div','late-detail late-heat-reward',grid),b=node('div','late-detail late-freeze-status',grid);
+ const heatNumber=node('strong','late-heat-number',a,'+0');label(a,'LATE_HEAT','h3');const heatStats=strip(a,[['LATE_RUNG','0'],['LATE_REQUIRED_RUNG','55'],['LATE_HEAT_PER_RUNG','—']]);note(a,'LATE_FREEZE_RULE');const freezeAction=disabled(a,'LATE_FREEZE_RESET');freezeAction.onclick=e=>{e.stopPropagation();globalThis.ogNovaControls?.branch({kind:'freeze'})};
+ const stageRows=[];for(const k of ['LATE_FREEZE_NOT_YET','LATE_FREEZE_WAIT','LATE_FREEZE_READY']){const r=node('div','late-freeze-stage',b);node('i','',r);label(r,k);stageRows.push(r)}
+  const resetRung=blankLine(b,'LATE_RUNG'),baseRequirement=blankLine(b,'LATE_BASE_REQUIREMENT'),constantFactor=blankLine(b,'LATE_CONSTANT_FACTOR'),distFactor=blankLine(b,'LATE_DIST_FACTOR'),requirement=blankLine(b,'LATE_FINAL_REQUIREMENT');
+  requirement.classList.add('late-freeze-requirement');const hourly=blankLine(b,'LATE_PREVIOUS_HOURLY').querySelector('b');
+  freezeFields={action:freezeAction,heatNumber,stageRows,hourly,stats:heatStats.querySelectorAll('strong'),requirement:requirement.querySelector('b'),baseRequirement:baseRequirement.querySelector('b'),constantFactor:constantFactor.querySelector('b'),distFactor:distFactor.querySelector('b'),resetRung:resetRung.querySelector('b')};a.tabIndex=0;a.setAttribute('role','button');const choose=()=>{OGGenesisFormulas.setFreeze();OGFormulaPrefab.selectCurrent('VII','freeze:mechanics')};a.onclick=choose;a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};
+ }],
+ ['LATE_LAWS',p=>{lawGrid(p);}],
+ ['LATE_HISTORY',p=>{
+  const stats=strip(p,[['LATE_FREEZE_COUNT','0'],['LATE_DEEPEST','0'],['LATE_FASTEST','0'],['LATE_LARGEST_REWARD','0'],['LATE_TOTAL_HEAT','0']]);
+  const wrap=node('div','late-history-scroll',p),table=node('table','late-history-table',wrap),thead=node('thead','',table),tr=node('tr','',thead);
+  node('th','',tr,'#');for(const k of ['LATE_RUNG','LATE_HEAT','LATE_CYCLE_TIME','LATE_HOURLY','LATE_SIM_RECORDED_AT'])label(tr,k,'th');
+  const body=node('tbody','',table);freezeHistoryFields={stats:stats.querySelectorAll('strong'),body};
+ }],
+
+]);
+eraHeading(VII,'VIII','CF_SUPERHEAVY_CRAFT','heavyElementSection');
+const eternity=titleless(VII,'LATE_ETERNITY','late-eternity-panel');
+const heavySymbols=['Nh','Fl','Mc','Lv','Ts','Og'];
+const heavyGrid=node('div','late-superheavy-grid',eternity);
+for(const [i,symbol] of heavySymbols.entries()){
+ const card=node('button','late-detail late-superheavy-card',heavyGrid);card.type='button';card.dataset.superheavy=symbol;
+ node('small','late-kicker',card,String(113+i));node('strong','late-element-symbol',card,symbol);
+ label(card,'ELEMENT_'+symbol.toUpperCase()+'_NAME','h3');label(card,'LATE_ELEMENT_'+symbol,'p');
+ card.onclick=()=>{globalThis.OGFormulaPrefab?.selectCurrent('VIII','heavy:'+symbol)};
+}
+eraHeading(VII,'IX','LATE_CROWN_STAR','crownStarSection');
+const rebirth=titleless(VII,'LATE_REBIRTH','late-rebirth-panel');
+const crown=node('div','late-crown-stages',rebirth);
+for(let i=0;i<3;i++){
+ const step=node('button','late-detail late-crown-stage',crown);step.type='button';step.dataset.crownStage=String(i+1);
+ node('span','late-crown-stage-index',step,String(i+1).padStart(2,'0'));
+ label(step,'LATE_CROWN_STAGE_'+i,'h3');
+ if(i<2)label(step,'LATE_E_REBIRTH_'+i,'strong','late-crown-reward');
+ step.onclick=()=>globalThis.OGFormulaPrefab?.selectCurrent('IX',i<2?'crown:reward:'+i:'crown:stage:2');
+}
+// Independent mathematical optimum; does not change the live game-like automation.
+const optimal=titleless(VII,'LATE_FREEZE_OPTIMAL','late-optimal-freeze');
+header(optimal,'02','LATE_FREEZE_OPTIMAL');note(optimal,'LATE_FREEZE_OPTIMAL_NOTE');
+const optInputs=node('div','fields',optimal);
+function optField(id,k,value,min,max,step){
+ const field=node('div','field',optInputs),lab=label(field,k,'label');lab.htmlFor=id;
+ const input=node('input','',field);input.id=id;input.type='number';input.min=min;input.max=max;input.step=step;input.value=value;return input
+}
+const optMax=optField('freezeOptimalMax','LATE_FREEZE_OPTIMAL_MAX',70,55,100,1);
+const optPower=optField('freezeOptimalPower','BH_F_POWER',OGDistortionDraft.snapshot().power,1,1000000,'any');
+const optRun=node('button','late-action',optimal);optRun.type='button';label(optRun,'LATE_FREEZE_OPTIMAL_RUN');
+const optStatus=node('p','late-note',optimal),optResult=node('div','late-optimal-result',optimal);
+const optWorker=OGForecastRunner('freeze-optimal');let optValue=null,optKey='',optStatusKey='LATE_FREEZE_OPTIMAL_IDLE';
+const optFmt=n=>n>=1e5?n.toExponential(3).replace('e+','e'):Number(n.toFixed(2)).toLocaleString(lang,{maximumFractionDigits:2});
+const optInt=n=>Math.floor(n).toLocaleString(lang,{maximumFractionDigits:0});
+// Responsive SVG: no simulation timeline or canvas redraw loop required.
+function drawOptimalChart(parent,rows,best){
+ const chart=node('div','late-optimal-chart',parent);
+ label(chart,'LATE_HOURLY','h3');
+ const ns='http://www.w3.org/2000/svg',W=720,H=276,l=70,r=22,top=22,bottom=45;
+ const make=(tag,attrs={},txt=null,host=null)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==null)el.textContent=txt;if(host)host.append(el);return el};
+ const svg=make('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':t('LATE_HOURLY')+' / '+t('LATE_RUNG')},null,chart);
+ const max= Math.max(1,...rows.map(v=>v.hourly)),unit=10**Math.floor(Math.log10(max/4)),step=[1,2,2.5,5,10].map(v=>v*unit).find(v=>v>=max/4)||unit*10,upper=step*4;
+ const lo=rows[0].rung,hi=rows.at(-1).rung,xx=n=>lo===hi?(l+W-r)/2:l+(n-lo)/(hi-lo)*(W-l-r),yy=n=>H-bottom-n/upper*(H-bottom-top);
+ for(let j=0;j<=4;j++){
+  const v=j*step,y=yy(v);
+  make('line',{x1:l,x2:W-r,y1:y,y2:y,class:'late-opt-chart-grid'},null,svg);
+  make('text',{x:l-10,y:y+4,'text-anchor':'end',class:'late-opt-chart-label'},optFmt(v),svg);
+ }
+ const stride=Math.max(1,Math.ceil((hi-lo)/8)),ticks=[...new Set([...rows.filter(v=>(v.rung-lo)%stride===0).map(v=>v.rung),hi])];
+ for(const n of ticks)make('text',{x:xx(n),y:H-bottom+19,'text-anchor':'middle',class:'late-opt-chart-label'},n,svg);
+ make('text',{x:(l+W-r)/2,y:H-6,'text-anchor':'middle',class:'late-opt-chart-label'},t('LATE_RUNG'),svg);
+ make('path',{d:rows.map((v,i)=>(i?'L':'M')+xx(v.rung)+','+yy(v.hourly)).join(' '),class:'late-opt-chart-line'},null,svg);
+ make('line',{x1:xx(best.rung),x2:xx(best.rung),y1:yy(best.hourly),y2:H-bottom,class:'late-opt-chart-best-guide'},null,svg);
+ for(const v of rows){
+  const selected=v.rung===best.rung,g=make('g',{'data-rung':v.rung},null,svg);
+  make('circle',{cx:xx(v.rung),cy:yy(v.hourly),r:selected?5:3,class:selected?'late-opt-chart-best-point':'late-opt-chart-point'},null,g);
+  make('title',{},t('LATE_RUNG')+' '+v.rung+' · '+optFmt(v.time)+' s · '+t('LATE_HEAT')+' '+v.heat+' · '+t('LATE_HOURLY')+' '+optInt(v.hourly),g);
+ }
+ const bx=xx(best.rung),by=yy(best.hourly);
+ make('text',{x:bx,y:Math.max(12,by-11),'text-anchor':bx>W-100?'end':bx<100?'start':'middle',class:'late-opt-chart-best-label'},String(best.rung)+' · '+optInt(best.hourly),svg);
+}
+function renderOptimal(){
+ optStatus.textContent=t(optStatusKey);optResult.replaceChildren();
+ if(!optValue)return;
+ const v=optValue,b=v.best;
+ if(b){
+  strip(optResult,[['LATE_FREEZE_OPTIMAL_BEST',String(b.rung)],['LATE_CYCLE_TIME',optFmt(b.time)+' s'],['LATE_HEAT',optFmt(b.heat)],['LATE_HOURLY',optInt(b.hourly)]]);
+  drawOptimalChart(optResult,v.rows,b);
+  const wrap=node('div','late-history-scroll',optResult),table=node('table','late-history-table',wrap),head=node('tr','',node('thead','',table));
+  for(const k of ['LATE_RUNG','LATE_CYCLE_TIME','LATE_HEAT','LATE_HOURLY'])label(head,k,'th');
+  const body=node('tbody','',table);
+  for(const r of v.rows){const tr=node('tr',r.rung===b.rung?'late-optimal-best':'',body);for(const value of [r.rung,optFmt(r.time)+' s',r.heat,optInt(r.hourly)])node('td','',tr,String(value))}
+ }
+}
+function clearOptimal(){optWorker.cancel();optValue=null;optRun.disabled=false;optStatusKey='LATE_FREEZE_OPTIMAL_IDLE';renderOptimal()}
+optMax.addEventListener('input',clearOptimal);
+optPower.addEventListener('input',()=>{const power=Number(optPower.value);if(optPower.value.trim()&&Number.isFinite(power)&&power>=1)OGDistortionDraft.update({power})});
+optPower.addEventListener('change',()=>{optPower.value=OGDistortionDraft.snapshot().power});
+let lastOptPower=OGDistortionDraft.snapshot().power;
+document.addEventListener('og:distortion-draft',()=>{const power=OGDistortionDraft.snapshot().power;if(power!==lastOptPower){lastOptPower=power;optPower.value=power;clearOptimal()}});
+document.addEventListener('og:language',renderOptimal);
+optRun.onclick=()=>{
+ const maxRung=Number(optMax.value),power=OGDistortionDraft.snapshot().power;
+ if(!Number.isInteger(maxRung)||maxRung<55||maxRung>100){optStatusKey='LATE_FREEZE_OPTIMAL_INVALID';renderOptimal();return}
+ const options={lateProfile:OGGenesisRuntime.profile(),power,maxRung,achievementMultiplier:OGSimulationSettings.common().achievementMultiplier};
+ optValue=null;optRun.disabled=true;optStatusKey='LATE_FREEZE_OPTIMAL_RUNNING';renderOptimal();
+ const done=v=>{optValue=v;optRun.disabled=false;optStatusKey=v.complete?'LATE_FREEZE_OPTIMAL_DONE':'LATE_FREEZE_OPTIMAL_PARTIAL';renderOptimal()};
+ const failed=()=>{optRun.disabled=false;optStatusKey='LATE_FREEZE_OPTIMAL_ERROR';renderOptimal()};
+ if(!optWorker.submit(options,done,failed))failed();
+};renderOptimal();
+let bonusPreviewCache=null;
+let priorGenesisProgress={pct:0,peak:0,roundKey:null};
+function updateResources(){
+ const f=globalThis.OGSimulationSession?.frame(),state=globalThis.OGSimulationSession?.state()||{};
+ const G=OGGenesisBonuses,primordial=$('simStartPreset')?.value==='primordial';
+ const rung=f?.genesis?.rung??0;
+ genesisAction.disabled=!f?.genesis?.ready||!state.started;
+ const level=Number(relicRange.value);
+ const config=f?.genesis?.requirementConfig??(primordial?{}:{...G.fullRequirement,relicLevel:level});
+ const req=f?.genesis?.requirementLog??G.requirementLog(rung,config);
+ const ratio=state.started?f?.genesis?.progress??0:0,pct=Math.max(0,Math.min(100,ratio*100)),pctText=pct.toFixed(2)+'%';
+ const peak=state.started?f?.genesis?.peakGenesis??0:0,priorPct=priorGenesisProgress.pct,priorPeak=priorGenesisProgress.peak,roundKey=String(f?.totalGenesis??0)+'/'+String(f?.totalFreezes??0);
+ const rising=state.started&&state.playing&&priorGenesisProgress.roundKey===roundKey&&OGWide.cmp(peak,priorPeak)>=0&&pct>priorPct;
+ if(pct!==priorPct||priorGenesisProgress.roundKey!==roundKey||OGWide.cmp(peak,priorPeak)<0||!state.playing){
+  d.classList.toggle('late-progress-rising',!!rising);genesisProgress.classList.toggle('late-progress-rising',!!rising);
+ }
+ priorGenesisProgress={pct,peak,roundKey};
+ genesisProgressText.textContent=pctText;genesisProgress.firstElementChild.style.width=pct+'%';d.style.setProperty('--genesis-progress',pct+'%');
+ for(const el of [d,genesisProgress]){el.setAttribute('aria-valuenow',String(pct));el.setAttribute('aria-label',t('LATE_PROGRESS'))}
+ genesisConditionValues[0].textContent=String(rung);genesisConditionValues[1].textContent=G.formatRequirement(req);
+ const mul=v=>'×'+(v>=1e5?v.toExponential(2).replace('e+','e'):Number(v.toPrecision(4)).toString());
+ const total=f?.genesis?.totalOrigin??0;
+ // A stopped/unstarted simulation still has the stage-0 and stage-1 preview.
+ let defaultGain=9;if(!primordial&&!f?.genesis){if(bonusPreviewCache?.level!==level){const p=OGGenesisRuntime.profile(level),s=OGGenesisRuntime.initial(p);bonusPreviewCache={level,gain:OGGenesisRuntime.reward({blackhole:OGGenesisRuntime.lowerSeed(s,p).blackhole},s,p)}}defaultGain=bonusPreviewCache.gain}
+ const nextTotal=total+(f?.genesis?.reward??defaultGain);
+ const values0=[f?.genesis?.production??G.productionFromOrigin(total),f?.genesis?.timeFlow??G.timeFlowFromOrigin(total)],values1=[f?.genesis?.nextProduction??G.productionFromOrigin(nextTotal),f?.genesis?.nextTimeFlow??G.timeFlowFromOrigin(nextTotal)];
+ [values0,values1].forEach((v,i)=>v.forEach((x,j)=>{const text=mul(x);if(bonusValues[i][j].textContent!==text)bonusValues[i][j].textContent=text}));
+ if(freezeFields){
+   freezeFields.action.disabled=!f?.freeze?.ready||!state.started;
+  const freezeConfig=f?.freeze?.config??(primordial?{}:G.fullFreeze);
+  const preview=G.freezePreview({rung,requirementConfig:config,requirementLog:req,freezeConfig,requiredRung:f?.freeze?.requiredRung,heatPerRung:f?.freeze?.heatPerRung,resetRequirementLog:f?.freeze?.resetRequirementLog??G.requirementLog(0,{...config,distortionLevel:0})});
+  const heatText=n=>Number(n.toPrecision(12)).toLocaleString(lang,{maximumFractionDigits:2});
+  freezeFields.stats[0].textContent=String(rung);freezeFields.stats[1].textContent=String(preview.minimum);
+  freezeFields.stats[2].textContent=heatText(preview.perRung);
+  freezeFields.heatNumber.textContent='+'+heatText(Math.floor(preview.reward));
+  const stage=f?.freeze?.stage??0;
+  freezeFields.stageRows.forEach((row,i)=>{row.classList.toggle('is-current',i===stage);row.setAttribute('aria-current',i===stage?'step':'false')});
+  freezeFields.hourly.textContent=heatText(f?.freeze?.previousHourly??0);
+  freezeFields.baseRequirement.textContent=G.formatRequirement(G.requirementLog(rung))+' → '+G.formatRequirement(G.requirementLog(0));
+  const constant=G.requirementMultiplier({...config,distortionLevel:0});
+  freezeFields.constantFactor.textContent='×'+constant.toFixed(5)+' → ×'+constant.toFixed(5);
+  freezeFields.distFactor.textContent='×'+(1+.05*(config.distortionLevel??0)).toFixed(2)+' → ×1.00';
+  freezeFields.requirement.textContent=G.formatRequirement(preview.requirementLog)+' → '+G.formatRequirement(preview.resetRequirementLog);
+  freezeFields.resetRung.textContent=rung+' → 0';
+ }
+ const fmt=v=>{if(v==null)return '0';if(typeof v==='string'){if(!v.includes('e'))return fmt(Number(v));const [m,e]=v.split('e');return Number(m).toFixed(3)+'e'+e}if(!Number.isFinite(v))return '0';return Math.abs(v)>=1e5?v.toExponential(3).replace('e+','e'):v.toLocaleString(lang,{maximumFractionDigits:2})};
+ const ms=Math.max(0,Math.round((state.cursor||0)*1000)),time=String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');
+ if(freezeHistoryFields){
+  const history=state.started?(f?.freeze?.history??[]):[],stats=state.started?f?.freeze:null;
+  const stamp=seconds=>{const ms=Math.max(0,Math.round((seconds??0)*1000));return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')};
+  const key=JSON.stringify([lang,history,stats?.deepest,stats?.fastest,stats?.largest,state.started?f?.totalFreezes:0,state.started?f?.totalHeat:0]);
+  if(key!==freezeHistoryKey){
+   freezeHistoryKey=key;const {body}=freezeHistoryFields;
+   const vals=[state.started?(f?.totalFreezes??0):0,stats?.deepest??0,stamp(stats?.fastest),stats?.largest??0,state.started?(f?.totalHeat??0):0];
+   vals.forEach((v,i)=>freezeHistoryFields.stats[i].textContent=typeof v==='string'?v:fmt(v));
+   body.replaceChildren();
+   if(!history.length){const td=label(node('tr','',body),'LATE_RECORD_EMPTY','td');td.colSpan=6}
+   else for(const e of history.slice().reverse()){
+    const tr=node('tr','',body);
+    for(const v of [e.number,e.rung,e.gain,stamp(e.duration),fmt(e.hourly),stamp(e.at)])node('td','',tr,String(v))
+   }
+  }
+ }
+ const values={lateVOrigin:f?.genesis?.origin??f?.origin,lateVTotalOrigin:f?.totalOrigin,lateVTotalGenesis:f?.totalGenesis,lateVIShards:f?.multiverse?.shards,lateVITotalShards:f?.totalShards,lateVIIHeat:f?.freeze?.heat,lateVIITotalHeat:f?.totalHeat,lateVIITotalFreeze:f?.totalFreezes};
+ for(const era of ['V','VI','VII']){values['late'+era+'Energy']=f?.energy;values['late'+era+'Time']=time}
+ for(const [id,value] of Object.entries(values)){const e=$(id);if(e){const v=id.endsWith('Time')?value:fmt(value);if(e.textContent!==v)e.textContent=v}}
+}
+$('simStartPreset')?.addEventListener('change',updateResources);document.addEventListener('og:distortion-draft',()=>{if(globalThis.OGSimulationSession?.frame()?.genesis)globalThis.ogNovaControls?.refreshAutomation()});document.addEventListener('og:simulation-frame',updateResources);document.addEventListener('og:view',updateResources);document.addEventListener('og:language',updateResources);updateResources();
+
+})();

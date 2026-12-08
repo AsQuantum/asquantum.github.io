@@ -2,6 +2,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=requi
 for(const [code,element] of [['en','Hydrogen'],['zh','氢'],['ja','水素']]) {
  await ev("document.querySelector('#language').value="+JSON.stringify(code)+";document.querySelector('#language').dispatchEvent(new Event('change'));document.querySelector('[data-view-target=orbital]').click()");
  const loc=await ev("({lang,htmlLang:document.documentElement.lang,group:localeList('OR_FORMULA_TERMS',38).length,missing:t('ELEMENT_H_NAME'),label:document.querySelector('#orbFactoryBuyLabel').textContent})");
+ assert(await ev("document.querySelector('#gameVersionBadge').textContent.endsWith('v6.1.0')"));
  assert.equal(loc.lang,code);assert.equal(loc.htmlLang,code==='zh'?'zh-CN':code);assert.equal(loc.group,38);assert.equal(loc.missing,element);assert(loc.label.length>0);
  await ev("document.querySelector('[data-view-target=supernova]').click();document.querySelector('[data-symbol=H]').click()");
  assert.equal(await ev("document.querySelector('#snAtomicName').textContent"),element);

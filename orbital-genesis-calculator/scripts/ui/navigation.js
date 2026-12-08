@@ -1,12 +1,9 @@
 let orbitalSection=safeStorage.getItem('og-orbital-section')==='map'?'map':'orbit';
 function setView(view){
- const views=['parameters','simulation','orbital','supernova','blackhole','multiverse','freeze'];if(!views.includes(view))view='parameters';
+ const views=['simulation','orbital','supernova','blackhole','genesis','multiverse','freeze','false-vacuum'];if(!views.includes(view))view='orbital';
  document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==view});
  document.querySelectorAll('[data-view-target]').forEach(el=>{const active=el.dataset.viewTarget===view&&(!el.dataset.orbitalSection||el.dataset.orbitalSection===orbitalSection);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
- $('freezePanel').classList.toggle('hidden',view!=='freeze');
- $('debuffPanel').classList.toggle('hidden',view!=='multiverse');
  safeStorage.setItem('og-view',view);
- if(view==='freeze')requestAnimationFrame(()=>{computeFreeze();syncFreezeScrollSize()});
  document.dispatchEvent(new CustomEvent('og:view',{detail:view}));
 }
 function setTab(tab){setView(tab==='debuff'?'multiverse':tab)}

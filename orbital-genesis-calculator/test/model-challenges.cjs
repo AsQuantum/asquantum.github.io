@@ -111,7 +111,7 @@ for(const lv of [1,2,3,4,5]){
 console.log('PASS discrete Copper timing, exact counts, energy settlement and fractional phase resume');
 
 // Overdrive is a transient core state, not a purchased orbit or upgrade.
-// A game reset keeps charge and the copper scheduler, subject to the new cap.
+// Collapse keeps charge; supernova clears charge only. Copper scheduler is retained.
 const nearTap=OM.simulate({...cuOpts,seconds:.3}).points.at(-1);
 const directReset=OM.manualAction({...nearTap,peak:1e14,reward:1},'collapse');
 assert.ok(directReset);
@@ -130,7 +130,9 @@ for(const manual of [{kind:'lower',action:'collapse'},{kind:'supernova'}]){
  const result=M.simulate({...opts,seconds:0,timeFlow:1,resume:prepared,manual});
  const f=result.points.at(-1);
  assert.equal(f.energy,10,manual.kind);
- assert.equal(f.overdriveCharge,.08,manual.kind);
+ assert.equal(f.overdriveCharge,manual.kind==='supernova'?0:.08,manual.kind);
+ assert.equal(f.overdrive,manual.kind==='supernova'?1:1.08,manual.kind);
+ assert.equal(f.levels.Cu,5,manual.kind);
  assert.equal(f.autoTouchPhase,.5,manual.kind);
  assert.equal(f.autoTouchCount,19,manual.kind);
  assert.equal(f.autoTouchRate,5,manual.kind);
@@ -139,7 +141,7 @@ const enterEclipse=M.simulate({...opts,seconds:0,timeFlow:1,resume:{...prepared,
 assert.equal(enterEclipse.challenge,3);assert.equal(enterEclipse.overdrive,1);
 const clean=M.simulate({...opts,seconds:0,timeFlow:1}).points[0];
 assert.equal(clean.overdrive,1);assert.equal(clean.autoTouchCount,0);
-console.log('PASS collapse, supernova and challenge reset core-state inheritance');
+console.log('PASS collapse retains charge, supernova clears charge, Copper and phase retained');
 
 // Repeated short rounds must accumulate copper charge across resets.
 let shortRound=OM.simulate({...cuOpts,seconds:0}).points[0];
@@ -151,8 +153,18 @@ assert.equal(shortRound.autoTouchCount,20);
 assert.equal(shortRound.overdrive,1.1);
 const autoNova=M.simulate({...opts,seconds:.1,timeFlow:1,gameNova:true,policy:'cap',resume:{...prepared,peak:1e50,energy:1e50}});
 const novaReset=autoNova.points.find(f=>f.event==='supernova');
-assert.ok(novaReset);assert.ok(novaReset.overdriveCharge>0);assert.ok(novaReset.autoTouchCount>=19);
-console.log('PASS repeated short collapses and automatic nova preserve overdrive');
+assert.ok(novaReset);assert.equal(novaReset.overdriveCharge,0);assert.equal(novaReset.overdrive,1);assert.equal(novaReset.levels.Cu,5);assert.ok(novaReset.autoTouchCount>=19);
+console.log('PASS repeated short collapses retain overdrive; automatic nova clears it');
+// Copper Lv1–5 resumes charging after a supernova, with no changes to its frequency.
+for(let lv=1;lv<=5;lv++){
+ const seed={...prepared,levels:{...prepared.levels,Cu:lv},autoTouchPhase:0};
+ const reset=M.simulate({...opts,seconds:0,timeFlow:1,resume:seed,manual:{kind:'supernova'}}).points.at(-1);
+ assert.equal(reset.overdrive,1);assert.equal(reset.levels.Cu,lv);assert.equal(reset.autoTouchRate,lv);
+ const recovered=M.simulate({...opts,seconds:1,timeFlow:1,resume:reset,gameNova:false,autoCollapse:false}).points.at(-1);
+ assert.equal(recovered.autoTouchCount-reset.autoTouchCount,lv);assert.ok(recovered.overdrive>1);
+}
+console.log('PASS Copper Lv1–5 recharges after supernova');
+
 
 // Live Fourfold relief follows the base clock, even with the time star and Ar.
 // Production and cap growth still receive their separate multipliers.

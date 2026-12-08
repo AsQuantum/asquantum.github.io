@@ -1,0 +1,37 @@
+/* Genesis bonuses use cumulative credited Origin, independent of the spendable balance. */
+globalThis.OGInstallGenesisBonuses=function(){
+'use strict';
+const timeCapBase=1001;
+function production(base){return base**2}
+function timeFlow(base){return Math.sqrt(Math.min(base,timeCapBase))}
+function nextBase(base,reward){return base+reward}
+function nextProduction(base,reward){return production(nextBase(base,reward))}
+// The base API remains available for historical preview callers.
+function productionFromOrigin(totalOrigin){return production(1+totalOrigin)}
+function timeFlowFromOrigin(totalOrigin){return timeFlow(1+totalOrigin)}
+function creditOrigin(totalOrigin,reward){return totalOrigin+reward}
+function retainOrigin(totalOrigin,firstLaw=false){return firstLaw?.1*totalOrigin:0}
+
+// Requirement reductions multiply log10(E), not E. The fully enabled preview
+// is independent of the not-yet-implemented continuous Genesis state.
+const fullRequirement=Object.freeze({constants:8,pairCuts:3,relicLevel:12,polished:16,timeArrow:true,distortionLevel:0,natureMultiplier:1});
+function requirementMultiplier({constants=0,pairCuts=0,relicLevel=0,polished=0,timeArrow=false,distortionLevel=0,natureMultiplier=1}={}){return .98**constants*.97**pairCuts*.98**relicLevel*.997**polished*(timeArrow?.8:1)*(1+.05*distortionLevel)*natureMultiplier}
+function requirementLog(rung=0,config={}){return 1000*requirementMultiplier(config)*1.11**Math.max(0,rung-20)}
+function formatRequirement(exponent){if(!Number.isFinite(exponent))return '—';let n=Math.floor(exponent),m=Number((10**(exponent-n)).toPrecision(3));if(m>=10){m/=10;n++}return m.toFixed(2)+'e'+n}
+function freezeRequiredRung({constantLaw=false,heatLaw=false}={}){return 60-(constantLaw?2:0)-(heatLaw?3:0)}
+// The base reward is one latent heat per eligible rung. Each unlocked effect
+// is independent. Later bubble effects are optional inputs, not fixed bonuses.
+const fullFreeze=Object.freeze({constantLaw:true,heatLaw:true,originTree:true,zeroLaw:true,Nh:true,Mc:true,Ts:true,bubble:1});
+function heatFactors({originTree=false,zeroLaw=false,heatLaw=false,Nh=false,Mc=false,Ts=false,bubble=1,other=1}={}){
+ return [['base',1],['originTree',originTree?2:1],['zeroLaw',zeroLaw?2:1],['heatLaw',heatLaw?3:1],['Nh',Nh?1.1:1],['Mc',Mc?1.1:1],['Ts',Ts?1.1:1],['bubble',bubble],['other',other]];
+}
+function heatMultiplier(config={}){return heatFactors(config).reduce((a,[,v])=>a*v,1)}
+function freezePreview({rung=0,requirementConfig={},requirementLog:current,freezeConfig={},requiredRung,heatPerRung,resetRequirementLog=1000}={}){
+ const minimum=requiredRung??freezeRequiredRung(freezeConfig),perRung=heatPerRung??heatMultiplier(freezeConfig);
+ return {rung,minimum,perRung,reward:freezeReward(rung,minimum,perRung),requirementLog:current??requirementLog(rung,requirementConfig),resetRequirementLog};
+}
+function freezeReward(rung,minimum,multiplier){return Math.floor(Math.max(0,rung-minimum+1)*multiplier)}
+globalThis.OGGenesisBonuses=Object.freeze({timeCapBase,production,timeFlow,nextBase,nextProduction,productionFromOrigin,timeFlowFromOrigin,creditOrigin,retainOrigin,fullRequirement,requirementMultiplier,requirementLog,formatRequirement,freezeRequiredRung,fullFreeze,heatFactors,heatMultiplier,freezeReward,freezePreview});
+if(typeof module!=='undefined')module.exports=OGGenesisBonuses;
+};
+globalThis.OGInstallGenesisBonuses();

@@ -90,7 +90,7 @@ assert.deepEqual(refresh.after,{locked:false,disabled:false,same:true,selected:t
 console.log('IV shared frame refresh and research I UI',refresh);
 // Exercise actual 60x IV playback with a deterministic active-phase seed and a
 // precomputed rolling buffer. Compare the playback cursor AND mass, not UI text alone.
-await ev("OGFormulaPrefab.close();ogNovaControls.flow(2.53);ogNovaControls.speed(60);ogNovaControls.window(3)");
+await ev("OGFormulaPrefab.close();document.querySelector('#simStartPreset').value='primordial';document.querySelector('#simStartPreset').dispatchEvent(new Event('change',{bubbles:true}));ogNovaControls.speed(60);ogNovaControls.window(3)");
 await wait(200);
 const seedAt=await ev("(()=>{const C=ogNovaControls,M=SupernovaModel,B=OGBlackHole;const at=C.getState().computedEnd+10;let f=M.simulate({seconds:0,blackholeEnabled:true,fromStart:true}).points[0];f={...f,time:at,record:274,milestoneRecord:274,cap:50,completedChallenges:[],blackhole:{...B.defaults(),born:true,active:true,remaining:1000,phaseDuration:1000,singularities:1,mass:0,peak:0}};C.seek(at,[{...f,time:0},f]);return at})()");
 for(let i=0;i<120;i++){if(await ev("ogNovaControls.getState().computedEnd")>=seedAt+125)break;await wait(100)}
@@ -108,7 +108,7 @@ await wait(1100);
 const after=await ev("(()=>{const C=ogNovaControls;C.pause();return {cursor:C.getState().cursor,mass:C.getFrame().blackhole.mass,wall:performance.now(),flow:C.getState().flow}})()");
 const realSpeed=(after.cursor-before.cursor)/((after.wall-before.wall)/1000);
 assert.ok(realSpeed>45&&realSpeed<75,JSON.stringify({before,after,realSpeed}));
-const expectedMass=(after.cursor-before.cursor)*(.00021/Math.LN10)*3*2.53;assert.ok(Math.abs((after.mass-before.mass)-expectedMass)<.0001,JSON.stringify({before,after,expectedMass}));
+const expectedMass=(after.cursor-before.cursor)*(.00021/Math.LN10)*3*await ev('OGSimulationSettings.common().timeFlow');assert.ok(Math.abs((after.mass-before.mass)-expectedMass)<.0001,JSON.stringify({before,after,expectedMass}));
 console.log('IV buffered playback speed',realSpeed,'mass delta',after.mass-before.mass);
 assert.deepEqual(errors,[]);console.log('IV game automation tabs, locks, preferences, initial separation and languages passed');
 }finally{ws?.close();chrome.kill();await wait(300);try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})().catch(e=>{console.error(e);process.exitCode=1});

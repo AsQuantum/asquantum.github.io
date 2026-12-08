@@ -176,3 +176,255 @@
 .og-related-items .og-related-formula{max-width:100%;white-space:normal;text-align:left;line-height:1.35;overflow-wrap:anywhere}
 
 .og-formula-menu select.og-formula-index:not(.og-select-native){visibility:hidden;pointer-events:none;min-height:32px}
+
+/* Full-page simulation uses the exact same automation and replay components. */
+.og-full-sim-controls{display:grid;gap:16px;min-width:0}
+.og-full-sim-controls>.og-panel{margin:0;min-width:0;scroll-margin-top:90px}
+
+/* Full control panel shares the popup's three sections and formula inspector. */
+.og-full-control-tabs{margin:0 0 16px}
+.og-full-control-tabs button,#ogFullFormula button,#ogFullFormula select{font:inherit;font-size:.88rem;color:inherit;background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer}
+.og-full-control-tabs button.active,#ogFullFormula button.active{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent)}
+.og-full-sim-controls>[hidden]{display:none!important}
+.og-full-sim-controls>div>.og-panel{margin:0;min-width:0}
+#ogFullFormula{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+#ogFullFormula .og-control-formulas,#ogFullFormula .og-popup-body{overflow:visible;padding-right:0}
+#ogFullFormula .og-popup-pages,#ogFullFormula .og-popup-groups{margin-right:0}
+
+/* Equal-width automation subtabs in the shared panel, full-page or floating. */
+.og-unified-automation .og-game-auto-tabs,.og-formula-popup .og-mode-switch.og-game-auto-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;gap:6px}
+.og-game-auto-tabs button{width:100%;white-space:nowrap;min-width:0}
+.og-formula-search{width:100%;box-sizing:border-box;min-width:0;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--field);color:inherit;font:inherit}
+.og-formula-search-results{display:grid;gap:4px;max-height:180px;overflow:auto;margin-bottom:8px}.og-formula-search-results[hidden]{display:none}.og-formula-search-results button,.og-composed-sources button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.og-composed-sources{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px}.og-composed-sources button{font-size:.76rem!important;padding:4px 7px!important}.og-composed-live{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:10px 0}.og-composed-live div{background:var(--field);border:1px solid var(--line);padding:7px;border-radius:6px;min-width:0;overflow-wrap:anywhere}.og-composed-live small,.og-composed-live strong{display:block}.og-composed-live small{color:var(--muted)}
+
+.og-unified-automation .og-game-auto-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;gap:6px}.og-game-auto-tabs button{width:100%;white-space:normal;overflow-wrap:anywhere;min-width:0}
+
+.late-superheavy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.late-superheavy-card,.late-crown-reward{text-align:left;color:inherit;min-width:0;cursor:pointer}
+.late-superheavy-card h3{margin:4px 0}.late-superheavy-card p{white-space:normal;font-size:.86rem;line-height:1.6}
+.late-element-symbol{display:block;font-size:1.55rem;color:#9dd6e9}
+.late-crown-stages,.late-crown-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.late-crown-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.late-crown-stage{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.late-crown-stage>strong{font-size:1.25rem}
+
+.og-factor-distribution{display:grid;gap:9px;margin-top:16px}
+.og-factor-distribution>.og-orbit-param-heading{margin:0 0 2px}
+.og-factor-era{min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--field);overflow:hidden}
+.og-factor-era-summary{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none}
+.og-factor-era-summary::-webkit-details-marker{display:none}
+.og-factor-era-summary>strong{font-size:.9rem;white-space:nowrap}
+.og-factor-era-summary>strong::before{content:'▸';display:inline-block;margin-right:7px;color:var(--muted)}
+.og-factor-era[open] .og-factor-era-summary>strong::before{content:'▾'}
+.og-factor-era-roles{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.og-factor-count{font-size:.76rem;min-width:1.6em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.og-factor-table{border-top:1px solid var(--line)}
+.og-factor-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.og-factor-row:last-child{border-bottom:0}
+.og-factor-head{color:var(--muted);font-size:.74rem;background:rgba(255,255,255,.025)}
+.og-factor-source,.og-factor-effect{display:grid;gap:3px;min-width:0;align-content:center}
+.og-factor-category,.og-factor-role{font-size:.73rem;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.og-factor-rule{font-size:.87rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.45}
+.og-factor-link.og-formula-link{display:block;justify-self:start;max-width:100%;border:0!important;background:transparent!important;text-align:left;color:inherit;font-size:.88rem!important;font-weight:600;white-space:normal;overflow-wrap:anywhere;padding:1px 0!important;box-shadow:none!important}
+.og-factor-link.og-formula-link:hover,.og-factor-reference:hover{color:var(--accent,#8edbdb);text-decoration:underline}
+.og-factor-reference{justify-self:start;border:0;background:none;color:var(--muted);font-size:.76rem;padding:0;text-align:left;white-space:normal}
+.og-factor-note,.og-factor-empty{display:block;font-size:.75rem;color:var(--muted);padding:8px 12px;margin:0}
+.og-control-formulas .og-factor-distribution{width:100%;box-sizing:border-box}
+@media(max-width:520px){.og-factor-era-summary{grid-template-columns:1fr auto;gap:4px 8px}.og-factor-era-summary .og-factor-era-roles{grid-column:1;grid-row:2}.og-factor-count{grid-column:2;grid-row:1}.og-factor-row{gap:8px;padding:8px 9px}.og-factor-rule,.og-factor-link.og-formula-link{font-size:.8rem!important}}
+
+.late-crown-stages{margin:0;gap:10px}
+.late-crown-stage{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:110px;text-align:left;color:inherit;cursor:pointer}
+.late-crown-stage-index{font-size:.78rem;color:#9dd6e9;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.late-crown-stage h3{margin:0;font-size:1rem}
+.late-crown-stage .late-crown-reward{font-size:.88rem;color:#9dd6e9;font-weight:600}
+@media(max-width:520px){.late-crown-stages{grid-template-columns:1fr}.late-crown-stage{min-height:75px}}
+
+.og-popup-groups.og-combined-menu{display:grid;grid-template-columns:1fr;gap:8px}
+.og-combined-menu-section{display:grid;gap:5px}
+.og-combined-menu-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.og-combined-menu-buttons button{min-width:0;white-space:normal}
+.og-formula-dependencies{display:grid;gap:7px;margin-top:14px}
+.og-dependency-content{padding:0 10px 10px}
+.og-dependency .og-factor-era-summary{grid-template-columns:1fr}
+.og-dependency .og-formula{margin:0}
+
+.og-term-links{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 12px}
+.og-term-link{max-width:100%;white-space:normal;text-align:left;font-size:.84rem;padding:5px 8px}
+.og-dependency .og-factor-distribution{margin:10px 0 2px}
+.og-dependency .og-factor-era-summary{grid-template-columns:minmax(0,1fr) auto}
+.og-dependency .og-factor-era-summary>strong{white-space:normal}
+.og-dependency .og-factor-era-roles:empty{display:none}
+
+/* Flat equation sheets: the rows are the equation, not separate cards. */
+.og-equation-sheet{margin:14px 0 20px;min-width:0}
+.og-equation-start{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;padding:4px 0 8px;font-size:1rem}
+.og-equation-base{font-variant-numeric:tabular-nums}
+.og-equation-era{padding-left:10px;border-left:1px solid var(--line);margin:10px 0 16px;min-width:0}
+.og-equation-era-title{font-size:.75rem;font-weight:500;color:var(--muted);margin:0 0 4px;letter-spacing:.03em}
+.og-equation-row{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1.1fr);gap:7px;padding:6px 0;align-items:baseline;border-bottom:1px solid var(--line)}
+.og-equation-row:last-child{border:0}
+.og-equation-operator{font-size:1.03rem;color:var(--muted);text-align:center}
+.og-equation-source{display:grid;gap:3px;min-width:0}
+.og-equation-value{min-width:0;overflow-wrap:anywhere;line-height:1.5;text-align:right;font-variant-numeric:tabular-nums;font-size:.87rem}
+.og-equation-condition{font-size:.7rem;color:var(--muted);line-height:1.3}
+.og-equation-sheet+.og-equation-sheet{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:520px){.og-equation-row{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr);gap:5px}.og-equation-era{padding-left:6px}.og-equation-value{font-size:.78rem}}
+
+
+/* The full workspace is a recursive formula reader, not the pocket inspector. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-formulas{display:grid;gap:10px;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-body{min-width:0;max-height:none;overflow:visible}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root{min-width:0;padding:12px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch{border-left:2px solid var(--line);padding:6px 0 6px 11px;margin:8px 0 12px;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch[hidden]{display:none!important}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch-title{font-size:.92rem;color:inherit;font-weight:600;background:transparent;border:0;padding:3px 0;text-align:left;cursor:pointer}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch-title::before{content:'▾';margin-right:5px;color:var(--muted)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-locate{font-size:.75rem;padding:3px 8px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);cursor:pointer}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-link{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-link[aria-expanded=true]{color:var(--accent,#9dd6e9)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-link[aria-expanded=true]::after{content:' ▾';color:var(--muted)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-line-children:empty,:is(#ogFullFormula,.og-pocket-canonical) .og-tree-source-children:empty,:is(#ogFullFormula,.og-pocket-canonical) .og-tree-reference-children:empty{display:none}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-references{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-reference .og-tree-link{font-size:.8rem;padding:3px 6px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-cycle{font-size:.75rem;color:var(--muted)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch .og-formula{margin:4px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch .og-equation-sheet{margin:6px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-source-children>.og-tree-branch{margin-left:20px}
+@media(max-width:520px){:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch{padding-left:6px}:is(#ogFullFormula,.og-pocket-canonical) .og-tree-source-children>.og-tree-branch{margin-left:6px}}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-reference:has(.og-tree-reference-children>.og-tree-branch:not([hidden])){flex-basis:100%;min-width:0}
+
+
+/* Root outputs only; the nested nodes are exclusive siblings. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-body{display:grid;gap:12px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root{padding:12px 14px;border:1px solid var(--line);border-radius:9px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root>.og-formula{margin:4px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root>.og-tree-references{margin:5px 0 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-row{grid-template-columns:18px minmax(0,1fr) auto;align-items:center;padding:3px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-source{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-factor-category{font-size:.7rem;opacity:.75}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-factor-link{padding:3px 6px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-value{max-width:100%;text-align:right}
+@media(max-width:520px){:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root{padding:9px}:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-row{grid-template-columns:14px minmax(0,1fr) minmax(0,.8fr)}}
+
+
+/* The main formula reader has one visible root selected by a compact tab bar. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-root-nav{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-root-button{flex:1 0 auto;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;white-space:nowrap;cursor:pointer}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-root-button.active{border-color:var(--accent,#9dd6e9);background:rgba(118,174,195,.10);color:var(--accent,#9dd6e9)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-root-button:focus-visible{outline:2px solid var(--accent,#9dd6e9);outline-offset:2px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-body{display:block}
+@media(max-width:520px){:is(#ogFullFormula,.og-pocket-canonical) .og-main-root-button{padding:6px 8px;font-size:.8rem}}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-orbit-scope{font-size:.72em;color:var(--muted);vertical-align:super;line-height:1.2;align-self:flex-start;white-space:normal}
+:is(#ogFullFormula,.og-pocket-canonical) .og-orbit-scope-unspecified{opacity:.8}
+
+
+/* Main formula tree: constrain intrinsic KaTeX widths at every nesting level.
+   Wrap at math operators first; an indivisible wide fraction/exponent may
+   scroll inside its own equation, never across the card boundary. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root,
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch,
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula,
+:is(#ogFullFormula,.og-pocket-canonical) .og-named-equation{box-sizing:border-box;min-width:0;max-width:100%}
+:is(#ogFullFormula,.og-pocket-canonical) .og-readable-formula{grid-template-columns:minmax(0,1fr)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-named-equation{overflow-x:auto;overflow-y:hidden;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-equation-fragmented .og-math-piece{max-width:100%;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-named-equation .katex{white-space:normal}
+
+
+/* Main source sheets: name and secondary metadata on the left, typeset effect
+   on the right. The sheet states its operation once, not on every row. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-row{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;padding:7px 0;align-items:center}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-source{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-source-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;color:var(--muted);font-size:.72rem}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-source-meta .og-orbit-scope{font-size:inherit;vertical-align:baseline}
+:is(#ogFullFormula,.og-pocket-canonical) .og-equation-value{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;text-align:right;padding:3px 0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-equation-value .katex{font-size:1em}
+@media(max-width:520px){:is(#ogFullFormula,.og-pocket-canonical) .og-tree-root .og-equation-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}}
+
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-direct-sources{margin-top:9px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-direct-sources .og-equation-start{font-size:.84rem;color:var(--muted)}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-direct-sources .og-equation-start strong{font-weight:500}
+
+
+/* Reserve space for KaTeX glyph overhang. Small right-aligned previews must
+   not acquire a horizontal scrollbar from a 1–2px font overflow. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-equation-value>.katex{display:inline-block;max-width:100%;margin-inline:4px;vertical-align:middle}
+:is(#ogFullFormula,.og-pocket-canonical) .og-equation-value>.katex .katex-html{overflow-wrap:normal}
+
+
+/* Expanded equation atoms and source rows share one persistent selected state. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-link[aria-expanded=true]{
+ color:#b6f2ff!important;
+ background:rgba(58,154,187,.28)!important;
+ border-radius:3px;
+ box-shadow:0 0 0 1px #79d9f4!important;
+ text-decoration:none;
+}
+:is(#ogFullFormula,.og-pocket-canonical) .og-factor-link.og-formula-link[aria-expanded=true]{
+ color:#b6f2ff!important;
+ background:rgba(58,154,187,.28)!important;
+ box-shadow:0 0 0 1px #79d9f4!important;
+ border-radius:4px;
+}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch{border-left-color:#79d9f4}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-branch-title{color:#b6f2ff}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-link[aria-expanded=false]:hover{outline:1px solid #79d9f4;outline-offset:1px}
+
+/* Keep the energy-source equation on a single line. */
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-single-line .og-named-equation{white-space:nowrap;overflow-x:auto}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-single-line .og-math-piece{display:inline-block;min-width:max-content;white-space:nowrap}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-single-line .katex{white-space:nowrap}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-references{display:block}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-reference-buttons{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-reference-children{width:100%;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-effect-scope{font-size:.72em;margin-left:2px}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search{min-width:0;display:grid;gap:5px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-row{display:flex;gap:6px;align-items:center}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-input{flex:1;min-width:0;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-clear{font-size:.8rem}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:4px;max-height:240px;overflow:auto}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-results:empty{display:none}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-hit{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;min-width:0;padding:6px 8px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-formula-search-hit small{font-size:.72em;opacity:.7;text-align:right}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-root-nav{display:grid;gap:8px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-nav-group{display:grid;gap:4px;min-width:0}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-nav-label{font-size:.75rem;opacity:.72}
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-nav-buttons{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-item-provenance{font-size:.75rem;color:var(--muted);font-weight:400;min-width:0}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-main-formula-subheading{font-size:.8rem;font-weight:600;color:#8fd8e6;margin:10px 0 4px;line-height:1.35}
+
+/* VIII and IX are distinct eras even though they share the VII view. */
+.late-eternity-panel{--late:#c4a8e8;--era-accent:#c4a8e8}
+.late-rebirth-panel{--late:#ffc56b;--era-accent:#ffae42}
+.late-eternity-panel,.late-rebirth-panel{border-color:color-mix(in srgb,var(--era-accent) 32%,var(--line))}
+.late-eternity-panel .late-superheavy-card,.late-rebirth-panel .late-crown-stage{background:color-mix(in srgb,var(--era-accent) 5%,var(--surface));border-color:color-mix(in srgb,var(--era-accent) 28%,var(--line))}
+.late-eternity-panel .late-element-symbol,.late-eternity-panel .late-kicker,.late-rebirth-panel .late-crown-stage-index,.late-rebirth-panel .late-crown-reward{color:var(--late)}
+#ogFullFormula .og-main-nav-group[data-formula-era]{grid-template-columns:minmax(70px,94px) minmax(0,1fr);align-items:start;gap:8px}
+#ogFullFormula .og-main-nav-group[data-formula-era] .og-main-nav-label{padding-top:7px}
+@media(max-width:520px){#ogFullFormula .og-main-nav-group[data-formula-era]{grid-template-columns:1fr;gap:3px}#ogFullFormula .og-main-nav-group[data-formula-era] .og-main-nav-label{padding-top:2px}}
+
+#ogFullFormula .og-main-root-button{flex:0 1 auto;white-space:normal;text-align:left;min-width:0;max-width:100%;padding:5px 9px}
+#ogFullFormula .og-main-root-nav{gap:5px}
+#ogFullFormula .og-main-nav-buttons{gap:4px}
+#ogFullFormula .og-main-nav-group[data-formula-era] .og-main-nav-label{padding-top:5px}
+@media(max-width:520px){#ogFullFormula .og-main-root-button{font-size:.78rem;padding:5px 7px}}
+
+:is(#ogFullFormula,.og-pocket-canonical) .og-tree-reference-buttons.og-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));align-items:stretch;gap:5px}
+:is(#ogFullFormula,.og-pocket-canonical) .og-catalog-grid .og-tree-link{width:100%;height:100%;text-align:left;white-space:normal}
+
+/* Pocket formula directory uses the same root buttons as the main reader. */
+.og-pocket-root-nav{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.og-pocket-root-nav .og-main-root-button{flex:0 1 auto;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;white-space:normal;cursor:pointer}
+.og-pocket-root-nav .og-main-root-button.active{border-color:var(--accent,#9dd6e9);background:rgba(118,174,195,.10);color:var(--accent,#9dd6e9)}
+
+.og-math-source-link{cursor:pointer}.og-math-source-link:focus-visible{outline:1px solid var(--accent,#8edbdb);outline-offset:3px}

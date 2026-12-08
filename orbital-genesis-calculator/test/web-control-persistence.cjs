@@ -4,14 +4,14 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=requi
 
 
 await ev("document.querySelector('#language').value='zh';document.querySelector('#language').dispatchEvent(new Event('change'));document.querySelector('.app-nav [data-view-target=orbital]').click()");
-assert(await ev("document.querySelectorAll('.app-nav [data-view-target=orbital]').length===1&&document.querySelector('#ogNavLabel').textContent==='I 轨道与 II 坍缩'"));
+assert(await ev("document.querySelectorAll('.app-nav [data-view-target=orbital]').length===1&&document.querySelector('#ogNavLabel').textContent===t('NAV_ORBIT_COMBINED')"));
 const nav=await ev("(()=>{const b=document.querySelector('.brand').getBoundingClientRect(),n=document.querySelector('#ogNavMenu').getBoundingClientRect();return n.left-b.right})()");
 assert(nav>=0&&nav<40,nav);
 await ev("OGFormulaPrefab.close();document.querySelector('.og-energy-sources').click()");
 assert(await ev("document.querySelector('#ogFormulaPopup').hidden&&ogCurrentOrbitalFormula().title===t('OR_ENERGY_SOURCES')"));
 await ev("OGFormulaPrefab.open()");
 await wait(100);
-assert(await ev("document.querySelector('[data-formula-page=current]').classList.contains('active')&&document.querySelector('#ogFormulaPopup h3').textContent===t('OR_ENERGY_SOURCES')&&!document.querySelector('#ogFormulaPopup .katex-error')"));
+assert(await ev("document.querySelector('[data-formula-page=current]').classList.contains('active')&&document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula==='combined|term:total'&&document.querySelector('#ogFormulaPopup h3').textContent===t('OR_TOTAL_MULTIPLIER')&&!document.querySelector('#ogFormulaPopup .katex-error')"));
 await ev("document.querySelector('[data-orbital-section=map]').click();document.querySelector('[data-node=\"18\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));OGFormulaPrefab.open('II','star18')");
 const corner=await ev("(()=>{const r=document.querySelector('.og-resize-nw').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
 await c('Input.dispatchMouseEvent',{type:'mousePressed',x:corner.x,y:corner.y,button:'left',buttons:1,clickCount:1});
@@ -20,7 +20,7 @@ await c('Input.dispatchMouseEvent',{type:'mouseReleased',x:corner.x+36,y:corner.
 await wait(150);
 const before=await ev("(()=>{const r=document.querySelector('#ogFormulaPopup').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()");
 await c('Page.reload');await wait(1400);
-assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&document.querySelector('[data-formula-page=II]').classList.contains('active')&&document.querySelector('[data-formula-menu=OF_INDEX_STARS]').value==='star18'"));
+assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&document.querySelector('[data-formula-page=II]').classList.contains('active')&&document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula==='II|star18'"));
 assert.deepEqual(await ev("(()=>{const r=document.querySelector('#ogFormulaPopup').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()"),before);
 await ev("document.querySelector('[data-node=\"19\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))");
 await c('Page.reload');await wait(1400);

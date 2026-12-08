@@ -244,7 +244,7 @@ const refs=()=>{
  ],'OF_TOUCH_NOTE'),
  make('orbTimeFormula','SN_TIME_FLOW',[
  ...timeFlowLines().map((x,i)=>[['time-flow','simulation-flow'][i],x]),
- ['simulation-step',T('OF_SIM_STEP')+'=0.1\\text{ s}']
+ ['simulation-step',T('OF_SIM_STEP')+'='+OGProgression.TICK_SECONDS+'\\text{ s}']
  ],'OF_TIME_NOTE'),
  make('orbRewardFormula','FORMULA_REWARD',[
  ['reward','D=\\begin{cases}0,&H<'+T('OF_COLLAPSE_THRESHOLD')+'\\\\\\lfloor(\\frac{H}{'+T('OF_COLLAPSE_THRESHOLD')+'})^{'+T('OF_COLLAPSE_EXP')+'}\\times M_{\\mathrm{dust}}\\rfloor,&H\\ge'+T('OF_COLLAPSE_THRESHOLD')+'\\end{cases}'],

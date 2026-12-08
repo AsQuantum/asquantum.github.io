@@ -7,7 +7,7 @@ const bottom=document.createElement('nav');bottom.className='og-mobile-nav';docu
 let last=null;
 const buttons=[...nav.querySelectorAll('[data-view-target]')];
 const active=()=>buttons.find(b=>b.classList.contains('active'));
-const sync=()=>{const b=active();if(b){$('ogNavLabel').textContent=b.textContent; if(!['simulation','parameters'].includes(b.dataset.viewTarget))last=b}menu.open=false;};
+const sync=()=>{const b=active();if(b){$('ogNavLabel').textContent=b.textContent; if(!['simulation'].includes(b.dataset.viewTarget))last=b}menu.open=false;};
 function mobileButtons(){bottom.replaceChildren();for(const [key,action] of [
  ['CONTROL_CURRENT',()=>{globalThis.OGFormulaPrefab.close();(last||buttons.find(b=>b.dataset.viewTarget==="orbital")).click()}],
  ['CONTROL_SIM',()=>{globalThis.OGFormulaPrefab.close();globalThis.OGSimulationSession.openSettings()}],
