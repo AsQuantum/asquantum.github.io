@@ -31,7 +31,7 @@ function state(D,c){
  const price=O.growth.map(x=>log(x)*.95*(E.elementEffect('Al',c.Al))*f.priceGrowthMultiplier),base=O.base.map(log),a=price.map(x=>log(c.tier)/(10*x));
  const z=c.heat*f.energyExponent,alpha=sum(a.slice(1))+z*a[0],beta=z*(1.25*f.massEffectExponent+.05),g=c.k*dt/c.step*c.massBonus*f.massGrowthMultiplier;
  const ci=O.period.map((v,i)=>c.allLog+c.specific[i]+c.speedLog+c.specificSpeed[i]+log(dt/v)-a[i]*base[i]);
- ci[0]=z*(c.allLog+c.energyLog+c.specific[0]-a[0]*base[0])+f.energyExponent*c.speedLog+c.specificSpeed[0]+log(dt);
+ ci[0]=z*(c.allLog+c.energyLog+c.specific[0]-a[0]*base[0])+c.speedLog+c.specificSpeed[0]+log(dt);
  return {f,dt,price,base,a,z,alpha,beta,g,v:g*c.step,ci};
 }
 const target=(n,D,c)=>G.requirementLog(n,{...c.requirement,distortionLevel:D[7]});
@@ -46,7 +46,7 @@ function threshold(n,D,c){
  if(!(w>0))throw Error('non-subcritical model');
  const u=weak(e,s,c);let B=log(Math.max(1,(e-s.base[7])/s.price[7])),ss=0;
  for(let i=7;i>=1;i--){ss+=s.a[i]*w;B+=s.ci[i]+u.speed-logex(ss)}
- B+=s.ci[0]+s.z*u.energy+s.f.energyExponent*u.speed+c.autoClickLog-logex(w);
+ B+=s.ci[0]+s.z*u.energy+u.speed+c.autoClickLog-logex(w);
  const raw=((1-s.alpha)*e-B)/s.beta;
  return {e,alpha:s.alpha,beta:s.beta,B,raw,m:Math.max(0,raw),g:s.g,w};
 }
@@ -66,7 +66,7 @@ function climb(n,D,m0,c){
  for(;ticks<2e6&&e<goal;ticks++){
   const old=N.slice(),u=weak(e,s,c,p);
   for(let i=7;i>=1;i--)N[i-1]=add(N[i-1],old[i]+s.ci[i]+u.speed+s.a[i]*s.base[i]+tier*Math.floor(p[i]/10));
-  e=add(e,old[0]+s.ci[0]+s.z*u.energy+s.f.energyExponent*u.speed+c.autoClickLog+s.z*s.a[0]*s.base[0]+s.z*tier*Math.floor(p[0]/10)+s.beta*m);
+  e=add(e,old[0]+s.ci[0]+s.z*u.energy+u.speed+c.autoClickLog+s.z*s.a[0]*s.base[0]+s.z*tier*Math.floor(p[0]/10)+s.beta*m);
   m+=s.v;if(e<goal)buy();
  }
  if(e<goal)throw Error('tick limit');

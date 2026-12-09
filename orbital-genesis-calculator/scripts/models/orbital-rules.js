@@ -48,7 +48,9 @@ function energyProduction({upgrades=[],buys=0,well=0,earned=0,dust=0,dustExponen
  if(con.factors.length)value=W.mul(value,...con.factors);
  return {value,fixed,purchase,star,earnedFactor,dustFactor,wellFactor,conjunction:con.value};
 }
+const dustReward=(peak,ceiling=306,multiplier=1)=>{if(W.cmp(peak,1e12)<0)return 0;const h=Math.min(W.log(peak),Math.log10(Number.MAX_VALUE)),c=Math.min(306,ceiling);return W.floor(W.mul(multiplier,W.fromLogValue(.12*(Math.min(h,c)-12)),1+Math.max(0,h-c)/6))};
 const Rules=Object.freeze({
+ dustReward,
  allOrbitProduction:({achievement=1,...stars}={})=>OP.evaluate({achievement,stars}).early,
  tierBase:({upgrade=0,star=false,bonus=0,anomaly=false,challenge=false}={})=>1+(1+.1*upgrade+.1*star+bonus+(anomaly?.1:0))*(challenge?.5:1),
  tierCount:W.tierCount,

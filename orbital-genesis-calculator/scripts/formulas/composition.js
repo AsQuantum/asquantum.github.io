@@ -28,7 +28,7 @@ const probes=kind=>OGLateEraData.probeEffects.flatMap((v,i)=>v===kind?[path('VI'
 const special=(era,group,title)=>path(era,'OF_MENU_COMMON',group,()=>t(title));
 const achievement=k=>({ ...path('A','NAV_ACHIEVEMENTS','achievement:'+k,()=>t('ACH_FORMULA_'+({allOrbit:'ALL_ORBIT',alignment:'ALIGNMENT',click:'CLICK',dust:'DUST',novaCore:'NOVA_CORE',revolution:'REVOLUTION'})[k])),rule:()=> '×'+OGAchievementEffects.value(k)});
 const veteran=()=>special('VI','primordial:veteran','CF_VETERAN_TITLE');
- const rewrite=r=>({...path('X','FV_TYPES','rewrite:'+r.id,()=>t('FV_COMPLETE_DECAY')),effectId:'X|rewrite:'+r.id+'|'+r.scope,effectScopeLabel:r.attribute,rule:'×'+r.factor});
+ const rewrite=r=>({...path('X','FV_COMPLETE_DECAY','rewrite:'+r.id,()=>t(r.attribute)),effectId:'X|rewrite:'+r.id+'|'+r.scope,effectScopeLabel:r.attribute,rule:r.factors.map(v=>'×'+v).join(' / ')});
  const rewritesFor=scope=>OGFalseVacuumData.rewrites.filter(r=>r.scope===scope).map(rewrite);
  const heatRewrites=()=>rewritesFor('heat');
 const heavy=s=>path('VIII','LATE_SUPERHEAVY','heavy:'+s,()=>s+' · '+t('ELEMENT_'+s.toUpperCase()+'_NAME'));
@@ -46,7 +46,7 @@ const relicsFor=(...effects)=>OGRelicEffects.data().flatMap(([effect],i)=>effect
 const setsFor=(...effects)=>OGRelicEffects.sets().flatMap((items,i)=>items.some(([effect])=>effects.includes(effect))?[set(i)]:[]);
 const milestone=x=>path('III','SN_MILESTONES','milestone-'+x,()=>t('SN_MILESTONE_PREFIX')+x);
 const entries=()=>({
- output:[up(0),up(1),up(8),star(15),star(16),star(19),star(25),...['H','Ne','Ni','Cl'].map(element),anomaly(7),research(1,0),research(2,2),research(2,5),research(2,8),research(2,10),trial(0),trial(2),stage(4),stage(6)],
+ output:[up(0),up(1),up(8),star(15),star(16),star(19),star(25),...['H','Ne','Ni','Cl','Ag'].map(element),anomaly(7),research(1,0),research(2,2),research(2,5),research(2,8),research(2,10),trial(0),trial(2),stage(4),stage(6)],
  allOrbit:[star(0),star(21),con('STAR_FORNAX')],
  revolution:[up(2),star(22),con('STAR_CLOCK'),element('O'),research(1,4)],
  clock:[star(28),element('Ar'),anomaly(5),research(1,3),special('IV','1','BH_F_POWER'),trial(0),veteran()],
@@ -75,7 +75,7 @@ function factorSections(kind){
  const add=(role,items)=>roles.push(...items.map(item=>({...item,role})));
  if(kind==='energy'){
   add('BASE',[special('I','orbEnergyFormula','OR_ENERGY_S')]);add('CLICK',[path('I','OF_INDEX_MECHANICS','mechanic:overdrive',()=>t('OR_OVERDRIVE'))]);add('WELL',[path('I','OF_INDEX_MECHANICS','mechanic:gravity',()=>t('OR_GRAVITY'))]);add('CONJ',[path('I','OF_INDEX_MECHANICS','mechanic:conjunction',()=>t('OR_SYZYGY'))]);add('CORE',[special('III','snCoreFormula','SN_CORES')]);add('MASS_EFFECT',[research(1,10),trial(1),distortion(4)]);
-  add('ENERGY_ONLY',[...a.output,...a.lateOutput]);add('ALL_ORBIT',[...a.allOrbit,...a.lateAllOrbit]);add('CORE',[element('Ag')]);add('SPECIFIC',[anomaly(1)]);
+  add('ENERGY_ONLY',[...a.output,...a.lateOutput]);add('ALL_ORBIT',[...a.allOrbit,...a.lateAllOrbit]);add('SPECIFIC',[anomaly(1)]);
   add('SPEED',[...a.revolution,...a.lateRev]);
   add('TIER',a.tier);add('DUST',a.dustExp);
   add('WELL',a.well);add('CLICK',[...a.overdrive,...a.lateTouch,object(3,5)]);
@@ -94,7 +94,7 @@ function factorSections(kind){
   add('BASE',[special('I','orbRewardFormula','FORMULA_REWARD')]);
   add('REWARD',[achievement('dust'),...a.dust,...relicsFor('dust'),...setsFor('dust'),constant(3),object(0,6),object(1,2)]);add('PASSIVE',[con('STAR_PYXIS'),milestone(110),milestone(206),...relicsFor('passiveDust'),...setsFor('passiveDust')]);
  }else if(kind==='cores'){
-  add('BASE',[special('III','snCoreFormula','SN_CORE_NOVA_FORMULAS'),special('III','snRecordFormula','SN_NOVA_PROGRESS_FORMULAS')]);
+  add('BASE',[special('III','snCoreFormula','SN_CORE_NOVA_FORMULAS')]);
   add('REWARD',[achievement('novaCore'),...a.nova,element('Fe'),...[174,270,290].map(milestone),tree('ACCEL',4),...relicsFor('nova'),...setsFor('nova'),constant(4),catalogCategory(0),...probes('nova'),object(0,0),object(0,1),object(0,5),object(3,2),object(3,7)]);
  }else if(kind==='dark'){
   add('BASE',[special('IV','currency','BH_F_CURRENCIES')]);add('REWARD',[element('Au'),research(1,6),research(2,3),research(2,6),stage(3),trial(1),tree('ACCEL',5),...relicsFor('dark'),...setsFor('dark'),constant(5),catalogCategory(3),nature(6),...probes('dark'),object(2,1),object(4,0),object(4,6)]);
@@ -147,15 +147,15 @@ function factorEffect(item){
  'I|upgrade:0':'×2','I|upgrade:1':'×(1 + 0.02 × '+t('CF_PURCHASES')+')','I|upgrade:2':'×1.2','I|upgrade:3':'×3 · +0.1','I|upgrade:4':'+0.1','I|upgrade:5':'×0.75','I|upgrade:6':'×1.5','I|upgrade:7':'+0.01','I|upgrade:8':'×(1 + log₁₀('+t('STAR_ENERGY')+'))','I|upgrade:9':'×2',
  'II|star0':'×1.5','II|star1':'+2','II|star2':'×0.8','II|star3':'×10 / ×2','II|star4':'+4 s','II|star5':'+0.25','II|star6':'×2','II|star7':'+0.1 / ×0.5','II|star15':'×5','II|star16':'×min(10, 1 + '+t('SN_TIME')+'/60)','II|star18':'+0.1','II|star19':'×(1 + log₁₀(1 + '+t('CF_EARNED_DUST')+'))²','II|star20':'+0.1','II|star21':'×(1 + '+t('CF_STAR_COUNT')+'/25)','II|star22':'×1.25','II|star23':'+0.02','II|star24':'×2','II|star25':'×(1 + '+t('CF_WELL_LEVEL')+'/10)','II|star26':'+0.03','II|star28':'×1.25','II|star29':'×2','II|star30':'×min(5, 1 + '+t('CF_COLLAPSE_COUNT')+'/10)','II|star32':'×3','II|star35':'×2','II|star36':'×max(1, '+t('SN_RECORD')+' − 39)',
  'II|group:STAR_FORNAX':'×1.5','II|group:STAR_CLOCK':'×1.5','II|group:STAR_LYRA':'×1.5 / ×0.7','II|group:STAR_PHOENIX':'×2',
- 'III|element:H':'×2^'+L,'III|element:He':'×(1 + 0.5 × '+L+')','III|element:Li':'+0.04 × '+L+' / ×0.85^'+L,'III|element:C':'×2^'+L,'III|element:N':'+0.01 × '+L,'III|element:O':'×(1 + 0.1 × '+L+')','III|element:Ne':'×(1 + 0.02 × '+L+')^'+t('SN_TERM_ACH'),'III|element:Na':'+0.02 × '+L,'III|element:Mg':'+2 s × '+L,'III|element:S':'×(1 − 0.08 × '+L+')','III|element:Ar':'×(1 + 0.05 × '+L+')','III|element:K':'+0.04 × '+L,'III|element:Ca':'+0.02 × '+L,'III|element:Ag':'×(1 + '+t('SN_CORES')+')^(0.1 × '+L+')','III|element:Ni':'×max(1, '+t('SN_RECORD')+' − 39)^(0.5 × '+L+')','III|element:Cl':'×(1 + '+L+')²','III|element:Cu':'+'+L+' / s','III|element:U':'×(1 + 0.1 × '+L+')','III|element:Fe':'×1.5^'+L,'III|element:Au':'×(1 + '+L+')',
+ 'III|element:H':'×2^'+L,'III|element:He':'×(1 + 0.5 × '+L+')','III|element:Li':'+0.04 × '+L+' / ×0.85^'+L,'III|element:C':'×2^'+L,'III|element:N':'+0.01 × '+L,'III|element:O':'×(1 + 0.1 × '+L+')','III|element:Ne':'×(1 + 0.02 × '+L+')^'+t('SN_TERM_ACH'),'III|element:Na':'+0.02 × '+L,'III|element:Mg':'+2 s × '+L,'III|element:S':'×(1 − 0.08 × '+L+')','III|element:Ar':'×(1 + 0.05 × '+L+')','III|element:K':'+0.04 × '+L,'III|element:Ca':'+0.02 × '+L,'III|element:Ag':'×(1 + '+t('MAIN_CORES')+')^(0.1 × '+L+')','III|element:Ni':'×max(1, '+t('SN_RECORD')+' − 39)^(0.5 × '+L+')','III|element:Cl':'×(1 + '+L+')²','III|element:Cu':'+'+L+' / s','III|element:U':'×(1 + 0.1 × '+L+')','III|element:Fe':'×1.5^'+L,'III|element:Au':'×(1 + '+L+')',
  'III|anomaly:0':'+0.03','III|anomaly:1':'×2','III|anomaly:3':'×2 / 0','III|anomaly:4':'^1.05 / ^0.75','III|anomaly:5':'×1.2','III|anomaly:6':'+0.1 / ×0.5','III|anomaly:7':'×1.2^'+t('CF_STAR_COUNT'),
  'IV|research:1:2':'×5','IV|research:2:3':'×2','IV|research:2:6':'×4','IV|research:1:11':'×2','IV|research:2:7':'×1.5','IV|research:2:11':'×2','IV|item:stage:3':'×2','IV|item:stage:7':'×1.5','IV|research:1:7':'+2','IV|research:1:10':'^1.25','IV|item:trial:4':t('BH_F_POWER')+' = 1 · '+t('LATE_ORIGIN')+' ×1.5','IV|research:1:3':'×1.5','IV|research:1:4':'×(1 + log₁₀(1 + '+t('BH_UI_SINGULARITY')+'))','IV|research:2:4':'×1.25','IV|research:2:2':'×10^8','IV|research:2:5':'×10^12','IV|research:2:8':'×10^20','IV|research:2:10':'×10^(0.05 × '+t('CF_MASS_LOG')+')','IV|item:stage:4':'×10^10','IV|item:stage:6':'×10^15','IV|item:trial:0':'×0.1 / ×10^10','IV|item:trial:1':'×0 / ^0.5','IV|item:trial:2':'×10^15','IV|item:trial:3':'^0.9','IV|1':'×'+t('BH_F_POWER')
  };
  return rules[era+'|'+g]||'';
 }
 // Game vocabulary is the identity of a formula, rather than a generic factor letter.
-const termKeys={total:'OR_TOTAL_MULTIPLIER',production:'GAME_ENERGY_PRODUCTION',all:'GAME_ALL_ORBIT',revolution:'GAME_REVOLUTION_SPEED',frequency:'OR_SOURCE_DISPLAY_FREQUENCY',tier:'ES_TIER',well:'OR_GRAVITY',conj:'GAME_SYZYGY_MULT',conjSpeed:'OR_FORMULA_TERMS_5',conjCharge:'GAME_SYZYGY_CHARGE',conjDuration:'GAME_SYZYGY_DURATION',overdrive:'OR_OVERDRIVE',overdriveLimit:'OF_OVERDRIVE_CAP',overdriveDecay:'OR_EFFECT_DECAY',pulse:'OR_CORE_PULSE_AUTO_CLICK',touch:'OR_TOUCH_ENERGY',auto:'LATE_RELIC_EFFECT_autoClick',dust:'OR_FORMULA_TERMS_10',core:'SN_CORE_BOOST',mass:'BH_F_MEF',specific:'GAME_SPECIFIC_OUTPUT',specificSpeed:'GAME_SPECIFIC_SPEED',chain:'CF_UPPER_ORBITS',exponents:'GAME_PRODUCTION_EXPONENT',power:'BH_F_POWER'};
-const termName=id=>t(termKeys[id]);
+const termKeys={total:'OR_TOTAL_MULTIPLIER','energy-multiplier':'SN_ENERGY_PRODUCTION_MULTIPLIER','orbit-multiplier':'SN_ORBIT_PRODUCTION_MULTIPLIER',production:'MAIN_ENERGY_OUTPUT',all:'GAME_ALL_ORBIT',revolution:'GAME_REVOLUTION_SPEED',frequency:'OR_SOURCE_DISPLAY_FREQUENCY',tier:'ES_TIER',well:'OR_GRAVITY',conj:'GAME_SYZYGY_MULT',conjEnergy:'GAME_SYZYGY_MULT',conjSpeed:'OR_FORMULA_TERMS_5',conjCharge:'GAME_SYZYGY_CHARGE',conjDuration:'GAME_SYZYGY_DURATION',overdrive:'OR_OVERDRIVE',overdriveLimit:'OF_OVERDRIVE_CAP',overdriveDecay:'OR_EFFECT_DECAY',pulse:'OR_CORE_PULSE_AUTO_CLICK',touch:'OR_TOUCH_ENERGY',click:'LATE_RELIC_EFFECT_click',auto:'MAIN_AUTO_CLICK_FREQUENCY',dust:'OR_FORMULA_TERMS_10',core:'SN_CORE_BOOST',mass:'BH_F_MEF',specific:'GAME_SPECIFIC_OUTPUT',specificSpeed:'GAME_SPECIFIC_SPEED',chain:'CF_UPPER_ORBITS',exponents:'GAME_PRODUCTION_EXPONENT',power:'BH_F_POWER'};
+const termName=id=>id==='output-frequency'?t('OR_REVOLUTION')+' · '+t('MAIN_OUTPUT_REVOLUTION_SCOPE'):id==='research-energy'?t('ES_RESEARCH')+' · '+t('MAIN_ENERGY_OUTPUT'):t(termKeys[id]);
 const T=id=>tex(termName(id));
 const row=(item,rule,condition='GAME_UNLOCKED')=>({...item,rule,condition});
 const setRows=(...effects)=>OGRelicEffects.sets().flatMap((items,i)=>{
@@ -196,10 +196,11 @@ function energyTerms(){
  term('overdriveLimit',[row(up(3),'+0.1'),row(star(7),'+0.1'),row(element('Li'),'+0.04 × '+t('CF_CURRENT_LEVEL')),element('K'),...relicsFor('overdrive'),...setRows('overdrive'),object(3,5)]),
  term('overdriveDecay',[row(star(7),'×0.5'),row(element('Li'),'×0.85^'+t('CF_CURRENT_LEVEL'))]),
  term('pulse',[]),
- term('touch',[achievement('click'),row(up(3),'×3'),row(star(3),'×10'),...relicsFor('click'),...setRows('click')]),
+ term('touch',[]),
+ term('click',[achievement('click'),row(up(3),'×3'),row(star(3),'×10'),...relicsFor('click'),...setRows('click')]),
  term('auto',[row(element('Cu'),'min(5, '+t('CF_CURRENT_LEVEL')+')'),...relicsFor('autoClick')]),
  term('dust',[star(20),element('Ca')]),
- term('core',[row(element('Ag'),'+0.1 × '+t('CF_CURRENT_LEVEL'))]),
+ term('core',[]),
  term('mass',[research(1,10),row(trial(1),'×0.5','GAME_ACTIVE'),row(distortion(4),'×0.95^'+t('CF_CURRENT_LEVEL'))]),
  term('specific',[row(anomaly(1),'×2 · '+t('GAME_FIRST_FOUR'),'GAME_COMPLETED'),...[[1,1],[1,6],[1,7],[2,6]].map(([c,i])=>object(c,i))]),
  term('specificSpeed',[row(up(6),'×1.5 · '+t('GAME_ORBITS_5_8')),row(star(24),'×2 · '+t('GAME_ORBITS_7_8')),...relicsFor('innerSpeed','outerSpeed'),object(1,5),object(2,4)]),
@@ -214,7 +215,7 @@ function conjunctionActiveLine(id,format=(value,item)=>value){
  const name=x=>typeof x.title==='function'?x.title():t(x.title),x=z=>format(tex(name(z)),z);
  if(id==='conjSpeed')return T('conjSpeed')+'=1.25'+items.map(z=>'+'+x(z)).join('');
  const add=items.filter(x=>factorEffect(x).startsWith('+')),mul=items.filter(x=>!add.includes(x));
- return T('conj')+'=(3'+add.map(z=>'+'+x(z)).join('')+')'+mul.map(z=>'\\times '+x(z)+(z.condition==='GAME_COMPLETED'?'_{'+N('SN_ANOMALY_REWARD')+'}':'')).join('');
+ return T('conj')+'=(3'+add.map(z=>'+'+x(z)).join('')+')\\times('+mul.map(z=>x(z)+(z.condition==='GAME_COMPLETED'?'_{'+N('SN_ANOMALY_REWARD')+'}':'')).join('\\times ')+')';
 }
 function conjunctionActiveLines(){return ['conj','conjSpeed'].map(id=>conjunctionActiveLine(id))}
 function energyLine({spark=N('OR_SOURCE_SPARK_COUNT'),total=T('total'),frequency=T('frequency')+'_{1}',pulse=T('pulse')}={}){
@@ -253,7 +254,7 @@ function eraGroups(p){
   const vacua=Array.from({length:6},(_,i)=>({...mk('X','vacuum:'+i,'FV_'+i,'FV_TYPES',()=>[],()=>t('FV_EFFECT_'+i)),locate:['vacuum',i]}));
   const research=OGFalseVacuumData.research.map(r=>({...mk('X','research:'+r.id,'FV_R_'+r.id,'FV_RESEARCH',()=>[],()=>t('FV_R_EFFECT_'+r.id)),locate:['vacuum-research',r.id]}));
   const mechanics=[['energy','FV_RULE_TITLE'],['base','FV_BASE_RULES'],['layers','FV_LAYER']].map(([id,key])=>mk('X','mechanic:'+id,key,'FV_MECHANISM',()=>[]));
-  const rewrites=OGFalseVacuumData.rewrites.map(r=>({...mk('X','rewrite:'+r.id,'FV_COMPLETE_DECAY','FV_TYPES',()=>[],()=>t('FV_REWRITE_NOTE')),optionGroup:'FV_REWRITES',locate:['vacuum-rewrite',r.id]}));
+  const rewrites=OGFalseVacuumData.rewrites.map(r=>({...mk('X','rewrite:'+r.id,r.attribute,'FV_COMPLETE_DECAY',()=>[],()=>t('FV_REWRITE_NOTE')),locate:['vacuum-rewrite',r.id]}));
   return [{id:'current',title:t('FORMULA_CURRENT'),get:vacua[0].get},...vacua,...rewrites,...research,...mechanics];
  }
  if(p==='VI'){
@@ -324,9 +325,10 @@ function evaluateEnergy(f){
  if(!f||!f.sourceFactors?.length)return null;
  const W=OGWide,find=(k,d)=>f.sourceFactors.find(([key])=>key===k)?.[1]??d;
  const all=evaluateAllOrbit(f),hasRoot=all!==null&&f.sourceStarEnergy!==undefined;
- const factors=f.sourceFactors.filter(([k])=>k!=='heat'&&k!=='challengePower'&&(!hasRoot||!['star','constellation','achievement','lateAllOrbit'].includes(k))).map(([,v])=>v);
+ const factors=f.sourceFactors.filter(([k])=>k!=='heat'&&k!=='challengePower'&&k!=='orbitPower'&&(!hasRoot||!['star','constellation','achievement','lateAllOrbit'].includes(k))).map(([,v])=>v);
  const A=hasRoot?W.mul(...factors,all,f.sourceStarEnergy):W.mul(...factors),h=find('heat',1),p=find('challengePower',1),F=f.sourceSpeed??1,T=f.flow??1;
- const boost=W.mul(W.pow(W.mul(W.pow(A,h),F),p),f.sourceSparkSpeed??1);
+ const op=find('orbitPower',1),O=f.sourceOrbitBase??1,adjusted=op===1?A:W.mul(W.div(A,O),W.pow(O,op));
+ const boost=W.mul(W.mul(W.pow(W.pow(adjusted,h),p),F),f.sourceSparkSpeed??1);
  const rate=W.mul(W.add(W.mul(f.sourceSpark??0,boost),f.sourceBase??0),T);
  return {A,allOrbitProduction:all,h,p,F,T,boost,rate};
 }

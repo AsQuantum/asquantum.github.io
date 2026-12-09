@@ -13,8 +13,8 @@ function note(parent,k){return label(parent,k,'p','late-note')}
 function group(parent,k){return label(parent,k,'h3','late-group-title')}
 function tabs(parent,items){const bar=node('div','late-tabs',parent);bar.setAttribute('role','tablist');const content=node('div','late-tab-content',parent);const panes=[];
  items.forEach(([k,build],i)=>{const btn=node('button','',bar);label(btn,k);btn.type='button';btn.role='tab';const pane=node('div','late-tab-pane',content);pane.id=parent.id+'-pane-'+i;pane.role='tabpanel';btn.setAttribute('aria-controls',pane.id);pane.hidden=i!==0;btn.setAttribute('aria-selected',String(i===0));btn.addEventListener('click',()=>{for(const [b,p] of panes){p.hidden=p!==pane;b.setAttribute('aria-selected',String(p===pane))}});panes.push([btn,pane]);build(pane)});return content}
-function list(parent,items,{grid=false,onSelect=null}={}){const box=node('div','late-inspect-layout',parent),left=node('div',grid?'late-node-grid':'late-node-list',box),right=node('div','late-detail',box);let selected=-1;
- function pick(i){selected=i;right.replaceChildren();const [k,eff,raw]=items[i];label(right,k,'h3');if(eff)label(right,eff,'p');else if(raw)node('p','',right,raw);else node('p','late-note',right,'—');for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(i===j))}
+function list(parent,items,{grid=false,onSelect=null,onDetail=null}={}){const box=node('div','late-inspect-layout',parent),left=node('div',grid?'late-node-grid':'late-node-list',box),right=node('div','late-detail',box);let selected=-1;
+ function pick(i){selected=i;right.replaceChildren();const [k,eff,raw]=items[i];label(right,k,'h3');if(eff)label(right,eff,'p');else if(raw)node('p','',right,raw);else node('p','late-note',right,'—');for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(i===j));onDetail?.(right,i)}
  items.forEach(([k,eff,raw],i)=>{const b=node('button','late-node',left);b.type='button';b.setAttribute('aria-pressed','false');label(b,k,'strong');if(eff)label(b,eff,'small');else if(raw)node('small','',b,raw);b.onclick=()=>{pick(i);onSelect?.(i)}});
  if(items.length)pick(0);else node('p','late-note',right,'—');
  // The details are dynamic and must follow the active locale.
@@ -25,6 +25,7 @@ const countPlain=(parent,k)=>metric(parent,k);
 function shell(id){return $(id)}
 function unknown(parent,k){const e=node('div','late-empty',parent);note(e,k);return e}
 function disabled(parent,k){const b=label(parent,k,'button','late-action');b.type='button';b.disabled=true;return b}
+function prestige(parent,k,resource){return OGPrestigeAction.mount(parent,{classes:'late-action',title:k,resource,reward:'+0',disabled:true,translate:t})}
 function stats(parent,keys){const g=node('div','late-stats',parent);for(const k of keys)metric(g,k);return g}
 function dial(parent,k){const box=node('div','late-dial',parent);const core=node('div','late-dial-core',box);node('strong','',core,'—');label(core,k);return box}
 function progress(parent,k){label(parent,k,'div','late-progress-label');const bar=node('div','late-progress',parent);node('i','',bar);return bar}
@@ -104,27 +105,68 @@ function strip(parent,fields){const p=node('div','late-inline-stats',parent);for
 function blankLine(p,k){const a=node('div','late-rule-line',p);label(a,k);node('b','',a,'—');return a}
 function textCard(parent,k,eff,cls=''){const c=node('div','late-detail '+cls,parent);label(c,k,'h3');if(eff)label(c,eff,'p');else node('p','late-note',c,'—');return c}
 const V=shell('lateV');
-const genesis=titleless(V,'LATE_GENESIS','late-genesis-panel');
-header(genesis,'01 / V','LATE_GENESIS');
+const genesis=titleless(V,'LATE_GENESIS','late-genesis-panel');header(genesis,'01 / V','LATE_GENESIS');
 const g=node('div','late-genesis-main',genesis),d=dial(g,'LATE_PROGRESS');
-d.querySelector('strong').textContent='✳';d.classList.add('late-genesis-progress-dial');d.setAttribute('role','progressbar');d.setAttribute('aria-valuemin','0');d.setAttribute('aria-valuemax','100');
+const originGlyph=d.querySelector('strong');originGlyph.textContent='';originGlyph.className='og-resource-icon';originGlyph.dataset.resource='origin';originGlyph.setAttribute('aria-hidden','true');d.querySelector('span').remove();d.classList.add('late-genesis-progress-dial');d.setAttribute('role','progressbar');d.setAttribute('aria-valuemin','0');d.setAttribute('aria-valuemax','100');
 const detail=node('div','late-genesis-info',g);
-const genesisProgress=bar(detail,'LATE_PROGRESS'),genesisProgressText=genesisProgress.previousElementSibling.querySelector('strong');genesisProgress.setAttribute('role','progressbar');genesisProgress.setAttribute('aria-valuemin','0');genesisProgress.setAttribute('aria-valuemax','100');
-const genesisCondition=strip(detail,[['LATE_RUNG','0'],['LATE_REQUIREMENT','—']]);const genesisConditionValues=genesisCondition.querySelectorAll('strong');
+const genesisTop=node('div','late-genesis-top',detail);
+const genesisSlot=node('div','late-genesis-reset-slot',detail),genesisPending=node('div','late-genesis-pending',genesisSlot);
+const genesisProgress=bar(genesisPending,'LATE_PROGRESS'),genesisProgressText=genesisProgress.previousElementSibling.querySelector('strong');genesisProgress.setAttribute('role','progressbar');genesisProgress.setAttribute('aria-valuemin','0');genesisProgress.setAttribute('aria-valuemax','100');
+label(genesisPending,'LATE_GENESIS_FLAVOR','p','late-genesis-flavor');
+const genesisReady=node('div','late-genesis-ready',genesisSlot);const genesisReadyLabel=label(genesisReady,'LATE_GENESIS_READY','div','late-progress-meta');
+const genesisAction=prestige(genesisReady,'LATE_GENESIS','origin');genesisAction.button.onclick=()=>globalThis.ogNovaControls?.branch({kind:'genesis'});
+const genesisMeta=node('div','late-genesis-meta',genesisTop);
+const genesisAge=blankLine(genesisMeta,'SN_NOVA_AGE').querySelector('b');
+const genesisCondition=strip(genesisMeta,[['LATE_RUNG','0'],['LATE_REQUIREMENT','—']]);const genesisConditionValues=genesisCondition.querySelectorAll('strong');
 genesisCondition.children[1].tabIndex=0;genesisCondition.children[1].setAttribute('role','button');const showMechanics=()=>{OGGenesisFormulas.setMechanics();OGFormulaPrefab.selectCurrent('V')};genesisCondition.children[1].onclick=showMechanics;genesisCondition.children[1].onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showMechanics()}};
 const bonus=node('div','late-bonus-table',detail),bonusValues=[];
 for(const k of ['LATE_CURRENT_BONUS','LATE_NEXT_BONUS']){const row=node('div','late-bonus-row',bonus);label(row,k,'strong');bonusValues.push([blankLine(row,'LATE_OUTPUT').querySelector('b'),blankLine(row,'LATE_FLOW').querySelector('b')]);row.tabIndex=0;row.setAttribute('role','button');const choose=()=>{OGGenesisFormulas.setBonus();OGFormulaPrefab.selectCurrent('V')};row.onclick=choose;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}}}
-const genesisAction=disabled(detail,'LATE_GENESIS_RESET');genesisAction.onclick=()=>globalThis.ogNovaControls?.branch({kind:'genesis'});
+
+const genesisFooter=node('div','late-genesis-footer',detail);const genesisWallet=node('div','late-genesis-wallet',genesisFooter);label(genesisWallet,'LATE_ORIGIN');const genesisBalance=node('strong','og-resource-value',genesisWallet,'0');genesisBalance.dataset.resource='origin';const genesisCount=blankLine(genesisFooter,'LATE_GENESIS_COUNT').querySelector('b');
+const genesisOriginNote=label(detail,'LATE_ORIGIN_NOTE','p','late-note late-origin-note');
 const origin=titleless(V,'LATE_ORIGIN_TREE','late-tree-panel');header(origin,'02 / V','LATE_ORIGIN_TREE');
 
 const sub=node('div','late-inner',origin);sub.id='late-origin-tree';
 const treeGroups=['INHERIT','ACCEL','EXPLORE','REPEAT','END'];
+let repeatUI=null;
 function treeSelect(g,i){OGGenesisFormulas.setTree(g,i);OGFormulaPrefab.selectCurrent('V')}
 tabs(sub,[
  ['LATE_INHERIT',q=>list(q,rows('INHERIT',12),{onSelect:i=>treeSelect('INHERIT',i)})],
  ['LATE_ACCEL',q=>list(q,rows('ACCEL',12),{onSelect:i=>treeSelect('ACCEL',i)})],
  ['LATE_EXPLORE',q=>list(q,rows('EXPLORE',10),{onSelect:i=>treeSelect('EXPLORE',i)})],
- ['LATE_REPEAT',q=>{list(q,[['LATE_REPEAT_A','LATE_E_REPEAT_A'],['LATE_REPEAT_B','LATE_E_REPEAT_B']],{onSelect:i=>treeSelect('REPEAT',i)});actions(q,['LATE_BUY_ALL','LATE_AUTO_REPEAT'])}],
+ ['LATE_REPEAT',q=>{
+ const R=OGOriginRepeat,W=OGWide;let selected=0,detailFields=null;
+ const get=()=>{const f=globalThis.OGSimulationSession?.frame(),state=globalThis.OGSimulationSession?.state()||{};return {available:!!f?.genesis,balance:f?.genesis?.origin??0,levels:f?.genesis?.repeat??[0,0],enabled:!!f?.genesis&&!!state.started&&globalThis.ogSimulationMode!=='case'&&!globalThis.ogOrbitalSession}};
+ const fmt=v=>W.formatSimulationValue(v,lang);
+ const purchase=(index)=>{const {balance,levels,enabled}=get();if(!enabled)return;const can=index==null?levels.some((v,i)=>W.cmp(balance,R.nextCost(i,v))>=0):W.cmp(balance,R.nextCost(index,levels[index]))>=0;if(can)globalThis.ogNovaControls?.branch(index==null?{kind:'originRepeat'}:{kind:'originRepeat',index})};
+ const box=list(q,[['LATE_REPEAT_A','LATE_E_REPEAT_A'],['LATE_REPEAT_B','LATE_E_REPEAT_B']],{onSelect:i=>treeSelect('REPEAT',i),onDetail:(right,i)=>{
+  selected=i;
+  const lv=node('p','late-note',right),effect=blankLine(right,'LATE_REPEAT_NEXT_EFFECT').querySelector('b');
+  const cost=blankLine(right,'LATE_COST').querySelector('b');cost.classList.add('og-resource-value');cost.dataset.resource='origin';
+  const acquire=label(right,'LATE_ACQUIRE','button','late-action');acquire.type='button';acquire.onclick=()=>purchase(i);
+  detailFields={lv,effect,cost,acquire};if(repeatUI)repeatUI.paint();
+ }});
+ box.classList.add('late-repeat-layout');
+ const left=box.firstElementChild,buttons=[...left.children],fields=buttons.map((b,i)=>{
+  b.dataset.originRepeat=i;const rhs=node('span','late-node-values',b),cost=node('strong','og-resource-value',rhs);cost.dataset.resource='origin';const lv=node('small','',rhs);b.ondblclick=()=>purchase(i);return {cost,lv}
+ });
+ const batch=node('div','late-detail',left),availability=label(batch,'LATE_REPEAT_UNAVAILABLE','p','late-note'),summary=node('div','late-rule-line',batch);label(summary,'LATE_REPEAT_AVAILABLE');const number=node('b','',summary);
+ const all=label(batch,'LATE_BUY_ALL','button','late-action');all.type='button';all.onclick=()=>purchase();
+ const autoRow=node('div','og-auto-box',batch),head=node('div','og-auto-head',autoRow);label(head,'LATE_AUTO_REPEAT','strong');const controls=node('div','og-auto-control',head),toggle=node('button','og-auto-switch',controls);toggle.type='button';toggle.dataset.originRepeatAuto='';node('span','og-switch-indicator',toggle);toggle.onclick=()=>{globalThis.ogSetGenesisAuto?.('repeat',!globalThis.ogGenesisAutoState?.('repeat'));paint()};label(autoRow,'LATE_REPEAT_AUTO_DESC','small');
+ let lastKey=null;
+ function paint(){
+  const {balance,levels,enabled,available:modeled}=get(),auto=!!globalThis.ogGenesisAutoState?.('repeat');
+  const k=JSON.stringify([lang,String(balance),levels.map(String),enabled,modeled,auto,selected]);if(lastKey===k&&detailFields?.lv.textContent)return;lastKey=k;
+  availability.hidden=modeled;const prices=levels.map((v,i)=>R.nextCost(i,v)),available=prices.map(v=>modeled&&W.cmp(balance,v)>=0);
+  fields.forEach((f,i)=>{f.cost.textContent=modeled?fmt(prices[i]):'—';f.lv.textContent=modeled?'Lv '+levels[i]:'Lv —';buttons[i].classList.toggle('is-affordable',enabled&&available[i])});
+  const total=W.intAdd(levels[0],levels[1]);const tab=sub.querySelectorAll('.late-tabs button')[3];if(tab){let lv=tab.querySelector('.late-repeat-tab-level');if(!lv)lv=node('small','late-repeat-tab-level',tab);lv.textContent=modeled?'Lv '+total:'Lv —'}
+  if(detailFields){const i=selected,next=W.intAdd(levels[i],1);detailFields.lv.textContent=modeled?'Lv '+levels[i]+' → '+next+' · '+t(available[i]?'LATE_REPEAT_AFFORDABLE':'LATE_REPEAT_INSUFFICIENT'):t('LATE_REPEAT_UNAVAILABLE');detailFields.effect.textContent=modeled?'×'+fmt(R.bonus(i,levels[i]))+' → ×'+fmt(R.bonus(i,next)):'—';detailFields.cost.textContent=modeled?fmt(prices[i]):'—';detailFields.acquire.disabled=!enabled||!available[i]}
+  all.disabled=!enabled||!available.some(Boolean);number.textContent=modeled?'0':'—';
+  if(available.some(Boolean)){const preview=R.buyCheapest(balance,levels);number.textContent=String(W.add(W.sub(preview.levels[0],levels[0]),W.sub(preview.levels[1],levels[1])))}
+  toggle.setAttribute('aria-pressed',String(auto));toggle.setAttribute('aria-label',t('LATE_AUTO_REPEAT'));toggle.disabled=globalThis.ogSimulationMode==='case';
+ }
+ repeatUI={paint:()=>{lastKey=null;paint()},update:paint};document.addEventListener('og:genesis-auto',paint);paint();
+ }],
  ['LATE_END',q=>list(q,rows('END',2),{onSelect:i=>treeSelect('END',i)})]
 ]);
 globalThis.ogInspectOriginTree=id=>{const [g,i]=String(id).split(':');const j=treeGroups.indexOf(g);if(j<0)return;document.querySelector('[data-view-target=genesis]').click();sub.querySelectorAll('.late-tabs button')[j].click();const b=sub.querySelectorAll('.late-tab-pane')[j].querySelectorAll('.late-node')[Number(i)];b?.click();b?.scrollIntoView({block:'nearest'})};
@@ -305,12 +347,12 @@ header(freeze,'01','LATE_HEAT_ALTAR');
 tabs(freeze,[
  ['LATE_FREEZE',p=>{
  const grid=node('div','late-two late-freeze-main',p),a=node('div','late-detail late-heat-reward',grid),b=node('div','late-detail late-freeze-status',grid);
- const heatNumber=node('strong','late-heat-number',a,'+0');label(a,'LATE_HEAT','h3');const heatStats=strip(a,[['LATE_RUNG','0'],['LATE_REQUIRED_RUNG','55'],['LATE_HEAT_PER_RUNG','—']]);note(a,'LATE_FREEZE_RULE');const freezeAction=disabled(a,'LATE_FREEZE_RESET');freezeAction.onclick=e=>{e.stopPropagation();globalThis.ogNovaControls?.branch({kind:'freeze'})};
+ const heatNumber=node('strong','late-heat-number',a,'+0');label(a,'LATE_HEAT','h3');const heatStats=strip(a,[['LATE_RUNG','0'],['LATE_REQUIRED_RUNG','55'],['LATE_HEAT_PER_RUNG','—']]);note(a,'LATE_FREEZE_RULE');const freezeReset=prestige(a,'LATE_FREEZE','heat'),freezeAction=freezeReset.button;freezeAction.onclick=e=>{e.stopPropagation();globalThis.ogNovaControls?.branch({kind:'freeze'})};
  const stageRows=[];for(const k of ['LATE_FREEZE_NOT_YET','LATE_FREEZE_WAIT','LATE_FREEZE_READY']){const r=node('div','late-freeze-stage',b);node('i','',r);label(r,k);stageRows.push(r)}
  const statusText=node('p','late-freeze-status-text',b),hourlyText=node('p','late-freeze-hourly-text',b);
   const resetRung=blankLine(b,'LATE_RUNG'),baseRequirement=blankLine(b,'LATE_BASE_REQUIREMENT'),constantFactor=blankLine(b,'LATE_CONSTANT_FACTOR'),distFactor=blankLine(b,'LATE_DIST_FACTOR'),requirement=blankLine(b,'LATE_FINAL_REQUIREMENT');
   requirement.classList.add('late-freeze-requirement');
-  freezeFields={action:freezeAction,heatNumber,stageRows,statusText,hourlyText,stats:heatStats.querySelectorAll('strong'),requirement:requirement.querySelector('b'),baseRequirement:baseRequirement.querySelector('b'),constantFactor:constantFactor.querySelector('b'),distFactor:distFactor.querySelector('b'),resetRung:resetRung.querySelector('b')};a.tabIndex=0;a.setAttribute('role','button');const choose=()=>{OGGenesisFormulas.setFreeze();OGFormulaPrefab.selectCurrent('VII','freeze:mechanics')};a.onclick=choose;a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};
+  freezeFields={action:freezeAction,reward:freezeReset.reward,heatNumber,stageRows,statusText,hourlyText,stats:heatStats.querySelectorAll('strong'),requirement:requirement.querySelector('b'),baseRequirement:baseRequirement.querySelector('b'),constantFactor:constantFactor.querySelector('b'),distFactor:distFactor.querySelector('b'),resetRung:resetRung.querySelector('b')};a.tabIndex=0;a.setAttribute('role','button');const choose=()=>{OGGenesisFormulas.setFreeze();OGFormulaPrefab.selectCurrent('VII','freeze:mechanics')};a.onclick=choose;a.onkeydown=e=>{if(e.target===a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose()}};
  }],
  ['LATE_LAWS',p=>{lawGrid(p);}],
  ['LATE_HISTORY',p=>{
@@ -507,13 +549,18 @@ let bonusPreviewCache=null;
 let priorGenesisProgress={pct:0,peak:0,roundKey:null};
 function updateResources(){
  const f=globalThis.OGSimulationSession?.frame(),state=globalThis.OGSimulationSession?.state()||{};
+ repeatUI?.update();
  const G=OGGenesisBonuses,primordial=OGSimulationSettings.earlyUniverse();
  const rung=f?.genesis?.rung??0;
- genesisAction.disabled=!f?.genesis?.ready||!state.started;
+ const earlyProgress=primordial&&!f?.genesis&&globalThis.ogSimulationMode!=='case'&&!globalThis.ogOrbitalSession?SupernovaModel.primordialGenesis(f):null;
+ const ready=!!(f?.genesis?.ready??earlyProgress?.ready)&&!!state.started;genesisAction.button.disabled=!ready||!!state.primordialCompleted;
+ genesisReadyLabel.dataset.i=state.primordialCompleted?'LATE_PRIMORDIAL_COMPLETE':'LATE_GENESIS_READY';genesisReadyLabel.textContent=t(genesisReadyLabel.dataset.i);
+ genesisAction.reward.hidden=!!earlyProgress;
+genesisReady.hidden=!ready;genesisPending.hidden=ready;genesisAction.reward.textContent='+'+OGWide.formatSimulationValue(f?.genesis?.reward??0,lang);genesisAge.textContent=OGResetTimers.format(f?.genesis?.roundAge??(earlyProgress?state.cursor??0:0));
  const level=Number(relicRange.value);
  const config=f?.genesis?.requirementConfig??(primordial?{}:{...G.fullRequirement,relicLevel:level});
- const req=f?.genesis?.requirementLog??G.requirementLog(rung,config);
- const ratio=state.started?f?.genesis?.progress??0:0,pct=Math.max(0,Math.min(100,ratio*100)),pctText=pct.toFixed(2)+'%';
+ const req=f?.genesis?.requirementLog??earlyProgress?.requirementLog??G.requirementLog(rung,config);
+ const ratio=state.started?(f?.genesis?.progress??earlyProgress?.progress??0):0,pct=Math.max(0,Math.min(100,ratio*100)),pctText=pct.toFixed(1)+'%';
  const peak=state.started?f?.genesis?.peakGenesis??0:0,priorPct=priorGenesisProgress.pct,priorPeak=priorGenesisProgress.peak,roundKey=String(f?.totalGenesis??0)+'/'+String(f?.totalFreezes??0);
  const rising=state.started&&state.playing&&priorGenesisProgress.roundKey===roundKey&&OGWide.cmp(peak,priorPeak)>=0&&pct>priorPct;
  if(pct!==priorPct||priorGenesisProgress.roundKey!==roundKey||OGWide.cmp(peak,priorPeak)<0||!state.playing){
@@ -524,7 +571,9 @@ function updateResources(){
  for(const el of [d,genesisProgress]){el.setAttribute('aria-valuenow',String(pct));el.setAttribute('aria-label',t('LATE_PROGRESS'))}
  genesisConditionValues[0].textContent=String(rung);genesisConditionValues[1].textContent=G.formatRequirement(req);
  const mul=v=>'×'+(OGWide.formatSimulationValue(v,lang));
- const total=f?.genesis?.totalOrigin??0;
+ genesisOriginNote.dataset.i=f?.genesis?'LATE_ORIGIN_NOTE':earlyProgress?'LATE_PRIMORDIAL_END_NOTE':'LATE_REPEAT_UNAVAILABLE';genesisOriginNote.textContent=t(genesisOriginNote.dataset.i);
+ bonus.hidden=!!earlyProgress;genesisFooter.hidden=!!earlyProgress;
+ const total=f?.genesis?.totalOrigin??0;genesisBalance.textContent=f?.genesis?OGWide.formatSimulationValue(f.genesis.origin??0,lang):'—';const count=f?.totalGenesis??f?.genesis?.totalGenesis??0;genesisCount.textContent=!f?.genesis?'—':Number.isSafeInteger(count)?String(count):OGWide.formatSimulationValue(count,lang);
  // A stopped/unstarted simulation still has the stage-0 and stage-1 preview.
  let defaultGain=9;if(!primordial&&!f?.genesis){if(bonusPreviewCache?.level!==level){const p=OGGenesisRuntime.profile(level),s=OGGenesisRuntime.initial(p);bonusPreviewCache={level,gain:OGGenesisRuntime.reward({blackhole:OGGenesisRuntime.lowerSeed(s,p).blackhole},s,p)}}defaultGain=bonusPreviewCache.gain}
  const nextTotal=total+(f?.genesis?.reward??defaultGain);
@@ -537,7 +586,7 @@ function updateResources(){
   const heatText=n=>OGWide.formatSimulationValue(n,lang);
   freezeFields.stats[0].textContent=String(rung);freezeFields.stats[1].textContent=String(preview.minimum);
   freezeFields.stats[2].textContent=heatText(preview.perRung);
-  freezeFields.heatNumber.textContent='+'+heatText(Math.floor(preview.reward));
+  freezeFields.heatNumber.textContent='+'+heatText(Math.floor(preview.reward));freezeFields.reward.textContent=freezeFields.heatNumber.textContent;
   const stage=f?.freeze?.stage??0;
   freezeFields.stageRows.forEach((row,i)=>{row.classList.toggle('is-current',i===stage);row.setAttribute('aria-current',i===stage?'step':'false')});
   const passed=!!f?.freeze?.passed;
@@ -575,9 +624,9 @@ function updateResources(){
    }
   }
  }
- const values={lateVOrigin:f?.genesis?.origin??f?.origin,lateVTotalOrigin:f?.totalOrigin,lateVTotalGenesis:f?.totalGenesis,lateVIShards:f?.multiverse?.shards,lateVITotalShards:f?.totalShards,lateVIIHeat:f?.freeze?.heat,lateVIITotalHeat:f?.totalHeat,lateVIITotalFreeze:f?.totalFreezes};
+ const values={lateVOrigin:f?.genesis?.origin,lateVTotalOrigin:f?.genesis?.totalOrigin,lateVTotalGenesis:f?.genesis?.totalGenesis,lateVIShards:f?.multiverse?.shards,lateVITotalShards:f?.totalShards,lateVIIHeat:f?.freeze?.heat,lateVIITotalHeat:f?.totalHeat,lateVIITotalFreeze:f?.totalFreezes};
  for(const era of ['V','VI','VII']){values['late'+era+'Energy']=f?.energy;values['late'+era+'Time']=time}
- for(const [id,value] of Object.entries(values)){const e=$(id);if(e){const v=id.endsWith('Time')?value:fmt(value);if(e.textContent!==v)e.textContent=v}}
+ for(const [id,value] of Object.entries(values)){const e=$(id);if(e){const v=id.endsWith('Time')?value:value==null&&['lateVOrigin','lateVTotalOrigin','lateVTotalGenesis'].includes(id)?'—':fmt(value);if(e.textContent!==v)e.textContent=v}}
 }
 $('simStartPreset')?.addEventListener('change',updateResources);document.addEventListener('og:distortion-draft',()=>{if(globalThis.OGSimulationSession?.frame()?.genesis)globalThis.ogNovaControls?.refreshAutomation()});document.addEventListener('og:simulation-frame',updateResources);document.addEventListener('og:view',updateResources);document.addEventListener('og:language',updateResources);updateResources();
 

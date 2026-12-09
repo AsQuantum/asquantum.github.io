@@ -62,7 +62,7 @@ define('term:power',api=>{
    previewTex:disk?n('BH_F_DISK'):target?'+4\\times '+n('BH_F_SPIN'):effect?.rhs,effectId:effect?.id??item.effectId});
  });
  return api.aggregate({key:'combined|term:power',title,operation:'custom',
-  formulaTex:n('BH_F_POWER')+'\\,('+n('BH_F_ACTIVE_FLOW')+')=\\max(1,3+\\cdots)',items});
+  formulaTex:n('BH_F_POWER')+'=\\begin{cases}1,&'+n('BH_TRIAL_4')+'_{'+n('SN_CHALLENGE_PARAMETER')+'}\\text{ '+t('GAME_ACTIVE')+'}\\\\\\max(1,3+\\cdots),&'+n('OF_OUTSIDE_CHALLENGE')+'\\end{cases}',items});
 });
 define('phase:flow',api=>{
  const title=t('BH_F_ACTIVE_FLOW'),n=k=>T(api,k);

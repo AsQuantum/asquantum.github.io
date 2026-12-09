@@ -49,7 +49,7 @@ const researchRefs=[
 ];
 function researchBlock(i,j){
  const M=mass(),E=O().energyGroup('RESEARCH'),e=O().researchEnergy(i,j),a=T('SINGULARITY_COUNT'),en=x=>effect(e,x,E);
- const r1=[en(pow('(1+'+T('EARNED')+')','1.5')),[],effect(R(1,2,'NOVAGAIN'),'5',tx('SN_TERM_MULT')),effect(O().flowResearch(),'1.5',tx('SN_TIME_FLOW')),effect(R(1,4,'ORBIT_SPEED'),'1+\\log_{10}(1+'+a+')',tx('OR_FORMULA_TERMS_2')),[],effect(R(1,6,'DMGAIN'),'\\min(3,1+'+frac(a,'10')+')',T('DMGAIN')),effect(R(1,7,'POWER'),'2',power(),'+'),[],effect(R(1,9,'ACTIVE'),'20',T('ACTIVE'),'+'),effect(e,pow(M,'0.25'),T('MEF')),effect(R(1,11,'ORIGIN'),'2',T('ORIGIN'))];
+ const r1=[en(pow('(1+'+T('EARNED')+')','1.5')),[],effect(R(1,2,'NOVAGAIN'),'5',tx('SN_TERM_MULT')),effect(O().flowResearch(),'1.5',tx('SN_TIME_FLOW')),effect(R(1,4,'ORBIT_SPEED'),'1+\\log_{10}(1+'+a+')',tx('OR_FORMULA_TERMS_2')),[],effect(R(1,6,'DMGAIN'),'\\min(3,1+'+frac(a,'10')+')',T('DMGAIN')),effect(R(1,7,'POWER'),'2',power(),'+'),[],effect(R(1,9,'ACTIVE'),'20',T('ACTIVE'),'+'),[R(1,10,'MEF')+'=1.25',T('MEF')+'^{'+R(1,10,'MEF')+'}',tx('MAIN_ENERGY_OUTPUT')+'\\times '+pow(M,'0.25')],effect(R(1,11,'ORIGIN'),'2',T('ORIGIN'))];
  const r2=[effect(R(2,0,'SB'),'2',sb()),effect(R(2,1,'HALF'),'2',T('HALF')),en('10^8'),effect(R(2,3,'DMGAIN'),'2',T('DMGAIN')),effect(R(2,4,'MBONUS'),'1.25',T('MBONUS')),[...en('10^{12}'),...effect(R(2,5,'RADGAIN'),'3',T('RADGAIN'))],effect(R(2,6,'DMGAIN'),'4',T('DMGAIN')),effect(R(2,7,'ORIGIN'),'1.5',T('ORIGIN')),en('10^{20}'),effect(R(2,9,'SB'),'2',sb()),en(pow(M,'0.05')),effect(R(2,11,'ORIGIN'),'2',T('ORIGIN'))];
  const lines=[...(i===1?r1:r2)[j]],cost=OGBlackHoleData.costs[i-1][j],gate=OGBlackHoleData.gates[i-1][j];
  if(cost!=null)lines.push(tx('SN_TERM_COST')+'='+cost+'\\;'+T('DM'));
@@ -68,17 +68,35 @@ function trialRecommendation(i){
   const trial=OGBlackHoleData.trials[i],target=tx('BH_UI_ENERGY_TARGET'),recommended=tx('BH_TRIAL_RECOMMENDED_ENERGY'),peak=scope(tx('MAIN_MAX_ENERGY'),tx('BH_UI_SINGULARITY'));
   const conditions=[tx('BH_TRIAL_AVAILABLE_CONDITION'),peak+'\\ge '+recommended];
   if(trial.recommendationMass!=null)conditions.push(tx('BH_UI_PEAK_MASS')+'\\ge10^{'+trial.recommendationMass+'}');
-  return {title:t('RESET_RECOMMENDED'),mainSectionLabel:t('RESET_RECOMMENDED'),named:true,mainStrict:true,mainAllLines:true,showDescription:true,
-   description:t(trial.recommendationEnergyVerified?'BH_TRIAL_RECOMMEND_VERIFIED':'BH_TRIAL_RECOMMEND_CANDIDATE'),
+  return {title:t('RESET_RECOMMENDED'),mainSectionLabel:t('RESET_RECOMMENDED'),named:true,mainStrict:true,mainAllLines:true,showDescription:false,
    lines:[recommended+'=10^{\\left\\lceil1.15\\times\\log_{10}('+target+')\\right\\rceil}=10^{'+trial.recommendationEnergy+'}',tx('RESET_RECOMMENDED')+':\\quad '+conditions.join('\\quad\\land\\quad ')]};
  }
- function trialBlock(i){
- const trial=OGBlackHoleData.trials[i],p=power(),M=mass();
- const rules=[effect(O().flowTrial(),'0.1',tx('SN_TIME_FLOW')),[rule(1,'MBONUS')+'=0',rule(1,'MEF')+'=0.5'],[rule(2)+'=0'],[rule(3)+'=0.9',pow(T('PRODUCTION_MULT'),rule(3))],[rule(4)+'=1']];
- const rewards=[effect(O().trialEnergy(0),'10^{10}',O().energyGroup('TRIAL')),effect(reward(1),'2',T('DMGAIN')),effect(O().trialEnergy(2),'10^{15}',O().energyGroup('TRIAL')),effect(reward(3),'1',p,'+'),effect(reward(4),'1.5',T('ORIGIN'))];
- const refs=[['time-flow','energy-trials'],['bh-mass-growth','bh-mass-effect','bh-dm-gain'],['energy-research','bh-horizon','energy-trials'],['source-total','bh-power'],['bh-power','bh-phase-flow','bh-origin-gain']];
- return item(t(trial.name),[tx('BH_UI_ENERGY_TARGET')+'=10^{'+trial.goal+'}',...rules[i],...(i===1?[rule(1,'MBONUS')+'=1',rule(1,'MEF')+'=1']:i===0?[O().flowTrial()+'=1']:i===4?[rule(4)+'=\\infty']:[rule(i)+'=1']).map(x=>x+'\\quad(\\text{'+t('OF_OUTSIDE_CHALLENGE')+'})'),...rewards[i]],refs[i],t(trial.rule)+' / '+t('BH_UI_REWARD')+': '+t(trial.reward),t('BH_F_D9')+(i===2?' '+t('OF_SILENCE_NEUTRAL_NOTE'):''));
+ function trialEquations(i){
+ const trial=OGBlackHoleData.trials[i],challenge=rule(i),bonus=reward(i);
+ const attr=(link,label,key)=>link(tx(label),'combined|'+key),constant=value=>()=>value;
+ const energy=link=>attr(link,'MAIN_ENERGY_OUTPUT','term:production'),p=link=>attr(link,'BH_F_POWER','term:power');
+ const outside='\\quad('+tx('OF_OUTSIDE_CHALLENGE')+')';
+ const rules=[
+  [constant(challenge+'=0.1'),link=>attr(link,'SN_TIME_FLOW','clock:flow')+'\\times '+challenge,constant(challenge+'=1'+outside)],
+  [constant(rule(1,'MBONUS')+'=0'),link=>attr(link,'BH_F_MBONUS','mass:growth-factor')+'\\times '+rule(1,'MBONUS'),constant(rule(1,'MEF')+'=0.5'),link=>attr(link,'BH_F_MEF','term:mass')+'^{'+rule(1,'MEF')+'}',constant(rule(1,'MBONUS')+'=1'+outside),constant(rule(1,'MEF')+'=1'+outside)],
+  [constant(challenge+'=0'),link=>link(tx('ES_RESEARCH')+'_{'+tx('MAIN_ENERGY_OUTPUT')+'}','combined|term:research-energy')+'^{'+challenge+'}',constant(challenge+'=1'+outside)],
+  [constant(challenge+'=0.9'),link=>scope(attr(link,'OR_TOTAL_MULTIPLIER','term:total'),'\\text{'+orbitName(0)+'}')+'^{'+challenge+'}',constant(challenge+'=1'+outside)],
+  [constant(challenge+'=1'),link=>p(link)+'='+challenge+'\\quad('+tx('GAME_ACTIVE')+')']
+ ];
+ const rewards=[
+  [constant(bonus+'=10^{10}'),link=>energy(link)+'\\times '+bonus],
+  [constant(bonus+'=2'),link=>attr(link,'BH_F_DMGAIN','dark:multiplier')+'\\times '+bonus],
+  [constant(bonus+'=10^{15}'),link=>energy(link)+'\\times '+bonus],
+  [constant(bonus+'=1'),link=>p(link)+'+'+bonus],
+  [constant(bonus+'=1.5'),link=>attr(link,'BH_F_ORIGIN','origin:multiplier')+'\\times '+bonus]
+ ];
+ return [constant(tx('BH_UI_ENERGY_TARGET')+'=10^{'+trial.goal+'}'),...rules[i],...rewards[i]];
 }
+function trialBlock(i){
+ const trial=OGBlackHoleData.trials[i];
+ return item(t(trial.name),trialEquations(i).map(build=>build(value=>value)),[],undefined);
+}
+
 const itemTitles={phase:'BH_F_G1','phase-flow':'BH_F_ACTIVE_FLOW',power:'BH_F_POWER',mass:'BH_UI_MASS','mass-effect':'BH_UI_MASS_ENERGY_MULTIPLIER',disk:'BH_UI_ACCRETION_DISK',photon:'BH_UI_PHOTON_SPHERE',tidal:'BH_UI_TIDAL_DISRUPTION',singularity:'BH_UI_SINGULARITY',horizon:'BH_UI_EVENT_HORIZON',spin:'BH_F_SPIN',extension:'BH_F_EXTENSION',radiation:'BH_UI_RADIATION',redefine:'BH_UI_REDEFINE'};
 function itemBlocks(key){
  if(key.startsWith('stage:'))return [stageBlock(Number(key.split(':')[1]))];
@@ -100,7 +118,7 @@ function itemBlocks(key){
  const i=['disk','photon','tidal'].indexOf(key);
  if(i>=0){
   const lv=T(['DISK','PHOTON','TIDAL'][i]),symbol=up(i,['POWER','ACTIVE','SLEEP'][i]),v=[lv,'3\\times '+lv,pow('0.85',lv)][i],target=[p,T('ACTIVE'),T('SLEEP')][i];
-  if(i===0)return [item(title,[tx('BH_UI_ACCRETION_DISK')+'_{'+tx('MAIN_BH_POWER_BONUS')+'}='+lv,tx('SN_TERM_COST')+'=2\\times '+pow('4',lv)+'\\;'+T('DM')],[],'',t('BH_F_D2'))];
+  if(i===0)return [item(title,[tx('BH_UI_ACCRETION_DISK')+'_{'+tx('BH_F_POWER')+'}='+lv,tx('SN_TERM_COST')+'=2\\times '+pow('4',lv)+'\\;'+T('DM')],[],'',t('BH_F_D2'))];
   return [item(title,[...effect(symbol,v,target,i===2?'\\times':'+'),tx('SN_TERM_COST')+'='+['2','2','3'][i]+'\\times '+pow(i===0?'4':'3',lv)+'\\;'+T('DM')],[[ 'bh-power','bh-phase-flow'],['bh-active','bh-extension'],['bh-sleep']][i],'',t('BH_F_D2'))];
  }
  const x=info[key];return x?[item(title,x[0],x[1],'',x[2])]:references(1);
@@ -137,5 +155,5 @@ globalThis.ogBlackholeFormulaLinks=()=>Object.fromEntries([
  ...OGBlackHoleData.trials.map((trial,i)=>[t(trial.name),['bh','item:trial:'+i]]),
  ...Array.from({length:8},(_,i)=>[stageTitle(i),['bh','item:stage:'+i]])
 ]);
-globalThis.OGBlackholeFormulas=Object.freeze({references,researchBlock,itemBlocks,stageBlock,trialBlock,trialRecommendation});
+globalThis.OGBlackholeFormulas=Object.freeze({references,researchBlock,itemBlocks,stageBlock,trialBlock,trialEquations,trialRecommendation});
 })();

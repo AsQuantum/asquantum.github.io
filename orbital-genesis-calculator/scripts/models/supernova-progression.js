@@ -15,7 +15,10 @@ const challengeReliefStart=180,challengeReliefPerMinute=1,challengeReliefMax=20;
 // Gravity vacuum verified; other anomalies provisionally share the same relief rule.
 const challengeGoalExponent=(i,gameAge=0)=>goals[i]==null?null:goals[i]-Math.min(challengeReliefMax,Math.max(0,gameAge-challengeReliefStart)*challengeReliefPerMinute/60);
 const nextGate=completed=>gates.find((_,i)=>!completed.includes(i))??306;
-const capAt=(t,flow,start,growth)=>typeof flow==='number'?Math.min(306,start+t*flow*growth/60):t<=0?Math.min(306,start):Number(W.max(0,W.cmp(W.mul(t,flow,growth,1/60),306-start)>=0?306:W.add(start,W.mul(t,flow,growth,1/60))));
+const capAt=(t,flow,start,growth,max=306)=>typeof flow==='number'?Math.min(max,start+t*flow*growth/60):t<=0?Math.min(max,start):Number(W.max(0,W.cmp(W.mul(t,flow,growth,1/60),max-start)>=0?max:W.add(start,W.mul(t,flow,growth,1/60))));
+// Raw progress is independent of the displayed e50 floor and e306 cap.
+const capRawOf=s=>s.capRaw!=null&&s.capRaw<50&&s.cap===50?s.capRaw:Math.min(322,(s.cap??50)+(s.capReserve??0));
+const novaEnergyLog=peak=>Math.min(W.log(peak),Math.log10(Number.MAX_VALUE));
 const coreFactor=(record,levels={},stars=nodes)=>W.mul((stars.includes(35)?2:1)*(nodes.slice(29,37).every(i=>stars.includes(i))?2:1)*milestoneEffects(record).novaRewardMultiplier,effectOf(levels,'Fe'));
 // Supernova settlement record uses energy at trigger time and actual (not reserve) ceiling.
 const milestoneReached=(peak,cap,exp)=>cap>=exp&&W.cmp(peak??0,10**exp)>=0;
@@ -31,7 +34,7 @@ const challengeRecommended=(i,cap,completed=[],active=null)=>active===null&&!com
 const rewardAt=(peak,cap,record=0,levels={},stars=nodes,rewardMultiplier=1)=>{
  if(W.cmp(peak,1e40)<0||cap<40)return 0;
  // Live gate-e146 samples support a linear 10% of cap reward per excess log decade.
- const h=W.log(peak),overCap=W.layered(peak)?W.add(1,W.mul(.1,W.sub(W.logValue(peak),cap))):1+.1*Math.max(0,h-cap);
+ const h=novaEnergyLog(peak),overCap=1+.1*Math.max(0,h-cap);
  const raw=W.mul(W.mul(coreFactor(record,levels,stars),W.pow(10,.15*(Math.min(h,cap)-40))),overCap);
  return W.floor(rewardMultiplier===1?raw:W.mul(raw,rewardMultiplier));
 };
@@ -64,13 +67,13 @@ function elementEnergy(cores,levels={},record=40,achievementCount=0,challenge=nu
 }
 const effects=levels=>({priceExponent:effectOf(levels,'Al'),dustExponentBonus:effectOf(levels,'Ca'),dustMultiplier:effectOf(levels,'C'),orbitSpeedMultiplier:effectOf(levels,'O'),conjunctionMultiplier:effectOf(levels,'He'),wellBonus:effectOf(levels,'N'),conjunctionChargeMultiplier:effectOf(levels,'S'),conjunctionDurationBonus:effectOf(levels,'Mg'),tierBonus:effectOf(levels,'Na'),overdriveBonus:.04*((levels.Li||0)+(levels.K||0)),overdriveDecay:.85**(levels.Li||0),autoTouchRate:effectOf(levels,'Cu')});
 // Recorded progression: Li requires He Lv1; S requires Si Lv1. Other links provisional. Row gates count completed anomalies.
-const elementPrerequisites={He:'H',Li:'He',C:'He',N:'C',O:'C',Ne:'O',Na:'Ne',Mg:'Ne',Al:'Mg',Si:'Mg',S:'Si',Cl:'S',Ar:'S',K:'Ar',Ca:'Ar',Fe:'Si',Ni:'Fe',Cu:'Fe'};
+const elementPrerequisites={He:'H',Li:'He',C:'He',N:'C',O:'C',Ne:'O',Na:'O',Mg:'O',Al:'Mg',Si:'Mg',S:'Si',Cl:'S',Ar:'S',K:'Ar',Ca:'Ar',Fe:'Si',Ni:'Fe',Cu:'Fe'};
 const elementChallenge={Na:2,Mg:2,Al:2,Si:2,S:2,Cl:2,Ar:2,K:4,Ca:4,Fe:4,Ni:4,Cu:4};
+function elementRequirements(k){return {anomalies:elementChallenge[k]??0,prerequisite:elementPrerequisites[k]??null,known:!!costs[k]};}
 function elementLock(k,levels={},completed=[]){
- if(W.cmp(levels[k]||0,0)>0)return null;
- const challenge=elementChallenge[k];if(challenge!==undefined&&new Set(completed).size<challenge)return {kind:'challenge',required:challenge,remaining:challenge-new Set(completed).size,certain:true};
- const prior=elementPrerequisites[k];if(prior&&W.cmp(levels[prior]||0,1)<0)return {kind:'element',symbol:prior,certain:k==='Li'||k==='S'};
- if(!costs[k])return {kind:'unknown',certain:false};
+ const requirements=elementRequirements(k),challenge=requirements.anomalies;if(challenge!==undefined&&new Set(completed).size<challenge)return {kind:'challenge',required:challenge,remaining:challenge-new Set(completed).size,certain:true};
+ const prior=requirements.prerequisite;if(prior&&W.cmp(levels[prior]||0,1)<0)return {kind:'element',symbol:prior,certain:true};
+ if(!requirements.known)return {kind:'unknown',certain:false};
  return null;
 }
 function synthesize(state,k){
@@ -105,7 +108,7 @@ function buyElements(state,limit=Infinity){
    }
   }
   state.cores=W.floor(W.sub(state.cores,W.floor(pick.c)));state.levels[pick.k]=W.intAdd(pick.l,1);bought=W.intAdd(bought,1);
-  refresh(pick);for(const e of entries)if(e.locked&&e.l===0&&e!==pick)refresh(e);
+  refresh(pick);for(const e of entries)if(e.locked&&e!==pick)refresh(e);
  }
  return bought;
 }
@@ -132,6 +135,6 @@ function initial({capStart=50,fromStart=false,startPreset=null}={}){return {core
  }
  return options;
  };
- globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementLock,synthesize,buyElements,initial,lowerOptions});
+ globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,capRawOf,novaEnergyLog,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementRequirements,elementLock,synthesize,buyElements,initial,lowerOptions});
 };
 globalThis.OGInstallSupernovaProgression();

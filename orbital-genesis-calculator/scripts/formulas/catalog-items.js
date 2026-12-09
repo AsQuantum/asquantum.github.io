@@ -15,7 +15,11 @@ function register(era,group,extra={}){
    const blocks=e.get().map(base=>{
     const rows=(base.lines||[]).map((line,i)=>({line:prepare(line,base.named!==false,base.orbit??null),ref:base.refs?.[i]})).filter(x=>x.line!==null);
     const links=(extra.operands||[]).map(([label,key])=>({name:t(label),target:api.ref(key)}));
-    const lines=rows.map(x=>extra.operands?.length?explicitOperand(api,x.line,...extra.operands[0]):x.line);
+    const parent=era==='III'&&group.startsWith('element:')?OGSupernovaProgression.elementRequirements(group.slice(8)).prerequisite:null;
+    const parentElement=parent&&OG_NOVA_ELEMENTS.find(e=>e.symbol===parent);
+    const parentToken=parentElement?api.tex(t(parentElement.nameKey)+' ('+parent+') Lv'):null;
+    const unlockPrefix=api.tex(t('SN_ELEMENT_UNLOCK_CONDITION'))+'=';
+    const lines=rows.map(x=>parentToken&&x.line.startsWith(unlockPrefix)&&x.line.includes(parentToken)?api.semantic(ref=>x.line.replace(parentToken,()=>ref(parentToken,api.ref('III|element:'+parent)))):extra.operands?.length?explicitOperand(api,x.line,...extra.operands[0]):x.line);
     return api.equationBlock({title:base.title||title,lines,refs:rows.map(x=>x.ref),description:base.description,
      showDescription:!!extra.showDescription||!!base.showDescription,sectionLabel:base.mainSectionLabel,
      related:extra.hideRelated?[]:base.related||[],note:extra.challenge?undefined:base.note,links});
@@ -32,11 +36,40 @@ for(const e of OG_NOVA_ELEMENTS){
  if(e.category==='late')continue;
  register('III','element:'+e.symbol,e.symbol==='Ne'?{operands:[['SN_TERM_ACH','combined|achievement:count']]}:e.symbol==='Ni'?{operands:[['MAIN_NOVA_RECORD_EXP','combined|nova-record']]}:['Au','Al'].includes(e.symbol)?{hideRelated:true}:{});
 }
-for(let i=0;i<8;i++)register('III','anomaly:'+i,{challenge:true});
+for(let i=0;i<8;i++){
+ if(i!==4){register('III','anomaly:'+i,{challenge:true});continue;}
+ R.registerDefinition({key:'III|anomaly:4',factory:api=>{
+  const e=api.catalog('III').find(x=>x.id==='anomaly:4'),title=e.title,n=k=>api.tex(t(k));
+  const name=api.tex(title),rule=name+'_{'+n('SN_CHALLENGE_PARAMETER')+'}',reward=name+'_{'+n('SN_ANOMALY_REWARD')+'}';
+  const orbit=ref=>ref(n('SN_ORBIT_PRODUCTION_MULTIPLIER'),api.ref('combined|term:orbit-multiplier'))+'_{'+n('OR_ORBIT_SHORT')+'}';
+  const energy=ref=>ref(n('OR_TOTAL_MULTIPLIER'),api.ref('combined|term:total'))+'_{'+api.tex(orbitName(0))+'}';
+  return {...api.item({era:'III',group:'anomaly:4',title,category:e.category,get:()=>[
+   api.equationBlock({title,lines:[
+    rule+'=0.75',api.semantic(ref=>orbit(ref)+'\\mapsto ('+orbit(ref)+')^{'+rule+'}'),
+    reward+'=1.05',api.semantic(ref=>energy(ref)+'\\mapsto ('+energy(ref)+')^{'+reward+'}')
+   ]}),
+   api.references(t('SN_CHALLENGE_TARGET_ENERGY'),[api.ref('combined|challenge:goal')])
+  ]}),locate:e.locate};
+ }});
+}
+
 for(const exp of SupernovaModel.milestones)register('III','milestone-'+exp);
 for(const symbol of ['Nh','Fl','Mc','Lv','Ts','Og']){
  register('VIII','heavy:'+symbol,{showDescription:true});
  R.registerAlias({key:'III|element:'+symbol,target:'VIII|heavy:'+symbol});
+}
+
+// IV trials author their semantic operand links at the source.
+for(let i=0;i<5;i++){
+ const group='item:trial:'+i,key='IV|'+group;
+ R.registerDefinition({key,factory:api=>{
+  const e=api.catalog('IV').find(x=>x.id===group),title=e.title,category=e.category;
+  return {...api.item({era:'IV',group,title,category,get:()=>{
+   const lines=OGBlackholeFormulas.trialEquations(i).filter(build=>prepare(build(value=>value),true)!=null).map(build=>api.semantic(ref=>build((value,key)=>ref(value,api.ref(key)))));
+   const rec=OGBlackholeFormulas.trialRecommendation(i);
+   return [api.equationBlock({title,lines}),api.equationBlock({title:rec.title,sectionLabel:rec.mainSectionLabel,lines:rec.lines,showDescription:false})];
+  }}),locate:e.locate};
+ }});
 }
 
 // Remaining locatable items: all use the same item contract. A pre-existing
@@ -50,7 +83,7 @@ for(const [era,entries] of [
  for(const e of entries){
   if(!e.category||['OF_MENU_COMMON','LATE_COMMON_MECHANICS','FV_MECHANISM'].includes(e.category))continue;
   if(existing.has(era+'|'+e.id))continue;
-  register(era,e.id);
+  register(era,e.id,era==='IV'&&e.id.startsWith('item:trial:')?{hideRelated:true}:{});
  }
 }
 })();

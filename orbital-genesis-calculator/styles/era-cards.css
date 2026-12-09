@@ -140,11 +140,7 @@
 .orbital-workbench .og-star-node:focus-visible .og-star-focus{
   stroke:var(--era-card-accent);filter:drop-shadow(0 0 4px var(--era-selection-line))
 }
-.orbital-workbench #orbCollapse.og-prestige-action,
-.orbital-workbench #starCollapseAction.og-prestige-action{
-  --prestige-color:var(--era-card-accent);
-  --prestige-bg:color-mix(in srgb,var(--era-card-accent) 24%,var(--surface));
-}
+
 
 /* Keep scientific element/constellation colors on the glyphs; mark completion separately. */
 .nova-workbench .sn-milestone.on i{background:var(--success-text);border-color:var(--success-text);box-shadow:none}

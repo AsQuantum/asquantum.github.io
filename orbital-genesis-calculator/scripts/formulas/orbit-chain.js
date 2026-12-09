@@ -60,7 +60,7 @@ for(let i=0;i<8;i++){
  define(rateKey,api=>{
   const title=rateName(i),quantity=q(api,i),s='_{'+quantity+'}',ids=['all','tier','specific','revolution','specificSpeed'];
   return api.definition(rateKey,title,()=>[api.equationBlock({title,lines:[
-   api.semantic(ref=>api.tex(title)+'=\\frac{'+ref(quantity,chain(api,i))+'}{'+ref(n(api,'OR_FORMULA_TERMS_29'),api.ref('orbit-periods'))+s+'}\\times('+ids.map((id,j)=>ref(api.tex(name(id)),term(api,id))+([1,2,4].includes(j)?s:'')).join('\\times')+')^{'+ref(n(api,'SN_A4'),api.ref('III|anomaly:4'))+'_{'+n(api,'SN_CHALLENGE_PARAMETER')+'}}\\times'+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow')))
+   api.semantic(ref=>api.tex(title)+'='+ref(quantity,chain(api,i))+'\\times '+ref(api.tex(name('orbit-multiplier')),term(api,'orbit-multiplier'))+s+'\\times '+ref(n(api,'OR_REVOLUTION'),term(api,'frequency'))+s)
   ],description:t('MAIN_ORBIT_RATE_NOTE'),showDescription:false})]);
  });
 }

@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const W=OGWide,data=OG_STAR_DATA,model=OrbitalModel,all=data.cost.map((_,i)=>i),adj=all.map(i=>data.edges.filter(e=>e.includes(i)).map(e=>e[0]===i?e[1]:e[0])),cost=s=>[...s].reduce((v,i)=>v+data.cost[i],0),groupIds=OG_STAR_GROUPS;
-const {gameMinutesTex,ft,sf,ef,lev,af,flag,activeFlag,anomalyOrbit,challengePower,heatPower,costPower,sparkRateTex,orbitRateTex,upgradeParam,starParam,active,mulFactor,addFactor,val,benefit,touchParam,anomalyParam,rewardParam,ruleParam,doneFlag,rewardMul,rewardAdd,ruleMul,upgradeFormula,nodeFormula,collapseRewardTex,costTex}=OGOrbitalFormulas;
+const {gameMinutesTex,ft,sf,ef,lev,af,flag,activeFlag,anomalyOrbit,challengePower,heatPower,costPower,sparkRateTex,orbitRateTex,upgradeParam,starParam,active,mulFactor,addFactor,val,benefit,touchParam,anomalyParam,rewardParam,ruleParam,doneFlag,rewardMul,rewardAdd,ruleMul,upgradeFormula,nodeFormula,costTex}=OGOrbitalFormulas;
 const svgNS='http://www.w3.org/2000/svg',svg=(tag,a,p)=>{const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);if(p)p.append(e);return e},el=(tag,cls,text,p)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;if(p)p.append(e);return e};
 const automationPrefs=OGAutomationPreferences.load(safeStorage),gameAuto=automationPrefs.game,initialAuto=automationPrefs.initial,caseAutomation=automationPrefs.replay,setInitialBuy=automationPrefs.setInitialBuy;
  let started=false;
@@ -85,7 +85,9 @@ function paintEnergySources(f,source){
   return [...merged].filter(([,v])=>W.cmp(v,1)!==0).map(([k,v])=>label(k)+' ×'+fmt(v)).join(' × ')||'1';
  };
  const factors=source.sourceFactors,power=factors.find(([k])=>k==='challengePower')?.[1]??1,heat=factors.find(([k])=>k==='heat')?.[1]??1;
- let expr=parts(factors.filter(([k])=>!['heat','challengePower'].includes(k)));
+ const orbitPower=factors.find(([k])=>k==='orbitPower')?.[1]??1;
+ let expr=parts(factors.filter(([k])=>!['heat','challengePower','orbitPower'].includes(k)));
+ if(orbitPower!==1){const base=W.mul(...factors.filter(([k])=>!['heat','challengePower','orbitPower'].includes(k)).map(([,v])=>v)),orbit=f.sourceOrbitBase??1;expr='('+t('SN_ORBIT_PRODUCTION_MULTIPLIER')+' ×'+fmt(orbit)+') ^'+fmt(orbitPower)+' × '+t('MAIN_ENERGY_OUTPUT')+' ×'+fmt(W.div(base,orbit));}
  if(heat!==1)expr='('+expr+') ^'+fmt(heat);
  if(power!==1)expr='('+expr+' × '+fmt(source.internalSpeed)+') ^'+fmt(power)+' ÷ '+fmt(source.internalSpeed);
  if(source.postSparkSpeed!==1)expr+=' × '+label('sparkSpeed')+' ×'+fmt(source.postSparkSpeed);
@@ -120,9 +122,9 @@ function paintPanels(){if(!frame)return;if(upgradeId!==null)lastUpgradeId=upgrad
  $('orbCollapse').setAttribute('aria-pressed',String(mechanic==='collapse'));$('orbCollapse').title=t('OR_COLLAPSE_INSPECT');
  const collapsePercent=100*Math.max(0,Math.min(1,W.log(W.max(1,f.peak))/12));$('orbCollapseState').textContent=canCollapse?t(recommended?'OR_RECOMMENDED_EST':'OR_COLLAPSE_READY'):collapsePercent.toFixed(1)+'%';$('orbCollapseState').classList.toggle('og-recommended',recommended);
  OGResetTimers.paint('orbCollapse',f.roundGameTime??0,f.bestCollapseGameTime);OGResetTimers.paint('starCollapse',f.roundGameTime??0,f.bestCollapseGameTime);
- $('orbCollapseReward').textContent=t('OR_COLLAPSE_GAIN',{DUST:fmt(f.reward)});$('orbCollapseRecommended').hidden=!recommended;$('starCollapseRecommended').hidden=!recommended;
- $('orbCollapseProgress').style.width=collapsePercent+'%';$('starCollapseProgress').style.width=collapsePercent+'%';$('starCollapseCaption').textContent=canCollapse?'COLLAPSE READY':'NEXT COLLAPSE';$('starCollapsePending').hidden=canCollapse;$('starCollapseAction').hidden=!canCollapse;$('starCollapseAction').disabled=readOnly||challengeBlocked;$('starCollapseGain').textContent=t('OR_COLLAPSE_GAIN',{DUST:fmt(f.reward)});$('starCollapsePercent').textContent=canCollapse?t(recommended?'OR_RECOMMENDED_EST':'OR_COLLAPSE_READY'):collapsePercent.toFixed(1)+'%';$('starCollapsePercent').classList.toggle('og-recommended',recommended);$('starCollapseInfo').textContent=canCollapse?t('OR_COLLAPSE_GAIN',{DUST:fmt(f.reward)}):t('OR_COLLAPSE_THRESHOLD',{ENERGY:fmt(f.peak)});
- $('orbCollapseThreshold').textContent=t('OR_COLLAPSE_ENERGY',{ENERGY:fmt(f.energy)});$('orbCollapseThreshold').title=t('OR_COLLAPSE_THRESHOLD',{ENERGY:fmt(f.peak)});$('orbCollapseStats').textContent=t('OR_COLLAPSE_STATS',{DUST:fmt(f.dust),COUNT:fmt(f.totalCollapses??f.rounds)});const dustExponent=.5+.1*m.has(20)+.02*(f.levels?.Ca||0);$('orbCollapseDustBoost').textContent=t('OR_COLLAPSE_DUST_BOOST',{BOOST:fmt(W.pow(W.add(1,f.dust),dustExponent)),EXP:dustExponent.toFixed(1)});
+ $('orbCollapseReward').textContent='+'+fmt(f.reward);$('orbCollapseRecommended').hidden=!recommended;$('starCollapseRecommended').hidden=!recommended;
+ $('orbCollapseProgress').style.width=collapsePercent+'%';$('starCollapseProgress').style.width=collapsePercent+'%';$('starCollapseCaption').textContent=canCollapse?'COLLAPSE READY':'NEXT COLLAPSE';$('starCollapsePending').hidden=canCollapse;$('starCollapseAction').hidden=!canCollapse;$('starCollapseAction').disabled=readOnly||challengeBlocked;$('starCollapseGain').textContent='+'+fmt(f.reward);$('starCollapsePercent').textContent=canCollapse?t(recommended?'OR_RECOMMENDED_EST':'OR_COLLAPSE_READY'):collapsePercent.toFixed(1)+'%';$('starCollapsePercent').classList.toggle('og-recommended',recommended);$('starCollapseInfo').textContent=canCollapse?t('OR_COLLAPSE_GAIN',{DUST:fmt(f.reward)}):t('OR_COLLAPSE_THRESHOLD',{ENERGY:fmt(f.peak)});
+ $('orbCollapseThreshold').textContent=t('OR_COLLAPSE_ENERGY',{ENERGY:fmt(f.energy)});$('orbCollapseThreshold').title=t('OR_COLLAPSE_THRESHOLD',{ENERGY:fmt(f.peak)});$('orbCollapseStats').textContent=t('OR_COLLAPSE_STATS',{DUST:fmt(f.dust),COUNT:fmt(f.totalCollapses??f.rounds)});const dustExponent=.5+.1*m.has(20)+.02*(f.levels?.Ca||0);$('orbCollapseDustBoost').textContent=t('OR_COLLAPSE_DUST_BOOST',{BOOST:fmt(W.pow(W.add(1,f.dust),dustExponent)),EXP:Number(dustExponent.toFixed(2)).toString()});
  $('orbCoreMechanic').classList.toggle('og-picked',mechanic==='overdrive');$('orbCoreMechanic').setAttribute('aria-pressed',String(mechanic==='overdrive'));$('orbSyzygy').classList.toggle('og-picked',mechanic==='conjunction');$('orbSyzygy').classList.toggle('og-sim-active',A);$('orbGravity').classList.toggle('og-picked',mechanic==='gravity');$('orbGravity').classList.toggle('og-sim-active',f.gravity>0);
  $('orbBuyAll').disabled=readOnly||!f.prices.some((v,i)=>i<f.maxorb&&W.cmp(v,f.energy)<=0);$('orbBuyAll').textContent=t("OR_BUY_ALL");
  $('orbCount').textContent=model.base.filter((_,i)=>orbitUnlocked(f,i)).length+' / 8';$('orbUpgradeCount').textContent=t('OR_UPGRADE_COUNT',{COUNT:u.reduce((a,b)=>a+b,0)});
@@ -186,6 +188,8 @@ function setFrames(f,position=0,light=false){pause(true);frames=f;duration=f[f.l
 const {paintAutoControl,paintGameAutomation}=createOGAutomationPanel({prefs:automationPrefs,getFrame:()=>frame,onChange:()=>changeAutomation(),planetColors});
 const saveLinkedAuto=automationPrefs.save;
 globalThis.ogGameStarState=()=>gameAuto.stars;
+globalThis.ogGenesisAutoState=kind=>!!gameAuto.genesis[kind];
+globalThis.ogSetGenesisAuto=(kind,v)=>{if(!(kind in gameAuto.genesis)||globalThis.ogSimulationMode==='case')return;gameAuto.genesis[kind]=!!v;saveLinkedAuto();changeAutomation();document.dispatchEvent(new Event('og:genesis-auto'))};
 globalThis.ogSetGameStars=(v,recompute=true)=>{gameAuto.stars=!!v;saveLinkedAuto();paintAutoControl();paintGameAutomation();if(recompute)changeAutomation()};
 globalThis.ogFactoryStarState=()=>initialAuto.stars;
 globalThis.ogSetFactoryStars=(v,recompute=true)=>{initialAuto.stars=!!v;saveLinkedAuto();paintAutoControl();if(recompute)changeAutomation()};
@@ -255,7 +259,7 @@ globalThis.ogFlashFormulaTarget=flashFormulaTarget;
  globalThis.ogInspectOrbital=function(kind,id){
  if(kind==='ref'&&globalThis.OGFormulaPrefab?.showReference(id))return;
   if(kind==='ref'){const target=document.querySelector('[data-formula-ref="'+id+'"]');if(target){const view=target.closest('[id^="view-"]');if(view?.hidden)document.querySelector('[data-view-target="'+view.id.slice(5)+'"]')?.click();if(view?.id==='view-orbital'){const nav=document.querySelector('[data-orbital-section="orbit"]');if(nav&&!nav.classList.contains('active'))nav.click()}const panel=target.closest('details');if(panel)panel.open=true;requestAnimationFrame(()=>flashFormulaTarget(target))}return}
-  if(kind==='card'){const target=$(id),view=target?.closest('[id^="view-"]');if(view?.hidden)document.querySelector('[data-view-target="'+view.id.slice(5)+'"]')?.click();if(view?.id==='view-orbital'){const nav=document.querySelector('[data-orbital-section="orbit"]');if(nav&&!nav.classList.contains('active'))nav.click()}requestAnimationFrame(()=>flashFormulaTarget(target?.closest('.og-mechanic,.og-core-readout,.og-wallet,.og-energy-sources,.og-collapse-card,.sn-split,.sn-core')||target));return}
+  if(kind==='card'){const target=$(id),view=target?.closest('[id^="view-"]');if(view?.hidden)document.querySelector('[data-view-target="'+view.id.slice(5)+'"]')?.click();if(view?.id==='view-orbital'){const nav=document.querySelector('[data-orbital-section="orbit"]');if(nav&&!nav.classList.contains('active'))nav.click()}requestAnimationFrame(()=>flashFormulaTarget(target?.hasAttribute('data-formula-anchor')?target:target?.closest('.og-mechanic,.og-core-readout,.og-wallet,.og-energy-sources,.og-collapse-card,.sn-split,.sn-core')||target));return}
   if($('view-orbital').hidden)document.querySelector('[data-view-target="orbital"]')?.click();
   const section=kind==='star'||kind==='group'?'map':'orbit';
  const nav=document.querySelector('[data-orbital-section="'+section+'"]');if(nav&&!nav.classList.contains('active'))nav.click();

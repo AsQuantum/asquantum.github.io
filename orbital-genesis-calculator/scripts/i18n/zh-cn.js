@@ -1150,8 +1150,9 @@ OG_LOCALES.zh = {
   "SN_EARNED_CORES": "累计获得新星核",
   "SN_CURRENT_REWARD": "超新星奖励",
   "SN_CAP_REWARD": "达到上限时奖励",
-  "SN_CAP": "能量上限",
-  "SN_CORE_BOOST": "未使用新星核倍率",
+  "SN_CAP": "上限",
+  "SN_CORE_BOOST": "未使用的新星核加成",
+  "SN_UNUSED_CORE_PANEL": "未使用的新星核：能量产出 ×{BOOST}（×(1+新星核)^0.3）",
   "SN_MILESTONE_PREFIX": "里程碑记录 e",
   "SN_MILESTONE_PRE_RECORD": "结算前记录",
   "SN_MILESTONE_POST_RECORD": "结算后记录",
@@ -1170,17 +1171,17 @@ OG_LOCALES.zh = {
   "SN_UNKNOWN_NOTE": "暗色元素仍可查看；尚未核实的效果与价格不会加入模拟。",
   "SN_SIM": "生产实验室",
   "SN_RUN": "重新模拟",
-  "SN_SIM_NOTE": "最优超新星在达到持续增长的能量上限时结算；其他重置细节仍待验证。",
+  "SN_SIM_NOTE": "最优超新星在达到持续增长的上限时结算；其他重置细节仍待验证。",
   "SN_MINUTES": "最长时长 / 分",
   "SN_FLOW": "原初宇宙时间流速",
-  "SN_START_CAP": "初始上限指数（假设）",
-  "SN_GROWTH": "上限指数 / 游戏分钟（推测）",
+  "SN_START_CAP": "初始上限",
+  "SN_GROWTH": "上限 / 游戏分钟（拟合）",
   "SN_DUST_SEED": "重置星尘 / 奖励（推定）",
   "SN_AUTO_CAP": "初始自动超新星",
   "SN_AUTO_H": "元素自动合成",
   "SN_RESET": "回到起点",
   "SN_RESEARCH": "公式推导与录像证据",
-  "SN_RESEARCH_NOTE": "上限速度与重置星尘仍属假设；已建模的元素价格可用，解锁条件尚未完整验证。",
+  "SN_RESEARCH_NOTE": "上限增长速度与重置星尘按现有模型计算；元素合成使用已验证的前置条件。",
   "SN_LEVEL": "等级",
   "SN_VERIFIED": "效果已观察",
   "SN_UNKNOWN": "待研究",
@@ -1191,7 +1192,7 @@ OG_LOCALES.zh = {
   "SN_NOT_SIMULATED": "仅供查看 · 本次模拟不购买",
   "SN_EVENT": "超新星 +{CORES}",
   "SN_NO_EVENTS": "此时段未触发超新星。",
-  "SN_CHART": "峰值能量（青）· 能量上限（橙）· 记录（紫）· log₁₀ 坐标",
+  "SN_CHART": "峰值能量（青）· 上限（橙）· 超新星记录（紫）· log₁₀ 坐标",
   "SN_LIMIT": "已到数值或事件上限。",
   "SN_M0": "轨道、重力井、强化自动购买；自动连珠与自动引力坍缩常驻；超新星后保留全部星图",
   "SN_M1": "解锁自动超新星与星图自动购买",
@@ -1226,9 +1227,9 @@ OG_LOCALES.zh = {
   "SN_EVID_PRED": "预测上限奖励",
   "SN_TERM_REWARD": "超新星奖励",
   "SN_TERM_PEAK": "峰值能量",
-  "SN_TERM_CAP": "上限指数",
+  "SN_TERM_CAP": "超新星上限",
   "SN_TERM_CORES": "未使用新星核",
-  "SN_TERM_MULT": "新星核获取倍率",
+  "SN_TERM_MULT": "新星核获取量",
   "SN_TERM_BOOST": "能量倍率",
   "SN_TERM_ACH": "成就数",
   "SN_TERM_COST": "下一级花费",
@@ -1258,7 +1259,7 @@ OG_LOCALES.zh = {
   "SN_A3_REWARD": "行星连珠倍率 ×{NUMBER_1}",
   "SN_A4_RULE": "各轨道的产出倍率变为 ^{NUMBER_1}",
   "SN_A4_REWARD": "能量产出倍率 ^{NUMBER_1}",
-  "SN_A5_RULE": "能量每秒散逸 {NUMBER_1}%",
+  "SN_A5_RULE": "能量每秒散逸{NUMBER_1}%",
   "SN_A5_REWARD": "时间流速 ×{NUMBER_1}",
   "SN_A6_RULE": "层级加成减半（额外倍率减半）",
   "SN_A6_REWARD": "阶层加成倍率 +{NUMBER_1}",
@@ -1271,7 +1272,7 @@ OG_LOCALES.zh = {
   "SN_PENDING": "待研究",
   "SN_EFFECT_KNOWN": "效果",
   "SN_PRICE_PENDING": "价格公式待研究",
-  "SN_PENDING_FORMULAS": "能量上限、重置继承和其余价格公式：待研究。",
+  "SN_PENDING_FORMULAS": "上限、重置继承和其余价格公式：待研究。",
   "SN_ADVANCED_PENDING": "高级模型参数 · 待验证",
   "SN_FACTORY_HINT": "初始自动化策略",
   "SN_NOVA_COUNT_LABEL": "累计超新星",
@@ -1284,14 +1285,15 @@ OG_LOCALES.zh = {
   "SN_CURVE_SHORT": "增长曲线",
   "SIM_WINDOW": "预测窗口 / 分",
   "SN_MANUAL_NOVA": "超新星",
-  "SN_GATE_NEXT": "下一关口 e{EXP}",
-  "SN_ANOMALY_GATE_RECOMMEND": "在关口 e{EXP} 推荐挑战",
-  "SN_GATE_BLOCKED": "关口 e{EXP} 已阻塞",
+  "SN_GATE_NEXT": "下一关门 e{EXP}",
+  "SN_ALL_GATES_OPEN": "所有关口均已打开",
+  "SN_ANOMALY_GATE_RECOMMEND": "在关门 e{EXP} 推荐挑战",
+  "SN_GATE_BLOCKED": "关门 e{EXP} 未开启",
   "SN_SYNTHESIZE": "合成",
   "SN_CHALLENGE_ENTER": "进入",
   "SN_CHALLENGE_EXIT": "退出",
   "SN_CHALLENGE_DONE": "已完成",
-  "SN_CAP_PER_MIN": "每分钟上限增长 +{VALUE} 个数量级",
+  "SN_CAP_PER_MIN": "每分钟上升 +{VALUE} 个数量级",
   "SN_ACHIEVEMENT_MULTIPLIER": "成就所有轨道产出",
   "SN_ACHIEVEMENTS": "已达成成就数量",
   "SN_WAIT_NOVA": "等待超新星",
@@ -1309,6 +1311,9 @@ OG_LOCALES.zh = {
   "OR_ORBIT": "公转",
   "OR_S": "秒",
   "OR_CORE_PULSE_AUTO_CLICK": "核心脉动 · 自动点击",
+  "OR_CORE_PULSE_MANUAL_CLICK": "手动点击",
+  "MAIN_AUTO_CLICK_OUTPUT": "自动点击",
+  "MAIN_AUTO_CLICK_FREQUENCY": "自动点击频率",
   "OR_TOTAL_MULTIPLIER": "总倍率",
   "OR_REVOLUTION": "公转",
   "OR_BASE": "基础",
@@ -1353,13 +1358,14 @@ OG_LOCALES.zh = {
   "SN_OWNED_STARS": "已获得星数",
   "SN_SPARK_TO_STAR": "火花至恒星",
   "SN_INCOMPLETE": "未完成",
-  "SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST": "选择元素以查看效果与合成费用",
+  "SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST": "按下元素选中，用新星核提升合成等级",
+  "SN_NO_SELECTION_HINT": "铁也好，金也罢，都曾沉睡在星辰的深处。点燃熔炉吧。周期表，是群星的记忆。",
   "SN_CATEGORIES": "元素分类",
   "SN_CURRENT": "当前 ",
   "SN_NEXT": "下一级 ",
-  "SN_CAP_EXPONENT_GROWTH_MIN": "上限指数增长/分钟",
+  "SN_CAP_EXPONENT_GROWTH_MIN": "上限每分钟上升",
   "SN_PER_REAL_MINUTE_INCLUDING_EXTRA_TIME_FLOW": "按现实分钟（含原初宇宙时间流速）：",
-  "SN_STORED_GROWTH": "储存增长 +",
+  "SN_STORED_GROWTH": "储存 +",
   "SN_NEXT_SUPERNOVA": "下一次超新星",
   "SN_TOTAL_NOVA_CORES": "累计新星核",
   "SN_RETRY": "再次挑战",
@@ -1658,16 +1664,16 @@ OG_LOCALES.zh = {
   "UPGRADE_NAME_7": "引力弹弓",
   "UPGRADE_NAME_8": "宇宙背景辐射",
   "UPGRADE_NAME_9": "坍缩前兆",
-  "UPGRADE_EFFECT_0": "能量产出翻倍。",
-  "UPGRADE_EFFECT_1": "每次轨道购买提供额外 {NUMBER_1}% 能量倍率。",
-  "UPGRADE_EFFECT_2": "所有公转速度 ×{NUMBER_1}。",
-  "UPGRADE_EFFECT_3": "核心触碰收益 ×3；过载最大加速 +10%（过载动力学待验证）。",
-  "UPGRADE_EFFECT_4": "阶层加成倍率 +{NUMBER_1}。",
-  "UPGRADE_EFFECT_5": "连珠充能时间 ×{NUMBER_1}。",
-  "UPGRADE_EFFECT_6": "轨道 {NUMBER_1}–{NUMBER_2} 公转速度 ×{NUMBER_3}。",
-  "UPGRADE_EFFECT_7": "重力井每级加速额外 +1 百分点。",
-  "UPGRADE_EFFECT_8": "能量产出 ×({NUMBER_1} + log{NUMBER_2}(max(E,{NUMBER_1})))。",
-  "UPGRADE_EFFECT_9": "引力坍缩奖励 ×{NUMBER_1}。",
+  "UPGRADE_EFFECT_0": "能量产出 ×2",
+  "UPGRADE_EFFECT_1": "每购买1个轨道，能量产出 +2%",
+  "UPGRADE_EFFECT_2": "公转速度 ×1.2",
+  "UPGRADE_EFFECT_3": "过载最大加速 +10% · 点击获取量 ×3",
+  "UPGRADE_EFFECT_4": "阶层加成倍率 +0.1",
+  "UPGRADE_EFFECT_5": "行星连珠充能时间 −25%",
+  "UPGRADE_EFFECT_6": "外侧轨道（双星～星系）的公转速度 ×1.5",
+  "UPGRADE_EFFECT_7": "重力井每级加速 +1%",
+  "UPGRADE_EFFECT_8": "能量产出 ×(1 + log₁₀ 能量)",
+  "UPGRADE_EFFECT_9": "星尘获取量 ×2",
   "CONSTELLATION_EFFECT_0": "充能时间 ×{NUMBER_1}；连珠能量 ×{NUMBER_2}",
   "CONSTELLATION_EFFECT_1": "每秒被动获得引力坍缩星尘的 {NUMBER_1}%",
   "CONSTELLATION_EFFECT_2": "所有轨道产出 ×{NUMBER_1}",
@@ -1703,6 +1709,12 @@ OG_LOCALES.zh = {
   "OR_PRODUCTION_FACTOR_LABELS_overdrive": "过载",
   "OR_PRODUCTION_FACTOR_LABELS_heat": "热寂指数",
   "OR_PRODUCTION_FACTOR_LABELS_challengePower": "挑战指数",
+  "MAIN_NEXT_GENESIS": "下一次创世",
+  "MAIN_CAP_INHERITANCE": "上限继承",
+  "SN_ELEMENT_UNLOCK_CONDITION": "解锁条件",
+  "SN_COMPLETED_ANOMALY_COUNT": "已攻略异常天体数量",
+  "SN_NO_EXTRA_UNLOCK_CONDITION": "无额外条件",
+  "SN_ELEMENT_PREREQUISITE": "{NAME} ({SYMBOL}) Lv1 后解锁",
   "SN_UNLOCK_LABELS_0": "未解锁",
   "SN_UNLOCK_LABELS_1": "解锁条件：",
   "SN_UNLOCK_LABELS_2": "解锁条件待验证",
@@ -1710,7 +1722,7 @@ OG_LOCALES.zh = {
   "OR_FORMULA_FREQUENCY": "公转速度（圈/秒）",
   "OR_FORMULA_COMPLETED_TURNS": "本帧完成圈数",
   "OR_FORMULA_ORBIT_PHASE": "未完成公转圈数",
-  "OR_FORMULA_OVERDRIVE": "过载倍率",
+  "OR_FORMULA_OVERDRIVE": "过载",
   "OR_FORMULA_TERMS_0": "所有轨道产出倍率",
   "OR_FORMULA_TERMS_1": "能量倍率",
   "OR_FORMULA_TERMS_2": "公转速度倍率",
@@ -1721,7 +1733,7 @@ OG_LOCALES.zh = {
   "OR_FORMULA_TERMS_7": "持续时间",
   "OR_FORMULA_TERMS_8": "阶层加成倍率",
   "OR_FORMULA_TERMS_9": "阶层加成",
-  "OR_FORMULA_TERMS_10": "星尘倍率",
+  "OR_FORMULA_TERMS_10": "未使用的星尘加成",
   "OR_FORMULA_TERMS_11": "重力井花费",
   "OR_FORMULA_TERMS_12": "重力井价格增长率",
   "OR_FORMULA_TERMS_13": "轨道上限",
@@ -1770,7 +1782,7 @@ OG_LOCALES.zh = {
   "OR_PRODUCTION_FACTOR_LABELS_constellation": "星座加成",
   "OR_EFFECT_CHARGE": "充能",
   "OR_EFFECT_DECAY": "衰减速率",
-  "SN_STARDUST_EXPONENT": "未使用星尘加成的指数",
+  "SN_STARDUST_EXPONENT": "未使用的星尘加成指数",
   "OR_TOUCH_ENERGY": "单次触碰能量",
   "NAV_SIMULATION": "模拟",
   "SIM_CASE_MODE": "案例",
@@ -1862,7 +1874,7 @@ OG_LOCALES.zh = {
   "BH_F_D2": "光子球与潮汐瓦解最高10级；无尽坠落额外+20秒。价格为下一次强化。",
   "BH_F_D3": "采用普通宇宙180秒精密实验：基础对数增长系数为0.00021/ln(10)，活跃期候选结算周期0.05秒；每步质量指数增加该系数×总时间流速×质量增长倍率×0.05。原初宇宙偏差待复核。",
   "BH_F_D4": "暗黑之拥以本次创世累计获得暗物质为基数；奇点次数口径仍待验证。起源是V创世的货币，此处仅列IV可提供的起源奖励乘区。",
-  "BH_F_D5": "吸积的记忆×2、吸积阶段6×2、无限的吸积×2；三项均生效时总倍率8。饱和自旋模型已由早晚样本支持。自动捕食为每次超新星10%的新星核，自旋99.9%停止；取收益还是余额待验。",
+  "BH_F_D5": "吸积的记忆×2、吸积阶段6×2、无限的吸积×2；三项均生效时总倍率8。每次超新星结算后自动捕食手持新星核的10%，自旋达99.9%停止。",
   "BH_F_D6": "休眠中迸发立即进入活跃期，再加延长时间；活跃中直接延长。",
   "BH_F_D7": "候选积累模型；光之道辐射获取×3，虚无之钟半衰期×2（120→240秒）。自然活跃期衰减细节待验。e3 自动迸发阈值30，元素113后为1。",
   "BH_F_D8": "吸积的记忆效果已确认；两组独立二选一。阶段2解锁重新定义，消耗1e3暗物质。",
@@ -2057,7 +2069,7 @@ OG_LOCALES.zh = {
   "BH_UI_DISK_DESC": "每级增加 1 点基础黑洞威力，强化价格每级 ×4。",
   "BH_UI_PHOTON_DESC": "每级增加 3 秒基础活跃时长，强化价格每级 ×3，最高 10 级。",
   "BH_UI_TIDAL_DESC": "每级使基础休眠时长 ×0.85，强化价格每级 ×3，最高 10 级。",
-  "BH_UI_AUTO_FEED_NOTE": "奇点自动捕食未使用的新星核。e1 解锁每次超新星自动捕食 10% 新星核（取本次收益还是余额待验），自旋达 99.9% 后停止该自动化。捕食累积新星核的数量级，而非原始数量。",
+  "BH_UI_AUTO_FEED_NOTE": "奇点自动捕食全部未使用的新星核。吸积阶段1（本次创世最高质量e1）解锁每次超新星结算后自动捕食手持新星核的10%；自旋达99.9%停止。",
   "BH_UI_RAD_NOTE": "休眠中积累辐射；迸发消耗全部辐射。休眠中立即唤醒黑洞并增加活跃时长；活跃中延长剩余时间。e3 解锁自动迸发，阈值 30，拥有元素 113 后为 1。半衰期初期实测 120 秒，后期见 240 秒。",
   "BH_UI_TRIALS_NOTE": "进入或放弃试炼会重启当前宇宙；试炼中不能普通转生或进入异常天体。完成试炼保留当前能量并获得永久奖励，不结算普通重置资源。",
   "BH_UI_RESEARCH_NOTE": "研究 II 有两组互斥路线。重新定义消耗 1000 暗物质并清除互斥选择；达到吸积阶段 2 后可自动研究。",
@@ -2065,7 +2077,8 @@ OG_LOCALES.zh = {
   "HUD_RATE_GAME": "游戏面板每秒产出",
   "HUD_RATE_REAL": "每现实秒产出",
   "OR_SOURCE_SPARK_COUNT": "火花数量",
-  "OR_SOURCE_DISPLAY_FREQUENCY": "公转圈数/秒",
+  "OR_SOURCE_DISPLAY_FREQUENCY": "公转",
+  "MAIN_OUTPUT_REVOLUTION_SCOPE": "产出",
   "OR_SOURCE_INTERNAL_FREQUENCY": "每游戏秒公转圈数",
   "OR_SOURCE_INTERNAL_SPARK_FACTOR": "单个火花每游戏秒产出",
   "OR_SOURCE_TIME_FACTORS": "时间流速",
@@ -2100,11 +2113,23 @@ OG_LOCALES.zh = {
   "FLOW_PANEL": "面板时间倍率",
   "FLOW_SCOPE_NOTE": "游戏时间流速不含原初宇宙时间流速。模拟时间流速另乘原初宇宙时间流速。IV乘区尚未接入I–III完整模拟；黑洞阶段倒计时另有自己的计时口径。",
   "COLLAPSE_MODEL_NOTE": "奖励按本轮峰值计算是目前候选；推荐阈值为本周期获得星尘的50%或本轮达到300秒，整数边界仍待核实。",
-  "SN_GATE_TERM": "当前异常天体关口",
-  "SN_RAW_CAP_TERM": "累计增长上限",
-  "SN_RESERVE_TERM": "储备上限",
+  "SN_GATE_TERM": "当前关门",
+  "SN_RAW_CAP_TERM": "上限累计进度",
+  "SN_RESERVE_TERM": "上限储存",
+  "MAIN_BEFORE_FIRST_SINGULARITY": "首次奇点前",
+  "MAIN_ALL_GATES_OPEN": "全部关门已开启",
+  "MAIN_RECOVERY_NOVA_PENDING": "待联动超新星",
+  "MAIN_SINGULARITY_SWITCH_ENABLED": "自动奇点开启",
+  "MAIN_SINGULARITY_PAUSED": "暂停奇点",
+  "MAIN_NOVA_SWITCH_ENABLED": "自动超新星开启",
+  "MAIN_NOVA_RECOMMENDATION": "推荐超新星",
+  "MAIN_NOVA_AUTOMATION_PAUSED": "暂停超新星",
+  "MAIN_NOVA_EFFECTIVE_ENERGY": "新星核奖励有效能量",
+  "MAIN_DARK_INHERITANCE": "暗物质继承",
+  "MAIN_ENERGY_FORMULA_TITLE": "能量/秒",
+  "MAIN_ENERGY_STEP_GAIN": "本步增加",
   "SN_TRIGGER_ENERGY": "触发超新星时能量",
-  "SN_REWARD_MODEL_NOTE": "指数奖励在天花板封顶；超出部分暂按每数量级增加10%封顶奖励（线性叠加，e146实测支持）。记录仍按触发时能量及天花板计算且不倒退。精确峰值与其他关口适用性待进一步验证。",
+  "SN_REWARD_MODEL_NOTE": "新星核奖励计算的有效能量限制为Double.MaxValue；指数奖励在上限封顶，超出部分每数量级线性增加10%。最终新星核奖励、余额和铁等级不受有效能量上限限制。超新星记录仍使用触发时能量及上限。",
   "BH_F_TIMER_FLOW": "阶段倒计时流速",
   "BH_F_PRODUCTION_MULT": "能量生产倍率",
   "BH_F_ORIGIN_BASE": "基础起源获取量",
@@ -2113,7 +2138,7 @@ OG_LOCALES.zh = {
   "FORMULA_RESET_OVERRIDE": "游戏原说明如此；当前重置模型统一从10能量开始，此效果尚未叠加。",
   "FORMULA_WINDBOX_NOTE": "当前候选时钟：本轮结算秒除以最后一刻倍率后换算为分钟。仍待验证。",
   "FORMULA_OVERDRIVE_NOTE": "手动与自动触碰均已接入过载充能；充能、衰减系数与自动触碰相位仍待校准。",
-  "SN_CAP_MODEL_NOTE": "基础上限指数增长率1.02/分钟；当前模型最多e306，关口储备最多16。临时黑洞倍率是否作用于上限增长未验证。",
+  "SN_CAP_MODEL_NOTE": "上限限制超新星记录，从e50起每隔32个数量级设关门；停止期间最多储存16个数量级。全部关门开启后显示最高e306，内部最高e322。创世和大冻结使内部进度超出40的部分减半，显示最低e50。增长系数1.02/分钟为当前拟合值。",
   "BH_F_TRIAL2_ACTIVE": "消瘦的黑洞进行中",
   "BH_F_SPIN_OTHER": "其他自旋倍率",
   "BH_F_HORIZON_CAP": "事件视界上限",
@@ -2373,19 +2398,21 @@ Object.assign(OG_LOCALES.zh, {"CF_TOUCH_MULT": "触碰倍率", "CF_TIME_MULT": "
 
 Object.assign(OG_LOCALES.zh, {
   "NAV_FREEZE_GROUP": "VII 大冻结 · VIII 永劫 · IX 重生",
-  "CF_CAP_GROWTH": "超新星进度增长",
-  "CF_CAP_RAW": "累计上限指数",
-  "CF_NEXT_GATE": "下一关口指数",
-  "CF_CAP_START": "当前片段起始上限",
+  "CF_CAP_GROWTH": "上限增长",
+  "CF_CAP_RAW": "上限累计进度",
+  "CF_NEXT_GATE": "下一关门",
+  "CF_CAP_START": "本段初始上限",
   "CF_ELAPSED_MIN": "现实分钟",
-  "CF_CAP_RESERVE": "储备上限指数",
+  "CF_CAP_RESERVE": "上限储存",
   "CF_PEAK_ENERGY": "峰值能量",
   "CF_DUST_GAIN": "星尘获取量",
   "CF_REWARD_MULT": "奖励乘区",
   "CF_PASSIVE_DUST": "被动星尘产出",
   "CF_PASSIVE_FRACTION": "被动比例",
   "CF_CORE_GAIN": "新星核获取",
-  "CF_CAP_EXCESS": "超上限补偿",
+  "MAIN_RESOURCE_PASSIVE": "被动",
+  "MAIN_RESOURCE_NOVA_CUMULATIVE": "本轮超新星累计",
+  "CF_REWARD_ENERGY_LOG": "最大有效能量",
   "CF_HORIZON_RATIO": "视界指数比",
   "CF_GOLD_LEVEL": "金等级",
   "CF_RESIDUE_MULT": "残余倍率",
@@ -2476,7 +2503,7 @@ Object.assign(OG_LOCALES.zh, {
 
 Object.assign(OG_LOCALES.zh, {"CF_FACTOR_ENERGY_ONLY": "能量专属产出", "CF_FACTOR_ALL_ORBIT": "所有轨道产出", "CF_DARK_GAIN": "暗物质获取", "CF_ENERGY_DESC": "从底层轨道生产、触碰和时间流速逐级组合。展开子机制可查看推导，乘区分布按纪元列出。", "CF_BASE_TIME": "基础时间流速"});
 
-Object.assign(OG_LOCALES.zh, {"CF_CAP_GROWTH": "超新星上限增长", "CF_MASS": "黑洞质量增长", "CF_ENERGY": "能量/秒", "CF_CLOCK": "时间流速"});
+Object.assign(OG_LOCALES.zh, {"CF_CAP_GROWTH": "上限增长", "CF_MASS": "黑洞质量增长", "CF_ENERGY": "能量/秒", "CF_CLOCK": "时间流速"});
 
 Object.assign(OG_LOCALES.zh, {
   "GAME_ENERGY_PRODUCTION": "能量生产",
@@ -2528,9 +2555,9 @@ Object.assign(OG_LOCALES.zh, {"MAIN_CONDITIONS": "条件修正"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_CORES": "新星核", "MAIN_DARK": "暗物质", "MAIN_SHARDS": "次元碎片", "MAIN_ORBIT_COUNT": "{NAME}数量", "MAIN_ORBIT_PURCHASED": "{NAME}购买次数", "MAIN_ORBIT_PRODUCED": "{NAME}累计产出", "MAIN_ORBIT_PER_TURN": "{NAME}每圈产出", "MAIN_ORBIT_TURNS": "{NAME}本次完成圈数", "MAIN_ORBIT_SUM_NOTE": "本轮引力坍缩后累计；k 为结算序号，m 为已完成的结算次数。未解锁的上层轨道产出为0。", "MAIN_ORBIT_NORMAL": "未进行热寂挑战", "MAIN_ORBIT_HEAT_ACTIVE": "热寂挑战进行中", "MAIN_ORBIT_PHASE": "上一结算剩余圈数", "MAIN_ORBIT_TICK": "本次生产时间"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_CAP_GROWTH": "超新星上限每分钟上升", "MAIN_CAP_VALUE": "上限", "MAIN_ENERGY_OUTPUT": "能量产出", "MAIN_ORBIT_BUY": "购买", "MAIN_ORBIT_DELIVERY": "{NAME}产出", "MAIN_ORBIT_STOCK_NOTE": "每次结算增加本次购买的数量和上层轨道的实际产出；继承轨道计入初始值。", "MAIN_ORBIT_DELIVERY_NOTE": "本次结算实际交付的下层轨道数量，只有完成整圈才产生；未解锁时为0。", "MAIN_CAP_RATE_NOTE": "单位：数量级/游戏分钟。1.02 是当前模型采用的拟合系数；关口限制上限的实际增长，原初宇宙时间流速不重复计入游戏分钟。", "MAIN_CAP_VALUE_NOTE": "Δt 为本段经过的游戏分钟，c₀ 为本段开始时含储备的对数上限。上限受下一个关口限制，内部储备最多可高出关口16个数量级，总上限为306。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_CAP_GROWTH": "每分钟上升", "MAIN_CAP_VALUE": "超新星上限", "MAIN_ENERGY_OUTPUT": "能量产出", "MAIN_ORBIT_BUY": "购买", "MAIN_ORBIT_DELIVERY": "{NAME}产出", "MAIN_ORBIT_STOCK_NOTE": "每次结算增加本次购买的数量和上层轨道的实际产出；继承轨道计入初始值。", "MAIN_ORBIT_DELIVERY_NOTE": "本次结算实际交付的下层轨道数量，只有完成整圈才产生；未解锁时为0。", "MAIN_CAP_RATE_NOTE": "单位：数量级/游戏分钟。1.02为当前模型拟合系数，时间流速不重复计入。", "MAIN_CAP_VALUE_NOTE": "上限以能量数量级表示，显示最低e50、最高e306；创世与大冻结衰减内部进度，而非显示值。"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_CAP_ROOT": "超新星上限", "MAIN_CAP_GROWTH": "每分钟上升", "MAIN_CAP_RESERVE": "额外蓄积", "MAIN_GAME_STEP": "模拟步长", "MAIN_GAME_STEP_NOTE": "模拟器采用50ms基础游戏时间步长。现实步长为50ms除以原初宇宙时间流速；生产倍率已计入对应速率，不再重复乘入。", "MAIN_ORBIT_FREQUENCY": "{NAME}公转圈数/秒", "MAIN_ORBIT_SETTLEMENT": "{NAME}结算时长", "MAIN_ORBIT_RATE_NOTE": "速率按基础游戏秒计，已包含时间流速；未解锁轨道产出为0。", "MAIN_ORBIT_SETTLEMENT_NOTE": "按本次完成的整圈折算有效产出时长；不足一圈的进度保留到下次结算。因此实际结算时长并不总等于游戏步长。", "MAIN_ORBIT_TURNS_NOTE": "完成圈数由上一结算剩余圈数和本次公转进度决定；没有轨道时不结算。", "MAIN_CAP_VALUE_NOTE": "以数量级累加：上一上限的对数、上一额外蓄积和本次增长。达到关口后不能继续提升显示上限，额外蓄积在关口解除后释放。", "MAIN_CAP_RESERVE_NOTE": "额外蓄积以数量级计，现有模型最多16，总对数上限306。x为本次未受关口限制的累计对数上限。", "MAIN_CAP_RATE_NOTE": "单位：数量级/游戏分钟。1.02是当前模型拟合系数；时间流速已计入每分钟上升，原初宇宙时间流速不重复计入。达到e306后停止增长。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_CAP_ROOT": "超新星上限", "MAIN_CAP_GROWTH": "每分钟上升", "MAIN_CAP_RESERVE": "上限储存", "MAIN_GAME_STEP": "模拟步长", "MAIN_GAME_STEP_NOTE": "模拟器采用50ms基础游戏时间步长。现实步长为50ms除以原初宇宙时间流速；生产倍率已计入对应速率，不再重复乘入。", "MAIN_ORBIT_FREQUENCY": "{NAME}公转圈数/秒", "MAIN_ORBIT_SETTLEMENT": "{NAME}结算时长", "MAIN_ORBIT_RATE_NOTE": "速率按基础游戏秒计，已包含时间流速；未解锁轨道产出为0。", "MAIN_ORBIT_SETTLEMENT_NOTE": "按本次完成的整圈折算有效产出时长；不足一圈的进度保留到下次结算。因此实际结算时长并不总等于游戏步长。", "MAIN_ORBIT_TURNS_NOTE": "完成圈数由上一结算剩余圈数和本次公转进度决定；没有轨道时不结算。", "MAIN_CAP_VALUE_NOTE": "上限以能量数量级表示，显示最低e50、最高e306；创世与大冻结衰减内部进度，而非显示值。", "MAIN_CAP_RESERVE_NOTE": "关门停止期间最多储存16个数量级。全部关门开启后，显示上限为e306，内部进度仍可增长至e322。", "MAIN_CAP_RATE_NOTE": "单位：数量级/游戏分钟。1.02为当前模型拟合系数，时间流速不重复计入。"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_ORBIT_BOUGHT": "{NAME}购买数量", "MAIN_ORBIT_LEAF_NOTE": "精确式按本轮所有结算累计（k为结算序号，m为次数，未解锁或公转速度为0时对应项为0）；第二式为连续近似，忽略整圈结算造成的余量。继承轨道计入购买数量，阶层和价格只随购买增加。", "MAIN_TOTAL_NOTE": "热寂奖励只作用于不含公转速度的产出倍率；热寂挑战及薄明的宇宙挑战作用于乘入公转速度后的结果。未获得奖励或未进行相应挑战时，指数取1。VI扭曲指数为已记录的后期效果，组合位置暂按模型结构展示。", "MAIN_TIER_INCREMENT": "阶层加成增量", "MAIN_CORE_EXP": "新星核加成指数", "MAIN_SPARK_RATE": "火花产出（不含时间流速）"});
 
@@ -2562,7 +2589,7 @@ Object.assign(OG_LOCALES.zh, {"MAIN_MAX_ENERGY": "最大能量", "MAIN_NOVA_PEAK
 
 Object.assign(OG_LOCALES.zh, {"MAIN_FREEZE_REQUIRED": "大冻结所需阶"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_CAP_VALUE": "超新星上限", "MAIN_CAP_VALUE_NOTE": "超新星上限按数量级增长；达到下一关口后，额外蓄积在关口解除时释放。", "MAIN_CAP_RESERVE_NOTE": "额外蓄积以数量级计，现有模型最多16，总对数上限306。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_CAP_VALUE": "超新星上限", "MAIN_CAP_VALUE_NOTE": "上限以能量数量级表示，显示最低e50、最高e306；创世与大冻结衰减内部进度，而非显示值。", "MAIN_CAP_RESERVE_NOTE": "关门停止期间最多储存16个数量级。全部关门开启后，显示上限为e306，内部进度仍可增长至e322。"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_CORE_TOUCH": "核心触碰", "MAIN_MANUAL_CLICK": "手动点击", "MAIN_TOUCH_ENERGY_CURRENCY": "能量"});
 
@@ -2584,7 +2611,7 @@ Object.assign(OG_LOCALES.zh, {"MAIN_POLISHED_COUNT": "★1打磨数量", "MAIN_P
 
 Object.assign(OG_LOCALES.zh, {"MAIN_CONSTANT_EFFECT": "常数效果"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_CAP_VALUE": "超新星上限", "MAIN_CAP_VALUE_NOTE": "上限指数表示能量的数量级，例如200代表1e200。每次更新累加旧上限指数、旧额外蓄积和本次增长；到达关口后额外蓄积等待释放。", "MAIN_CAP_RESERVE_NOTE": "额外蓄积以数量级计，最多16，总上限指数306。", "MAIN_FORMULA_SEARCH": "搜索公式或游戏物件", "MAIN_FORMULA_NO_MATCH": "没有匹配公式", "MAIN_FORMULA_CLEAR_SEARCH": "清除搜索", "MAIN_FORMULA_BACK": "返回目录"});
+Object.assign(OG_LOCALES.zh, {"MAIN_CAP_VALUE": "超新星上限", "MAIN_CAP_VALUE_NOTE": "上限以能量数量级表示，显示最低e50、最高e306；创世与大冻结衰减内部进度，而非显示值。", "MAIN_CAP_RESERVE_NOTE": "关门停止期间最多储存16个数量级。全部关门开启后，显示上限为e306，内部进度仍可增长至e322。", "MAIN_FORMULA_SEARCH": "搜索公式或游戏物件", "MAIN_FORMULA_NO_MATCH": "没有匹配公式", "MAIN_FORMULA_CLEAR_SEARCH": "清除搜索", "MAIN_FORMULA_BACK": "返回目录"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_COLLAPSE_MECHANISM": "引力坍缩机制", "MAIN_VOID_MECHANISM": "虚无机制", "MAIN_MULTIVERSE_MECHANISM": "多元机制", "MAIN_FREEZE_MECHANISM": "大冻结机制", "MAIN_ETERNITY_MECHANISM": "永劫机制", "MAIN_FORMULA_OUTPUTS": "资源与产出", "MAIN_FORMULA_MECHANISMS": "游戏机制", "MAIN_DISTORTION_ACTIVE_COUNT": "激活扭曲数量", "MAIN_DISTORTION_LEVEL": "扭曲等级", "MAIN_DISTORTION_PAIR_LEVEL": "组合中两个扭曲的最低等级", "MAIN_LAW_COUNT": "已立法则数量", "MAIN_HEAT_HEAVY_COUNT": "提升潜热的超重元素数量"});
 
@@ -2594,13 +2621,13 @@ Object.assign(OG_LOCALES.zh, {"MAIN_NOVA_RECORD_EXP": "超新星记录", "MAIN_B
 
 Object.assign(OG_LOCALES.zh, {"MAIN_DISTORTION_REWARD_MULT": "扭曲奖励", "MAIN_SPIN_FEED_NOTE": "新星核ₖ表示第k次捕食实际消耗的新星核，n为本次创世内的捕食次数。手动捕食消耗全部当前余额，自旋累计各次捕食贡献。", "MAIN_SET_PIECES": "件"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_COLLAPSE": "自动引力坍缩", "MAIN_COLLAPSE_CYCLE": "本轮超新星", "MAIN_AFTER_FIRST_SINGULARITY": "首次奇点后", "MAIN_AUTO_COLLAPSE_NOTE": "当前模型以本轮超新星累计获得星尘与当前余额的较大值为基数（至少1），奖励达到50%或本轮引力坍缩满5游戏分钟。正式自动化由设计图或e40里程碑解锁；等待超新星时不抢先引力坍缩。", "MAIN_AUTO_NOVA_NOTE": "正式自动超新星在记录指数45解锁；初期可从e40执行。达到上限或本轮满5游戏分钟才推荐；挑战、试炼、等待奇点时暂停。首次奇点后的恢复超新星采用1游戏秒，属于当前模拟策略。", "MAIN_AUTO_SINGULARITY_NOTE": "首次奇点须全部关口开放且达到能量门槛；首次之后需同时满足能量门槛及30%或2游戏秒。挑战、试炼和待恢复超新星期间不执行。受控录像显示奇点结算也会自动捕食剩余新星核，这是重置行为，并非自动捕食开关的触发条件。", "MAIN_AUTO_FEED_NOTE": "每次超新星按新增奖励的10%捕食，余额不足则取余额；自旋达到99.9%停止。质量e1解锁，10%基数及取整仍待核。", "MAIN_AUTO_BURST_NOTE": "质量e3解锁，早期阈值30为现有模拟默认；超重元素Nh使阈值降至1。初期快速迸发也按1执行。", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
+Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_COLLAPSE": "自动引力坍缩", "MAIN_COLLAPSE_CYCLE": "本轮超新星", "MAIN_AFTER_FIRST_SINGULARITY": "首次奇点后", "MAIN_AUTO_COLLAPSE_NOTE": "当前模型以本轮超新星累计获得星尘与当前余额的较大值为基数（至少1），奖励达到50%或本轮引力坍缩满5游戏分钟。正式自动化由设计图或e40里程碑解锁；等待超新星时不抢先引力坍缩。", "MAIN_AUTO_NOVA_NOTE": "视界突破前，推荐由峰值能量和上限/5分钟条件决定；执行另受奇点优先级和等待状态约束。取得视界突破研究后，奇点重置后重新生产，满足推荐且开启自动超新星时执行一次。首次奇点不强制联动。", "MAIN_AUTO_SINGULARITY_NOTE": "首次奇点前须全部关口开放且达到能量门槛。首次奇点后，达到能量门槛且奖励≥当前暗物质余额的30%或本轮满2游戏秒即推荐；自动执行另需本轮满1游戏秒、自动化开启且未等待联动超新星。固定1秒冷却为当前建模选择；30%暂以手持暗物质为基数。奇点结算捕食剩余新星核。", "MAIN_AUTO_FEED_NOTE": "每次超新星奖励到账后捕食手持新星核的10%。本次创世最高质量达到e1解锁，自旋达到99.9%停止。", "MAIN_AUTO_BURST_NOTE": "质量e3解锁，早期阈值30为现有模拟默认；超重元素Nh使阈值降至1。初期快速迸发也按1执行。", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_INSTANT_GENESIS": "即刻创世", "MAIN_MANUAL_GENESIS": "手动创世", "MAIN_GENESIS_BATCH": "连续创世次数", "MAIN_MANUAL_GENESIS_NOTE": "游戏中单击创世按钮最多连续尝试10阶；每次创世后，若当前阶最快创世时间小于1秒且满足创世条件，则继续，否则停止。此规则来自玩家观察，未接入模拟。", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_BH_OTHER_POWER": "其他黑洞威力加成"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_CHALLENGE_INITIAL_EXP": "初始目标能量指数", "MAIN_CHALLENGE_GAME_TIME": "本轮挑战游戏时间", "MAIN_CHALLENGE_REAL_TIME": "本轮挑战现实时间"});
+Object.assign(OG_LOCALES.zh, {"MAIN_CHALLENGE_INITIAL_EXP": "初始挑战目标能量", "MAIN_CHALLENGE_MINUTES": "累计时间（分钟）", "MAIN_CHALLENGE_SCOPE": "挑战", "MAIN_CHALLENGE_GAME_TIME": "本轮挑战游戏时间", "MAIN_CHALLENGE_REAL_TIME": "本轮挑战现实时间"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_GENESIS_FLOW": "创世时间流速倍率"});
 
@@ -2658,11 +2685,11 @@ Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_PASSED": "已过时机", "MAIN_AUTO_F
 
 Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。"});
 
-Object.assign(OG_LOCALES.zh, {"NAV_FALSE_VACUUM": "X 假真空", "FREEZE_BASE_HOURLY": "基础每小时收益", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。", "FV_ENERGY": "真空能量", "FV_CRYSTALS": "星尘结晶", "FV_ASH": "超新星之灰", "FV_TITLE": "假真空", "FV_NOTE": "游戏机制记录 · 不参与模拟", "FV_BUBBLES": "泡", "FV_RESEARCH": "研究", "FV_TERRAIN": "地形", "FV_TYPES": "真空种类", "FV_LAYER": "泡壁扩展", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。崩塌前必震动，崩塌时无能量和效果。", "FV_GENERATION": "生成泡 · 30+分钟", "FV_COLLISION": "碰撞 · 60+分钟", "FV_COMBOS": "碰撞组合", "FV_COMBO_NOTE": "每发现一种不同类型的碰撞组合，泡能量 +2%。", "FV_VALLEYS": "真空谷", "FV_VALLEY_NOTE": "达到碰撞次数要求并消耗真空能量解锁下一谷，每谷提供一种新泡。", "FV_TERRAIN_NOTE": "抵达真真空后，泡继续产生真空能量，并带回星尘结晶与超新星之灰。", "FV_PENDING": "待补充", "FV_RESEARCH_NOTE": "研究12项；待逐项录入效果、花费和解锁要求。", "FV_RESEARCH_0": "泡壁能量 I", "FV_RESEARCH_0_EFFECT": "停止的泡能量 ×1.25", "FV_HEAT": "潜热", "FV_SNAPSHOT": "截图参考值（IV层生成，非模拟产出）", "FV_RULE_TITLE": "真空能量结算", "FV_RULE_NOTE": "公式已记录至研究文档，层数指数基准待确认；本页暂不进行结算计算。", "FV_0": "迅捷真空", "FV_1": "强力真空", "FV_2": "灼热真空", "FV_3": "沉重真空", "FV_4": "清澈真空", "FV_5": "真真空", "FV_EFFECT_0": "时间流速 +20%，潜热获取 −10%（完全衰变时）。", "FV_EFFECT_1": "所有轨道产出 +20%，创世条件 +2%（完全衰变时）。", "FV_EFFECT_2": "潜热获取 +20%；大冻结所需阶 +2（完全衰变时）", "FV_EFFECT_3": "遗物最高等级 +2；时间流速 −10%（完全衰变时）", "FV_EFFECT_4": "观测率 +20%；所有轨道产出 −10%（完全衰变时）", "FV_EFFECT_5": "所有轨道产出 +10%；潜热获取 +10%；没有代价，不相撞就不会崩塌。", "FV_SLOT_NOTE": "泡槽位随时间获得；截图为4槽，完整升级规则待确认。", "FV_STOP": "可停止", "FV_RISK": "可能崩塌"});
+Object.assign(OG_LOCALES.zh, {"NAV_FALSE_VACUUM": "X 假真空", "FREEZE_BASE_HOURLY": "基础每小时收益", "MAIN_AUTO_FREEZE_NOTE": "候选：创世边界，达到所需阶且基础每小时收益≥50或额外阶数≥15，首次标记时机。下一次创世后为已过时机。15阶保底尚未独立验证。数学最优计算独立。", "FV_ENERGY": "真空能量", "FV_CRYSTALS": "星尘结晶", "FV_ASH": "超新星之灰", "FV_TITLE": "假真空", "FV_NOTE": "游戏机制记录 · 不参与模拟", "FV_BUBBLES": "泡", "FV_RESEARCH": "真空研究", "FV_RESEARCH_PANEL": "研究", "FV_VALLEY_NUMBER": "谷 {NUMBER}", "FV_TERRAIN": "地形", "FV_TYPES": "真空种类", "FV_LAYER": "泡壁扩展", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。崩塌前必震动，崩塌时无能量和效果。", "FV_GENERATION": "生成泡 · 30+分钟", "FV_COLLISION": "碰撞 · 60+分钟", "FV_COMBOS": "碰撞组合", "FV_COMBO_NOTE": "每发现一种不同类型的碰撞组合，泡能量 +2%。", "FV_VALLEYS": "真空谷", "FV_VALLEY_NOTE": "达到碰撞次数要求并消耗真空能量解锁下一谷，每谷提供一种新泡。", "FV_TERRAIN_NOTE": "抵达真真空后，泡继续产生真空能量，并带回星尘结晶与超新星之灰。", "FV_PENDING": "待补充", "FV_RESEARCH_NOTE": "研究12项；待逐项录入效果、花费和解锁要求。", "FV_RESEARCH_0": "泡壁能量 I", "FV_RESEARCH_0_EFFECT": "停止的泡能量 ×1.25", "FV_HEAT": "潜热", "FV_SNAPSHOT": "截图参考值（IV层生成，非模拟产出）", "FV_RULE_TITLE": "真空能量结算", "FV_RULE_NOTE": "公式已记录至研究文档，层数指数基准待确认；本页暂不进行结算计算。", "FV_0": "迅捷真空", "FV_1": "强力真空", "FV_2": "灼热真空", "FV_3": "沉重真空", "FV_4": "清澈真空", "FV_5": "真真空", "FV_EFFECT_0": "时间流速 +20%，潜热获取 −10%（完全衰变时）。", "FV_EFFECT_1": "所有轨道产出 +20%，创世条件 +2%（完全衰变时）。", "FV_EFFECT_2": "潜热获取 +20%；大冻结所需阶 +2（完全衰变时）", "FV_EFFECT_3": "遗物最高等级 +2；时间流速 −10%（完全衰变时）", "FV_EFFECT_4": "观测率 +20%；所有轨道产出 −10%（完全衰变时）", "FV_EFFECT_5": "所有轨道产出 +10%；潜热获取 +10%；没有代价，不相撞就不会崩塌。", "FV_SLOT_NOTE": "泡槽位随时间获得；截图为4槽，完整升级规则待确认。", "FV_STOP": "可停止", "FV_RISK": "可能崩塌"});
 
 Object.assign(OG_LOCALES.zh, {"CF_MECHANISM_X": "X 假真空", "FV_HEAVY_RELIC_NOTE": "遗物等级上限 +2（完全衰变时）。", "CF_RELIC_MECHANICS_DESC": "遗物初始等级上限为5，其余永久上限加成独立相加，未解锁时为0。沉重真空临时提高上限2级，已升到的遗物等级不会因效果结束而回退。单轮发现上限、候选栏数量与等级上限分别计算。"});
 
-Object.assign(OG_LOCALES.zh, {"FV_SLOT_NOTE": "基础储备2个泡；泡的储备研究后最多4个。", "FV_GENERATION": "生成泡 · 基础45分钟/个", "FV_COLLISION": "碰撞 · 消耗2个泡", "FV_RESEARCH_NOTE": "12项研究 · 效果以未升级的基础状态或本项升级后目标值描述；前置条件待核实。", "FV_RESEARCH_TOTAL": "总研究费用", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_LAYER_II_REWARD": "II层：星尘低于 1e330 时结晶 +4，达到 1e330 时 +5（单泡）。", "FV_LAYER_III_REWARD": "III层：按本次创世以来的超新星次数带回超新星之灰。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量，可停止泡。", "FV_GENERATION_INTERVAL": "生成间隔（分钟）", "FV_DURATION": "泡的效果持续", "FV_WALL_ENERGY": "停止的泡能量", "FV_SLOT_COUNT": "泡储备上限", "FV_WARNING_DURATION": "泡的震动", "FV_COLLISION_MULT": "碰撞能量倍率", "FV_R_nucleation1": "成核 I", "FV_R_EFFECT_nucleation1": "每40分钟生成1个泡（基础45分钟）。", "FV_R_nucleation2": "成核 II", "FV_R_EFFECT_nucleation2": "每35分钟生成1个泡。", "FV_R_nucleation3": "成核 III", "FV_R_EFFECT_nucleation3": "每30分钟生成1个泡。", "FV_R_memory": "泡的记忆", "FV_R_EFFECT_memory": "泡的效果持续60分钟（基础30分钟）。", "FV_R_wall1": "泡壁能量 I", "FV_R_EFFECT_wall1": "停止的泡能量 ×1.25。", "FV_R_wall2": "泡壁能量 II", "FV_R_EFFECT_wall2": "停止的泡能量 ×1.5625（1.25²；显示约1.56）。", "FV_R_reserve": "泡的储备", "FV_R_EFFECT_reserve": "最多储存4个泡（基础2个）。", "FV_R_wall3": "泡壁能量 III", "FV_R_EFFECT_wall3": "停止的泡能量 ×1.953125（1.25³，推定）。", "FV_R_voice": "泡壁之声", "FV_R_EFFECT_voice": "崩塌前20秒开始震动（基础12秒）；解锁自动深层。", "FV_R_collision": "泡的碰撞", "FV_R_EFFECT_collision": "消耗2个泡让两种真空相撞，能量 ×1.25。", "FV_R_stability": "泡壁稳定", "FV_R_EFFECT_stability": "泡壁更不容易崩塌，更容易完全衰变（概率待确认）。", "FV_R_foreknowledge": "改写预知", "FV_R_EFFECT_foreknowledge": "生成泡时即可得知完全衰变改写的物理（具体效果待确认）。"});
+Object.assign(OG_LOCALES.zh, {"FV_SLOT_NOTE": "基础储备2个泡；泡的储备研究后最多4个。", "FV_GENERATION": "生成泡 · 基础45分钟/个", "FV_COLLISION": "碰撞 · 消耗2个泡", "FV_RESEARCH_NOTE": "12项研究 · 效果以未升级的基础状态或本项升级后目标值描述；前置条件待核实。", "FV_RESEARCH_TOTAL": "总研究费用", "FV_LAYER_NOTE": "每20秒扩展一层；IV层起可停止，IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_LAYER_II_REWARD": "II层：星尘低于 1e330 时结晶 +4，达到 1e330 时 +5（单泡）。", "FV_LAYER_III_REWARD": "III层：按本次创世以来的超新星次数带回超新星之灰。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量，可停止泡。", "FV_GENERATION_INTERVAL": "生成间隔（分钟）", "FV_DURATION": "泡的效果持续", "FV_WALL_ENERGY": "停止的泡能量", "FV_SLOT_COUNT": "泡储备上限", "FV_WARNING_DURATION": "泡的震动", "FV_COLLISION_MULT": "碰撞能量倍率", "FV_R_nucleation1": "成核 I", "FV_R_EFFECT_nucleation1": "每40分钟生成1个泡（基础45分钟）。", "FV_R_nucleation2": "成核 II", "FV_R_EFFECT_nucleation2": "每35分钟生成1个泡。", "FV_R_nucleation3": "成核 III", "FV_R_EFFECT_nucleation3": "每30分钟生成1个泡。", "FV_R_memory": "泡的记忆", "FV_R_EFFECT_memory": "泡的效果持续60分钟（基础30分钟）。", "FV_R_wall1": "泡壁能量 I", "FV_R_EFFECT_wall1": "停止的泡能量 ×1.25。", "FV_R_wall2": "泡壁能量 II", "FV_R_EFFECT_wall2": "停止的泡能量 ×1.5625。", "FV_R_reserve": "泡的储备", "FV_R_EFFECT_reserve": "最多储存4个泡（基础2个）。", "FV_R_wall3": "泡壁能量 III", "FV_R_EFFECT_wall3": "停止的泡能量 ×1.953125。", "FV_R_voice": "泡壁之声", "FV_R_EFFECT_voice": "崩塌前20秒开始震动（基础12秒）；解锁自动深层。", "FV_R_collision": "泡的碰撞", "FV_R_EFFECT_collision": "消耗2个泡让两种真空相撞，能量 ×1.25。", "FV_R_stability": "泡壁稳定", "FV_R_EFFECT_stability": "泡壁更不容易崩塌，更容易完全衰变。", "FV_R_foreknowledge": "改写预知", "FV_R_EFFECT_foreknowledge": "生成泡时即可得知完全衰变改写的物理。"});
 
 Object.assign(OG_LOCALES.zh, {"FV_MECHANISM": "真空机制", "FV_LAYER_NUMBER": "深度", "FV_OPTION_A": "泡选项A", "FV_OPTION_B": "泡选项B", "FV_WALL_LEVEL": "最高泡壁能量研究等级", "FV_COMBO_COUNT": "已解锁碰撞组合数", "FV_TYPE_MULT": "泡类型倍率", "FV_SINGLE": "生成泡", "FV_COLLISION_SHORT": "碰撞", "FV_BASE_RULES": "基础规则", "FV_NUCLEATION_LEVEL": "最高成核研究等级", "FV_INACTIVE": "效果未生效", "FV_LAYER_STEP": "层扩展间隔", "FV_STRENGTH_NOTE": "", "FV_ENERGY_NOTE": "选项从0到5；层数指数与阶数差下限待验证。", "FV_BASE_NOTE": "成核和泡壁能量只取最高研究等级；其他研究已解锁取1，否则0。"});
 
@@ -2670,7 +2697,7 @@ Object.assign(OG_LOCALES.zh, {"FV_GENERATION_INTERVAL": "泡壁生成间隔（�
 
 Object.assign(OG_LOCALES.zh, {"FV_ACTIVE": "效果生效"});
 
-Object.assign(OG_LOCALES.zh, {"BH_TRIAL_RECOMMENDED_ENERGY": "推荐能量", "BH_TRIAL_AVAILABLE_CONDITION": "可进入且未完成", "BH_TRIAL_RECOMMEND_VERIFIED": "推荐判据：试炼可进入且尚未完成；能量使用本次奇点周期峰值，质量使用本次创世峰值。", "BH_TRIAL_RECOMMEND_CANDIDATE": "推荐能量采用模拟器当前的候选公式，尚未独立验证；能量使用本次奇点周期峰值，质量使用本次创世峰值。", "FV_COLLAPSED": "泡壁崩塌", "FV_NOT_COLLAPSED": "泡壁未崩塌"});
+Object.assign(OG_LOCALES.zh, {"BH_TRIAL_RECOMMENDED_ENERGY": "推荐能量", "BH_TRIAL_AVAILABLE_CONDITION": "可进入且未完成", "FV_COLLAPSED": "泡壁崩塌", "FV_NOT_COLLAPSED": "泡壁未崩塌"});
 
 Object.assign(OG_LOCALES.zh, {"FV_LAYER_NOTE": "每20秒扩展一层；IV层起可能崩塌。默认崩塌前12秒震动；崩塌时不获真空能量和泡效果。", "FV_LAYER_IV_REWARD": "IV层：开始获得真空能量。"});
 Object.assign(OG_LOCALES.zh, {"SIM_VETERAN_JUMP": "前往老玩家特典"});
@@ -2680,7 +2707,7 @@ Object.assign(OG_LOCALES.zh, {"MAIN_ORIGIN_DISTORTION_BONUS": "起源扭曲加�
 Object.assign(OG_LOCALES.zh, {"FV_REWRITES": "完全衰变 · 物理改写列表", "FV_COMPLETE_DECAY": "完全衰变", "FV_REWRITE_NOTE": "完全衰变时可能触发的临时物理改写效果。"});
 
 Object.assign(OG_LOCALES.zh, {"FV_NOVA_COUNT": "超新星次数"});
-Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_BELOW": "阶 {MIN} 时可迎来大冻结（当前阶 {RUNG}）", "LATE_FREEZE_NOW_NEXT": "潜热 · 现在 +{NOW} / 下一阶 +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "每小时 +{CURRENT}（上个周期 +{PREVIOUS}）", "LATE_FREEZE_PREVIOUS_ONLY": "上个周期每小时 +{PREVIOUS}", "MAIN_SHARD_CARRY": "次元碎片累计时间", "MAIN_SHARD_ROUND_ELIGIBLE": "本轮有效时间"});
+Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_BELOW": "阶 {MIN} 时可迎来大冻结（当前阶 {RUNG}）", "LATE_FREEZE_NOW_NEXT": "潜热 · 现在 +{NOW} / 下一阶 +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "每小时 +{CURRENT}（上个周期 +{PREVIOUS}）", "LATE_FREEZE_PREVIOUS_ONLY": "上个周期每小时 +{PREVIOUS}", "MAIN_SHARD_CARRY": "累计次元碎片", "MAIN_SHARD_ROUND_ELIGIBLE": "达到创世条件前"});
 Object.assign(OG_LOCALES.zh, {"MAIN_SHARD_BEFORE": "创世结算前", "MAIN_SHARD_AFTER": "创世结算后"});
 Object.assign(OG_LOCALES.zh, {"MAIN_SHARD_PENDING": "本次待结算"});
 Object.assign(OG_LOCALES.zh, {"LATE_FREEZE_TAB_OPTIMAL": "最优时机", "LATE_FREEZE_TAB_HIGH": "高阶耗时", "HIGH_RUNG_START": "开始计算", "HIGH_RUNG_STOP": "停止计算", "HIGH_RUNG_RESUME": "继续计算", "HIGH_RUNG_REQUIREMENT": "创世条件", "HIGH_RUNG_DURATION": "本阶耗时", "HIGH_RUNG_TOTAL": "累计耗时", "HIGH_RUNG_CURRENT": "当前阶耗时", "HIGH_RUNG_PROGRESS": "计算进度", "HIGH_RUNG_INITIAL_DISK": "初始吸积盘等级（估计）", "HIGH_RUNG_DISK": "当前吸积盘等级", "HIGH_RUNG_POWER": "当前黑洞威力", "HIGH_RUNG_NOTE": "从0阶开始，初始质量与起源为0。按输入威力估计继承吸积盘等级，自动购买会继续提升威力。逐步运行现有模拟，未模拟随机泡与宇宙特质；高阶可能需要很长计算时间。", "HIGH_RUNG_IDLE": "未开始", "HIGH_RUNG_RUNNING": "计算中", "HIGH_RUNG_STOPPED": "已暂停", "HIGH_RUNG_DONE": "已完成", "HIGH_RUNG_LIMIT": "数值或模拟限制，已保留结果", "HIGH_RUNG_DAY": "天", "HIGH_RUNG_HOUR": "小时", "HIGH_RUNG_MINUTE": "分", "HIGH_RUNG_SECOND": "秒"});
@@ -2717,3 +2744,136 @@ Object.assign(OG_LOCALES.zh,{"CF_MECHANISM_A": "成就", "ACH_FORMULA_ALL_ORBIT"
 
 Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_ACCEL_CYCLES": "加速周期"});
 Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_CYCLE_PREVIEW":"多周期预测（实验）","HIGH_RUNG_CYCLE_PREVIEW_WAIT":"等待符合条件的奇点重置边界；预测不改变模拟状态。","HIGH_RUNG_CYCLE_PREVIEW_REJECT":"当前区间未通过预测条件","HIGH_RUNG_CYCLE_SAFE":"预计安全周期","HIGH_RUNG_CYCLE_ELEMENT":"元素购买轮次","HIGH_RUNG_CYCLE_GENESIS":"创世轮次"});
+
+Object.assign(OG_LOCALES.zh, {"MAIN_SHARD_CUMULATIVE":"累计","MAIN_SHARD_FIRST_REACH":"首次","MAIN_SHARD_AFTER":"创世后"});
+
+Object.assign(OG_LOCALES.zh, {
+  "NAV_COSMIC_WEB": "XI 宇宙网",
+  "CW_TITLE": "宇宙网地图",
+  "CW_MAP": "宇宙网",
+  "CW_FLOW": "流量",
+  "CW_THREADS": "丝线",
+  "CW_RULERS": "标尺丝线",
+  "CW_VOIDS": "空洞",
+  "CW_HOME": "这里（本星系群）",
+  "CW_SELECT": "选择节点或丝线查看说明。",
+  "CW_LINKS": "这个节点的丝线",
+  "CW_CONNECTED": "已连上丝线",
+  "CW_CLOSED": "已围合",
+  "CW_REQUIRED": "围合需要",
+  "CW_BASE_RATE": "每小时真空能量（基础值）",
+  "CW_MEMBER": "拉尼亚凯亚的成员",
+  "CW_DISTANCE": "距离（百万光年）",
+  "CW_ASH": "撒灰",
+  "CW_ASH_GAIN": "新物质聚集加快",
+  "CW_SURVEY": "派出探测器",
+  "CW_SURVEY_DONE": "这个方向的节点已全部显现",
+  "CW_MASS": "巨引源的质量",
+  "CW_STRANDS": "已叠加的丝线",
+  "CW_COMPLETE": "所有的流动，都注入了同一个谷。下一个纪元将在今后的更新中开启。",
+  "CW_RATE": "宇宙网产生的真空能量 / 小时",
+  "CW_SPEED": "宇宙网流动加快",
+  "CW_AUTO_THREADS": "自动拉起丝线",
+  "CW_AUTO_THREADS_DESC": "根据价格和增加的真空能量选择，优先围合空洞的最后一条丝线和标尺丝线，有时也会撒灰。",
+  "CW_AUTO_SURVEY": "自动探测",
+  "CW_AUTO_SURVEY_DESC": "选择尚未显现节点最多的方向，派出后保留至少",
+  "CW_REFERENCE": "静态参考",
+  "CW_GLOSSARY": "用语词典",
+  "CW_KIND_cluster": "星系团",
+  "CW_KIND_supercluster": "超星系团",
+  "CW_KIND_group": "星系群",
+  "CW_KIND_wall": "长城",
+  "CW_NODE_local": "本星系群",
+  "CW_NODE_ursa": "大熊座超星系团",
+  "CW_NODE_cfa": "CfA2 长城",
+  "CW_NODE_coma": "后发座星系团",
+  "CW_NODE_borealis": "北冕座超星系团",
+  "CW_NODE_hercules": "武仙座超星系团",
+  "CW_NODE_a2256": "阿贝尔 2256",
+  "CW_NODE_a2199": "阿贝尔 2199",
+  "CW_NODE_a2319": "阿贝尔 2319",
+  "CW_NODE_virgo": "室女座星系团",
+  "CW_NODE_sloan": "斯隆长城",
+  "CW_NODE_ngc5044": "NGC 5044 星系群",
+  "CW_NODE_shapley": "沙普利超星系团",
+  "CW_NODE_centaurus": "半人马座星系团",
+  "CW_NODE_hydra": "长蛇座星系团",
+  "CW_NODE_antlia": "唧筒座星系团",
+  "CW_NODE_ophiuchus": "蛇夫座星系团",
+  "CW_NODE_attractor": "巨引源（矩尺座星系团）",
+  "CW_NODE_pavo": "孔雀-印第安超星系团",
+  "CW_NODE_a3744": "阿贝尔 3744",
+  "CW_NODE_a2399": "阿贝尔 2399",
+  "CW_NODE_a2634": "阿贝尔 2634",
+  "CW_NODE_a2589": "阿贝尔 2589",
+  "CW_NODE_horologium": "时钟座超星系团",
+  "CW_NODE_a3376": "阿贝尔 3376",
+  "CW_NODE_a539": "阿贝尔 539",
+  "CW_NODE_fornax": "天炉座星系团",
+  "CW_NODE_eridanus": "波江座星系群",
+  "CW_NODE_a400": "阿贝尔 400",
+  "CW_NODE_perseus": "英仙-双鱼超星系团",
+  "CW_VOID_local-void": "本地空洞",
+  "CW_VOID_sculptor": "玉夫座空洞",
+  "CW_VOID_taurus": "金牛座空洞",
+  "CW_VOID_microscopium": "显微镜座空洞",
+  "CW_VOID_capricornus": "摩羯座空洞",
+  "CW_VOID_bootes": "牧夫座空洞",
+  "CW_VOID_dipole": "偶极斥源",
+  "CW_SURVEY_eridanus-horologium": "波江座、时钟座方向",
+  "CW_SURVEY_pegasus-pisces": "飞马座、双鱼座方向",
+  "CW_SURVEY_ophiuchus-pavo": "蛇夫座、孔雀座方向",
+  "CW_SURVEY_hercules-bootes": "武仙座、牧夫座方向",
+  "CW_SURVEY_hydra-centaurus": "长蛇座、半人马座方向",
+  "CW_G_threads": "丝线（丝状结构）",
+  "CW_G_knots": "节点",
+  "CW_G_matter": "物质",
+  "CW_G_flow": "流量",
+  "CW_G_watershed": "分水岭",
+  "CW_G_basin": "流域",
+  "CW_G_voids": "空洞",
+  "CW_G_ruler": "宇宙标尺",
+  "CW_G_surveys": "探测",
+  "CW_G_ash": "撒灰",
+  "CW_G_attractor": "巨引源",
+  "CW_G_laniakea": "拉尼亚凯亚",
+  "CW_G_strand": "叠加丝线"
+});
+
+Object.assign(OG_LOCALES.zh, {
+  "CW_G_threads_DESC": "连接节点的星系链；消耗真空能量和星尘结晶，拉起越多价格越高，越长需要越多结晶。",
+  "CW_G_knots_DESC": "连上丝线后聚集新物质，并显现邻近节点。",
+  "CW_G_matter_DESC": "在已连接节点聚集，沿丝线流动并产生真空能量。",
+  "CW_G_flow_DESC": "物质沿丝线流动，每条丝线有输送上限。",
+  "CW_G_watershed_DESC": "跨越拉尼亚凯亚内外的丝线不输送物质，但仍连接节点、围合空洞。",
+  "CW_G_basin_DESC": "所有流动注入同一个谷的区域。",
+  "CW_G_voids_DESC": "拉起周围全部丝线后围合，持续产生真空能量并加快流动。",
+  "CW_G_ruler_DESC": "约5亿光年的声波尺度；匹配的丝线更亮，输送容量更高。",
+  "CW_G_surveys_DESC": "消耗潜热派出探测器，显现远方节点；一次只能派出一台。",
+  "CW_G_ash_DESC": "每个已连接节点可撒灰一次，提高新物质聚集。",
+  "CW_G_attractor_DESC": "拉尼亚凯亚流动汇聚处，流量足够时显现。",
+  "CW_G_laniakea_DESC": "连接关键节点并向巨引源汇集物质，达成纪元XI目标。",
+  "CW_G_strand_DESC": "叠加通往巨引源的丝线提高容量，数量受质量和已拉起标尺丝线数限制。"
+});
+
+Object.assign(OG_LOCALES.zh, {"LATE_GENESIS_READY": "创世准备就绪"});
+
+Object.assign(OG_LOCALES.zh, {"CW_THREAD_LANIAKEA": "计入拉尼亚凯亚流量的丝线", "CW_THREAD_WATERSHED": "分水岭丝线（不输送物质）", "CW_THREAD_RULER": "与宇宙标尺相合（可输送的物质多25%）", "CW_LENGTH": "长度（百万光年）", "CW_THREAD_RAISED": "已拉起", "CW_VOID_THREADS": "围合丝线", "CW_VOID_PARTIAL": "仅列出已核对的围合丝线。"});
+
+Object.assign(OG_LOCALES.zh, {"LATE_GENESIS_FLAVOR": "归还一切，开启新的宇宙。再一次，奔向宇宙的尽头。", "LATE_REPEAT_UNAVAILABLE": "当前模拟预设未包含创世。请在模拟设置中选择 VIII 全解锁预设。"});
+
+Object.assign(OG_LOCALES.zh, {"CW_SELECT": "选择节点或丝线查看说明。左下方的「这里（本星系群）」也可以选择。点击空白处取消选择。", "CW_LEGEND_HINT": "空洞标记显示已拉起 / 所需的条数，探测标记显示尚未显现的节点数。两种标记都可以选择。", "CW_LEGEND_RAISED": "已拉起的丝线", "CW_LEGEND_AVAILABLE": "现在可以拉起的丝线", "CW_LEGEND_UNRAISED": "尚未拉起的丝线", "CW_LEGEND_AUTO": "自动选择的丝线", "CW_VOID_UNKNOWN_THREAD": "围合丝线尚未核对", "CW_ATTRACTOR_FLOW": "向巨引源输送物质的丝线", "CW_NEXT_STRAND": "下一条丝线"});
+
+Object.assign(OG_LOCALES.zh, {"CW_VOID_INFERRED": "虚线边框：根据已知丝线与围合条数推导的候选关系，尚未录像确认。"});
+
+Object.assign(OG_LOCALES.zh, {"CW_SURVEY_coma": "后发座方向"});
+
+Object.assign(OG_LOCALES.zh, {"CW_MAP_zenith": "正上方 +", "CW_MAP_core": "○ 核心", "CW_MAP_horizon": "地平线", "CW_MAP_galaxy": "银河"});
+
+Object.assign(OG_LOCALES.zh, {"LATE_REPEAT_NEXT_EFFECT": "下一级效果", "LATE_REPEAT_AVAILABLE": "可购买等级", "LATE_REPEAT_AFFORDABLE": "可获取", "LATE_REPEAT_INSUFFICIENT": "起源不足", "LATE_REPEAT_AUTO_DESC": "每次创世后自动购买"});
+
+Object.assign(OG_LOCALES.zh, {"LATE_AUTO_REPEAT": "自动购买反复"});
+
+Object.assign(OG_LOCALES.zh, {"LATE_ORIGIN_NOTE": "创世获得起源，用于购买起源之树升级。累计起源决定基础轨道产出与时间流速加成，购买不会扣减累计起源。"});
+
+Object.assign(OG_LOCALES.zh, {"LATE_PRIMORDIAL_COMPLETE": "原初宇宙已完成 · 倒退后可继续", "LATE_PRIMORDIAL_END_NOTE": "达到创世条件后可点击创世，结束原初宇宙模拟。不会获得起源或进入下一轮；倒退时间轴可继续。"});

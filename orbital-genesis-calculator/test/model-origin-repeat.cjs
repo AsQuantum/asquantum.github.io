@@ -14,3 +14,7 @@ assert.ok(b.balance>=0&&b.balance<Math.min(...b.levels.map((v,i)=>R.nextCost(i,v
 assert.deepEqual(b.purchases.map(x=>x.i),[0,0,1,0]);
 assert.deepEqual(R.buyCheapest(1000,[0,0],1).levels,[1,0]);
 console.log('PASS repeat effects, cumulative prices, cheapest-first purchase candidate');
+
+const single=R.buyOne(1000,[0,0],1);assert.deepEqual(single.levels,[0,1]);assert.equal(single.balance,700);
+assert.deepEqual(R.buyOne(299,[0,0],1).levels,[0,0]);assert.equal(R.buyOne(299,[0,0],1).balance,299);
+console.log('PASS specified repeat purchase and insufficient balance');

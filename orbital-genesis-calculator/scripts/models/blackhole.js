@@ -21,8 +21,10 @@ function sub(a,b){if(b===-Infinity)return a;if(b>=a-1e-12)return -Infinity;retur
 function owned(s,i,j){return (i===1?s.research1:s.research2).includes(j)}
 const highestMass=s=>root.OGWide.max(s.mass,s.peak);
 const horizonUnlocked=s=>owned(s,1,8);
+// Inherited research is available immediately; physical phases start only after the local singularity.
+const awaitingLocalSingularity=s=>!!s?.originAutoSingularity&&root.OGWide.cmp(s.singularities??0,0)===0;
 const novaMultiplier=s=>s.trial!==2&&owned(s,1,2)?5:1;
-function timeFactors(s){const silent=s.trial===2;return [['timeResearch',!silent&&owned(s,1,3)?1.5:1],['timeBlackhole',s.active?spinPower(s).p:1],['timeTrial',s.trial===0?.1:1]]}
+function timeFactors(s){const silent=s.trial===2;return [['timeResearch',!silent&&owned(s,1,3)?1.5:1],['timeBlackhole',s.active&&!awaitingLocalSingularity(s)?spinPower(s).p:1],['timeTrial',s.trial===0?.1:1]]}
 // Keep the same physical equations, but do not evaluate unrelated reward
 // and display fields when advancing a phase or checking a trigger.
 function stageOf(highest){let stage=0;for(const gate of milestones)if(root.OGWide.cmp(highest,gate)>=0)stage++;return stage}
@@ -125,6 +127,7 @@ function singularityReward(s,goldLevel,peakEnergyLog=s.energy,extraMultiplier=1)
  return Number.isSafeInteger(Math.floor(raw))?Math.floor(raw):storeLog(Math.log10(3)+3*Math.log10(x)+Math.log10(1+goldLevel)+Math.log10(dmMultiplier)+Math.log10(residue)+Math.log10(extraMultiplier));
 }
 const timerReached=seconds=>seconds>=2-1e-9;
+const SINGULARITY_AUTO_COOLDOWN=1,autoCooldownReached=seconds=>seconds>=SINGULARITY_AUTO_COOLDOWN-1e-9;
 function singularityRecommended(s,reward,roundGameSeconds){
  if(reward==null||!(log(reward)>-Infinity))return false;
  if(root.OGWide.layered(reward)||root.OGWide.layered(s.dm))return timerReached(roundGameSeconds)||root.OGWide.cmp(reward,root.OGWide.mul(s.dm,.3))>=0;
@@ -143,15 +146,16 @@ function timerOnlyBefore(s,goldLevel,upperPeak){
 function cyclePolicy(state,{challenge,allGatesOpen,goldLevel,initialEnabled,gameEnabled,novaEnabled,timeFlow}){
  const W=root.OGWide;
  const peak=(f,s=state)=>W.max(s?.energyPeak??0,W.logValue(W.max(1,f?.peak??0)));
- const atEnergy=(f,s=state)=>!!s&&!!f&&challenge()===null&&s.trial<0&&W.cmp(W.max(f.energy??0,f.prePurchaseEnergy??0),Number.MAX_VALUE)>=0;
+ const atEnergy=(f,s=state)=>!!s&&!!f&&challenge()===null&&s.trial<0&&W.cmp(peak(f,s),HORIZON_LOG)>=0;
  const reward=(f,s=state)=>atEnergy(f,s)?singularityReward(s,goldLevel(),W.max(HORIZON_LOG,peak(f,s)),s.darkMultiplier??1):null;
- const recommended=(f,at=0,s=state)=>{const gain=reward(f,s);return gain!==null&&(!s.born?allGatesOpen():!horizonUnlocked(s)||singularityRecommended(s,gain,(s.singularityGameAge||0)+at*timeFlow))};
+
  const enabled=(s=state)=>!!s&&(singularityAutoUnlocked(s)?gameEnabled():initialEnabled());
- const followCycle=(s=state)=>!!s?.born&&(!!s.followNovaCycle||horizonUnlocked(s));
- const firstPending=(s=state)=>!!s?.firstAutoNovaPending;
+ const followCycle=(s=state)=>!!s?.born&&horizonUnlocked(s);
+ const firstPending=()=>false; // Legacy first-recovery flag is not a forced pre-horizon reset.
  const firstAvailable=(f,s=state)=>!!s&&!s.born&&allGatesOpen()&&atEnergy(f,s);
  const followPending=(s=state)=>firstPending(s)||followCycle(s)&&(s.novaSinceSingularity||0)===0;
- const ready=(f,at=0,s=state)=>{if(!enabled(s)||firstPending(s)||followPending(s)&&novaEnabled())return false;const gain=reward(f,s);return gain!==null&&(!s.born?allGatesOpen():singularityRecommended(s,gain,(s.singularityGameAge||0)+at*timeFlow))};
+ const recommended=(f,at=0,s=state)=>{const gain=reward(f,s);return gain!==null&&(!s.born?allGatesOpen():singularityRecommended(s,gain,(s.singularityGameAge||0)+at*timeFlow))};
+ const ready=(f,at=0,s=state)=>enabled(s)&&recommended(f,at,s)&&(!s.born||autoCooldownReached((s.singularityGameAge||0)+at*timeFlow))&&!(followPending(s)&&novaEnabled());
  const waitingFirst=(f,s=state)=>!!s&&!s.born&&challenge()===null&&s.trial<0&&allGatesOpen()&&!(firstAvailable(f,s)&&enabled(s));
  const waitingHorizon=(f,s=state)=>firstAvailable(f,s)&&enabled(s)||!!s?.born&&!horizonUnlocked(s)&&challenge()===null&&s.trial<0&&!followPending(s)&&atEnergy(f,s);
  const waiting=(f,s=state)=>!!s&&challenge()===null&&s.trial<0&&!followPending(s)&&(waitingFirst(f,s)||waitingHorizon(f,s)||!!s.born&&horizonUnlocked(s));
@@ -168,17 +172,17 @@ function settleSingularity(s,gain,cores,followedWait){
  s.cores=storeLog(W.logValue(cores));feed(s);
  s.dm=W.layered(s.dm)||W.layered(gain)?String(W.add(s.dm,gain)):storeLog(add(log(s.dm),log(gain)));s.earned=W.layered(s.earned)||W.layered(gain)?String(W.add(s.earned,gain)):storeLog(add(log(s.earned),log(gain)));s.singularities=W.intAdd(s.singularities,1);s.born=true;
  s.bestSingularityGameTime=wasBorn?(s.bestSingularityGameTime==null?age:Math.min(age,s.bestSingularityGameTime)):null;
- s.singularityGameAge=0;s.followNovaCycle=followedWait||!!s.followNovaCycle||horizonUnlocked(s);s.novaSinceSingularity=0;s.energyPeak=0;s.energy=1;
+ s.singularityGameAge=0;s.followNovaCycle=horizonUnlocked(s);s.firstAutoNovaPending=false;s.novaSinceSingularity=0;s.energyPeak=0;s.energy=1;
 }
 function redefine(s){if(!s?.born||log(s.dm)<3||!s.research2.some(j=>j>=4&&j<=7))return false;s.dm=storeLog(sub(log(s.dm),3));s.research2=s.research2.filter(j=>j<4||j>7);s.researchChoices={};return true}
 // Lower-layer reset flags only; the shared parent scheduler owns the actual reset.
 function singularityRetention(s){return {stars:owned(s,1,1),elements:owned(s,1,5),dustFraction:.01,feedRemainingCores:true}}
-// UI-confirmed auto-feed cadence, ratio and spin stop. Basis = new reward candidate.
+// UI-confirmed auto-feed cadence, ratio and spin stop. Basis = post-Supernova wallet (2026-12-09 controlled footage).
 const AUTO_FEED_FRACTION=0.1,AUTO_FEED_STOP_SPIN=0.999;
-function autoFeedAmount(s,novaReward){
+function autoFeedAmount(s,coreBalance){
  if(spinPower(s).spin>=AUTO_FEED_STOP_SPIN)return '0';
- if(root.OGWide.layered(novaReward))return String(root.OGWide.mul(novaReward,AUTO_FEED_FRACTION));
- const gain=log(novaReward);
+ if(root.OGWide.layered(coreBalance))return String(root.OGWide.mul(coreBalance,AUTO_FEED_FRACTION));
+ const gain=log(coreBalance);
  // Sub-one and rounding behavior are unknown; leave the amount unrounded.
  return Number.isFinite(gain)?storeLog(gain+Math.log10(AUTO_FEED_FRACTION)):'0';
 }
@@ -190,9 +194,9 @@ function beginPhase(s,active,d=dynamics(s)){s.active=active;s.remaining=active?d
 function adjustPhase(s,delta,d=derive(s)){const total=phaseTotal(s,d);s.remaining=Math.max(0,s.remaining+delta);s.phaseDuration=Math.max(s.remaining,1e-12,total+delta)}
 function burst(s){if(!(s.radiation>=1))return false;let d=derive(s),extension=s.radiation/4;if(!s.active)beginPhase(s,true,d);adjustPhase(s,extension,d);s.radiation=0;return true}
 function massLogDelta(rate,elapsedProductionSeconds){return root.OGWide.mul(rate,elapsedProductionSeconds)}
-function massTickDelta(s){const d=derive(s);return s.active?massLogDelta(d.growth,d.tau*MASS_TICK_SECONDS):0}
+function massTickDelta(s){const d=derive(s);return s.active&&!awaitingLocalSingularity(s)?massLogDelta(d.growth,d.tau*MASS_TICK_SECONDS):0}
 // Event-based calculator integrates the same rate continuously; the 50 ms mass-only helper is available for the future shared tick scheduler.
-function advance(s,seconds){let time=Math.max(0,seconds)*derive(s).tau;let count=0;while(time>1e-8&&count++<20000){let d=derive(s),dt=Math.min(time,Math.max(0,s.remaining));s.phaseDuration=phaseTotal(s,d);const gate=milestones[d.stage];if(s.active&&root.OGWide.cmp(d.growth,0)>0&&gate!==undefined&&root.OGWide.cmp(gate,s.mass)>0){const toGate=Number(root.OGWide.div(root.OGWide.sub(gate,s.mass),d.growth));if(toGate>1e-10)dt=Math.min(dt,toGate)}let decay=Math.exp(-Math.LN2*dt/d.halfLife);s.radiation=s.radiation*decay+(s.active?0:d.radiationMultiplier*d.halfLife/Math.LN2*(1-decay));if(s.active)s.mass=root.OGWide.add(s.mass,massLogDelta(d.growth,dt));s.peak=root.OGWide.max(s.peak,s.mass);s.remaining-=dt;time-=dt;if(s.remaining<=1e-8){beginPhase(s,!s.active)}}return time}
+function advance(s,seconds){if(awaitingLocalSingularity(s))return 0;let time=Math.max(0,seconds)*derive(s).tau;let count=0;while(time>1e-8&&count++<20000){let d=derive(s),dt=Math.min(time,Math.max(0,s.remaining));s.phaseDuration=phaseTotal(s,d);const gate=milestones[d.stage];if(s.active&&root.OGWide.cmp(d.growth,0)>0&&gate!==undefined&&root.OGWide.cmp(gate,s.mass)>0){const toGate=Number(root.OGWide.div(root.OGWide.sub(gate,s.mass),d.growth));if(toGate>1e-10)dt=Math.min(dt,toGate)}let decay=Math.exp(-Math.LN2*dt/d.halfLife);s.radiation=s.radiation*decay+(s.active?0:d.radiationMultiplier*d.halfLife/Math.LN2*(1-decay));if(s.active)s.mass=root.OGWide.add(s.mass,massLogDelta(d.growth,dt));s.peak=root.OGWide.max(s.peak,s.mass);s.remaining-=dt;time-=dt;if(s.remaining<=1e-8){beginPhase(s,!s.active)}}return time}
 const researchCosts=data.costs, researchGates=data.gates;
  const normalizeResearchChoices=value=>Object.fromEntries([0,1].filter(k=>Number.isInteger(value?.[k])&&value[k]>=4+2*k&&value[k]<=5+2*k).map(k=>[k,value[k]]));
 // Research I is four vertical chains, each of three research nodes.
@@ -219,9 +223,9 @@ function automate(s,a){if(!s.born||!a)return false;let changed=false;const buy=p
  }
  if(buy.research)for(let n=0;n<24;n++){const picks=[],balance=log(s.dm);for(let i=1;i<=2;i++)for(let j=0;j<12;j++)if((i===1||j<4||j>7||s.researchChoices?.[j<6?0:1]===j)&&canResearch(s,i,j,balance))picks.push([i,j,researchCosts[i-1][j]]);picks.sort((a,b)=>a[2]-b[2]);if(!picks.length||!buyResearch(s,...picks[0].slice(0,2)))break;changed=true}
  if(voidAutomationUnlocked(s,0)&&(a.fastBurst?s.radiation>=1:s.radiation>=Math.max(1,a.burstThreshold??s.burstThreshold??30)&&a.burst&&voidAutomationUnlocked(s,3))){if(burst(s))changed=true}return changed}
-function fastBurstDelay(s,phaseFlow){if(!s.born||s.active||s.radiation>=1)return Infinity;const d=dynamics(s),k=Math.LN2/d.halfLife,eq=d.radiationMultiplier/k;if(eq<=1||phaseFlow<=0)return Infinity;return Math.log1p((1-s.radiation)/(eq-1))/k/phaseFlow}
+function fastBurstDelay(s,phaseFlow){if(!s.born||awaitingLocalSingularity(s)||s.active||s.radiation>=1)return Infinity;const d=dynamics(s),k=Math.LN2/d.halfLife,eq=d.radiationMultiplier/k;if(eq<=1||phaseFlow<=0)return Infinity;return Math.log1p((1-s.radiation)/(eq-1))/k/phaseFlow}
 function advanceShared(s,seconds,phaseFlow,productionFlow){
- if(!s.born||seconds<=0)return;const W=root.OGWide;let left=seconds,guard=0;const baseProductionFlow=W.div(productionFlow,s.active?spinPower(s).p:1);
+ if(!s.born||awaitingLocalSingularity(s)||seconds<=0)return;const W=root.OGWide;let left=seconds,guard=0;const baseProductionFlow=W.div(productionFlow,s.active?spinPower(s).p:1);
  while(left>1e-10&&guard++<10000){const d=dynamics(s);s.phaseDuration=phaseTotal(s,d);const span=Math.min(left,Math.max(0,s.remaining)/phaseFlow),dt=span*phaseFlow,decay=Math.exp(-Math.LN2*dt/d.halfLife);
   s.radiation=s.radiation*decay+(s.active?0:d.radiationMultiplier*d.halfLife/Math.LN2*(1-decay));
   // Shared 50 ms base-universe grid; remainder stored in base seconds.
@@ -237,7 +241,7 @@ function effects(s){
  return {energyFactors:[['research',W.fromLogValue(e.research)],['accretion',W.from(e.accretion)],['trial',W.from(e.trial)],['mass',W.fromLogValue(e.actualMassEffect)]],timeFactors:timeFactors(s),speedFactors:[['research',r1(4)?W.add(1,W.logValue(W.add(1,s.singularities))):1]],novaRewardMultiplier:novaMultiplier(s),productionExponent:e.productionExponent,energyHardCap:horizonUnlocked(s)?null:Number.MAX_VALUE};
 }
 function buyUpgrade(s,i){const W=root.OGWide,d=dynamics(s),costs=upgradeCosts(s),balance=log(s.dm);if(W.layered(s.dm)||typeof costs[i]==='string'){if(i!==0&&s.levels[i]>=10)return false;const price=W.fromLogValue(costs[i]);if(W.cmp(s.dm,price)<0||W.layered(price)&&W.cmp(s.dm,price)===0)return false;s.dm=String(W.sub(s.dm,price));s.levels[i]=W.intAdd(s.levels[i],1);const next=dynamics(s);if(i===1&&s.active)adjustPhase(s,next.active-d.active,d);if(i===2&&!s.active)adjustPhase(s,next.dormant-d.dormant,d);return true}return root.OGProgression.purchase({allowed:i===0||s.levels[i]<10,balance,cost:costs[i],compare:(a,b)=>a>=b-1e-10?1:-1,subtract:(a,b)=>storeLog(sub(a,b)),commit:v=>{s.dm=v;s.levels[i]++;const next=dynamics(s);if(i===1&&s.active)adjustPhase(s,next.active-d.active,d);if(i===2&&!s.active)adjustPhase(s,next.dormant-d.dormant,d)}})}
-const api={powerBreakdown,energyEffects,originMultiplier,residueMultiplier,singularityEnergyFactor,spinPower,dynamics,upgradeCosts,darkMatterMultiplier,cyclePolicy,trialGoals,trialMass,trialAvailable,trialRecommended,normalizeResearchChoices,recommendedTrial,settleSingularity,redefine,highestMass,horizonUnlocked,novaMultiplier,timeFactors,singularityAutoUnlocked,voidAutomationUnlocked,MASS_GROWTH_NATURAL,MASS_GROWTH_LOG10,MASS_TICK_SECONDS,massTickDelta,massLogDelta,milestones,spinStages,defaults,log,fmt,storeLog,add,sub,derive,cappedSingularityReward,HORIZON_LOG,singularityReward,singularityRecommended,timerReached,timerOnlyBefore,singularityRetention,AUTO_FEED_FRACTION,AUTO_FEED_STOP_SPIN,autoFeedAmount,feed,burst,phaseTotal,phaseProgress,fastBurstDelay,advance,advanceShared,effects,purchaseAutomation,automate,buyResearch,canResearch,researchPrerequisite,researchCosts,researchGates,buyUpgrade};
+const api={powerBreakdown,energyEffects,originMultiplier,residueMultiplier,singularityEnergyFactor,spinPower,dynamics,upgradeCosts,darkMatterMultiplier,cyclePolicy,trialGoals,trialMass,trialAvailable,trialRecommended,normalizeResearchChoices,recommendedTrial,settleSingularity,redefine,highestMass,horizonUnlocked,awaitingLocalSingularity,novaMultiplier,timeFactors,singularityAutoUnlocked,voidAutomationUnlocked,MASS_GROWTH_NATURAL,MASS_GROWTH_LOG10,MASS_TICK_SECONDS,massTickDelta,massLogDelta,milestones,spinStages,defaults,log,fmt,storeLog,add,sub,derive,cappedSingularityReward,HORIZON_LOG,singularityReward,singularityRecommended,timerReached,autoCooldownReached,SINGULARITY_AUTO_COOLDOWN,timerOnlyBefore,singularityRetention,AUTO_FEED_FRACTION,AUTO_FEED_STOP_SPIN,autoFeedAmount,feed,burst,phaseTotal,phaseProgress,fastBurstDelay,advance,advanceShared,effects,purchaseAutomation,automate,buyResearch,canResearch,researchPrerequisite,researchCosts,researchGates,buyUpgrade};
 root.OGBlackHole=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 };
 globalThis.OGInstallBlackHole();

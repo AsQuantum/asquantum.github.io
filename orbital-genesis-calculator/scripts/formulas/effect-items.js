@@ -18,8 +18,8 @@ for(const era of ['V','VI','VII','X']){
    const e=api.catalog(era).find(x=>x.id===group),title=e.title,category=e.category;
    const set=era==='V'&&group.startsWith('relic-set:'),constant=era==='VI'&&group.startsWith('constant:'),veteran=key==='VI|primordial:veteran',vacuum=era==='X'&&group.startsWith('vacuum:');
    return {...api.item({era,group,title,category,get:()=>{
-    const effects=api.effects(era,group),base=e.get()[0],lines=set?base.lines:effects.map(x=>x.lhs+'='+x.rhs);
-    const link=constant?['MAIN_CONSTANT_EFFECT','combined|constant:power']:vacuum?['FV_LAYER_NUMBER','X|mechanic:depth']:set?['LATE_EXPLORE_5','V|origin-tree:EXPLORE:5']:null;
+    const effects=api.effects(era,group),base=e.get()[0],lines=set?base.lines:effects.map(x=>x.lhs+(x.relation??'=')+x.rhs);
+    const link=constant?['MAIN_CONSTANT_EFFECT','combined|constant:power']:set?['LATE_EXPLORE_5','V|origin-tree:EXPLORE:5']:null;
     const rows=lines.map(l=>link?operand(api,l,...link):l);
     return [api.equationBlock({title,lines:rows,effectIds:effects.map(x=>x.id),
      description:set||constant||veteran||key==='V|relic:39'?undefined:base.description,

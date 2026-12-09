@@ -416,7 +416,7 @@ top.addEventListener('pointerdown',e=>{if(mobile.matches||e.target.closest('butt
 const hud=createHud();
 const quick=el('nav','og-control-quick-nav',null,popup);
 // Game-page shortcuts mirror the actual main dropdown; formula eras remain separate.
- const quickNumbers={orbital:'I & II',supernova:'III',blackhole:'IV',genesis:'V',multiverse:'VI',freeze:'VII & VIII & IX','false-vacuum':'X'};
+ const quickNumbers={orbital:'I & II',supernova:'III',blackhole:'IV',genesis:'V',multiverse:'VI',freeze:'VII & VIII & IX','false-vacuum':'X','cosmic-web':'XI'};
  for(const target of document.querySelectorAll('.app-nav [data-view-target]')){
   const view=target.dataset.viewTarget,number=quickNumbers[view];
   if(!number)continue;

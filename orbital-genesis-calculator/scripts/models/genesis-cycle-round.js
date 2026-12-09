@@ -124,14 +124,14 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
   let next=old.slice();
   for(let i=7;i>=1;i--)next[i-1]=add(next[i-1],old[i]+c.allLog+c.specific[i]+tier*Math.floor(p[i]/10)+cycles[i]);
   const stageCorrection=c.dynamicStages?((m>=30?10:0)+(m>=65?15:0)-25):0;
-  const rate=old[0]+z*(c.allLog+other+stageCorrection+c.specific[0]+tier*Math.floor(p[0]/10))+s.f.energyExponent*speed+c.specificSpeed[0]+s.beta*m;
+  const rate=old[0]+z*(c.allLog+other+stageCorrection+c.specific[0]+tier*Math.floor(p[0]/10))+speed+c.specificSpeed[0]+s.beta*m;
   let gain=rate+cycles[0]-freq[0];
   if(touches>0){
    const touch= Math.max(0,rate-c.specificSpeed[0]+log(.005))+log(3*10)+relic('click',c.L)+set('click')+log(OGOrbitProduction.achievementFactor(c.achievementEffects,'click'));
    gain=add(gain,touch+log(touches));
   }
   if(c.productionMode==='integral'){
-   const unitRate=z*(c.allLog+other+stageCorrection+c.specific[0]+tier*Math.floor(p[0]/10))+s.f.energyExponent*speed+c.specificSpeed[0]+s.beta*m;
+   const unitRate=z*(c.allLog+other+stageCorrection+c.specific[0]+tier*Math.floor(p[0]/10))+speed+c.specificSpeed[0]+s.beta*m;
    // Use the actual completed turns per tick as the average frequency, so
    // the comparison isolates within-step propagation instead of orbit rounding.
    const k=[unitRate+cycles[0]-freq[0]-log(dt),...Array.from({length:7},(_,j)=>{const i=j+1;return c.allLog+c.specific[i]+tier*Math.floor(p[i]/10)+cycles[i]-log(dt)})];
@@ -196,7 +196,7 @@ function threshold(n,D,c,m0=0,{record=c.recordStart,core=c.coreStart}={}){
   +log(OGOrbitalRules.purchaseEnergy(p.reduce((a,b)=>a+b,0)))+log(OGOrbitalRules.wellEnergy(well))+log(1+e);
  let B=log(p[7]),ss=0;
  for(let i=7;i>=1;i--){ss+=a[i]*w;B+=s.ci[i]+speed-logex(ss)}
- B+=s.ci[0]+z*other+s.f.energyExponent*speed+c.autoClickLog-logex(w);
+ B+=s.ci[0]+z*other+speed+c.autoClickLog-logex(w);
  const m=(e*(1-alpha)-B)/beta;
  return {e,alpha,beta,w,B,m,g:s.g,time:Math.max(0,m-m0*s.f.initialMassLogMultiplier)/s.g};
 }

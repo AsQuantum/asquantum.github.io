@@ -9,7 +9,7 @@ const researchValues=Object.freeze({
 function mechanicDefinition(id,api){
  const n=k=>api.tex(t(k)), layer=n('FV_LAYER_NUMBER');
  const research=id=>api.ref('X|research:'+id),mechanic=id=>api.ref('X|mechanic:'+id);
-  const depth=ref=>ref(layer,mechanic('depth'));
+
  const freezeRequired=()=>api.ref('combined|heat:required');
  const atom=id=>n('FV_R_'+id);
  const reference=(ref,id)=>ref(atom(id),research(id));
@@ -21,21 +21,20 @@ function mechanicDefinition(id,api){
   items:ids.map(id=>api.source({era:'X',group:'research:'+id,category:'FV_RESEARCH',title:()=>t('FV_R_'+id),previewTex:researchValues[id]}))
  })]})];
   const defs={
-   depth:['FV_LAYER_NUMBER',()=>[section('FV_LAYER_NUMBER',OGFalseVacuumData.depths.map((roman,i)=>()=>layer+'_{\\mathrm{'+roman+'}}='+String(i+1))) ]],
   'generation-reduction':['FV_GENERATION_REDUCTION',()=>maximum('FV_GENERATION_REDUCTION','0',['nucleation1','nucleation2','nucleation3'])],
   'wall-energy':['FV_WALL_ENERGY',()=>maximum('FV_WALL_ENERGY','1',['wall1','wall2','wall3'])],
   'type-index':['FV_TYPES',()=>[section('FV_TYPES',Array.from({length:6},(_,i)=>ref=>ref(n('FV_'+i),api.ref('X|vacuum:'+i))+'\\;\\longleftrightarrow\\;'+i+'\\quad(3^{'+i+'}='+3**i+')'))]],
   'type-mult':['FV_TYPE_MULT',()=>[section('FV_TYPE_MULT',[ref=>n('FV_TYPE_MULT')+'=3^{'+ref(n('FV_OPTION_A'),mechanic('type-index'))+'}\\quad('+n('FV_SINGLE')+')',ref=>n('FV_TYPE_MULT')+'=(3^{'+ref(n('FV_OPTION_A'),mechanic('type-index'))+'}+3^{'+ref(n('FV_OPTION_B'),mechanic('type-index'))+'})\\times '+reference(ref,'collision')+'\\quad('+n('FV_COLLISION_SHORT')+')',()=>n('FV_OPTION_A')+','+n('FV_OPTION_B')+'\\in\\{0,1,2,3,4,5\\}'])]],
   'combo-mult':['FV_COMBO_MULT',()=>[section('FV_COMBO_MULT',[()=>n('FV_COMBO_MULT')+'=1+0.02\\times '+n('FV_COMBO_COUNT'),()=>0+'\\le '+n('FV_COMBO_COUNT')+'\\le\\binom{6}{2}=15'])]],
    energy:['FV_RULE_TITLE',()=>[{...section('FV_RULE_TITLE',[
-    ref=>n('FV_ENERGY')+'=100\\times1.2^{'+depth(ref)+'}\\times '+ref(n('FV_TYPE_MULT'),mechanic('type-mult'))+'\\times '+ref(n('FV_WALL_ENERGY'),mechanic('wall-energy'))+'\\times\\left(1+\\frac{\\min(25,'+n('LATE_RUNG')+'-'+ref(n('MAIN_FREEZE_REQUIRED'),freezeRequired())+')}{50}\\right)\\times '+ref(n('FV_COMBO_MULT'),mechanic('combo-mult'))+'\\quad('+layer+'\\ge4)'
+    ref=>n('FV_ENERGY')+'=100\\times1.2^{'+layer+'}\\times '+ref(n('FV_TYPE_MULT'),mechanic('type-mult'))+'\\times '+ref(n('FV_WALL_ENERGY'),mechanic('wall-energy'))+'\\times\\left(1+\\frac{\\min(25,'+n('LATE_RUNG')+'-'+ref(n('MAIN_FREEZE_REQUIRED'),freezeRequired())+')}{50}\\right)\\times '+ref(n('FV_COMBO_MULT'),mechanic('combo-mult'))+'\\quad('+layer+'\\ge\\mathrm{IV})'
    ]),mainSingleLine:true},
     section('FV_CRYSTALS',[
-     ref=>n('FV_CRYSTALS')+'_{'+n('FV_SINGLE')+'}=\\begin{cases}'+OGFalseVacuumData.crystalReward.base+',&'+n('STAR_DUST')+'<10^{'+OGFalseVacuumData.crystalReward.thresholdExponent+'}\\\\'+(OGFalseVacuumData.crystalReward.base+OGFalseVacuumData.crystalReward.bonus)+',&'+n('STAR_DUST')+'\\ge10^{'+OGFalseVacuumData.crystalReward.thresholdExponent+'}\\end{cases}\\quad('+depth(ref)+'\\ge2)',
+     ref=>n('FV_CRYSTALS')+'_{'+n('FV_SINGLE')+'}=\\begin{cases}'+OGFalseVacuumData.crystalReward.base+',&'+n('STAR_DUST')+'<10^{'+OGFalseVacuumData.crystalReward.thresholdExponent+'}\\\\'+(OGFalseVacuumData.crystalReward.base+OGFalseVacuumData.crystalReward.bonus)+',&'+n('STAR_DUST')+'\\ge10^{'+OGFalseVacuumData.crystalReward.thresholdExponent+'}\\end{cases}\\quad('+layer+'\\ge\\mathrm{II})',
      ()=>n('FV_CRYSTALS')+'_{'+n('FV_COLLISION_SHORT')+'}=2\\times '+n('FV_CRYSTALS')+'_{'+n('FV_SINGLE')+'}'
     ]),
     section('FV_ASH',[
-     ref=>n('FV_ASH')+'_{'+n('FV_SINGLE')+'}=1+\\left\\lfloor\\log_2\\left(1+'+n('FV_NOVA_COUNT')+'_{'+n('LATE_GENESIS')+'}\\right)\\right\\rfloor\\quad('+depth(ref)+'\\ge3)',
+     ref=>n('FV_ASH')+'_{'+n('FV_SINGLE')+'}=1+\\left\\lfloor\\log_2\\left(1+'+n('FV_NOVA_COUNT')+'_{'+n('LATE_GENESIS')+'}\\right)\\right\\rfloor\\quad('+layer+'\\ge\\mathrm{III})',
      ()=>n('FV_ASH')+'_{'+n('FV_COLLISION_SHORT')+'}=2\\times '+n('FV_ASH')+'_{'+n('FV_SINGLE')+'}'
     ])
    ]],
@@ -53,7 +52,7 @@ function mechanicDefinition(id,api){
  return {...api.definition('X|mechanic:'+id,t(def[0]),def[1]),era:'X',group:'mechanic:'+id};
 }
 
-for(const id of ['depth','generation-reduction','wall-energy','type-index','type-mult','combo-mult','energy','base','layers']){
+for(const id of ['generation-reduction','wall-energy','type-index','type-mult','combo-mult','energy','base','layers']){
  OGFormulaModules.registerDefinition({key:'X|mechanic:'+id,factory:api=>mechanicDefinition(id,api)});
 }
 for(const r of OGFalseVacuumData.research){

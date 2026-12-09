@@ -35,3 +35,6 @@ assert.equal(S.settleShards(150/240,10,sample).gain,0);
 console.log('PASS reward sources, both shard accumulator hypotheses and immutable removal preview');
 
 const mixed=S.rewardMultipliers([3,4,0,0,0,0,0,0]);assert.equal(mixed.levels,7);assert.ok(Math.abs(mixed.origin-7.615)<1e-12);assert.ok(Math.abs(mixed.shards-3.205)<1e-12);
+
+// Dec09 replay using midpoint stage-entry estimates and initial remainder in the feasible interval.
+{const L=[0,4,0,0,4,4,0,4];let carry=.98;for(const [dt,expected] of [[52.5,2],[54.25,1],[14.25,1],[46.25,1],[47.9,1]]){const x=S.settleShards(carry,dt,L);assert.equal(x.gain,expected);carry=x.carry;}assert(Math.abs(carry-.394608333333333)<1e-9);console.log("PASS Dec09 shard settlement replay");}

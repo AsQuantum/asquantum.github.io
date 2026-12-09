@@ -1,0 +1,47 @@
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=require('path'),{pathToFileURL}=require('url'),assert=require('assert/strict');const wait=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{const profile=fs.mkdtempSync(p.join(os.tmpdir(),'og-test-'));const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19643','--user-data-dir='+profile,'--window-size=1440,1000','about:blank'],{stdio:'ignore',windowsHide:true});let ws;try{let a;for(let i=0;i<50;i++){try{a=await(await fetch('http://127.0.0.1:19643/json/list')).json();break}catch{await wait(200)}}ws=new WebSocket(a.find(x=>x.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0,pending=new Map(),errors=[];ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.id){pending.get(m.id)(m.result);pending.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails)};const c=(method,params={})=>new Promise(r=>{pending.set(++id,r);ws.send(JSON.stringify({id,method,params}))});const ev=async(expression)=>{let r=await c('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};await c('Runtime.enable');await c('Page.enable');await c('Page.navigate',{url:pathToFileURL(p.resolve('index.html')).href});await wait(1500);
+
+
+
+
+
+const shared=await ev("Array.from(document.querySelectorAll('.og-prestige-action')).map(b=>[b.dataset.prestige,b.querySelector('.og-prestige-title')?.tagName,b.querySelector('.og-prestige-reward')?.tagName])");
+assert.deepEqual(shared.map(x=>x[0]).sort(),['dust','dust','heat','nova','origin']);
+assert(shared.every(x=>x[1]==='STRONG'&&x[2]==='B'));
+assert.equal(await ev("getComputedStyle(document.querySelector('#orbCollapse')).getPropertyValue('--prestige-color').trim()"),'#f4d16c');
+assert.equal(await ev("getComputedStyle(document.querySelector('#starCollapseAction')).getPropertyValue('--prestige-color').trim()"),'#f4d16c');
+await ev("document.querySelector('[data-view-target=genesis]').click()");
+assert.equal(await ev("document.querySelector('.late-genesis-panel > .late-panel-head h2').textContent"),'Genesis');
+assert.equal(await ev("document.querySelectorAll('.late-genesis-panel h2').length"),1);
+const check=await ev(`(()=>{const old=OGSimulationSession;let ready=false;globalThis.OGSimulationSession={...old,state:()=>({started:true,playing:false}),frame:()=>({genesis:{rung:4,roundAge:12.3,ready,progress:ready?1:.851,reward:3.72e10,origin:1.58e11,totalOrigin:1.58e11,totalGenesis:2331010},totalGenesis:2331010,freeze:{ready:false}})};const pending=document.querySelector('.late-genesis-pending'),r=document.querySelector('.late-genesis-ready'),b=r.querySelector('button'),slot=r.parentElement;document.dispatchEvent(new Event('og:simulation-frame'));const before=[pending.hidden,r.hidden,slot.getBoundingClientRect().height,document.querySelector('.late-genesis-info .late-rule-line b').textContent];ready=true;document.dispatchEvent(new Event('og:simulation-frame'));const after=[pending.hidden,r.hidden,slot.getBoundingClientRect().height,b.disabled,b.getBoundingClientRect().height,getComputedStyle(b).color,b.querySelector('b').textContent];globalThis.OGSimulationSession=old;return {before,after}})()`);
+console.log(check);
+assert.deepEqual(check.before.slice(0,2),[false,true]);assert.deepEqual(check.after.slice(0,2),[true,false]);assert.equal(check.before[2],check.after[2]);assert.equal(check.after[3],false);assert(check.after[4]>=96);assert.equal(check.after[5],'rgb(241, 241, 239)');assert.equal(check.after[6],'+3.72e10');
+for(const width of [1440,768,390,320]){
+ await c('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<751});await wait(60);
+ assert(await ev("document.documentElement.scrollWidth<=innerWidth+1"),'genesis '+width);
+ assert(await ev("(()=>{const a=document.querySelector('.late-genesis-progress-dial').getBoundingClientRect(),b=document.querySelector('.late-dial-core .og-resource-icon').getBoundingClientRect();return b.width>0&&Math.abs(b.width-b.height)<.1&&Math.abs(a.x+a.width/2-b.x-b.width/2)<.1&&Math.abs(a.y+a.height/2-b.y-b.height/2)<.1})()"),'origin SVG centered '+width);
+
+ assert(await ev("document.querySelector('.late-genesis-ready button').getBoundingClientRect().right<=innerWidth+1"),'button '+width);
+}
+await c('Emulation.clearDeviceMetricsOverride');
+await ev(`(()=>{const original=OGSimulationSession;let progress=.4,round=71;globalThis.OGSimulationSession={...original,state:()=>({started:true,playing:true}),frame:()=>({totalGenesis:round,genesis:{rung:4,roundAge:2,ready:false,progress,peakGenesis:OGWide.from(progress*1000),reward:10,origin:20,totalOrigin:20}})};globalThis.paintGenesisTest=(p,r=round)=>{progress=p;round=r;document.dispatchEvent(new Event('og:simulation-frame'))};globalThis.restoreGenesisTest=()=>{globalThis.OGSimulationSession=original};paintGenesisTest(.4,71)})()`);
+await wait(150);
+const readProgress=()=>ev("parseFloat(getComputedStyle(document.querySelector('.late-genesis-progress-dial'),'::before').getPropertyValue('--genesis-progress'))");
+assert.equal(await readProgress(),40);
+await ev("paintGenesisTest(.85,71)");
+await wait(45);
+const intermediate=await readProgress();assert(intermediate>40&&intermediate<85,'visible ring intermediate: '+intermediate);
+await wait(160);assert.equal(await readProgress(),85);
+const ringColors=await ev("getComputedStyle(document.querySelector('.late-genesis-progress-dial'),'::before').backgroundImage");
+assert(ringColors.includes('rgb(248, 248, 250)')&&ringColors.includes('rgb(100, 115, 141)'));
+
+await ev("paintGenesisTest(.1,72)");assert.equal(await readProgress(),10);
+await ev("restoreGenesisTest()");
+console.log('PASS actual ring progress and interpolation',intermediate);
+const purchase=await ev(`(()=>{const p=OGSimulationSettings.nova(),options={...p,lateProfile:OGGenesisRuntime.profile(12),startPreset:'normal-full',universeMode:'normal',timeFlow:1,seconds:0,automation:{...p.automation,genesis:{genesis:false,freeze:false,repeat:true}}},base=SupernovaModel.simulate(options).points.at(-1);let frame={...base,genesis:{...base.genesis,origin:1000,repeat:[0,0]}};const manual={...options,resume:frame,manual:{kind:'originRepeat',index:1}};const result=SupernovaModel.simulate(manual),single=result.points.at(-1);const continued=SupernovaModel.simulate({...options,resume:single}).points.at(-1);const all=SupernovaModel.simulate({...options,resume:single,manual:{kind:'originRepeat'}}).points.at(-1);return {single:single.genesis.repeat,balance:single.genesis.origin,continued:continued.genesis.repeat,all:all.genesis.repeat,remain:all.genesis.origin,events:result.events.filter(e=>e.kind==='originRepeat').length}})()`);
+assert.deepEqual(purchase.single,[0,1]);assert.equal(purchase.balance,700);assert.deepEqual(purchase.continued,[0,1]);assert.deepEqual(purchase.all,[3,1]);assert.equal(purchase.events,1);
+const ui=await ev(`(()=>{const old=OGSimulationSession,branch=ogNovaControls.branch,oldAuto=globalThis.ogGenesisAutoState,setAuto=globalThis.ogSetGenesisAuto;let auto=false,calls=[];let f={genesis:{origin:1.29e11,repeat:[37,22]}};globalThis.OGSimulationSession={...old,frame:()=>f,state:()=>({started:true,playing:false})};globalThis.ogGenesisAutoState=()=>auto;globalThis.ogSetGenesisAuto=(k,v)=>{auto=v;document.dispatchEvent(new Event('og:genesis-auto'))};ogNovaControls.branch=a=>calls.push(a);document.querySelector('#late-origin-tree .late-tabs button:nth-child(4)').click();document.dispatchEvent(new Event('og:simulation-frame'));const root=document.querySelector('.late-repeat-layout'),a=root.querySelector('[data-origin-repeat="0"]'),b=root.querySelector('[data-origin-repeat="1"]'),btn=root.querySelector('button[data-i=LATE_ACQUIRE]'),bulk=root.querySelector('button[data-i=LATE_BUY_ALL]');const screenshot={a:a.textContent,b:b.textContent,detail:btn.parentElement.textContent,disabled:btn.disabled,allDisabled:bulk.disabled};f={genesis:{origin:1000,repeat:[0,0]}};document.dispatchEvent(new Event('og:simulation-frame'));b.click();b.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));root.querySelector('button[data-i=LATE_ACQUIRE]').click();bulk.click();root.querySelector('[data-origin-repeat-auto]').click();const result={screenshot,calls,auto};globalThis.OGSimulationSession=old;ogNovaControls.branch=branch;globalThis.ogGenesisAutoState=oldAuto;globalThis.ogSetGenesisAuto=setAuto;return result})()`);
+assert(ui.screenshot.a.includes('Lv 37')&&ui.screenshot.a.includes('2.79e11'));assert(ui.screenshot.b.includes('Lv 22')&&ui.screenshot.b.includes('1.71e11'));assert(ui.screenshot.disabled&&ui.screenshot.allDisabled);assert.deepEqual(ui.calls,[{kind:'originRepeat',index:1},{kind:'originRepeat',index:1},{kind:'originRepeat'}]);assert.equal(ui.auto,true);
+console.log('PASS repeat runtime, buy-all, single and double-click, screenshot values, shared auto toggle',purchase);
+console.log('PASS prestige prefab, genesis ready/pending, timer and layout');
+assert.deepEqual(errors,[]);
+}finally{ws?.close();chrome.kill();await wait(300);try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})().catch(e=>{console.error(e);process.exitCode=1});

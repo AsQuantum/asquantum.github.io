@@ -6,7 +6,7 @@ function chunks(tex){
  for(let i=0;i<tex.length;i++){
   const c=tex[i];if(c==='{')depth++;else if(c==='}')depth--;
   if(depth!==0||i===start)continue;
-  const operator=c==='='||c==='+'||c===';'||c==='('||c===','||tex.startsWith('\\times',i)||tex.startsWith('\\cdot',i);
+  const operator=c==='='||c==='+'||c===';'||c==='('||c===')'&&tex[i+1]==='^'||c===','||tex.startsWith('\\times',i)||tex.startsWith('\\cdot',i);
   if(operator){result.push(tex.slice(start,i));start=i}
  }
  result.push(tex.slice(start));return result.filter(x=>x.trim())
@@ -54,7 +54,7 @@ globalThis.renderOrbitalEquations=function(root,lines,orbit=null,refs=null,named
  for(const [i,line] of lines.entries()){if(!line)continue;
   const row=document.createElement('div');row.className='og-named-equation';if(refs?.[i])row.dataset.formulaRef=refs[i];row.dataset.tex=named?line:localize(line,orbit);if(orbit!==null)row.dataset.orbit=orbit;
   row.ogSemantic=semantics[i];row.setAttribute('aria-label',row.dataset.tex.replace(/\\text\{([^}]+)\}/g,'$1'));
-  applyEquation(row,row.dataset.tex);root.append(row);
+  root.append(row);applyEquation(row,row.dataset.tex);
   fitEquation(row);row.dataset.fitWidth=row.clientWidth;equationObserver.observe(row);
  }
 };

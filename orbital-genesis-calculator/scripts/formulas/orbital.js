@@ -15,7 +15,7 @@ const upgradeParam=i=>'U_{'+i+'}',starParam=i=>'I_{'+i+'}',active=(condition='')
 const mulFactor=(symbol,condition='')=>'{'+symbol+'}^{'+active(condition)+'}',addFactor=(symbol,condition='')=>symbol+'\\cdot'+active(condition);
 const val=(symbol,value)=>symbol+'='+value;
 const benefit=(target,symbol,value,op='\\times',condition='')=>[target+op+' '+(symbol),val(symbol,value),...(condition?[condition]:[])];
-const touchParam=s=>'{'+s+'}_{'+ft('OR_TOUCH_ENERGY')+'}';
+const touchParam=s=>'{'+s+'}_{'+ft('LATE_RELIC_EFFECT_click')+'}';
 const anomalyParam=(i,key)=>af(i)+'_{'+ft(key)+'}',rewardParam=i=>anomalyParam(i,'SN_ANOMALY_REWARD'),ruleParam=i=>anomalyParam(i,'SN_CHALLENGE_PARAMETER'),doneFlag=i=>'['+ft('SN_CHALLENGE_DONE')+']';
 const rewardMul=i=>'{'+rewardParam(i)+'}^{'+doneFlag(i)+'}',rewardAdd=i=>rewardParam(i)+'\\cdot'+doneFlag(i),ruleMul=i=>'{'+ruleParam(i)+'}^{'+activeFlag(i)+'}';
 
@@ -23,7 +23,7 @@ const upgradeFormula=i=>[
  ()=>benefit('M_E',upgradeParam(0),'2'),
  ()=>benefit('M_E',upgradeParam(1),'1+0.02\\cdot\\sum n_i'),
  ()=>benefit('G',upgradeParam(2),'1.2'),
- ()=>[...benefit(ft('OR_TOUCH_ENERGY'),touchParam(upgradeParam(3)),'3'),ft('OR_FORMULA_OVERDRIVE')+'_{\\max}+0.1'],
+ ()=>[...benefit(ft('LATE_RELIC_EFFECT_click'),touchParam(upgradeParam(3)),'3'),ft('OR_FORMULA_OVERDRIVE')+'_{\\max}+0.1'],
  ()=>benefit('B_{\\mathrm{base}}',upgradeParam(4),'0.1','+'),
  ()=>benefit('T_{\\mathrm{charge}}',upgradeParam(5),'0.75'),
  ()=>benefit('K_i',upgradeParam(6),'1.5','\\times','i\\ge5'),
@@ -35,7 +35,7 @@ const nodeFormula=i=>[
  ()=>[...benefit('M_{\\mathrm{all}}',starParam(0),'1.5'),'i_{\\max}\\ge7'],
  ()=>benefit('M_{\\mathrm{conj}}',starParam(1),'2','+'),
  ()=>benefit('T_{\\mathrm{charge}}',starParam(2),'0.8'),
- ()=>[...benefit(ft('OR_TOUCH_ENERGY'),touchParam(starParam(3)),'10'),ft('OR_FORMULA_OVERDRIVE')+'_{'+ft('OR_EFFECT_CHARGE')+'}\\times2'],
+ ()=>[...benefit(ft('LATE_RELIC_EFFECT_click'),touchParam(starParam(3)),'10'),ft('OR_FORMULA_OVERDRIVE')+'_{'+ft('OR_EFFECT_CHARGE')+'}\\times2'],
  ()=>benefit('T_{\\mathrm{active}}',starParam(4),'4','+'),
  ()=>benefit('M_{\\mathrm{conj,speed}}',starParam(5),'0.25','+'),
  ()=>benefit('M_{\\mathrm{conj}}',starParam(6),'2'),
@@ -76,7 +76,7 @@ const T=ft,term=i=>T('OR_FORMULA_TERMS_'+i),L=lev;
 const scoped=(name,key)=>name+'_{'+T(key)+'}';
 const EFF={
  energy:'OF_EFFECT_ENERGY',output:'OF_ALL_OUTPUT',speed:'OF_REVOLUTION',tier:'OR_FORMULA_TERMS_8',well:'SN_GRAVITY_WELL_SPEED_PER_LEVEL',
- charge:'OR_FORMULA_TERMS_6',duration:'OR_FORMULA_TERMS_7',conjEnergy:'OF_CONJ_ENERGY',conjSpeed:'OR_FORMULA_TERMS_5',touch:'OR_TOUCH_ENERGY',
+ charge:'OR_FORMULA_TERMS_6',duration:'OR_FORMULA_TERMS_7',conjEnergy:'OF_CONJ_ENERGY',conjSpeed:'OR_FORMULA_TERMS_5',touch:'LATE_RELIC_EFFECT_click',
  cap:'OF_OVERDRIVE_CAP',overCharge:'OF_TOUCH_CHARGE',decay:'OR_EFFECT_DECAY',dust:'OF_COLLAPSE_DUST',dustExp:'SN_STARDUST_EXPONENT',
  time:'SN_TIME_FLOW',cores:'OF_NOVA_CORES',price:'OR_COST_POWER',wellPrice:'OR_FORMULA_TERMS_12',autoTouch:'OF_AUTO_TOUCH_RATE'
 };
@@ -86,7 +86,7 @@ const upEffects=i=>[
  [effect(U(0,'energy'),'2',T('OR_TOTAL_MULTIPLIER'))],
  [effect(U(1,'energy'),'1+0.02\\times\\sum n_i',T('OR_TOTAL_MULTIPLIER'))],
  [effect(U(2,'speed'),'1.2','G')],
- [effect(U(3,'touch'),'3',T('OR_TOUCH_ENERGY')),effect(U(3,'cap'),'0.1',T('OF_OVERDRIVE_CAP'),'+')],
+ [effect(U(3,'touch'),'3',T('LATE_RELIC_EFFECT_click')),effect(U(3,'cap'),'0.1',T('OF_OVERDRIVE_CAP'),'+')],
  [effect(U(4,'tier'),'0.1','B_{\\mathrm{base}}','+')],
  [effect(U(5,'charge'),'0.75','T_{\\mathrm{charge}}')],
  [effect(U(6,'speed'),'1.5','K_i','\\times','i\\ge5')],
@@ -98,7 +98,7 @@ const starEffects=i=>({
  0:[effect(I(0,'output'),'1.5','M_{\\mathrm{all}}')],
  1:[effect(I(1,'conjEnergy'),'2','M_{\\mathrm{conj}}','+')],
  2:[effect(I(2,'charge'),'0.8','T_{\\mathrm{charge}}')],
- 3:[effect(I(3,'touch'),'10',T('OR_TOUCH_ENERGY')),effect(I(3,'overCharge'),'2',T('OF_TOUCH_CHARGE'))],
+ 3:[effect(I(3,'touch'),'10',T('LATE_RELIC_EFFECT_click')),effect(I(3,'overCharge'),'2',T('OF_TOUCH_CHARGE'))],
  4:[effect(I(4,'duration'),'4','T_{\\mathrm{active}}','+')],
  5:[effect(I(5,'conjSpeed'),'0.25','M_{\\mathrm{conj,speed}}','+')],
  6:[effect(I(6,'conjEnergy'),'2','M_{\\mathrm{conj}}')],
@@ -140,7 +140,7 @@ const elementEffects=s=>({
  Ni:[effect(El('Ni','energy'),'\\max(1,'+T('SN_RECORD')+'-39)^{0.5'+L('Ni')+'}',T('OR_TOTAL_MULTIPLIER'))],
  Cl:[effect(El('Cl','energy'),'(1+'+L('Cl')+')^2',T('OR_TOTAL_MULTIPLIER'),'\\times',T('OF_ANOMALY_CONTEXT'))],
  Cu:[effect(El('Cu','autoTouch'),'\\min(5,'+L('Cu')+')',T('OF_AUTO_TOUCH_RATE'),'=')],
- Ag:[effect(El('Ag','energy'),'(1+'+T('SN_TERM_CORES')+')^{0.1'+L('Ag')+'}',T('OR_TOTAL_MULTIPLIER'))]
+ Ag:[effect(El('Ag','energy'),'(1+'+T('MAIN_CORES')+')^{0.1\\times '+L('Ag')+'}',T('MAIN_ENERGY_OUTPUT'))]
 })[s]||[];
 function effectLines(items){return items.flatMap(e=>[e.symbol+'='+e.value,e.target+e.op+e.symbol+(e.condition?'\\quad('+e.condition+')':'')])}
 const baseValue=(key,value)=>[T(key)+'='+value];
@@ -174,7 +174,6 @@ const researchEnergy=(i,j)=>scoped(T('BH_R'+i+'_'+j),'OF_EFFECT_ENERGY');
 const stageEnergy=i=>scoped(T('ES_STAGE_'+i),'OF_EFFECT_ENERGY');
 const trialEnergy=i=>scoped(T('BH_TRIAL_'+i),'SN_ANOMALY_REWARD');
 const challengeGate=(x,i)=>'1+('+x+'-1)\\times '+an(i,'SN_CHALLENGE_PARAMETER');
-const conjActive=()=> '['+T('OR_CONJ_ACTIVE_BADGE')+']';
 const totalMultiplierTex=()=> '('+product(T('ES_TIER'),...['STAR','CONSTELLATION','ACHIEVEMENT','ORIGIN','UPGRADE','ELEMENT','ANOMALY','RESEARCH','ACCRETION','TRIAL','DUST'].map(energyGroup),T('SN_CORE_BOOST'),energyGroup('MASS'),'M_{\\mathrm{conj}}')+')^{'+product(an(4),scoped(T('BH_TRIAL_3'),'SN_CHALLENGE_PARAMETER'))+'}';
 const energyGroupRows=()=>[
  ['energy-stars',energyGroup('STAR')+'='+challengeGate(product(I(0,'output'),I(21,'output'),I(15,'energy'),I(16,'energy'),I(19,'energy'),I(25,'energy')),7)],
@@ -194,7 +193,7 @@ const sourceLines=()=>[
  T('OR_ENERGY_S')+'='+product(T('OR_SOURCE_SPARK_COUNT'),T('OR_TOTAL_MULTIPLIER'),T('OR_SOURCE_DISPLAY_FREQUENCY'))+'+'+T('OR_CORE_PULSE_AUTO_CLICK'),
  T('OR_TOTAL_MULTIPLIER')+'='+totalMultiplierTex()
 ];
-const collapseRewardTex='D=\\begin{cases}0,&H<10^{12}\\\\\\lfloor(\\frac{H}{10^{12}})^{0.12}\\times M_{\\mathrm{dust}}\\rfloor,&H\\ge10^{12}\\end{cases}';
+
 const numberTex=n=>n>=1000&&Number.isInteger(Math.log10(n))?'10^{'+Math.log10(n)+'}':n.toString();
 function costTex(i){return 'C_i='+numberTex(data.base[i])+'\\times'+data.growth[i]+'^{n_i\\times '+costPower()+'}'}
 const genericRate=()=> 'R_i='+frac('N_i','P_i')+'\\times('+product('B_i','G','K_i','M_{\\mathrm{all}}',an(1))+')^{'+an(4,'SN_CHALLENGE_PARAMETER')+'}\\times '+T('SN_TIME_FLOW');
@@ -230,12 +229,12 @@ const refs=()=>{
  make('orbConjunctionFormula','OR_SYZYGY',[
  ['conj-charge','T_{\\mathrm{charge}}='+product('45',I(2,'charge'),c('Lyra'),U(5,'charge'),El('S','charge'))],
  ['conj-duration','T_{\\mathrm{active}}='+sum('8',I(4,'duration'),El('Mg','duration'))],
- ['conj-energy','M_{\\mathrm{conj}}=1+('+product('('+'3'+'+'+I(1,'conjEnergy')+')',I(6,'conjEnergy'),c('Lyra','OF_CONJ_ENERGY'),El('He','conjEnergy'),an(3))+'-1)\\times '+an(3,'SN_CHALLENGE_PARAMETER')+'\\times '+conjActive()],
- ['conj-speed','M_{\\mathrm{conj,speed}}=1+('+sum('0.25',I(5,'conjSpeed'))+')\\times '+an(3,'SN_CHALLENGE_PARAMETER')+'\\times '+conjActive()]
+  ['conj-energy','M_{\\mathrm{conj}}='+product('('+'3'+'+'+I(1,'conjEnergy')+')',I(6,'conjEnergy'),c('Lyra','OF_CONJ_ENERGY'),El('He','conjEnergy'),an(3))],
+  ['conj-speed','M_{\\mathrm{conj,speed}}='+sum('1.25',I(5,'conjSpeed'))]
  ],'OF_CONJ_NOTE'),
  make('orbTouchFormula','OF_TOUCH',[
- ['core-pulse',T('OR_CORE_PULSE_AUTO_CLICK')+'=('+'1'+'+'+product(El('Cu','autoTouch'),T('OR_TOUCH_ENERGY'))+')\\times '+T('SN_TIME_FLOW')],
- ['touch-energy',T('OR_TOUCH_ENERGY')+'='+product('\\max('+'1'+','+product('0.005',T('OR_SOURCE_SPARK_COUNT'),T('OR_TOTAL_MULTIPLIER'),baseOrbitFrequency(0))+')',U(3,'touch'),I(3,'touch'))],
+ ['core-pulse',T('OR_CORE_PULSE_AUTO_CLICK')+'=('+'1'+'+'+product(T('LATE_RELIC_EFFECT_autoClick'),T('OR_TOUCH_ENERGY'),T('LATE_RELIC_EFFECT_click'))+')\\times '+T('SN_TIME_FLOW')],
+ ['touch-energy',T('OR_TOUCH_ENERGY')+'='+product('\\max('+'1'+','+product('0.005',T('OR_SOURCE_SPARK_COUNT'),T('OR_TOTAL_MULTIPLIER'),baseOrbitFrequency(0))+')')],
  ['overdrive-factor','M_{\\mathrm{overdrive}}=1+\\min('+T('OF_OVERDRIVE_CHARGE')+','+T('OF_OVERDRIVE_CAP')+')\\times '+an(3,'SN_CHALLENGE_PARAMETER')],
  ['overdrive-limit',T('OF_OVERDRIVE_CAP')+'='+sum('0.1',U(3,'cap'),I(7,'cap'),El('Li','cap'),El('K','cap'))],
  ['overdrive-charge',T('OF_TOUCH_CHARGE')+'='+product('0.02',I(3,'overCharge'),an(3,'SN_CHALLENGE_PARAMETER'))],
@@ -247,7 +246,7 @@ const refs=()=>{
  ['simulation-step',T('OF_SIM_STEP')+'='+OGProgression.TICK_SECONDS+'\\text{ s}']
  ],'OF_TIME_NOTE'),
  make('orbRewardFormula','FORMULA_REWARD',[
- ['reward','D=\\begin{cases}0,&H<'+T('OF_COLLAPSE_THRESHOLD')+'\\\\\\lfloor(\\frac{H}{'+T('OF_COLLAPSE_THRESHOLD')+'})^{'+T('OF_COLLAPSE_EXP')+'}\\times M_{\\mathrm{dust}}\\rfloor,&H\\ge'+T('OF_COLLAPSE_THRESHOLD')+'\\end{cases}'],
+ ['reward',OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy(T('OR_COLLAPSE_ACTION')),coefficient:'\\frac{1}{6}',cap:T('MAIN_CAP_VALUE'),multiplier:'M_{\\mathrm{dust}}',exponent:'0.12',threshold:12})],
  ['dust-boost','M_{\\mathrm{dust}}='+product(T('OR_UPGRADE_REWARD_BOOST'),T('OR_STAR_REWARD_BOOST'),El('C','dust'))],
  ['reward-upgrades',T('OR_UPGRADE_REWARD_BOOST')+'='+U(9,'dust')],
  ['reward-stars',T('OR_STAR_REWARD_BOOST')+'='+product(I(29,'dust'),I(32,'dust'),I(30,'dust'),c('Phoenix'),I(36,'dust'))],
@@ -279,15 +278,15 @@ const relationKeys={
  'orbit-limit':'OR_FORMULA_TERMS_13','orbit-rate':'OR_FORMULA_TERMS_30','orbit-per-turn':'OF_PER_TURN','orbit-frequency':'OR_SOURCE_DISPLAY_FREQUENCY','orbit-speed':'OR_FORMULA_TERMS_2','outer-orbit-speed':'OR_FORMULA_TERMS_36','all-output':'OR_FORMULA_TERMS_0','tier-boost':'ES_TIER','tier-base':'OR_FORMULA_TERMS_8','tier-level':'OF_TIER_LEVEL',
  'well-factor':'OR_FORMULA_TERMS_3','well-level-speed':'SN_GRAVITY_WELL_SPEED_PER_LEVEL','well-cost':'OR_FORMULA_TERMS_11','well-ratio':'OR_FORMULA_TERMS_12','orbit-cost':'OR_FORMULA_TERMS_31','cost-power':'OR_COST_POWER',
  'conj-charge':'OR_FORMULA_TERMS_6','conj-duration':'OR_FORMULA_TERMS_7','conj-energy':'OR_FORMULA_TERMS_4','conj-speed':'OR_FORMULA_TERMS_5',
- 'core-pulse':'OR_CORE_PULSE_AUTO_CLICK','touch-energy':'OR_TOUCH_ENERGY','overdrive-factor':'OR_FORMULA_OVERDRIVE','overdrive-limit':'OF_OVERDRIVE_CAP','overdrive-charge':'OF_TOUCH_CHARGE','overdrive-auto-charge':'OF_OVERDRIVE_CHARGE','overdrive-decay':'OR_EFFECT_DECAY','time-flow':'SN_TIME_FLOW','simulation-flow':'OF_SIM_FLOW',
+ 'core-pulse':'OR_CORE_PULSE_AUTO_CLICK','touch-energy':'OR_TOUCH_ENERGY','click-gain':'LATE_RELIC_EFFECT_click','overdrive-factor':'OR_FORMULA_OVERDRIVE','overdrive-limit':'OF_OVERDRIVE_CAP','overdrive-charge':'OF_TOUCH_CHARGE','overdrive-auto-charge':'OF_OVERDRIVE_CHARGE','overdrive-decay':'OR_EFFECT_DECAY','time-flow':'SN_TIME_FLOW','simulation-flow':'OF_SIM_FLOW',
  'reward':'OR_FORMULA_TERMS_20','dust-boost':'OR_FORMULA_TERMS_10','reward-upgrades':'OR_UPGRADE_REWARD_BOOST','reward-stars':'OR_STAR_REWARD_BOOST','passive-dust':'OR_DUST_S','passive-fraction':'OR_PASSIVE_DUST_FRACTION','dust-energy-exponent':'SN_STARDUST_EXPONENT',
  'nova-core-boost':'SN_CORE_BOOST','nova-reward':'SN_TERM_REWARD','nova-reward-factor':'SN_TERM_MULT','nova-record':'SN_RECORD','nova-cap-growth':'SN_CAP_EXPONENT_GROWTH_MIN','nova-cap':'SN_TERM_CAP','nova-reserve':'SN_RESERVE_TERM',
  'bh-power':'BH_F_POWER','bh-phase-flow':'BH_F_ACTIVE_FLOW','bh-active':'BH_F_ACTIVE','bh-sleep':'BH_F_SLEEP','bh-mass-growth':'BH_F_MBONUS','bh-mass-effect':'BH_F_MEF','bh-horizon':'BH_F_HORIZON_CAP','bh-dm-gain':'BH_F_DMGAIN','bh-origin-gain':'BH_F_ORIGIN','bh-spin-speed':'BH_F_SB','bh-spin':'BH_F_SPIN','bh-spin-power':'BH_F_SPINPOWER','bh-swallowed':'BH_F_TOTAL','bh-extension':'BH_F_EXTENSION','bh-radiation':'BH_F_RAD','bh-radiation-gain':'BH_F_RADGAIN','bh-half-life':'BH_F_HALF'
 };
 const related=(...ids)=>[...new Set(ids.flat(Infinity))].filter(id=>relationKeys[id]).map(ref=>({ref,label:t(relationKeys[ref])}));
-const upgradeRefs=[['energy-upgrades'],['energy-upgrades'],['orbit-speed'],['touch-energy','overdrive-limit'],['tier-base'],['conj-charge'],['outer-orbit-speed'],['well-level-speed'],['energy-upgrades'],['reward-upgrades']];
+const upgradeRefs=[['energy-upgrades'],['energy-upgrades'],['orbit-speed'],['click-gain','overdrive-limit'],['tier-base'],['conj-charge'],['outer-orbit-speed'],['well-level-speed'],['energy-upgrades'],['reward-upgrades']];
 const starRefs=[
- ['all-output','energy-stars','orbit-limit'],['conj-energy'],['conj-charge'],['touch-energy','overdrive-charge','overdrive-auto-charge'],['conj-duration'],['conj-speed'],['conj-energy'],['overdrive-limit','overdrive-decay'],
+ ['all-output','energy-stars','orbit-limit'],['conj-energy'],['conj-charge'],['click-gain','overdrive-charge','overdrive-auto-charge'],['conj-duration'],['conj-speed'],['conj-energy'],['overdrive-limit','overdrive-decay'],
  ['orbit-cost'],['orbit-cost'],['well-cost'],['reward'],['tier-level','reward'],['reward'],['well-cost','well-ratio'],['energy-stars'],['energy-stars','time-flow'],['orbit-limit','orbit-rate'],['tier-base'],['energy-stars'],['dust-energy-exponent'],['all-output','energy-stars'],['orbit-speed'],['well-level-speed'],['outer-orbit-speed'],['energy-stars','well-factor'],['well-level-speed'],['well-ratio'],['time-flow','nova-cap-growth'],['reward-stars'],['reward-stars'],['reward'],['reward-stars'],['reward'],['reward'],['nova-reward-factor'],['reward-stars','nova-record']
 ];
 const elementRefs={H:['energy-elements'],He:['conj-energy'],Li:['overdrive-limit','overdrive-decay','overdrive-auto-charge'],C:['dust-boost'],N:['well-level-speed'],O:['orbit-speed'],Ne:['energy-elements'],Na:['tier-base'],Mg:['conj-duration'],Al:['cost-power'],Si:['nova-reward'],S:['conj-charge'],Cl:['energy-elements'],Ar:['time-flow','nova-cap-growth'],K:['overdrive-limit'],Ca:['dust-energy-exponent'],Fe:['nova-reward-factor'],Ni:['energy-elements','nova-record'],Cu:['core-pulse','overdrive-auto-charge'],Ag:['energy-elements','nova-core-boost'],Au:['bh-dm-gain'],U:['bh-mass-growth']};
@@ -324,5 +323,5 @@ function current(selection){
  }
  return pick('orbEnergyFormula');
 }
-globalThis.OGOrbitalFormulas=Object.freeze({gameMinutesTex,timeFlowLines,flowResearch,flowBlackhole,flowTrial,sourceLines,energyGroup,researchEnergy,stageEnergy,trialEnergy,ft,sf,ef,lev,af,flag,activeFlag,anomalyOrbit,challengePower,heatPower,costPower,sparkRateTex,orbitRateTex,upgradeParam,starParam,active,mulFactor,addFactor,val,benefit,touchParam,anomalyParam,rewardParam,ruleParam,doneFlag,rewardMul,rewardAdd,ruleMul,upgradeFormula,nodeFormula,collapseRewardTex,costTex,references,current,constellation,constellationKeys,constellationFactor:c,related,elementRefs,anomalyRefs,effectLines,elementEffects,upgradeEffects:upEffects,starEffects,star:i=>i===16?{title:starName(i),lines:selectedStar(i),named:true,related:related(starRefs[i]||[])}:({title:starName(i),description:t('STAR_EFFECT_'+i),note:[31,33,34].includes(i)?t('FORMULA_RESET_OVERRIDE'):i===16?t('FORMULA_WINDBOX_NOTE'):[3,7].includes(i)?t('FORMULA_OVERDRIVE_NOTE'):'',lines:selectedStar(i),related:related(starRefs[i]||[]),named:false})});
+globalThis.OGOrbitalFormulas=Object.freeze({gameMinutesTex,timeFlowLines,flowResearch,flowBlackhole,flowTrial,sourceLines,energyGroup,researchEnergy,stageEnergy,trialEnergy,ft,sf,ef,lev,af,flag,activeFlag,anomalyOrbit,challengePower,heatPower,costPower,sparkRateTex,orbitRateTex,upgradeParam,starParam,active,mulFactor,addFactor,val,benefit,touchParam,anomalyParam,rewardParam,ruleParam,doneFlag,rewardMul,rewardAdd,ruleMul,upgradeFormula,nodeFormula,costTex,references,current,constellation,constellationKeys,constellationFactor:c,related,elementRefs,anomalyRefs,effectLines,elementEffects,upgradeEffects:upEffects,starEffects,star:i=>i===16?{title:starName(i),lines:selectedStar(i),named:true,related:related(starRefs[i]||[])}:({title:starName(i),description:t('STAR_EFFECT_'+i),note:[31,33,34].includes(i)?t('FORMULA_RESET_OVERRIDE'):i===16?t('FORMULA_WINDBOX_NOTE'):[3,7].includes(i)?t('FORMULA_OVERDRIVE_NOTE'):'',lines:selectedStar(i),related:related(starRefs[i]||[]),named:false})});
 })();

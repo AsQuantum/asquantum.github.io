@@ -48,7 +48,7 @@
 .og-bh-auto-open{margin-left:auto;align-self:center}
 
 /* Reuse the shared prestige layout; IV has its own purple color token. */
-.bh-singularity-slot{min-height:108px;margin-top:12px}.bh-singularity-pending{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-top:9px}.bh-singularity-pending strong{font-size:20px;color:var(--bh)}.bh-workbench .bh-singularity-action.og-prestige-action{--prestige-color:#d4adff;--prestige-bg:#46305e;width:100%;height:108px;min-height:108px;padding:12px!important;border:1px solid var(--prestige-color)!important;background:var(--prestige-bg)!important;color:var(--prestige-color)!important;border-radius:10px;box-shadow:0 0 12px #bca5f73d}.bh-singularity-action:disabled{opacity:.55}
+.bh-singularity-slot{min-height:108px;margin-top:12px}.bh-singularity-pending{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-top:9px}.bh-singularity-pending strong{font-size:20px;color:var(--bh)}.bh-workbench .bh-singularity-action.og-prestige-action{height:108px;min-height:108px}
 
 .bh-trial-recommendation{display:inline-flex;align-items:center;gap:3px;color:#89f5ce;font-size:10px;font-weight:700;border:1px solid #548d7e;border-radius:4px;padding:2px 5px;margin-left:6px;white-space:nowrap}.bh-trial-recommendation::before{content:"✓"}.bh-trial-recommendation[hidden]{display:none!important}
 

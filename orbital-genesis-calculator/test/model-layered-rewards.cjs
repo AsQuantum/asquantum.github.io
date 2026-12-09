@@ -5,7 +5,8 @@ const W=OGWide,B=OGBlackHole,P=OGSupernovaProgression;
 for(const e of ['ee10000','ee100000']){
  const s={...B.defaults(),born:true,research1:[8],energyPeak:0};
  const peak=W.logValue(e),nova=P.rewardAt(e,306,306,{},Array.from({length:37},(_,i)=>i)),gain=B.singularityReward(s,0,peak);
- assert(W.finite(nova)&&W.cmp(nova,'1e9999')>0);
+ assert(W.finite(nova));assert.equal(W.cmp(nova,P.rewardAt(Number.MAX_VALUE,306,306,{},Array.from({length:37},(_,i)=>i))),0);
+ const high=P.rewardAt(e,306,306,{Fe:100000},Array.from({length:37},(_,i)=>i));assert(W.finite(high)&&W.cmp(high,'1e9999')>0);
  assert(gain!==null&&W.finite(gain)&&W.cmp(gain,'1e29990')>0);
  B.settleSingularity(s,gain,nova,true);
  assert(W.cmp(s.dm,0)>0&&W.finite(s.dm)&&W.finite(s.swallowed));

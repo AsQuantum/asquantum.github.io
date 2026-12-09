@@ -1054,7 +1054,7 @@ OG_LOCALES.ja = {
   "OR_COLLAPSE_GAIN": "+{DUST} 星屑",
   "OR_COLLAPSE_ENERGY": "エネルギー {ENERGY} / {NUMBER_1}",
   "OR_COLLAPSE_STATS": "星屑 {DUST} · 崩壊 {COUNT} 回",
-  "OR_COLLAPSE_DUST_BOOST": "未使用の星屑：エネルギー ×{BOOST}（×({NUMBER_1}+星屑)^{EXP}）",
+  "OR_COLLAPSE_DUST_BOOST": "未使用の星屑：エネルギー産出 ×{BOOST}（×({NUMBER_1}+星屑)^{EXP}）",
   "OR_COLLAPSE_THRESHOLD": "最大エネルギー {ENERGY} / {NUMBER_1}",
   "OR_COLLAPSE_THRESHOLD_MET": "崩壊条件を達成",
   "OR_COLLAPSE_INSPECT": "崩壊の数式と再生状態を表示",
@@ -1149,9 +1149,10 @@ OG_LOCALES.ja = {
   "SN_TIME": "経過時間",
   "SN_EARNED_CORES": "累計獲得新星核",
   "SN_CURRENT_REWARD": "超新星報酬",
-  "SN_CAP_REWARD": "上限時の報酬",
-  "SN_CAP": "エネルギー上限",
-  "SN_CORE_BOOST": "未使用新星核倍率",
+  "SN_CAP_REWARD": "天井到達時の報酬",
+  "SN_CAP": "天井",
+  "SN_CORE_BOOST": "未使用の新星核ボーナス",
+  "SN_UNUSED_CORE_PANEL": "未使用の新星核：エネルギー産出 ×{BOOST}（×(1+新星核)^0.3）",
   "SN_MILESTONE_PREFIX": "マイルストーン記録 e",
   "SN_MILESTONE_PRE_RECORD": "決済前記録",
   "SN_MILESTONE_POST_RECORD": "決済後記録",
@@ -1173,8 +1174,8 @@ OG_LOCALES.ja = {
   "SN_SIM_NOTE": "最適超新星は増加するエネルギー上限に到達すると実行。その他のリセット条件は調査中。",
   "SN_MINUTES": "最大時間 / 分",
   "SN_FLOW": "原初宇宙の時間流速",
-  "SN_START_CAP": "初期上限指数（仮定）",
-  "SN_GROWTH": "上限指数 / ゲーム分（推定）",
+  "SN_START_CAP": "初期天井",
+  "SN_GROWTH": "天井 / ゲーム分（近似）",
   "SN_DUST_SEED": "リセット星屑 / 報酬（推定）",
   "SN_AUTO_CAP": "初期自動超新星",
   "SN_AUTO_H": "元素 自動合成",
@@ -1221,14 +1222,14 @@ OG_LOCALES.ja = {
   "SN_CAT_ACTINIDE": "アクチノイド",
   "SN_CAT_LATE": "後期元素",
   "SN_EVID_TIME": "動画時間",
-  "SN_EVID_CAP": "表示上限",
-  "SN_EVID_OBS": "実測上限報酬",
-  "SN_EVID_PRED": "予測上限報酬",
+  "SN_EVID_CAP": "表示天井",
+  "SN_EVID_OBS": "実測天井報酬",
+  "SN_EVID_PRED": "予測天井報酬",
   "SN_TERM_REWARD": "超新星報酬",
   "SN_TERM_PEAK": "最大エネルギー",
-  "SN_TERM_CAP": "上限指数",
+  "SN_TERM_CAP": "天井",
   "SN_TERM_CORES": "未使用新星核",
-  "SN_TERM_MULT": "新星核獲得倍率",
+  "SN_TERM_MULT": "新星核獲得量",
   "SN_TERM_BOOST": "エネルギー倍率",
   "SN_TERM_ACH": "実績数",
   "SN_TERM_COST": "次の費用",
@@ -1257,7 +1258,7 @@ OG_LOCALES.ja = {
   "SN_A3_RULE": "整列と過負荷を使用できない",
   "SN_A3_REWARD": "整列倍率 ×{NUMBER_1}",
   "SN_A4_RULE": "各軌道の産出倍率 ^{NUMBER_1}",
-  "SN_A4_REWARD": "エネルギー倍率 ^{NUMBER_1}",
+  "SN_A4_REWARD": "エネルギー産出倍率 ^{NUMBER_1}",
   "SN_A5_RULE": "毎秒エネルギー{NUMBER_1}%散逸",
   "SN_A5_REWARD": "時間速度 ×{NUMBER_1}",
   "SN_A6_RULE": "階層ボーナス半減（追加倍率半減）",
@@ -1277,21 +1278,22 @@ OG_LOCALES.ja = {
   "SN_NOVA_COUNT_LABEL": "累計超新星",
   "SN_NOVA_AGE": "今回",
   "SN_NOVA_BEST": "最速",
-  "SN_AT_CAP": "上限到達",
-  "SN_BELOW_CAP": "上限未到達",
+  "SN_AT_CAP": "天井に到達",
+  "SN_BELOW_CAP": "天井未到達",
   "SN_NOVA_ROUND": "超新星回数：{COUNT}",
   "SN_REWARD_CANDIDATE": "新星核報酬式 · 検証中",
   "SN_CURVE_SHORT": "成長曲線",
   "SIM_WINDOW": "予測ウィンドウ / 分",
   "SN_MANUAL_NOVA": "超新星",
   "SN_GATE_NEXT": "次の関門 e{EXP}",
+  "SN_ALL_GATES_OPEN": "すべての関門を突破済み",
   "SN_ANOMALY_GATE_RECOMMEND": "関門 e{EXP} で挑戦推奨",
   "SN_GATE_BLOCKED": "関門 e{EXP} 未突破",
   "SN_SYNTHESIZE": "合成",
   "SN_CHALLENGE_ENTER": "開始",
   "SN_CHALLENGE_EXIT": "終了",
   "SN_CHALLENGE_DONE": "達成",
-  "SN_CAP_PER_MIN": "毎分上限 +{VALUE} 桁",
+  "SN_CAP_PER_MIN": "毎分上昇 +{VALUE} 桁",
   "SN_ACHIEVEMENT_MULTIPLIER": "実績・全軌道産出",
   "SN_ACHIEVEMENTS": "達成済み実績数",
   "SN_WAIT_NOVA": "超新星待機",
@@ -1309,6 +1311,9 @@ OG_LOCALES.ja = {
   "OR_ORBIT": "公転",
   "OR_S": "秒",
   "OR_CORE_PULSE_AUTO_CLICK": "コア脈動・自動クリック",
+  "OR_CORE_PULSE_MANUAL_CLICK": "手動クリック",
+  "MAIN_AUTO_CLICK_OUTPUT": "自動クリック",
+  "MAIN_AUTO_CLICK_FREQUENCY": "自動クリック頻度",
   "OR_TOTAL_MULTIPLIER": "総倍率",
   "OR_REVOLUTION": "公転",
   "OR_BASE": "基本",
@@ -1353,13 +1358,14 @@ OG_LOCALES.ja = {
   "SN_OWNED_STARS": "取得済みの星数",
   "SN_SPARK_TO_STAR": "火花から恒星",
   "SN_INCOMPLETE": "未達成",
-  "SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST": "元素を選択して詳細を表示",
+  "SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST": "元素を選択し、新星核で合成レベルを上げる",
+  "SN_NO_SELECTION_HINT": "鉄も金も、かつて星の奥深くに眠っていた。炉に火を灯そう。周期表は星々の記憶だ。",
   "SN_CATEGORIES": "分類",
   "SN_CURRENT": "現在 ",
   "SN_NEXT": "次のLv ",
-  "SN_CAP_EXPONENT_GROWTH_MIN": "上限指数増加/分",
+  "SN_CAP_EXPONENT_GROWTH_MIN": "天井の毎分上昇",
   "SN_PER_REAL_MINUTE_INCLUDING_EXTRA_TIME_FLOW": "実時間1分あたり：",
-  "SN_STORED_GROWTH": "蓄積 +",
+  "SN_STORED_GROWTH": "貯蔵 +",
   "SN_NEXT_SUPERNOVA": "次の超新星",
   "SN_TOTAL_NOVA_CORES": "累計新星核",
   "SN_RETRY": "再挑戦",
@@ -1501,7 +1507,7 @@ OG_LOCALES.ja = {
   "CAL_HINT_timeCalPriorLabel": "ビッグフリーズ前の最高到達レベル。継承質量の推定に使います。",
   "CAL_HINT_timeCalIntervalLabel": "固定判定間隔ごとに最大10レベルを処理します。",
   "DEBUFF_NAME_0": "重力強化",
-  "DEBUFF_NAME_1": "薄明の宇宙",
+  "DEBUFF_NAME_1": "陰る宇宙",
   "DEBUFF_NAME_2": "遅い時間",
   "DEBUFF_NAME_3": "壊れた星図",
   "DEBUFF_NAME_4": "元素不足",
@@ -1658,16 +1664,16 @@ OG_LOCALES.ja = {
   "UPGRADE_NAME_7": "スイングバイ",
   "UPGRADE_NAME_8": "宇宙背景放射",
   "UPGRADE_NAME_9": "崩壊の前兆",
-  "UPGRADE_EFFECT_0": "エネルギー生産が2倍。",
-  "UPGRADE_EFFECT_1": "軌道購入回数ごとにエネルギー倍率 +{NUMBER_1}%。",
-  "UPGRADE_EFFECT_2": "全公転速度 ×{NUMBER_1}。",
-  "UPGRADE_EFFECT_3": "手動クリックと過負荷のみ。全購入モデルの対象外。",
-  "UPGRADE_EFFECT_4": "階層倍率の底 +{NUMBER_1}。",
-  "UPGRADE_EFFECT_5": "直列充電時間 ×{NUMBER_1}。",
-  "UPGRADE_EFFECT_6": "軌道{NUMBER_1}–{NUMBER_2} 公転速度 ×{NUMBER_3}。",
-  "UPGRADE_EFFECT_7": "重力井戸1レベルごとに +1 ポイント。",
-  "UPGRADE_EFFECT_8": "エネルギー生産 ×({NUMBER_1} + log{NUMBER_2}(max(E,{NUMBER_1})))。",
-  "UPGRADE_EFFECT_9": "崩壊報酬 ×{NUMBER_1}。",
+  "UPGRADE_EFFECT_0": "エネルギー産出 ×2",
+  "UPGRADE_EFFECT_1": "軌道を1つ購入するごとにエネルギー産出 +2%",
+  "UPGRADE_EFFECT_2": "公転速度 ×1.2",
+  "UPGRADE_EFFECT_3": "最大過負荷加速 +10%・クリック獲得量 ×3",
+  "UPGRADE_EFFECT_4": "階層ボーナス倍率 +0.1",
+  "UPGRADE_EFFECT_5": "惑星直列の充電時間 −25%",
+  "UPGRADE_EFFECT_6": "外側軌道（双星～銀河）の公転速度 ×1.5",
+  "UPGRADE_EFFECT_7": "重力井戸1レベルごとに加速 +1%",
+  "UPGRADE_EFFECT_8": "エネルギー産出 ×(1 + log₁₀ エネルギー)",
+  "UPGRADE_EFFECT_9": "星屑獲得量 ×2",
   "CONSTELLATION_EFFECT_0": "充電時間 ×{NUMBER_1}；直列エネルギー ×{NUMBER_2}",
   "CONSTELLATION_EFFECT_1": "秒ごとに崩壊報酬の{NUMBER_1}%の星屑",
   "CONSTELLATION_EFFECT_2": "全軌道生産 ×{NUMBER_1}",
@@ -1703,6 +1709,12 @@ OG_LOCALES.ja = {
   "OR_PRODUCTION_FACTOR_LABELS_overdrive": "過負荷",
   "OR_PRODUCTION_FACTOR_LABELS_heat": "熱的死指数",
   "OR_PRODUCTION_FACTOR_LABELS_challengePower": "挑戦指数",
+  "MAIN_NEXT_GENESIS": "次の創世",
+  "MAIN_CAP_INHERITANCE": "天井の継承",
+  "SN_ELEMENT_UNLOCK_CONDITION": "解放条件",
+  "SN_COMPLETED_ANOMALY_COUNT": "攻略済み異常天体数",
+  "SN_NO_EXTRA_UNLOCK_CONDITION": "追加条件なし",
+  "SN_ELEMENT_PREREQUISITE": "{NAME} ({SYMBOL}) Lv1 で解放",
   "SN_UNLOCK_LABELS_0": "未解放",
   "SN_UNLOCK_LABELS_1": "解放条件：",
   "SN_UNLOCK_LABELS_2": "解放条件未確認",
@@ -1710,7 +1722,7 @@ OG_LOCALES.ja = {
   "OR_FORMULA_FREQUENCY": "公転速度（周/秒）",
   "OR_FORMULA_COMPLETED_TURNS": "この計算で完了した周回数",
   "OR_FORMULA_ORBIT_PHASE": "未完了の公転周回数",
-  "OR_FORMULA_OVERDRIVE": "過負荷倍率",
+  "OR_FORMULA_OVERDRIVE": "オーバードライブ",
   "OR_FORMULA_TERMS_0": "全軌道産出倍率",
   "OR_FORMULA_TERMS_1": "エネルギー倍率",
   "OR_FORMULA_TERMS_2": "公転速度倍率",
@@ -1721,7 +1733,7 @@ OG_LOCALES.ja = {
   "OR_FORMULA_TERMS_7": "持続時間",
   "OR_FORMULA_TERMS_8": "階層加成倍率",
   "OR_FORMULA_TERMS_9": "階層加成",
-  "OR_FORMULA_TERMS_10": "星屑倍率",
+  "OR_FORMULA_TERMS_10": "未使用の星屑ボーナス",
   "OR_FORMULA_TERMS_11": "重力井戸費用",
   "OR_FORMULA_TERMS_12": "重力井戸の価格成長率",
   "OR_FORMULA_TERMS_13": "軌道上限",
@@ -1862,7 +1874,7 @@ OG_LOCALES.ja = {
   "BH_F_D2": "光子球・潮汐破壊は最大Lv10。無限の落下で20秒追加。費用は次の強化。",
   "BH_F_D3": "通常宇宙の180秒実験に基づき、常用対数の基礎成長係数を0.00021/ln(10)、活発期の候補周期を0.05秒とする。各周期の増分は係数×総時間倍率×質量成長倍率×0.05。原初宇宙の差異は再検証が必要。",
   "BH_F_D4": "暗黒の抱擁は今回の創世で獲得した暗黒物質に依存。起源は創世の通貨で、ここではIVの報酬倍率のみを扱う。",
-  "BH_F_D5": "降着の記憶×2、降着段階e50×2、無限の降着×2。全て有効なら×8。自転の飽和モデルは初期・後期の観測と一致。自動捕食は超新星ごとに10%、99.9%で停止するが、報酬と残高のどちらを基準とするかは未検証。",
+  "BH_F_D5": "降着の記憶×2、降着段階e50×2、無限の降着×2。全て有効なら×8。超新星決済後の新星核残高の10%を自動捕食し、自転99.9%で停止する。",
   "BH_F_D6": "休眠中のバーストは活動期を開始して延長。活動中は時間を延長。",
   "BH_F_D7": "蓄積は候補モデル。光の道は放射獲得×3、虚無の鐘は半減期×2（120→240秒）。活動期の減衰は未検証。",
   "BH_F_D8": "吸積の記憶は確認済み。2組の排他選択。段階2で再定義、費用1e3ダークマター。",
@@ -2057,7 +2069,7 @@ OG_LOCALES.ja = {
   "BH_UI_DISK_DESC": "1 レベルごとに基本威力 +1、強化費用 ×4。",
   "BH_UI_PHOTON_DESC": "1 レベルごとに基本活動時間 +3 秒、費用 ×3。最大レベル 10。",
   "BH_UI_TIDAL_DESC": "1 レベルごとに基本休眠時間 ×0.85、費用 ×3。最大レベル 10。",
-  "BH_UI_AUTO_FEED_NOTE": "特異点で未使用の新星核を自動捕食。e1 で超新星ごとに新星核の 10% を自動捕食（報酬か残高かは未検証）し、自転 99.9% で停止する。捕食は個数ではなく桁数を累積する。",
+  "BH_UI_AUTO_FEED_NOTE": "特異点では未使用の新星核を全て捕食する。降着段階1（今回の創世の最高質量e1）で超新星決済後の残高の10%を自動捕食、自転99.9%で停止する。",
   "BH_UI_RAD_NOTE": "休眠中に放射が蓄積する。バーストは全放射を消費し、休眠中なら即座に活動開始して時間を追加、活動中なら残り時間を延長する。e3 で自動バースト解放、閾値 30、元素 113 所有時は 1。半減期は初期 120 秒、後期 240 秒を観測。",
   "BH_UI_TRIALS_NOTE": "試練の開始・放棄で現在の宇宙を再始動。試練中は通常の転生や異常天体への進入不可。成功時はエネルギーを保持し、恒久報酬を得るが通常のリセット資源は獲得しない。",
   "BH_UI_RESEARCH_NOTE": "研究 II には二組の排他的選択がある。再定義は暗黒物質 1,000 を消費し、排他的選択を解除する。降着段階 2 で自動研究を解放。",
@@ -2065,7 +2077,8 @@ OG_LOCALES.ja = {
   "HUD_RATE_GAME": "ゲーム表示の秒間産出量",
   "HUD_RATE_REAL": "実時間秒あたりの産出",
   "OR_SOURCE_SPARK_COUNT": "火花の数",
-  "OR_SOURCE_DISPLAY_FREQUENCY": "公転回数/秒",
+  "OR_SOURCE_DISPLAY_FREQUENCY": "公転",
+  "MAIN_OUTPUT_REVOLUTION_SCOPE": "産出",
   "OR_SOURCE_INTERNAL_FREQUENCY": "ゲーム秒あたりの公転数",
   "OR_SOURCE_INTERNAL_SPARK_FACTOR": "火花1個のゲーム秒産出",
   "OR_SOURCE_TIME_FACTORS": "時間の流れ",
@@ -2100,11 +2113,23 @@ OG_LOCALES.ja = {
   "FLOW_PANEL": "表示時間倍率",
   "FLOW_SCOPE_NOTE": "表示時間倍率は追加倍率を含まない。シミュレーション時間倍率は両者の積。IVはI–IIIに未接続。周期カウントダウンは別の時計。",
   "COLLAPSE_MODEL_NOTE": "現モデルは本ラウンドの最高値を使用。推奨は獲得星屑50%または300秒。整数境界は未検証。",
-  "SN_GATE_TERM": "現在の異常天体の関門",
-  "SN_RAW_CAP_TERM": "累積上限",
-  "SN_RESERVE_TERM": "上限の蓄積",
+  "SN_GATE_TERM": "現在の関門",
+  "SN_RAW_CAP_TERM": "天井の累積進度",
+  "SN_RESERVE_TERM": "天井の貯蔵",
+  "MAIN_BEFORE_FIRST_SINGULARITY": "初回特異点前",
+  "MAIN_ALL_GATES_OPEN": "全関門開放済み",
+  "MAIN_RECOVERY_NOVA_PENDING": "連動超新星待機",
+  "MAIN_SINGULARITY_SWITCH_ENABLED": "自動特異点が有効",
+  "MAIN_SINGULARITY_PAUSED": "特異点一時停止",
+  "MAIN_NOVA_SWITCH_ENABLED": "自動超新星が有効",
+  "MAIN_NOVA_RECOMMENDATION": "超新星推奨",
+  "MAIN_NOVA_AUTOMATION_PAUSED": "超新星一時停止",
+  "MAIN_NOVA_EFFECTIVE_ENERGY": "新星核報酬の有効エネルギー",
+  "MAIN_DARK_INHERITANCE": "暗黒物質の継承",
+  "MAIN_ENERGY_FORMULA_TITLE": "エネルギー/秒",
+  "MAIN_ENERGY_STEP_GAIN": "今回の増加",
   "SN_TRIGGER_ENERGY": "超新星発動時のエネルギー",
-  "SN_REWARD_MODEL_NOTE": "指数報酬は天井で制限し、超過1桁につき天井報酬の10%を線形加算する暫定式（e146の実測で支持）。記録は発動時エネルギーと天井で決まり、減少しない。正確な最高値の時系列と他の関門は要検証。",
+  "SN_REWARD_MODEL_NOTE": "新星核報酬の有効エネルギーはDouble.MaxValueまで。指数報酬は天井で制限され、超過1桁につき10%を線形加算する。最終報酬、残高、鉄のレベルはこのエネルギー制限を受けない。記録は発動時エネルギーと天井で決まる。",
   "BH_F_TIMER_FLOW": "周期カウントダウン倍率",
   "BH_F_PRODUCTION_MULT": "エネルギー産出倍率",
   "BH_F_ORIGIN_BASE": "基本起源獲得量",
@@ -2113,7 +2138,7 @@ OG_LOCALES.ja = {
   "FORMULA_RESET_OVERRIDE": "ゲームの説明値。現在のリセットモデルは10で開始し、この効果は未適用。",
   "FORMULA_WINDBOX_NOTE": "現候補では決済秒を最後の一刻の倍率で割り、分に換算する。未検証。",
   "FORMULA_OVERDRIVE_NOTE": "手動・自動タッチの充電を実装。充電・減衰係数と自動タッチ位相は未検証。",
-  "SN_CAP_MODEL_NOTE": "基本上限は指数1.02/分で増加し、最大e306、蓄積16。ブラックホール倍率の影響は未検証。",
+  "SN_CAP_MODEL_NOTE": "天井は超新星記録を制限する。e50から32桁ごとに関門があり、停止中は最大16桁を貯蔵する。全関門開放後の表示上限はe306、内部上限はe322。創世と大凍結で40を超える内部進度を半減し、表示下限はe50。成長係数1.02/分は近似値。",
   "BH_F_TRIAL2_ACTIVE": "試練2進行中",
   "BH_F_SPIN_OTHER": "その他の自転倍率",
   "BH_F_HORIZON_CAP": "事象の地平面上限",
@@ -2225,7 +2250,7 @@ OG_LOCALES.ja = {
   "A11Y_DEBUFF_PREVIOUS": "前回のデバフ状態",
   "A11Y_DEBUFF_LEVEL": "{NAME} レベル",
   "DEBUFF_FORMULA_SYMBOL_0": "HG",
-  "DEBUFF_FORMULA_SYMBOL_1": "DU",
+  "DEBUFF_FORMULA_SYMBOL_1": "陰る宇宙",
   "DEBUFF_FORMULA_SYMBOL_2": "ST",
   "DEBUFF_FORMULA_SYMBOL_3": "BSM",
   "DEBUFF_FORMULA_SYMBOL_4": "ES",
@@ -2373,10 +2398,10 @@ Object.assign(OG_LOCALES.ja, {"CF_TOUCH_MULT": "タッチ倍率", "CF_TIME_MULT"
 
 Object.assign(OG_LOCALES.ja, {
   "NAV_FREEZE_GROUP": "VII 大凍結 · VIII 永劫 · IX 再誕",
-  "CF_CAP_GROWTH": "超新星の進行",
-  "CF_CAP_RAW": "累積上限指数",
-  "CF_NEXT_GATE": "次の関門指数",
-  "CF_CAP_START": "区間開始上限",
+  "CF_CAP_GROWTH": "天井の成長",
+  "CF_CAP_RAW": "天井の累積進度",
+  "CF_NEXT_GATE": "次の関門",
+  "CF_CAP_START": "区間の初期天井",
   "CF_ELAPSED_MIN": "実時間（分）",
   "CF_PEAK_ENERGY": "最大エネルギー",
   "CF_DUST_GAIN": "星屑獲得",
@@ -2384,7 +2409,9 @@ Object.assign(OG_LOCALES.ja, {
   "CF_PASSIVE_DUST": "自動星屑産出",
   "CF_PASSIVE_FRACTION": "自動獲得割合",
   "CF_CORE_GAIN": "新星核獲得",
-  "CF_CAP_EXCESS": "上限超過補正",
+  "MAIN_RESOURCE_PASSIVE": "自動獲得",
+  "MAIN_RESOURCE_NOVA_CUMULATIVE": "今回の超新星累計",
+  "CF_REWARD_ENERGY_LOG": "最大有効エネルギー",
   "CF_HORIZON_RATIO": "地平線指数比",
   "CF_GOLD_LEVEL": "金レベル",
   "CF_RESIDUE_MULT": "残余倍率",
@@ -2422,7 +2449,7 @@ Object.assign(OG_LOCALES.ja, {
   "CF_MECHANISM_VIII": "VIII 超重元素製成",
   "CF_MECHANISM_IX": "IX 冠の星",
   "CF_SUPERHEAVY_CRAFT": "超重元素製成",
-  "CF_CAP_RESERVE": "上限予備指数"
+  "CF_CAP_RESERVE": "天井の貯蔵"
 });
 
 Object.assign(OG_LOCALES.ja, {"CF_FREEZE_AND_LAWS": "凍結と法則"});
@@ -2476,7 +2503,7 @@ Object.assign(OG_LOCALES.ja, {
 
 Object.assign(OG_LOCALES.ja, {"CF_FACTOR_ENERGY_ONLY": "エネルギー専用産出", "CF_FACTOR_ALL_ORBIT": "全軌道産出", "CF_DARK_GAIN": "暗黒物質獲得", "CF_ENERGY_DESC": "軌道産出、タッチ、時間流速を順に合成します。子機構で数式、時代別内訳で効果を確認できます。", "CF_BASE_TIME": "基礎時間流速"});
 
-Object.assign(OG_LOCALES.ja, {"CF_CAP_GROWTH": "超新星上限成長", "CF_MASS": "ブラックホール質量成長", "CF_ENERGY": "エネルギー/秒", "CF_CLOCK": "時間流速"});
+Object.assign(OG_LOCALES.ja, {"CF_CAP_GROWTH": "天井の成長", "CF_MASS": "ブラックホール質量成長", "CF_ENERGY": "エネルギー/秒", "CF_CLOCK": "時間流速"});
 
 Object.assign(OG_LOCALES.ja, {
   "GAME_ENERGY_PRODUCTION": "エネルギー生産",
@@ -2528,9 +2555,9 @@ Object.assign(OG_LOCALES.ja, {"MAIN_CONDITIONS": "条件補正"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_CORES": "新星核", "MAIN_DARK": "暗黒物質", "MAIN_SHARDS": "次元の欠片", "MAIN_ORBIT_COUNT": "{NAME}数", "MAIN_ORBIT_PURCHASED": "{NAME}購入回数", "MAIN_ORBIT_PRODUCED": "{NAME}累積産出", "MAIN_ORBIT_PER_TURN": "{NAME}一周当たり産出", "MAIN_ORBIT_TURNS": "{NAME}今回完了した公転数", "MAIN_ORBIT_SUM_NOTE": "現在の崩壊以降の累積。k は決済番号、m は完了した決済回数。未解放の上位軌道の産出は0。", "MAIN_ORBIT_NORMAL": "熱的死試練以外", "MAIN_ORBIT_HEAT_ACTIVE": "熱的死試練中", "MAIN_ORBIT_PHASE": "前回の公転端数", "MAIN_ORBIT_TICK": "今回の生産時間"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_CAP_GROWTH": "超新星上限の毎分上昇", "MAIN_CAP_VALUE": "上限", "MAIN_ENERGY_OUTPUT": "エネルギー産出", "MAIN_ORBIT_BUY": "購入", "MAIN_ORBIT_DELIVERY": "{NAME}産出", "MAIN_ORBIT_STOCK_NOTE": "各決済で購入分と上位軌道からの産出分を加算します。継承した初期軌道は初期値に含まれます。累積購入回数ではありません。", "MAIN_ORBIT_DELIVERY_NOTE": "今回の決済で下位軌道へ渡される数。公転完了時のみ産出し、未解放時は0。", "MAIN_CAP_RATE_NOTE": "単位：ゲーム内1分あたりの桁数。1.02はモデルの推定係数です。実際の上限は関門で制限され、原初宇宙の時間流速を重複計上しません。", "MAIN_CAP_VALUE_NOTE": "Δtは区間内のゲーム分、c₀は区間開始時の予備分を含む対数上限。表示上限は関門で制限され、予備は関門より16桁上まで、最大は306です。"});
+Object.assign(OG_LOCALES.ja, {"MAIN_CAP_GROWTH": "毎分上昇", "MAIN_CAP_VALUE": "天井", "MAIN_ENERGY_OUTPUT": "エネルギー産出", "MAIN_ORBIT_BUY": "購入", "MAIN_ORBIT_DELIVERY": "{NAME}産出", "MAIN_ORBIT_STOCK_NOTE": "各決済で購入分と上位軌道からの産出分を加算します。継承した初期軌道は初期値に含まれます。累積購入回数ではありません。", "MAIN_ORBIT_DELIVERY_NOTE": "今回の決済で下位軌道へ渡される数。公転完了時のみ産出し、未解放時は0。", "MAIN_CAP_RATE_NOTE": "単位：ゲーム内1分あたりの桁数。1.02はモデルの推定係数です。実際の上限は関門で制限され、原初宇宙の時間流速を重複計上しません。", "MAIN_CAP_VALUE_NOTE": "天井はエネルギーの桁数で表示し、表示範囲はe50からe306。創世と大凍結で減衰するのは内部進度。"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_CAP_ROOT": "超新星上限", "MAIN_CAP_GROWTH": "毎分上昇", "MAIN_CAP_RESERVE": "追加蓄積", "MAIN_GAME_STEP": "ゲーム刻み", "MAIN_GAME_STEP_NOTE": "シミュレーターの基本刻みは50ms。実時間刻みは50msを原初宇宙の時間流速で割った値。産出倍率は各速度に含めます。", "MAIN_ORBIT_FREQUENCY": "{NAME}公転数/秒", "MAIN_ORBIT_SETTLEMENT": "{NAME}決済時間", "MAIN_ORBIT_RATE_NOTE": "基本ゲーム秒あたりの速度で、時間流速を含みます。未解放の軌道は産出しません。", "MAIN_ORBIT_SETTLEMENT_NOTE": "完了した公転数から有効な産出時間を換算します。端数は次回に持ち越すため、ゲーム刻みと常に一致するわけではありません。", "MAIN_ORBIT_TURNS_NOTE": "前回の端数と今回の公転進度から完了数を求めます。軌道がない場合は決済しません。", "MAIN_CAP_VALUE_NOTE": "前回の対数上限、追加蓄積、今回の増加を桁数で加算します。関門は表示上限を制限し、解除後に蓄積を解放します。", "MAIN_CAP_RESERVE_NOTE": "追加蓄積は桁数で、モデルでは最大16、合計対数上限306。xは関門制限前の累積対数上限です。", "MAIN_CAP_RATE_NOTE": "ゲーム内1分あたりの桁数。1.02は推定係数。時間流速は速度に含まれ、重複計上しません。e306で成長が停止します。"});
+Object.assign(OG_LOCALES.ja, {"MAIN_CAP_ROOT": "天井", "MAIN_CAP_GROWTH": "毎分上昇", "MAIN_CAP_RESERVE": "天井の貯蔵", "MAIN_GAME_STEP": "ゲーム刻み", "MAIN_GAME_STEP_NOTE": "シミュレーターの基本刻みは50ms。実時間刻みは50msを原初宇宙の時間流速で割った値。産出倍率は各速度に含めます。", "MAIN_ORBIT_FREQUENCY": "{NAME}公転数/秒", "MAIN_ORBIT_SETTLEMENT": "{NAME}決済時間", "MAIN_ORBIT_RATE_NOTE": "基本ゲーム秒あたりの速度で、時間流速を含みます。未解放の軌道は産出しません。", "MAIN_ORBIT_SETTLEMENT_NOTE": "完了した公転数から有効な産出時間を換算します。端数は次回に持ち越すため、ゲーム刻みと常に一致するわけではありません。", "MAIN_ORBIT_TURNS_NOTE": "前回の端数と今回の公転進度から完了数を求めます。軌道がない場合は決済しません。", "MAIN_CAP_VALUE_NOTE": "天井はエネルギーの桁数で表示し、表示範囲はe50からe306。創世と大凍結で減衰するのは内部進度。", "MAIN_CAP_RESERVE_NOTE": "関門停止中は最大16桁を貯蔵する。全関門開放後は表示がe306で止まり、内部進度はe322まで増加できる。", "MAIN_CAP_RATE_NOTE": "ゲーム内1分あたりの桁数。1.02は推定係数。時間流速は速度に含まれ、重複計上しません。e306で成長が停止します。"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_ORBIT_BOUGHT": "{NAME}購入数", "MAIN_ORBIT_LEAF_NOTE": "厳密式は崩壊後の全決済の和（kは決済番号、mは回数、未解放または速度0の項は0）。第2式は連続近似。継承分は購入数に含み、階層と価格は購入数で決まります。", "MAIN_TOTAL_NOTE": "熱的死報酬は公転速度を含まない産出倍率に作用し、熱的死と薄明の宇宙の試練は速度を掛けた結果に作用します。未取得または試練外では指数1。", "MAIN_TIER_INCREMENT": "階層加成増分", "MAIN_CORE_EXP": "新星核加成指数", "MAIN_SPARK_RATE": "火花産出（時間流速を除く）"});
 
@@ -2562,7 +2589,7 @@ Object.assign(OG_LOCALES.ja, {"MAIN_MAX_ENERGY": "最大エネルギー", "MAIN_
 
 Object.assign(OG_LOCALES.ja, {"MAIN_FREEZE_REQUIRED": "大凍結に必要な階層"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_CAP_VALUE": "超新星上限", "MAIN_CAP_VALUE_NOTE": "超新星上限は桁数で増加し、次の関門に達した後の蓄積は関門の解除時に反映されます。", "MAIN_CAP_RESERVE_NOTE": "追加蓄積は桁数で計測し、現行モデルでは最大16、全体の指数上限306です。"});
+Object.assign(OG_LOCALES.ja, {"MAIN_CAP_VALUE": "天井", "MAIN_CAP_VALUE_NOTE": "天井はエネルギーの桁数で表示し、表示範囲はe50からe306。創世と大凍結で減衰するのは内部進度。", "MAIN_CAP_RESERVE_NOTE": "関門停止中は最大16桁を貯蔵する。全関門開放後は表示がe306で止まり、内部進度はe322まで増加できる。"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_CORE_TOUCH": "コアタッチ", "MAIN_MANUAL_CLICK": "手動クリック", "MAIN_TOUCH_ENERGY_CURRENCY": "エネルギー"});
 
@@ -2584,7 +2611,7 @@ Object.assign(OG_LOCALES.ja, {"MAIN_POLISHED_COUNT": "★1研磨数", "MAIN_POLI
 
 Object.assign(OG_LOCALES.ja, {"MAIN_CONSTANT_EFFECT": "定数効果"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_CAP_VALUE": "超新星上限", "MAIN_CAP_VALUE_NOTE": "上限指数はエネルギーの桁数を表します。200は1e200です。更新ごとに前の指数・蓄積・増加分を加え、関門解除後に蓄積を放出します。", "MAIN_CAP_RESERVE_NOTE": "追加蓄積は桁数で最大16、上限指数は306です。", "MAIN_FORMULA_SEARCH": "数式・ゲーム項目を検索", "MAIN_FORMULA_NO_MATCH": "一致する数式がありません", "MAIN_FORMULA_CLEAR_SEARCH": "検索を消去", "MAIN_FORMULA_BACK": "目次に戻る"});
+Object.assign(OG_LOCALES.ja, {"MAIN_CAP_VALUE": "天井", "MAIN_CAP_VALUE_NOTE": "天井はエネルギーの桁数で表示し、表示範囲はe50からe306。創世と大凍結で減衰するのは内部進度。", "MAIN_CAP_RESERVE_NOTE": "関門停止中は最大16桁を貯蔵する。全関門開放後は表示がe306で止まり、内部進度はe322まで増加できる。", "MAIN_FORMULA_SEARCH": "数式・ゲーム項目を検索", "MAIN_FORMULA_NO_MATCH": "一致する数式がありません", "MAIN_FORMULA_CLEAR_SEARCH": "検索を消去", "MAIN_FORMULA_BACK": "目次に戻る"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_COLLAPSE_MECHANISM": "崩壊メカニズム", "MAIN_VOID_MECHANISM": "虚無メカニズム", "MAIN_MULTIVERSE_MECHANISM": "多元メカニズム", "MAIN_FREEZE_MECHANISM": "大凍結メカニズム", "MAIN_ETERNITY_MECHANISM": "永劫メカニズム", "MAIN_FORMULA_OUTPUTS": "資源と産出", "MAIN_FORMULA_MECHANISMS": "ゲームメカニズム", "MAIN_DISTORTION_ACTIVE_COUNT": "有効な歪み数", "MAIN_DISTORTION_LEVEL": "歪みレベル", "MAIN_DISTORTION_PAIR_LEVEL": "組み合わせの両歪みの最低レベル", "MAIN_LAW_COUNT": "制定した法則数", "MAIN_HEAT_HEAVY_COUNT": "潜熱を増やす超重元素数"});
 
@@ -2594,13 +2621,13 @@ Object.assign(OG_LOCALES.ja, {"MAIN_NOVA_RECORD_EXP": "超新星記録", "MAIN_B
 
 Object.assign(OG_LOCALES.ja, {"MAIN_DISTORTION_REWARD_MULT": "歪み報酬", "MAIN_SPIN_FEED_NOTE": "新星核ₖは第k回の実際の捕食量、nは今回の創世内の捕食回数。手動捕食は現在の残高をすべて消費し、自転は各回の寄与を累積する。", "MAIN_SET_PIECES": "個"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_AUTO_COLLAPSE": "自動崩壊", "MAIN_COLLAPSE_CYCLE": "今回の超新星周期", "MAIN_AFTER_FIRST_SINGULARITY": "初回特異点後", "MAIN_AUTO_COLLAPSE_NOTE": "現在のモデルでは今回の超新星で獲得した星屑と残高の大きい方（最低1）を基準に、報酬50%またはゲーム時間5分。設計図またはe40で解放、超新星待機中は優先しない。", "MAIN_AUTO_NOVA_NOTE": "正式な自動超新星は記録指数45で解放、初期はe40から実行可能。上限到達またはゲーム時間5分で推奨。挑戦・試練・特異点待機中は停止。初回特異点後の1秒復帰は現モデルの方針。", "MAIN_AUTO_SINGULARITY_NOTE": "初回は全関門解放とエネルギー条件。その後はエネルギー条件かつ30%またはゲーム時間2秒。挑戦・試練・復帰超新星待機中は実行しない。制御録画では特異点の精算時に残りの新星核が捕食される。これは自動捕食スイッチとは別のリセット処理。", "MAIN_AUTO_FEED_NOTE": "超新星報酬の10%を残高の範囲内で捕食し、自転99.9%で停止。質量e1で解放。割合の基準と丸めは未検証。", "MAIN_AUTO_BURST_NOTE": "質量e3で解放、初期モデルの閾値は30。Nhで1に低下、初期高速噴出も1。", "MAIN_AUTO_FREEZE_NOTE": "仮説：創世完了時に必要階層以上かつ基本毎時報酬≥50または追加15階層で初めて時機となる。次の創世で時機を過ぎる。15階層の保険条件は未検証。最適化は独立。"});
+Object.assign(OG_LOCALES.ja, {"MAIN_AUTO_COLLAPSE": "自動崩壊", "MAIN_COLLAPSE_CYCLE": "今回の超新星周期", "MAIN_AFTER_FIRST_SINGULARITY": "初回特異点後", "MAIN_AUTO_COLLAPSE_NOTE": "現在のモデルでは今回の超新星で獲得した星屑と残高の大きい方（最低1）を基準に、報酬50%またはゲーム時間5分。設計図またはe40で解放、超新星待機中は優先しない。", "MAIN_AUTO_NOVA_NOTE": "視界突破前は最大エネルギーと上限・5分条件で推奨し、実行は特異点の優先順位と待機状態にも従う。視界突破後は特異点の後に再生産し、推奨かつ自動超新星が有効なら1回実行する。初回特異点での強制連動は行わない。", "MAIN_AUTO_SINGULARITY_NOTE": "初回特異点前は全関門開放とエネルギー条件が必要。以降はエネルギー条件に加え、報酬が現在の暗黒物質残高の30%以上、または今回2ゲーム秒で推奨。自動実行には1ゲーム秒、スイッチ有効、連動超新星待機中でないことも必要。固定クールダウンと残高基準は現行モデルの選択。特異点で残りの新星核を捕食する。", "MAIN_AUTO_FEED_NOTE": "超新星報酬の受領後、新星核残高の10%を捕食する。今回の創世の最高質量e1で解放、自転99.9%で停止する。", "MAIN_AUTO_BURST_NOTE": "質量e3で解放、初期モデルの閾値は30。Nhで1に低下、初期高速噴出も1。", "MAIN_AUTO_FREEZE_NOTE": "仮説：創世完了時に必要階層以上かつ基本毎時報酬≥50または追加15階層で初めて時機となる。次の創世で時機を過ぎる。15階層の保険条件は未検証。最適化は独立。"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_INSTANT_GENESIS": "即時創世", "MAIN_MANUAL_GENESIS": "手動創世", "MAIN_GENESIS_BATCH": "連続創世回数", "MAIN_MANUAL_GENESIS_NOTE": "ゲーム内の1回のクリックで最大10階を連続で試行。各創世後、現在の階の最速創世時間が1秒未満で創世条件を満たす場合のみ続行。プレイヤー観測による仕様で、シミュレーター未実装。", "MAIN_AUTO_FREEZE_NOTE": "仮説：創世完了時に必要階層以上かつ基本毎時報酬≥50または追加15階層で初めて時機となる。次の創世で時機を過ぎる。15階層の保険条件は未検証。最適化は独立。"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_BH_OTHER_POWER": "その他のブラックホール威力加算"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_CHALLENGE_INITIAL_EXP": "初期目標エネルギー指数", "MAIN_CHALLENGE_GAME_TIME": "今回の挑戦ゲーム時間", "MAIN_CHALLENGE_REAL_TIME": "今回の挑戦実時間"});
+Object.assign(OG_LOCALES.ja, {"MAIN_CHALLENGE_INITIAL_EXP": "初期挑戦目標エネルギー", "MAIN_CHALLENGE_MINUTES": "累計時間（分）", "MAIN_CHALLENGE_SCOPE": "挑戦", "MAIN_CHALLENGE_GAME_TIME": "今回の挑戦ゲーム時間", "MAIN_CHALLENGE_REAL_TIME": "今回の挑戦実時間"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_GENESIS_FLOW": "創世時間流速倍率"});
 
@@ -2658,11 +2685,11 @@ Object.assign(OG_LOCALES.ja, {"LATE_FREEZE_PASSED": "時機を過ぎた", "MAIN_
 
 Object.assign(OG_LOCALES.ja, {"MAIN_AUTO_FREEZE_NOTE": "仮説：創世完了時に必要階層以上かつ基本毎時報酬≥50または追加15階層で初めて時機となる。次の創世で時機を過ぎる。15階層の保険条件は未検証。最適化は独立。"});
 
-Object.assign(OG_LOCALES.ja, {"NAV_FALSE_VACUUM": "X 偽の真空", "FREEZE_BASE_HOURLY": "基本毎時報酬", "MAIN_AUTO_FREEZE_NOTE": "仮説：創世完了時に必要階層以上かつ基本毎時報酬≥50または追加15階層で初めて時機となる。次の創世で時機を過ぎる。15階層の保険条件は未検証。最適化は独立。", "FV_ENERGY": "真空エネルギー", "FV_CRYSTALS": "星屑結晶", "FV_ASH": "超新星の灰", "FV_TITLE": "偽の真空", "FV_NOTE": "ゲーム資料・シミュレーション対象外", "FV_BUBBLES": "泡", "FV_RESEARCH": "研究", "FV_TERRAIN": "地形", "FV_TYPES": "真空の種類", "FV_LAYER": "泡壁の拡張", "FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から停止可能、IV層から崩壊の可能性。崩壊前に振動し、崩壊時はエネルギー・効果なし。", "FV_GENERATION": "泡生成・30分以上", "FV_COLLISION": "衝突・60分以上", "FV_COMBOS": "衝突組み合わせ", "FV_COMBO_NOTE": "異なる種類の組み合わせ1種発見につき泡エネルギー+2%。", "FV_VALLEYS": "真空の谷", "FV_VALLEY_NOTE": "必要衝突回数と真空エネルギーで次の谷と泡を解放。", "FV_TERRAIN_NOTE": "真の真空到達後も真空エネルギー、星屑結晶、超新星の灰を獲得。", "FV_PENDING": "調査待ち", "FV_RESEARCH_NOTE": "研究12項目。効果・費用・条件は調査待ち。", "FV_RESEARCH_0": "泡壁エネルギー I", "FV_RESEARCH_0_EFFECT": "停止した泡のエネルギー×1.25", "FV_HEAT": "潜熱", "FV_SNAPSHOT": "IV層生成の観測値（シミュレーション外）", "FV_RULE_TITLE": "真空エネルギー精算", "FV_RULE_NOTE": "式は研究文書に記録済み。層数指数の基準は未確認。計算機は未実装。", "FV_0": "迅速真空", "FV_1": "強力真空", "FV_2": "灼熱真空", "FV_3": "重厚真空", "FV_4": "清澄真空", "FV_5": "真の真空", "FV_EFFECT_0": "時間流速+20%、潜熱獲得−10%（完全崩壊時）。", "FV_EFFECT_1": "全軌道生産+20%、創世条件+2%（完全崩壊時）。", "FV_EFFECT_2": "潜熱獲得+20%、大凍結必要段階+2（完全崩壊時）", "FV_EFFECT_3": "遺物最大レベル+2、時間流速−10%（完全崩壊時）", "FV_EFFECT_4": "観測率+20%、全軌道生産−10%（完全崩壊時）", "FV_EFFECT_5": "全軌道生産+10%、潜熱獲得+10%。代償なし、衝突なしでは崩壊しない。", "FV_SLOT_NOTE": "時間経過で泡スロットを獲得。観測は4枠、強化は調査待ち。", "FV_STOP": "停止可能", "FV_RISK": "崩壊リスク"});
+Object.assign(OG_LOCALES.ja, {"NAV_FALSE_VACUUM": "X 偽の真空", "FREEZE_BASE_HOURLY": "基本毎時報酬", "MAIN_AUTO_FREEZE_NOTE": "仮説：創世完了時に必要階層以上かつ基本毎時報酬≥50または追加15階層で初めて時機となる。次の創世で時機を過ぎる。15階層の保険条件は未検証。最適化は独立。", "FV_ENERGY": "真空エネルギー", "FV_CRYSTALS": "星屑結晶", "FV_ASH": "超新星の灰", "FV_TITLE": "偽の真空", "FV_NOTE": "ゲーム資料・シミュレーション対象外", "FV_BUBBLES": "泡", "FV_RESEARCH": "真空研究", "FV_RESEARCH_PANEL": "研究", "FV_VALLEY_NUMBER": "谷 {NUMBER}", "FV_TERRAIN": "地形", "FV_TYPES": "真空の種類", "FV_LAYER": "泡壁の拡張", "FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から停止可能、IV層から崩壊の可能性。崩壊前に振動し、崩壊時はエネルギー・効果なし。", "FV_GENERATION": "泡生成・30分以上", "FV_COLLISION": "衝突・60分以上", "FV_COMBOS": "衝突組み合わせ", "FV_COMBO_NOTE": "異なる種類の組み合わせ1種発見につき泡エネルギー+2%。", "FV_VALLEYS": "真空の谷", "FV_VALLEY_NOTE": "必要衝突回数と真空エネルギーで次の谷と泡を解放。", "FV_TERRAIN_NOTE": "真の真空到達後も真空エネルギー、星屑結晶、超新星の灰を獲得。", "FV_PENDING": "調査待ち", "FV_RESEARCH_NOTE": "研究12項目。効果・費用・条件は調査待ち。", "FV_RESEARCH_0": "泡壁エネルギー I", "FV_RESEARCH_0_EFFECT": "停止した泡のエネルギー×1.25", "FV_HEAT": "潜熱", "FV_SNAPSHOT": "IV層生成の観測値（シミュレーション外）", "FV_RULE_TITLE": "真空エネルギー精算", "FV_RULE_NOTE": "式は研究文書に記録済み。層数指数の基準は未確認。計算機は未実装。", "FV_0": "迅速真空", "FV_1": "強力真空", "FV_2": "灼熱真空", "FV_3": "重厚真空", "FV_4": "清澄真空", "FV_5": "真の真空", "FV_EFFECT_0": "時間流速+20%、潜熱獲得−10%（完全崩壊時）。", "FV_EFFECT_1": "全軌道生産+20%、創世条件+2%（完全崩壊時）。", "FV_EFFECT_2": "潜熱獲得+20%、大凍結必要段階+2（完全崩壊時）", "FV_EFFECT_3": "遺物最大レベル+2、時間流速−10%（完全崩壊時）", "FV_EFFECT_4": "観測率+20%、全軌道生産−10%（完全崩壊時）", "FV_EFFECT_5": "全軌道生産+10%、潜熱獲得+10%。代償なし、衝突なしでは崩壊しない。", "FV_SLOT_NOTE": "時間経過で泡スロットを獲得。観測は4枠、強化は調査待ち。", "FV_STOP": "停止可能", "FV_RISK": "崩壊リスク"});
 
 Object.assign(OG_LOCALES.ja, {"CF_MECHANISM_X": "X 偽の真空", "FV_HEAVY_RELIC_NOTE": "遺物レベル上限+2（完全崩壊時）。", "CF_RELIC_MECHANICS_DESC": "遺物の基本レベル上限は5。恒久上限ボーナスは個別に加算し、未解放時は0。重厚真空は一時的に上限+2、到達レベルは効果終了後も保持される。発見上限・選択枠とは別。"});
 
-Object.assign(OG_LOCALES.ja, {"FV_SLOT_NOTE": "基本保管数2個。泡の備蓄で最大4個。", "FV_GENERATION": "泡生成・基本45分/個", "FV_COLLISION": "衝突・泡2個消費", "FV_RESEARCH_NOTE": "研究12項目。基本値または当該研究後の値を表示。前提条件は未確認。", "FV_RESEARCH_TOTAL": "研究総費用", "FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から停止可能、IV層から崩壊の可能性。基本警告は崩壊12秒前。崩壊時は真空エネルギー・泡効果なし。", "FV_LAYER_II_REWARD": "II層：星屑が1e330未満なら結晶+4、以上なら+5（単一泡）。", "FV_LAYER_III_REWARD": "III層：今回の創世以降の超新星回数に応じて超新星の灰を獲得。", "FV_LAYER_IV_REWARD": "IV層：真空エネルギー獲得・停止可能。", "FV_GENERATION_INTERVAL": "生成間隔（分）", "FV_DURATION": "泡の効果時間", "FV_WALL_ENERGY": "停止泡エネルギー", "FV_SLOT_COUNT": "泡保管上限", "FV_WARNING_DURATION": "泡の振動", "FV_COLLISION_MULT": "衝突エネルギー倍率", "FV_R_nucleation1": "核生成 I", "FV_R_EFFECT_nucleation1": "40分ごとに泡1個（基本45分）。", "FV_R_nucleation2": "核生成 II", "FV_R_EFFECT_nucleation2": "35分ごとに泡1個。", "FV_R_nucleation3": "核生成 III", "FV_R_EFFECT_nucleation3": "30分ごとに泡1個。", "FV_R_memory": "泡の記憶", "FV_R_EFFECT_memory": "効果60分（基本30分）。", "FV_R_wall1": "壁のエネルギー I", "FV_R_EFFECT_wall1": "停止泡エネルギー×1.25。", "FV_R_wall2": "壁のエネルギー II", "FV_R_EFFECT_wall2": "停止泡エネルギー×1.5625（1.25²）。", "FV_R_reserve": "泡の備蓄", "FV_R_EFFECT_reserve": "最大4個保管（基本2個）。", "FV_R_wall3": "壁のエネルギー III", "FV_R_EFFECT_wall3": "停止泡エネルギー×1.953125（1.25³、推定）。", "FV_R_voice": "泡壁の声", "FV_R_EFFECT_voice": "崩壊20秒前に振動（基本12秒）。自動「深層」解放。", "FV_R_collision": "泡の衝突", "FV_R_EFFECT_collision": "泡2個で2種の真空を衝突。エネルギー×1.25。", "FV_R_stability": "泡壁安定", "FV_R_EFFECT_stability": "崩壊しにくく完全崩壊しやすい（確率未確認）。", "FV_R_foreknowledge": "書き換え予知", "FV_R_EFFECT_foreknowledge": "泡生成時に完全崩壊で書き換わる物理を予知（詳細未確認）。"});
+Object.assign(OG_LOCALES.ja, {"FV_SLOT_NOTE": "基本保管数2個。泡の備蓄で最大4個。", "FV_GENERATION": "泡生成・基本45分/個", "FV_COLLISION": "衝突・泡2個消費", "FV_RESEARCH_NOTE": "研究12項目。基本値または当該研究後の値を表示。前提条件は未確認。", "FV_RESEARCH_TOTAL": "研究総費用", "FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から停止可能、IV層から崩壊の可能性。基本警告は崩壊12秒前。崩壊時は真空エネルギー・泡効果なし。", "FV_LAYER_II_REWARD": "II層：星屑が1e330未満なら結晶+4、以上なら+5（単一泡）。", "FV_LAYER_III_REWARD": "III層：今回の創世以降の超新星回数に応じて超新星の灰を獲得。", "FV_LAYER_IV_REWARD": "IV層：真空エネルギー獲得・停止可能。", "FV_GENERATION_INTERVAL": "生成間隔（分）", "FV_DURATION": "泡の効果時間", "FV_WALL_ENERGY": "停止泡エネルギー", "FV_SLOT_COUNT": "泡保管上限", "FV_WARNING_DURATION": "泡の振動", "FV_COLLISION_MULT": "衝突エネルギー倍率", "FV_R_nucleation1": "核生成 I", "FV_R_EFFECT_nucleation1": "40分ごとに泡1個（基本45分）。", "FV_R_nucleation2": "核生成 II", "FV_R_EFFECT_nucleation2": "35分ごとに泡1個。", "FV_R_nucleation3": "核生成 III", "FV_R_EFFECT_nucleation3": "30分ごとに泡1個。", "FV_R_memory": "泡の記憶", "FV_R_EFFECT_memory": "効果60分（基本30分）。", "FV_R_wall1": "壁のエネルギー I", "FV_R_EFFECT_wall1": "停止泡エネルギー×1.25。", "FV_R_wall2": "壁のエネルギー II", "FV_R_EFFECT_wall2": "停止泡エネルギー×1.5625（1.25²）。", "FV_R_reserve": "泡の備蓄", "FV_R_EFFECT_reserve": "最大4個保管（基本2個）。", "FV_R_wall3": "壁のエネルギー III", "FV_R_EFFECT_wall3": "停止泡エネルギー×1.953125。", "FV_R_voice": "泡壁の声", "FV_R_EFFECT_voice": "崩壊20秒前に振動（基本12秒）。自動「深層」解放。", "FV_R_collision": "泡の衝突", "FV_R_EFFECT_collision": "泡2個で2種の真空を衝突。エネルギー×1.25。", "FV_R_stability": "泡壁安定", "FV_R_EFFECT_stability": "崩壊しにくく完全崩壊しやすい。", "FV_R_foreknowledge": "書き換え予知", "FV_R_EFFECT_foreknowledge": "泡生成時に完全崩壊で書き換わる物理を予知。"});
 
 Object.assign(OG_LOCALES.ja, {"FV_MECHANISM": "真空の仕組み", "FV_LAYER_NUMBER": "深度", "FV_OPTION_A": "泡選択A", "FV_OPTION_B": "泡選択B", "FV_WALL_LEVEL": "壁エネルギー最高研究レベル", "FV_COMBO_COUNT": "発見した衝突組み合わせ数", "FV_TYPE_MULT": "泡種類倍率", "FV_SINGLE": "生成", "FV_COLLISION_SHORT": "衝突", "FV_BASE_RULES": "基本ルール", "FV_NUCLEATION_LEVEL": "核生成最高研究レベル", "FV_INACTIVE": "効果なし", "FV_LAYER_STEP": "層拡張間隔", "FV_STRENGTH_NOTE": "", "FV_ENERGY_NOTE": "選択0～5。層指数の基準と段階差の下限は未確認。", "FV_BASE_NOTE": "核生成と壁エネルギーは最高研究レベルのみ。他の研究は解放時1、未解放時0。"});
 
@@ -2670,7 +2697,7 @@ Object.assign(OG_LOCALES.ja, {"FV_GENERATION_INTERVAL": "泡生成間隔（分�
 
 Object.assign(OG_LOCALES.ja, {"FV_ACTIVE": "効果有効"});
 
-Object.assign(OG_LOCALES.ja, {"BH_TRIAL_RECOMMENDED_ENERGY": "推奨エネルギー", "BH_TRIAL_AVAILABLE_CONDITION": "開始可能かつ未完了", "BH_TRIAL_RECOMMEND_VERIFIED": "開始可能かつ未完了の試練が対象。今回の特異点周期の最大エネルギーと今回の創世の最大質量を使用。", "BH_TRIAL_RECOMMEND_CANDIDATE": "推奨エネルギーは現在のシミュレーターの仮説で、独立検証は未完了。今回の特異点周期の最大エネルギーと今回の創世の最大質量を使用。", "FV_COLLAPSED": "泡壁崩壊", "FV_NOT_COLLAPSED": "泡壁未崩壊"});
+Object.assign(OG_LOCALES.ja, {"BH_TRIAL_RECOMMENDED_ENERGY": "推奨エネルギー", "BH_TRIAL_AVAILABLE_CONDITION": "開始可能かつ未完了", "FV_COLLAPSED": "泡壁崩壊", "FV_NOT_COLLAPSED": "泡壁未崩壊"});
 
 Object.assign(OG_LOCALES.ja, {"FV_LAYER_NOTE": "20秒ごとに1層拡張。IV層から崩壊の可能性。基本警告は崩壊12秒前。崩壊時は真空エネルギー・泡効果なし。", "FV_LAYER_IV_REWARD": "IV層：真空エネルギー獲得。"});
 Object.assign(OG_LOCALES.ja, {"SIM_VETERAN_JUMP": "古参の特典へ移動"});
@@ -2680,7 +2707,7 @@ Object.assign(OG_LOCALES.ja, {"MAIN_ORIGIN_DISTORTION_BONUS": "起源の歪み�
 Object.assign(OG_LOCALES.ja, {"FV_REWRITES": "完全崩壊・物理法則の改変一覧", "FV_COMPLETE_DECAY": "完全崩壊", "FV_REWRITE_NOTE": "完全崩壊時に発生することがある一時的な物理法則の改変。"});
 
 Object.assign(OG_LOCALES.ja, {"FV_NOVA_COUNT": "超新星回数"});
-Object.assign(OG_LOCALES.ja, {"LATE_FREEZE_BELOW": "階層{MIN}で大凍結可能（現在{RUNG}）", "LATE_FREEZE_NOW_NEXT": "潜熱 · 現在 +{NOW} / 次の階層 +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "毎時 +{CURRENT}（前周期 +{PREVIOUS}）", "LATE_FREEZE_PREVIOUS_ONLY": "前周期の毎時 +{PREVIOUS}", "MAIN_SHARD_CARRY": "次元の欠片の累積時間", "MAIN_SHARD_ROUND_ELIGIBLE": "今回の有効時間"});
+Object.assign(OG_LOCALES.ja, {"LATE_FREEZE_BELOW": "階層{MIN}で大凍結可能（現在{RUNG}）", "LATE_FREEZE_NOW_NEXT": "潜熱 · 現在 +{NOW} / 次の階層 +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "毎時 +{CURRENT}（前周期 +{PREVIOUS}）", "LATE_FREEZE_PREVIOUS_ONLY": "前周期の毎時 +{PREVIOUS}", "MAIN_SHARD_CARRY": "累積次元の欠片", "MAIN_SHARD_ROUND_ELIGIBLE": "創世条件達成まで"});
 Object.assign(OG_LOCALES.ja, {"MAIN_SHARD_BEFORE": "創世精算前", "MAIN_SHARD_AFTER": "創世精算後"});
 Object.assign(OG_LOCALES.ja, {"MAIN_SHARD_PENDING": "今回の精算対象"});
 Object.assign(OG_LOCALES.ja, {"LATE_FREEZE_TAB_OPTIMAL": "最適時機", "LATE_FREEZE_TAB_HIGH": "高階層の所要時間", "HIGH_RUNG_START": "計算開始", "HIGH_RUNG_STOP": "計算停止", "HIGH_RUNG_RESUME": "計算再開", "HIGH_RUNG_REQUIREMENT": "創世条件", "HIGH_RUNG_DURATION": "階層所要時間", "HIGH_RUNG_TOTAL": "累積時間", "HIGH_RUNG_CURRENT": "現在の階層時間", "HIGH_RUNG_PROGRESS": "進捗", "HIGH_RUNG_INITIAL_DISK": "初期降着円盤レベル（推定）", "HIGH_RUNG_DISK": "現在の降着円盤レベル", "HIGH_RUNG_POWER": "現在のブラックホール威力", "HIGH_RUNG_NOTE": "階層0、質量指数と起源0から開始。入力威力から継承円盤レベルを推定し、自動購入で威力が上昇する。既存の逐次シミュレーションを使用し、ランダムな泡や宇宙特性は対象外。高階層では計算に時間がかかる。", "HIGH_RUNG_IDLE": "未開始", "HIGH_RUNG_RUNNING": "計算中", "HIGH_RUNG_STOPPED": "一時停止中", "HIGH_RUNG_DONE": "完了", "HIGH_RUNG_LIMIT": "数値またはシミュレーション上限、結果は保持", "HIGH_RUNG_DAY": "日", "HIGH_RUNG_HOUR": "時間", "HIGH_RUNG_MINUTE": "分", "HIGH_RUNG_SECOND": "秒"});
@@ -2717,3 +2744,136 @@ Object.assign(OG_LOCALES.ja,{"CF_MECHANISM_A": "実績", "ACH_FORMULA_ALL_ORBIT"
 
 Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_ACCEL_CYCLES": "高速化周期"});
 Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_CYCLE_PREVIEW":"複数周期予測（実験）","HIGH_RUNG_CYCLE_PREVIEW_WAIT":"条件を満たす特異点リセットを待機中。予測はシミュレーション状態を変更しません。","HIGH_RUNG_CYCLE_PREVIEW_REJECT":"予測条件を満たさない区間","HIGH_RUNG_CYCLE_SAFE":"予測安全周期","HIGH_RUNG_CYCLE_ELEMENT":"元素購入周期","HIGH_RUNG_CYCLE_GENESIS":"創世周期"});
+
+Object.assign(OG_LOCALES.ja, {"MAIN_SHARD_CUMULATIVE":"累積","MAIN_SHARD_FIRST_REACH":"初回","MAIN_SHARD_AFTER":"創世後"});
+
+Object.assign(OG_LOCALES.ja, {
+  "NAV_COSMIC_WEB": "XI 宇宙の網",
+  "CW_TITLE": "宇宙の網マップ",
+  "CW_MAP": "宇宙の網",
+  "CW_FLOW": "流量",
+  "CW_THREADS": "糸",
+  "CW_RULERS": "標尺の糸",
+  "CW_VOIDS": "空洞",
+  "CW_HOME": "ここ（局所銀河群）",
+  "CW_SELECT": "ノードまたは糸を選んで詳細を表示。",
+  "CW_LINKS": "このノードの糸",
+  "CW_CONNECTED": "接続済み",
+  "CW_CLOSED": "囲合済み",
+  "CW_REQUIRED": "必要な糸",
+  "CW_BASE_RATE": "基本真空エネルギー / 時",
+  "CW_MEMBER": "ラニアケアのメンバー",
+  "CW_DISTANCE": "距離（百万光年）",
+  "CW_ASH": "灰を撒く",
+  "CW_ASH_GAIN": "新物質の集積",
+  "CW_SURVEY": "探査機を送る",
+  "CW_SURVEY_DONE": "この方向のノードはすべて発見済み",
+  "CW_MASS": "グレート・アトラクターの質量",
+  "CW_STRANDS": "重ねた糸",
+  "CW_COMPLETE": "すべての流れが一つの谷へ集まる。次の紀元は今後の更新で開く。",
+  "CW_RATE": "宇宙の網の真空エネルギー / 時",
+  "CW_SPEED": "流れの速度ボーナス",
+  "CW_AUTO_THREADS": "糸の自動接続",
+  "CW_AUTO_THREADS_DESC": "価格と真空エネルギー増加量で選択し、空洞を囲む最後の糸や標尺を優先。",
+  "CW_AUTO_SURVEY": "自動探査",
+  "CW_AUTO_SURVEY_DESC": "未発見ノードの最も多い方向を選び、最低限残す潜熱",
+  "CW_REFERENCE": "参照",
+  "CW_GLOSSARY": "用語辞典",
+  "CW_KIND_cluster": "銀河団",
+  "CW_KIND_supercluster": "超銀河団",
+  "CW_KIND_group": "銀河群",
+  "CW_KIND_wall": "グレートウォール",
+  "CW_NODE_local": "局所銀河群",
+  "CW_NODE_ursa": "おおぐま座超銀河団",
+  "CW_NODE_cfa": "CfA2グレートウォール",
+  "CW_NODE_coma": "かみのけ座銀河団",
+  "CW_NODE_borealis": "かんむり座超銀河団",
+  "CW_NODE_hercules": "ヘルクレス座超銀河団",
+  "CW_NODE_a2256": "エイベル 2256",
+  "CW_NODE_a2199": "エイベル 2199",
+  "CW_NODE_a2319": "エイベル 2319",
+  "CW_NODE_virgo": "おとめ座銀河団",
+  "CW_NODE_sloan": "スローン・グレートウォール",
+  "CW_NODE_ngc5044": "NGC 5044銀河群",
+  "CW_NODE_shapley": "シャプレー超銀河団",
+  "CW_NODE_centaurus": "ケンタウルス座銀河団",
+  "CW_NODE_hydra": "うみへび座銀河団",
+  "CW_NODE_antlia": "ポンプ座銀河団",
+  "CW_NODE_ophiuchus": "へびつかい座銀河団",
+  "CW_NODE_attractor": "グレート・アトラクター（じょうぎ座銀河団）",
+  "CW_NODE_pavo": "くじゃく座・インディアン座超銀河団",
+  "CW_NODE_a3744": "エイベル 3744",
+  "CW_NODE_a2399": "エイベル 2399",
+  "CW_NODE_a2634": "エイベル 2634",
+  "CW_NODE_a2589": "エイベル 2589",
+  "CW_NODE_horologium": "とけい座超銀河団",
+  "CW_NODE_a3376": "エイベル 3376",
+  "CW_NODE_a539": "エイベル 539",
+  "CW_NODE_fornax": "ろ座銀河団",
+  "CW_NODE_eridanus": "エリダヌス座銀河群",
+  "CW_NODE_a400": "エイベル 400",
+  "CW_NODE_perseus": "ペルセウス座・うお座超銀河団",
+  "CW_VOID_local-void": "局所ボイド",
+  "CW_VOID_sculptor": "ちょうこくしつ座ボイド",
+  "CW_VOID_taurus": "おうし座ボイド",
+  "CW_VOID_microscopium": "けんびきょう座ボイド",
+  "CW_VOID_capricornus": "やぎ座ボイド",
+  "CW_VOID_bootes": "うしかい座ボイド",
+  "CW_VOID_dipole": "双極反発源",
+  "CW_SURVEY_eridanus-horologium": "エリダヌス座・とけい座方向",
+  "CW_SURVEY_pegasus-pisces": "ペガスス座・うお座方向",
+  "CW_SURVEY_ophiuchus-pavo": "へびつかい座・くじゃく座方向",
+  "CW_SURVEY_hercules-bootes": "ヘルクレス座・うしかい座方向",
+  "CW_SURVEY_hydra-centaurus": "うみへび座・ケンタウルス座方向",
+  "CW_G_threads": "フィラメント",
+  "CW_G_knots": "ノード",
+  "CW_G_matter": "物質",
+  "CW_G_flow": "流量",
+  "CW_G_watershed": "分水嶺",
+  "CW_G_basin": "流域",
+  "CW_G_voids": "宇宙の空洞",
+  "CW_G_ruler": "宇宙の物差し",
+  "CW_G_surveys": "探査",
+  "CW_G_ash": "灰を撒く",
+  "CW_G_attractor": "グレート・アトラクター",
+  "CW_G_laniakea": "ラニアケア",
+  "CW_G_strand": "糸を重ねる"
+});
+
+Object.assign(OG_LOCALES.ja, {
+  "CW_G_threads_DESC": "ノードを結ぶ銀河の連なり。真空エネルギーと星屑の結晶を消費し、接続数と長さで価格が増える。",
+  "CW_G_knots_DESC": "接続すると物質を集め、隣接ノードが現れる。",
+  "CW_G_matter_DESC": "接続されたノードに集まり、糸に沿って流れ、真空エネルギーを生む。",
+  "CW_G_flow_DESC": "物質は糸を流れ、各糸には輸送上限がある。",
+  "CW_G_watershed_DESC": "ラニアケアの境界を越える糸。物質は流れないが、ノードを結び空洞を囲む。",
+  "CW_G_basin_DESC": "流れが同じ谷に集まる領域。",
+  "CW_G_voids_DESC": "周囲の糸をすべて引くと囲まれ、真空エネルギーを生み流れを速める。",
+  "CW_G_ruler_DESC": "初期宇宙の音波が残した約5億光年の尺度。対応する糸は明るく輸送容量が高い。",
+  "CW_G_surveys_DESC": "潜熱で探査機を送り、遠方のノードを発見する。一度に一機。",
+  "CW_G_ash_DESC": "接続済みノードに超新星の灰を一度撒き、新たな物質の集積を増やす。",
+  "CW_G_attractor_DESC": "ラニアケアの流れの収束点。流量が増えると発見される。",
+  "CW_G_laniakea_DESC": "主要ノードを接続し、巨引源へ物質を集めて紀元XIの目標を達成する。",
+  "CW_G_strand_DESC": "巨引源へ向かう糸に重ねて輸送上限を増やす。質量と標尺の糸の数で制限される。"
+});
+
+Object.assign(OG_LOCALES.ja, {"LATE_GENESIS_READY": "創世準備完了"});
+
+Object.assign(OG_LOCALES.ja, {"CW_THREAD_LANIAKEA": "ラニアケアの流量に算入される糸", "CW_THREAD_WATERSHED": "分水嶺の糸（物質を輸送しない）", "CW_THREAD_RULER": "宇宙の物差しと一致（物質輸送量＋25%）", "CW_LENGTH": "長さ（百万光年）", "CW_THREAD_RAISED": "引き上げ済み", "CW_VOID_THREADS": "空洞を囲む糸", "CW_VOID_PARTIAL": "確認済みの糸のみ表示。"});
+
+Object.assign(OG_LOCALES.ja, {"LATE_GENESIS_FLAVOR": "すべてを還し、新たな宇宙を開く。もう一度、宇宙の果てへ。", "LATE_REPEAT_UNAVAILABLE": "現在のプリセットでは創世を利用できません。シミュレーション設定で VIII 全解放を選択してください。"});
+
+Object.assign(OG_LOCALES.ja, {"CW_SELECT": "ノードまたは糸を選択して詳細を表示。左下の「ここ（局部銀河群）」も選択できます。空白部分で選択を解除。", "CW_LEGEND_HINT": "空洞の印は引き上げ済み／必要な糸の本数、探測の印は未発見ノード数を表示。どちらも選択できます。", "CW_LEGEND_RAISED": "引き上げ済みの糸", "CW_LEGEND_AVAILABLE": "引き上げ可能な糸", "CW_LEGEND_UNRAISED": "未引き上げの糸", "CW_LEGEND_AUTO": "自動選択された糸", "CW_VOID_UNKNOWN_THREAD": "未確認の囲合糸", "CW_ATTRACTOR_FLOW": "グレート・アトラクターに物質を輸送する糸", "CW_NEXT_STRAND": "次の糸"});
+
+Object.assign(OG_LOCALES.ja, {"CW_VOID_INFERRED": "破線の枠：既知の接続と必要本数から推定した候補。映像では未確認。"});
+
+Object.assign(OG_LOCALES.ja, {"CW_SURVEY_coma": "かみのけ座方向"});
+
+Object.assign(OG_LOCALES.ja, {"CW_MAP_zenith": "天頂 +", "CW_MAP_core": "○ 核心", "CW_MAP_horizon": "地平線", "CW_MAP_galaxy": "銀河"});
+
+Object.assign(OG_LOCALES.ja, {"LATE_REPEAT_NEXT_EFFECT": "次のレベルの効果", "LATE_REPEAT_AVAILABLE": "購入可能レベル", "LATE_REPEAT_AFFORDABLE": "取得可能", "LATE_REPEAT_INSUFFICIENT": "起源不足", "LATE_REPEAT_AUTO_DESC": "創世ごとに自動購入"});
+
+Object.assign(OG_LOCALES.ja, {"LATE_AUTO_REPEAT": "反復を自動購入"});
+
+Object.assign(OG_LOCALES.ja, {"LATE_ORIGIN_NOTE": "創世で起源を獲得し、起源の樹の強化に使用します。累計起源は軌道産出と時間の流れの基本ボーナスを決め、購入では減少しません。"});
+
+Object.assign(OG_LOCALES.ja, {"LATE_PRIMORDIAL_COMPLETE": "原初宇宙完了・巻き戻して続行", "LATE_PRIMORDIAL_END_NOTE": "創世条件を満たして創世すると原初宇宙のシミュレーションが終了します。起源や次の周回は発生しません。巻き戻して続行できます。"});

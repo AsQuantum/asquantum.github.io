@@ -51,3 +51,10 @@
 ### Independent calculator multi-cycle preview
 
 The two Freeze analysis calculators (high-rung time and optimal Freeze) share an opt-in, default-off 150-cycle interval diagnostic. Each worker slice tries at most three eligible singularity reset anchors, stopping after an accepted estimate. The anchor is cloned; the estimate is returned as diagnostic metadata only. Interval endpoints are not full resume snapshots and must not be committed to the simulation. All events, elapsed time, Genesis rows and Freeze results continue to use the existing exact single-cycle map or 50 ms fallback. The main simulation does not request this diagnostic. The prediction assumes the current model order: automatic feed before element synthesis.
+
+
+### 基础时钟作用域（2026-12-09）
+网页原初宇宙、原初宇宙-星图全解锁与历史原初案例采用老玩家特典的精确倍率；正常宇宙及正常继承预设固定基础流速1。生产时间流速及播放速度为独立乘区。主模拟入口统一补全缺省基础时钟后再分派至创世或低阶内核，避免父层默认1而子层默认2.53。显式 timeFlow 参数仍可供独立时钟对照测试使用，不是正常宇宙的老玩家特典。
+
+### 快速计算重建（2026-12-09）
+固定e306单周期内核复用正式OGOrbitalRules.dustReward，保持原50ms递推；20周期含/不含成就全状态及事件对照通过。多周期研究包络的星尘上/下界及元素购买阈值已同步截断奖励；仍仅作为诊断，不提交区间端点。旧genesis-cycle-round等独立解析近似的无限星尘反馈和时序需重推，不能当成主模拟等价快速计算。当前可从主模拟固定快照开始逐事件构建长区间，遇到元素、黑洞强化、相位、创世等边界退回精确结算。

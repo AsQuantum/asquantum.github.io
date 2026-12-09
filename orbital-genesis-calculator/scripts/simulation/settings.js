@@ -19,7 +19,7 @@ function achievement(){
 // Both early simulation presets and the historical route are isolated from V+.
 function forPreset(preset){
  const early=SupernovaModel.isEarlyUniverse({startPreset:preset}),a=early?OGOrbitProduction.normalizeAchievement():achievement();
- return {timeFlow:preset==='primordial'||preset==='start'?veteran().flow:1,achievementEffects:a,achievements:a.count,achievementMultiplier:a.multiplier};
+ return {timeFlow:early?veteran().flow:1,achievementEffects:a,achievements:a.count,achievementMultiplier:a.multiplier};
 }
 function caseReplay(){return {...forPreset('primordial'),fromStart:true,startPreset:'primordial',universeMode:'primordial'}}
 function common(){return globalThis.ogSimulationMode==='case'?caseReplay():forPreset($('simStartPreset').value)}

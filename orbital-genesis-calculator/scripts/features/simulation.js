@@ -38,7 +38,7 @@
  }
  $('orbModeCustom').onclick=()=>mode('sim');$('orbModeRoute').onclick=()=>mode('case');
  preset.addEventListener('change',()=>{safeStorage.setItem('og-sim-start-preset',preset.value);globalThis.ogNovaControls.reset()});
- document.addEventListener('og:veteran-change',()=>{if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls.rebuild();return}if(preset.value==='primordial')globalThis.ogNovaControls.reset()});
+ document.addEventListener('og:veteran-change',()=>{if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls.rebuild();return}if(SupernovaModel.isEarlyUniverse({startPreset:preset.value}))globalThis.ogNovaControls.reset()});
  const session=globalThis.OGSimulationSession,nova=globalThis.ogNovaControls,route=globalThis.ogOrbitalCaseControls;
  session.register('sim',{getState:nova.getState,getFrame:nova.getFrame,play:nova.play,pause:nova.pause,reset:nova.reset,seek:nova.seek});
  session.register('case',{getState:route.getState,getFrame:route.getFrame,play:route.play,pause:route.pause,reset:route.reset,seek:route.seek});

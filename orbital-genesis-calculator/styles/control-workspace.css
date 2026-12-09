@@ -115,8 +115,8 @@
 .og-hud-rate{font-size:12px;color:#73e5ef;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .og-hud-wallet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;border-top:1px solid var(--line);margin-top:5px;padding-top:7px}
 .og-hud-currency{min-width:0;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.og-resource-value[data-resource=origin]{color:#ddd9ef}
-.og-resource-value[data-resource=origin]::before{content:"✳";margin-right:.3em}
+
+
 
 /* A short desktop workspace keeps the HUD and tabs readable while yielding room to content. */
 .og-formula-popup.og-compact:not(.og-control-mobile){padding:10px 14px}

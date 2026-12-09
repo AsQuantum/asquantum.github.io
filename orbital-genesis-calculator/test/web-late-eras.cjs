@@ -236,7 +236,7 @@ assert.equal(await ev("document.querySelectorAll('.late-polish-costs,.late-relic
 await evalSet('primordialVeteran','2.53');
 assert.equal(await ev("OGSimulationSettings.veteran().count"),74);
 await evalSet('simStartPreset','full-map');
-assert.equal(await ev("OGSimulationSettings.nova().timeFlow"),1);
+assert.equal(await ev("OGSimulationSettings.nova().timeFlow"),await ev("OGSimulationSettings.veteran().flow"));
 await evalSet('simStartPreset','primordial');
 assert.ok(await ev("OGSimulationSettings.nova().fromStart&&OGSimulationSettings.nova().universeMode==='primordial'&&Math.abs(OGSimulationSettings.nova().timeFlow-2.5285011617731374)<1e-12"));
 await evalSet('primordialVeteran','3.00');
@@ -244,7 +244,7 @@ assert.equal(await ev("OGSimulationSettings.veteran().count"),369);
 await evalSet('primordialVeteran','3.01');
 assert.ok(await ev("OGSimulationSettings.nova().timeFlow===1&&document.querySelector('#primordialVeteranResult').classList.contains('invalid')"));
 await evalSet('primordialVeteran','2.53');await evalSet('simStartPreset','full-map');
-assert.equal(await ev("OGSimulationSettings.nova().timeFlow"),1);
+assert.equal(await ev("OGSimulationSettings.nova().timeFlow"),await ev("OGSimulationSettings.veteran().flow"));
 assert.deepEqual(await ev("[getComputedStyle(document.querySelector('#view-multiverse')).getPropertyValue('--late').trim(),getComputedStyle(document.querySelector('#view-freeze')).getPropertyValue('--late').trim(),getComputedStyle(document.querySelector('#lateVIShards')).color,getComputedStyle(document.querySelector('#lateVIIHeat')).color]"),['#57d98c','#a7ddff','rgb(239, 207, 119)','rgb(243, 161, 125)']);
 await ev("document.querySelector('.late-volume-tabs button:first-child').click();document.querySelector('[data-object-index=\"4:7\"]').click()");
 assert.equal(await ev("document.querySelector('.late-object-effect').textContent"),'起源获取 ×2');
@@ -341,9 +341,9 @@ assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-layer').lengt
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-combo-cell').length"),15);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-research-card').length"),12);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum [data-fv-rewrite]').length"),2);
-assert.equal(await ev("document.querySelector('[data-fv-rewrite=heat] .fv-rewrite-factor').textContent"),'×0.8');
+assert.equal(await ev("document.querySelector('[data-fv-rewrite=heat] .fv-rewrite-factor').textContent"),'×0.8 / ×1.25');
 await ev("document.querySelector('[data-fv-rewrite=heat]').click();OGFormulaPrefab.open('X','rewrite:heat')");
-assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:heat\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('CF_HEAT_GAIN'))&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=0.8')&&!!b.querySelector('.og-tree-locate')})()"));
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:heat\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('CF_HEAT_GAIN'))&&b.querySelector('.og-named-equation').dataset.tex.includes('0.8')&&b.querySelector('.og-named-equation').dataset.tex.includes('1.25')&&!!b.querySelector('.og-tree-locate')})()"));
 await ev("OGFormulaPrefab.open('combined','heat')");
 assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"]'),e=[...b.querySelectorAll('.og-formula-link')].find(e=>e.textContent.replace(/\\s/g,'')===t('CF_HEAT_GAIN').replace(/\\s/g,''));if(!e)return false;e.click();return true})()"));
 assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"] [data-source-group=\"rewrite:heat\"]');return b?.closest('.og-equation-row').querySelector('.og-equation-value')?.textContent.includes('0.8')})()"));
@@ -351,12 +351,13 @@ assert.equal(await ev("document.querySelector('[data-fv-rewrite=time-flow] .fv-r
 await ev("document.querySelector('[data-fv-rewrite=time-flow]').click();OGFormulaPrefab.open('X','rewrite:time-flow')");
 assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:time-flow\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('SN_TIME_FLOW'))&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=1.25')&&!!b.querySelector('.og-tree-locate')})()"));
 await ev("OGFormulaPrefab.open('X','vacuum:0')");
-assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|vacuum:0\"]');return [...b.querySelectorAll('.og-named-equation')].every(e=>e.dataset.tex.includes('\\\\frac{')&&e.dataset.tex.includes(t('FV_LAYER_NUMBER'))&&e.dataset.tex.includes('}{8}')&&e.dataset.tex.includes('\\\\ge4'))})()"));
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|vacuum:0\"]');return [...b.querySelectorAll('.og-named-equation')].every(e=>e.dataset.tex.includes('\\\\frac{')&&e.dataset.tex.includes(t('FV_LAYER_NUMBER'))&&e.dataset.tex.includes('}{8}')&&e.dataset.tex.includes('\\\\ge\\\\mathrm{IV}'))})()"));
 await ev("OGFormulaPrefab.close()");
 
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-valley').length"),6);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .late-tabs button').length"),0);
-assert.deepEqual(await ev("[...document.querySelectorAll('#falseVacuum .fv-research-valley')].map(e=>e.querySelectorAll('.fv-research-card').length)"),[1,2,3,3,3,0]);
+assert.deepEqual(await ev("[...document.querySelectorAll('#falseVacuum .fv-research-valley')].map(e=>e.querySelectorAll('.fv-research-card').length)"),[1,2,3,3,3]);
+assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-research-blank').length"),3);
 assert.equal(await ev("typeof OGFalseVacuumData.effectFraction"),"undefined");
 await ev("document.querySelectorAll('#falseVacuum .fv-type')[5].click()");
 assert.equal(await ev("document.querySelector('#falseVacuum .fv-type-detail p').textContent"),await ev("t('FV_EFFECT_5')"));

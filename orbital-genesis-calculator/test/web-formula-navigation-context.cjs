@@ -17,7 +17,7 @@ const rootGroups=[
  ['VII',['catalog:VII:laws','freeze-mechanism']],
  ['VIII',['catalog:VIII:heavy']],
  ['IX',['catalog:IX:crown']],
- ['X',['catalog:X:vacuum','catalog:X:research','catalog:X:mechanism']]
+ ['X',['catalog:X:vacuum','catalog:X:decay','catalog:X:research','catalog:X:mechanism']]
 ];
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('#ogFullControlTabs [data-full-section=formula]').click();OGFormulaPrefab.open('combined','energy')");
 const readRoot=async selector=>ev("(()=>{const r=document.querySelector("+JSON.stringify(selector)+");return {tex:[...r.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex),links:[...r.querySelectorAll('[data-formula-target-key]')].map(x=>x.dataset.formulaTargetKey),description:[...r.querySelectorAll('.og-popup-description')].map(x=>x.textContent)}})()");
@@ -79,13 +79,11 @@ for(const locale of ['zh','en','ja']){
     assert(await ev("(()=>{const b=document.querySelector('#ogFullFormula [data-tree-key=\"X|mechanic:type-mult\"]');return !!b.querySelector('[data-formula-target-key=\"X|research:collision\"]')&&!b.querySelector('[data-formula-target-key=\"X|mechanic:collision-mult\"]')&&!b.querySelector('.katex-error')})()"));
     await ev("document.querySelector('#ogFullFormula [data-root-formula] [data-formula-target-key=\"X|mechanic:type-mult\"]').click()");
 
-    await ev("document.querySelector('#ogFullFormula [data-root-formula] [data-formula-target-key=\"X|mechanic:depth\"]').click()");
-    assert(await ev("(()=>{const b=document.querySelector('#ogFullFormula [data-tree-key=\"X|mechanic:depth\"]');const ls=[...b.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return ls.length===8&&['I','II','III','IV','V','VI','VII','VIII'].every((x,i)=>ls[i].includes('\\\\mathrm{'+x+'}')&&ls[i].endsWith('='+String(i+1)))&&!b.querySelector('.og-tree-locate')&&!b.querySelector('.katex-error')})()"));
-    await ev("document.querySelector('#ogFullFormula [data-root-formula] [data-formula-target-key=\"X|mechanic:depth\"]').click()");
+    assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),ls=[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return !r.querySelector('[data-formula-target-key=\"X|mechanic:depth\"]')&&['II','III','IV'].every(d=>ls.some(x=>x.includes('\\\\ge\\\\mathrm{'+d+'}')))})()"));
 
     assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),eq=r.querySelector('.og-main-single-line .og-named-equation');return !!eq&&eq.dataset.tex.includes('min(25,')&&eq.dataset.tex.includes('50')&&!r.querySelector('[data-formula-target-key=\"X|mechanic:rung-mult\"]')&&r.querySelectorAll('.og-main-single-line .og-named-equation').length===1&&getComputedStyle(eq).whiteSpace==='nowrap'&&getComputedStyle(eq.querySelector('.katex')).whiteSpace==='nowrap'})()"));
 
-    assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),ls=[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return ['FV_ENERGY','FV_CRYSTALS','FV_ASH'].every(k=>ls.some(x=>x.includes(t(k))))&&ls.some(x=>x.includes(t('FV_CRYSTALS'))&&x.includes(t('STAR_DUST'))&&x.includes('10^{330}')&&x.includes('cases')&&x.includes('2'))&&ls.some(x=>x.includes(t('FV_ASH'))&&x.includes(t('FV_NOVA_COUNT'))&&x.includes(t('LATE_GENESIS'))&&x.includes('3'))&&!!r.querySelector('[data-formula-target-key=\"X|mechanic:wall-energy\"]')})()"));
+    assert(await ev("(()=>{const r=document.querySelector('#ogFullFormula [data-root-formula]'),ls=[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return ['FV_ENERGY','FV_CRYSTALS','FV_ASH'].every(k=>ls.some(x=>x.includes(t(k))))&&ls.some(x=>x.includes(t('FV_CRYSTALS'))&&x.includes(t('STAR_DUST'))&&x.includes('10^{330}')&&x.includes('cases')&&x.includes('\\\\mathrm{II}'))&&ls.some(x=>x.includes(t('FV_ASH'))&&x.includes(t('FV_NOVA_COUNT'))&&x.includes(t('LATE_GENESIS'))&&x.includes('\\\\mathrm{III}'))&&!!r.querySelector('[data-formula-target-key=\"X|mechanic:wall-energy\"]')})()"));
    }
   }
  }

@@ -27,7 +27,14 @@ function buyCheapest(balance,levels=[0,0],limit=Infinity){
  }
  return {balance,levels:next,purchases};
 }
-globalThis.OGOriginRepeat=Object.freeze({items,nextCost,logCost,logBonus,totalCost,bonus,buyCheapest});
+function buyOne(balance,levels,i){
+ if(!Number.isInteger(i)||i<0||i>=items.length)throw new RangeError('Invalid Origin repeat item');
+ const next=levels.slice(),cost=nextCost(i,next[i]);
+ if(W.cmp(balance,cost)<0)return {balance,levels:next,purchases:[]};
+ next[i]=W.intAdd(next[i],1);
+ return {balance:W.sub(balance,cost),levels:next,purchases:[{i,cost}]};
+}
+globalThis.OGOriginRepeat=Object.freeze({items,nextCost,logCost,logBonus,totalCost,bonus,buyCheapest,buyOne});
 if(typeof module!=='undefined')module.exports=OGOriginRepeat;
 };
 globalThis.OGInstallOriginRepeat();

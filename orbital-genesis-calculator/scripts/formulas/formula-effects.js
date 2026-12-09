@@ -28,7 +28,7 @@ function mainCanonicalEffects(era,group){
  }
  if(era==='X'&&group.startsWith('rewrite:')){
    const r=OGFalseVacuumData.rewrites.find(r=>r.id===group.slice(8));
-   return r?[effect(r.scope,scoped(t('FV_COMPLETE_DECAY'),r.attribute),String(r.factor))]:[];
+   return r?[{...effect(r.scope,scoped(t('FV_COMPLETE_DECAY'),r.attribute),r.factors.length===1?String(r.factors[0]):'\\left\\{'+r.factors.join(',')+'\\right\\}'),relation:r.factors.length>1?'\\in ':'='}]:[];
   }
   if(era==='X'&&/^vacuum:[0-5]$/.test(group)){
   const i=Number(group.split(':')[1]),depth=mt('FV_LAYER_NUMBER');
@@ -40,7 +40,7 @@ function mainCanonicalEffects(era,group){
    [['observation','LATE_RELIC_EFFECT_observation',.2],['all-orbits','GAME_ALL_ORBIT',-.1]],
    [['all-orbits','GAME_ALL_ORBIT',.1],['heat','LATE_HEAT',.1]]
   ][i];
-  return specs.map(([scope,key,v,integer])=>effect(scope,scoped(t('FV_'+i),key),(integer?'\\lfloor '+v+'\\times \\frac{'+depth+'}{8}\\rfloor':'1'+(v<0?'-':'+')+Math.round(Math.abs(v)*100)+'\\%\\times \\frac{'+depth+'}{8}')+'\\quad('+depth+'\\ge4)'));
+  return specs.map(([scope,key,v,integer])=>effect(scope,scoped(t('FV_'+i),key),(integer?'\\lfloor '+v+'\\times \\frac{'+depth+'}{8}\\rfloor':'1'+(v<0?'-':'+')+Math.round(Math.abs(v)*100)+'\\%\\times \\frac{'+depth+'}{8}')+'\\quad('+depth+'\\ge\\mathrm{IV})'));
  }
  if(owner==='V|genesis:bonus')return [
   effect('all-orbits',scoped(t('LATE_GENESIS'),'GAME_ALL_ORBIT'),OGGenesisFormulas.bonusRhs('all-orbits')),

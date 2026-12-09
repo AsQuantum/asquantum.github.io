@@ -31,7 +31,7 @@ function mainTargetRaw(p,g){
  return {key:p+'|'+g,title:entry.title,era:p,group:g,category:entry.category,locate:entry.locate,get:entry.get};
 }
 function mainTermTarget(id){
- if(id==='conjSpeed'||id==='conj'){const target=mainTarget('combined','term:conj');return {...target,title:t('OR_SYZYGY')};}
+ if(id==='conj')return mainTarget('combined','term:conjEnergy');
  if(id==='clock')return mainTarget('combined','clock:flow');
  return mainTarget('combined','term:'+id);
 }

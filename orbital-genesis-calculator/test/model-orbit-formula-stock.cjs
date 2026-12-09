@@ -20,8 +20,8 @@ for(const challenge of [null,4,6])for(const heat of [false,true])for(const p of 
    }
    stock[i]=W.add(stock[i],W.add(bought,output));near(stock[i],b.orbits[i]);checks++;
   }
-  const base=W.mul(...b.sourceFactors.filter(([id])=>!['heat','challengePower'].includes(id)).map(([,v])=>v));
-  near(d.multiplier,W.mul(W.pow(W.mul(W.pow(base,heat?1.05:1),b.sourceSpeed),(challenge===4?.75:1)*p),1/b.sourceSpeed));
+  const base=W.mul(...b.sourceFactors.filter(([id])=>!['heat','challengePower','orbitPower'].includes(id)).map(([,v])=>v));
+  near(d.multiplier,W.pow(W.mul(W.div(base,b.sourceOrbitBase),W.pow(b.sourceOrbitBase,challenge===4?.75:1)),(heat?1.05:1)*p));
  }
 }
 assert(checks>0&&nonContinuous>0);console.log('PASS exact cumulative stock, fractional-turn carryover, heat reward and challenge scope:',{checks,nonContinuous});

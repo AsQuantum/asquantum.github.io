@@ -19,7 +19,7 @@ for(const L of [1,12,20]){
  assert(Number.isFinite(OGWide.log(profile.novaMultiplier)));
  assert(Math.abs(OGWide.log(profile.dustMultiplier)-(OGRelicEffects.logMultiplier('dust',L)+OGRelicEffects.setLogMultiplier('dust')+35))<1e-10);
  assert.equal(d.active,10+30+20+L+3);
- assert.equal(bh.remaining,d.active);assert.equal(bh.phaseDuration,d.active);
+ assert.equal(bh.active,false);assert.equal(bh.remaining,d.dormant);assert.equal(bh.phaseDuration,d.dormant);
  assert(Math.abs(d.dormant-90*.85**10)<1e-10);
 }
 console.log('PASS full profile phase lengths include Photon Cage and tidal disruption event');
@@ -40,13 +40,15 @@ for(const startPreset of ['normal-full','normal-inherited'])for(const nextDistor
  assert.deepEqual(gen(a),gen(b));assert.equal(last(a).blackhole.mass,last(b).blackhole.mass);comparisons++;
 }
 const r=run({seconds:120}),e49=gen(r).find(e=>e.rung===49),e50=gen(r).find(e=>e.rung===50);
-assert.deepEqual(e49.appliedDistortions,Z);assert.deepEqual(e49.nextDistortions,D);assert.deepEqual(e50.appliedDistortions,D);
-const f=r.points.find(f=>f.genesis.rung===49&&f.genesis.roundAge>=1&&f.genesis.distortions.some(Boolean)),a=last(run({seconds:0,resume:f,manual:{kind:'removeDistortion'}}));
+assert.deepEqual(e49.appliedDistortions,D);assert.deepEqual(gen(r)[0].appliedDistortions,Z);assert.deepEqual(gen(r)[0].nextDistortions,D);assert.deepEqual(e49.nextDistortions,D);assert.deepEqual(e50.appliedDistortions,D);
+// Use the latest nonzero-age distorted frame before the next Genesis; faster reset timing can shorten the rung below 1s.
+const f=r.points.filter(f=>f.genesis.rung===49&&f.genesis.roundAge>0&&f.genesis.distortions.some(Boolean)).at(-1);assert.ok(f,'nonzero-age distorted frame');const a=last(run({seconds:0,resume:f,manual:{kind:'removeDistortion'}}));
 for(const k of ['energy','dust','cores','purchases','orbits','levels'])assert.deepEqual(a[k],f[k],k);
 assert.equal(a.blackhole.mass,f.blackhole.mass);assert.equal(a.genesis.roundAge,f.genesis.roundAge);assert.deepEqual(a.genesis.distortions,Z);
-const st=R.initial(p,cfg);st.rung=49;assert.equal(R.shardGain(st,p,240),0);st.rung=50;assert.equal(R.shardGain(st,p,239.95),0);assert.equal(R.shardGain(st,p,240),1);assert.equal(R.shardGain(st,{...p,shardUnlockGenesis:51},240),0);
+const early=R.initial(p,cfg);early.rung=0;let bank=R.shardSettlement(early,p,480);assert.equal(bank.gain,0);assert.equal(bank.carry,2);early.shardCarry=bank.carry;early.rung=48;bank=R.shardSettlement(early,p,120,50);assert.equal(bank.gain,2);assert.equal(bank.carry,.5);
+const st=R.initial(p,cfg);st.rung=48;assert.equal(R.shardGain(st,p,240),0);st.rung=49;assert.equal(R.shardGain(st,p,240),1);st.rung=50;assert.equal(R.shardGain(st,p,239.95),0);assert.equal(R.shardGain(st,p,240),1);assert.equal(R.shardGain(st,{...p,shardUnlockGenesis:51},240),0);
 // Trigger a real manual Genesis at a prepared threshold; verify payment only at reset.
-const at={...f,genesis:{...f.genesis,rung:50,roundAge:240,distortions:Z,shardTimeBank:0,shards:0,totalShards:0}};
+const at={...f,genesis:{...f.genesis,rung:50,roundAge:240,roundReadyAge:null,distortions:Z,shardCarry:0,shards:0,totalShards:0}};
 at.peak=OGWide.from(R.target(at.genesis,p)+1);
 at.blackhole={...at.blackhole,swallowed:123456,feeds:23,levels:[67,10,10]};
 assert(OGBlackHole.derive(at.blackhole).spin>0);
@@ -66,12 +68,12 @@ assert.equal(ff.blackhole.swallowed,0);assert.equal(ff.blackhole.feeds,0);
 assert.equal(OGBlackHole.derive(ff.blackhole).spin,0);
 assert.equal(ff.blackhole.levels[0],68);
 
-assert.equal(fr.events.find(e=>e.kind==='freeze').rung,55);assert.equal(ff.genesis.rung,0);assert.equal(ff.genesis.totalOrigin,1e9);assert.equal(ff.blackhole.mass,beforeFreeze.blackhole.mass);assert.deepEqual(ff.genesis.repeat,[0,0]);assert.equal(ff.multiverse.shards,1);assert(ff.totalHeat>0);
+assert.equal(fr.events.find(e=>e.kind==='freeze').rung,55);assert.equal(ff.genesis.rung,0);assert.equal(ff.genesis.totalOrigin,1e9);assert.equal(ff.blackhole.mass,OGWide.mul(beforeFreeze.blackhole.mass,R.q,M.effects(D).initialMassLogMultiplier));assert.deepEqual(ff.genesis.repeat,[0,0]);assert.equal(ff.multiverse.shards,1);assert(ff.totalHeat>0);
 console.log('PASS',JSON.stringify({comparisons,rung:r.points.at(-1).genesis.rung,freeze:fr.events,shards:ff.multiverse.shards}));
 
 // Immediate Genesis uses the simulation clock, not wall-clock callbacks.
 for(const timeFlow of [1,2.53,10,60]){
- const a=run({seconds:1/timeFlow,timeFlow});
+ const a=run({seconds:1/timeFlow,timeFlow,nextDistortions:Z});
  assert.equal(gen(a).length,20);
  gen(a).forEach((e,i)=>assert(Math.abs(e.time*timeFlow-(i+1)*.05)<1e-9));
 }
@@ -102,19 +104,41 @@ assert.equal(delayed.freeze.stage,1);
 assert.equal(delayed.freeze.passed,false);
 assert.equal(delayed.freeze.currentHourly,54);
 assert.equal(R.freezeStatus({rung:54},p),0);
+// Readiness is latched independently of manual reset and forecast sampling.
+const waitCfg={...cfg.automation,genesis:{genesis:false,repeat:false,freeze:false}};
+const reached=last(run({seconds:1,automation:waitCfg,compact:true,nextDistortions:Z}));
+assert.equal(reached.genesis.roundReadyAge,.05);assert.equal(reached.genesis.roundAge,1);
+assert.equal(reached.genesis.shardCarry,0);
+const delayedReady=last(run({seconds:2,resume:reached,automation:waitCfg,compact:true,nextDistortions:Z}));
+assert.equal(delayedReady.genesis.roundReadyAge,.05);assert.equal(delayedReady.genesis.roundAge,3);assert.equal(delayedReady.genesis.shardCarry,reached.genesis.shardCarry);
+const resetReady=run({seconds:0,resume:delayedReady,manual:manualGenesis,automation:waitCfg,nextDistortions:Z});
+assert.equal(gen(resetReady)[0].roundReadyAge,.05);assert(Math.abs(last(resetReady).genesis.shardCarry-.05/240)<1e-12);
+// Freeze prices latched readiness time at settlement; no unfinished-round credit.
+const unfinished={...at,peak:0,prePurchaseEnergy:0,genesis:{...at.genesis,rung:55,peakGenesis:0,roundAge:240,roundReadyAge:null,shardCarry:.25}};
+const noCredit=run({seconds:0,resume:unfinished,manual:{kind:'freeze'},automation:waitCfg,nextDistortions:Z});
+assert.equal(noCredit.events.find(e=>e.kind==='freeze').shards,0);assert.equal(last(noCredit).genesis.shardCarry,.25);
+const readyFreeze={...unfinished,peak:OGWide.from(R.target(unfinished.genesis,p)+1)};
+const yesCredit=run({seconds:0,resume:readyFreeze,manual:{kind:'freeze'},automation:waitCfg,nextDistortions:Z});
+assert.equal(yesCredit.events.find(e=>e.kind==='freeze').shards,1);assert.equal(last(yesCredit).genesis.shardCarry,.25);
+// Removing distortion after readiness must reduce this round’s credited shards.
+const distortedReady={...readyFreeze,genesis:{...readyFreeze.genesis,distortions:D,roundReadyAge:240,shardCarry:.25}};
+const removed=last(run({seconds:0,resume:distortedReady,manual:{kind:"removeDistortion"},automation:waitCfg,nextDistortions:Z}));
+assert.equal(removed.genesis.roundReadyAge,240);assert.equal(removed.genesis.shardCarry,.25);
+const paidRemoved=run({seconds:0,resume:removed,manual:{kind:"freeze"},automation:waitCfg,nextDistortions:Z});
+assert.equal(paidRemoved.events.find(e=>e.kind==="freeze").shards,1);assert.equal(last(paidRemoved).genesis.shardCarry,.25);
 // Two short eligible Genesis rounds straddling a manual Big Freeze.
-const carry1={...at,genesis:{...at.genesis,roundAge:120,shardTimeBank:0}};
+const carry1={...at,genesis:{...at.genesis,roundAge:120,shardCarry:0}};
 const earned1=last(run({seconds:0,resume:carry1,manual:manualGenesis}));
 assert.equal(earned1.multiverse.shards,0);
-assert(Math.abs(earned1.genesis.shardTimeBank-120)<1e-10);
+assert(Math.abs(earned1.genesis.shardCarry-.5)<1e-10);
 const carryFreeze={...earned1,genesis:{...earned1.genesis,rung:55,roundAge:0,distortions:Z}};
 const frozen=last(run({seconds:0,resume:carryFreeze,manual:{kind:'freeze'}}));
 assert.equal(frozen.genesis.rung,0);
-assert(Math.abs(frozen.genesis.shardTimeBank-120)<1e-10);
-const carry2={...at,genesis:{...at.genesis,roundAge:120,shardTimeBank:frozen.genesis.shardTimeBank}};
+assert(Math.abs(frozen.genesis.shardCarry-.5)<1e-10);
+const carry2={...at,genesis:{...at.genesis,roundAge:120,shardCarry:frozen.genesis.shardCarry}};
 const earned2=last(run({seconds:0,resume:carry2,manual:manualGenesis}));
 assert.equal(earned2.multiverse.shards,1);
-assert(Math.abs(earned2.genesis.shardTimeBank)<1e-10);
+assert(Math.abs(earned2.genesis.shardCarry)<1e-10);
 assert.equal(earned2.totalShards,1);
 
 const decision=(rung,seconds,previous=null,seen=false)=>R.freezeDecision({rung,minimum:55,heat:Math.floor((rung-54)*15.88),seconds,perRung:15.88,previous,seen});
@@ -148,7 +172,7 @@ assert.deepEqual(B.purchaseAutomation(bh,{upgrades:true,research:true,initialBuy
 bh.mass=bh.peak=100;bh.radiation=1;
 assert(!B.automate(bh,{burst:true,fastBurst:true}));assert.equal(bh.radiation,1);
 const iv=B.cyclePolicy(bh,{challenge:()=>null,allGatesOpen:()=>true,goldLevel:()=>0,initialEnabled:()=>false,gameEnabled:()=>true,novaEnabled:()=>true,timeFlow:1});
-assert(iv.ready({energy:Number.MAX_VALUE,peak:Number.MAX_VALUE}));
+const horizonFrame={energy:Number.MAX_VALUE,peak:Number.MAX_VALUE};assert(iv.recommended(horizonFrame));assert(!iv.ready(horizonFrame));bh.singularityGameAge=1;assert(iv.ready(horizonFrame));
 assert(!B.voidAutomationUnlocked(bh,3));
 B.settleSingularity(bh,'3',0,false);
 assert.equal(bh.singularities,1);assert(B.voidAutomationUnlocked(bh,3));
@@ -171,7 +195,8 @@ const chain=SupernovaModel.simulate({...manualCfg,seconds:2,resume:last(click)})
 assert.equal(gen(chain).length,9);
 assert.equal(last(chain).genesis.rung,10);
 assert.equal(last(chain).genesis.manualGenesisRemaining,0);
-const slow=SupernovaModel.simulate({...manualCfg,seconds:2,resume:{...f,genesis:{...f.genesis,roundAge:0,manualGenesisRemaining:1,peakGenesis:0},energy:1,peak:1,prePurchaseEnergy:1}});
+// Use a low-production seed at a high rung: clearing energy alone leaves huge orbit stocks.
+const slow=SupernovaModel.simulate({...manualCfg,seconds:2,resume:{...seed0,genesis:{...seed0.genesis,rung:49,roundAge:0,manualGenesisRemaining:1,peakGenesis:0},energy:1,peak:1,prePurchaseEnergy:1}});
 assert.equal(last(slow).genesis.manualGenesisRemaining,0);
 assert.equal(gen(slow).length,0);
 const best=R.optimizeFreeze({lateProfile:p,power:100,maxRung:65});

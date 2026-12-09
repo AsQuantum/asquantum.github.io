@@ -64,7 +64,7 @@ function paintGameAutomation(){const frame=getFrame();
   const toggle=el('button','og-auto-switch',undefined,controls);toggle.type='button';toggle.dataset.genesisAutoKey=kind;
   toggle.setAttribute('aria-label',title);toggle.setAttribute('aria-pressed',String(!!gameAuto.genesis[kind]));toggle.disabled=inCase;
   el('span','og-switch-indicator',undefined,toggle);
-  toggle.onclick=()=>{if(inCase)return;gameAuto.genesis[kind]=!gameAuto.genesis[kind];refresh();paintGameAutomation()};
+  toggle.onclick=()=>{if(inCase)return;gameAuto.genesis[kind]=!gameAuto.genesis[kind];refresh();paintGameAutomation();document.dispatchEvent(new Event('og:genesis-auto'))};
  }
 
 }

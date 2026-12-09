@@ -53,5 +53,21 @@ function prepare(line,named=true,orbit=null){
  const text=line.replaceAll(mt('OR_SOURCE_SPARK_COUNT'),mainTex(orbitName(0))).replaceAll(mt('GAME_ENERGY_PRODUCTION'),mt('MAIN_ENERGY_OUTPUT')).replaceAll(mt('SN_GRAVITY_WELL_SPEED_PER_LEVEL'),mt('MAIN_WELL_PER_LEVEL')).replaceAll(mt('OR_FORMULA_TERMS_27'),mt('MAIN_ORBIT_PURCHASE_COUNT')).replaceAll(mt('OF_OVERDRIVE_CAP'),mt('MAIN_OVERDRIVE_LIMIT'));
  return named?text:localize(text,orbit);
 }
-globalThis.OGFormulaNotation=Object.freeze({terms,groups,localize,elementLevel:mainElementLevel,elementTex:mainElementTex,prepare});
+// A shared variable reference with a reset-scope subscript, not a function.
+function effectiveRewardEnergy(scope,ref=(value,key)=>value){
+ return ref(mainTex(t('CF_REWARD_ENERGY_LOG')),'combined|reward:effective-energy')+(scope?'_{'+scope+'}':'');
+}
+function ceilingRewardLine({lhs,h,cap,multiplier,exponent,threshold,coefficient}){
+ const log='\\log_{10}('+h+')';
+ const excess='\\max(0,'+log+'-'+cap+')';
+ const bonus=coefficient==='\\frac{1}{6}'?'1+\\frac{'+excess+'}{6}':'1+'+coefficient+excess;
+ return lhs+'=\\lfloor'+multiplier+'\\cdot\\left(\\frac{\\min('+h+',10^{'+cap+'})}{10^{'+threshold+'}}\\right)^{'+exponent+'}\\cdot('+bonus+')\\rfloor';
+}
+// A bare resource denotes the current wallet; subscripts denote a distinct flow or accumulation.
+function resourceAmount(kind,scope=null){
+ const key={dust:'STAR_DUST',cores:'MAIN_CORES',dark:'MAIN_DARK',origin:'LATE_ORIGIN',heat:'LATE_HEAT',shards:'MAIN_SHARDS'}[kind];
+ if(!key)throw Error('Unknown resource '+kind);
+ return mainTex(t(key))+(scope?'_{'+mainTex(t(scope))+'}':'');
+}
+globalThis.OGFormulaNotation=Object.freeze({resourceAmount,effectiveRewardEnergy,ceilingRewardLine,terms,groups,localize,elementLevel:mainElementLevel,elementTex:mainElementTex,prepare});
 })();

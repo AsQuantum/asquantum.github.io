@@ -164,3 +164,11 @@ node test/web-achievement-formulas.cjs
 扩展 API 测试使用测试专用变量和定位回调验证在现有 IV 目录中注册、公式内部引用、公式与列表、实际定位接口、两宿主跳转，不把测试物件写入正式游戏目录。
 完整图审计要求无 missingTargets、unresolved、errors、unreachableDefinitions、unregisteredAttachments、unreachableRegisteredDefinitions；三语言与移动端布局检查沿用原有浏览器回归。任何修改计算规则的接入另外运行相应模型测试。
 历史定义目前保留兼容层；迁移时一次只替换一种机制并比较计算/显示，禁止为了通过审计删除有效公式或引用。
+
+### 公共变量（资源奖励）
+最大有效能量使用稳定 ID combined|reward:effective-energy，通过 registerDefinition 注册；定义为 min(最大能量,Double.MaxValue)。调用处用 semantic 引用并附对应重置作用域下标，不展示函数参数。星尘与超新星的天花板外线性补偿直接写在各自奖励表达式中，基础奖励使用 (min(最大有效能量,10^天花板)/10^触发门槛指数)^奖励指数，直观显示 e12/e40 门槛，formula-notation.js 复用排版构建器，旧独立倍率入口导航重定向至超新星奖励。无额外目录或说明小字。暗物质不使用此截断量。
+
+### 资源变量命名
+公式中的无下标资源名表示玩家手持存量（星尘、新星核、暗物质、起源）。特定产出或累计量使用作用域下标：星尘_引力坍缩、星尘_被动（每游戏秒）、星尘_本轮超新星累计、新星核_超新星、新星核_捕食、暗物质_奇点、起源_创世。累计毛收入与手持余额不同。统一使用 OGFormulaNotation.resourceAmount(kind,scope) 构造数学名称，保持既有公式 ID、面板标题和游戏文案不变。奇点30%基数为暗物质手持存量；自动捕食10%基数为超新星到账后手持新星核，二者不可混淆。
+
+真空深度的阶段条件直接显示罗马数字 II/III/IV，不建立独立的深度换算定义；数值运算仍使用原整数深度。

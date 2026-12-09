@@ -38,7 +38,7 @@ function shardReward(eligibleElapsedSeconds,a,scale=observedRewardScale){return 
 function settleShards(carry,eligibleElapsedSeconds,a,scale=observedRewardScale){
  const pending=W.add(W.max(0,carry||0),shardReward(eligibleElapsedSeconds,a,scale));
  const gain=W.floor(W.add(pending,1e-10));
- return {pending,gain,carry:W.sub(pending,gain)};
+ return {pending,gain,carry:W.max(0,W.sub(pending,gain))};
 }
 // Candidate B: bank unweighted time and price it using the universe
 // completed at settlement. Reset the time bank only on a positive payout.

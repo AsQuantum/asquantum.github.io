@@ -1054,7 +1054,7 @@ OG_LOCALES.en = {
   "OR_COLLAPSE_GAIN": "+{DUST} stardust",
   "OR_COLLAPSE_ENERGY": "Energy {ENERGY} / {NUMBER_1}",
   "OR_COLLAPSE_STATS": "Stardust {DUST} — {COUNT} collapses",
-  "OR_COLLAPSE_DUST_BOOST": "Unused stardust: energy ×{BOOST} (×({NUMBER_1}+dust)^{EXP})",
+  "OR_COLLAPSE_DUST_BOOST": "Unused stardust: Energy output ×{BOOST} (×({NUMBER_1}+dust)^{EXP})",
   "OR_COLLAPSE_THRESHOLD": "Peak energy {ENERGY} / {NUMBER_1}",
   "OR_COLLAPSE_THRESHOLD_MET": "Collapse condition met",
   "OR_COLLAPSE_INSPECT": "View collapse formula and replay state",
@@ -1149,9 +1149,10 @@ OG_LOCALES.en = {
   "SN_TIME": "Elapsed time",
   "SN_EARNED_CORES": "Cumulative nova cores",
   "SN_CURRENT_REWARD": "Supernova reward",
-  "SN_CAP_REWARD": "Reward at cap",
-  "SN_CAP": "Energy cap",
-  "SN_CORE_BOOST": "Core output multiplier",
+  "SN_CAP_REWARD": "Reward at ceiling",
+  "SN_CAP": "Ceiling",
+  "SN_CORE_BOOST": "Unused Nova Core bonus",
+  "SN_UNUSED_CORE_PANEL": "Unused Nova Cores: Energy output ×{BOOST} (×(1+Nova Cores)^0.3)",
   "SN_MILESTONE_PREFIX": "Milestone Record e",
   "SN_MILESTONE_PRE_RECORD": "Pre-settlement record",
   "SN_MILESTONE_POST_RECORD": "Post-settlement record",
@@ -1173,8 +1174,8 @@ OG_LOCALES.en = {
   "SN_SIM_NOTE": "Optimal supernova settles at the growing energy cap. Other reset details remain under study.",
   "SN_MINUTES": "Maximum minutes",
   "SN_FLOW": "Primordial universe time flow",
-  "SN_START_CAP": "Initial cap exponent (assumed)",
-  "SN_GROWTH": "Cap exponent / game min (inferred)",
+  "SN_START_CAP": "Initial ceiling",
+  "SN_GROWTH": "Ceiling / game minute (fitted)",
   "SN_DUST_SEED": "Reset dust / reward (estimated)",
   "SN_AUTO_CAP": "Initial auto-supernova",
   "SN_AUTO_H": "Element Auto-Synthesis",
@@ -1221,14 +1222,14 @@ OG_LOCALES.en = {
   "SN_CAT_ACTINIDE": "Actinide",
   "SN_CAT_LATE": "Later-era element",
   "SN_EVID_TIME": "Video time",
-  "SN_EVID_CAP": "Shown cap",
-  "SN_EVID_OBS": "Observed capped reward",
-  "SN_EVID_PRED": "Predicted reward",
+  "SN_EVID_CAP": "Displayed ceiling",
+  "SN_EVID_OBS": "Observed ceiling reward",
+  "SN_EVID_PRED": "Predicted ceiling reward",
   "SN_TERM_REWARD": "Nova reward",
   "SN_TERM_PEAK": "Peak energy",
-  "SN_TERM_CAP": "Cap exponent",
+  "SN_TERM_CAP": "Ceiling",
   "SN_TERM_CORES": "Unused cores",
-  "SN_TERM_MULT": "Core gain multiplier",
+  "SN_TERM_MULT": "Nova Core gain",
   "SN_TERM_BOOST": "Energy multiplier",
   "SN_TERM_ACH": "Achievements",
   "SN_TERM_COST": "Next cost",
@@ -1248,22 +1249,22 @@ OG_LOCALES.en = {
   "SN_CHALLENGE_PARAMETER": "Challenge",
   "SN_ANOMALY_REWARD": "Reward",
   "SN_MAX_LEVEL": "Maximum level",
-  "SN_A0_RULE": "Gravity wells unavailable",
-  "SN_A0_REWARD": "Gravity well speed bonus +{NUMBER_1} percentage points per level",
-  "SN_A1_RULE": "Only Spark through Star (four inner orbits) are usable",
-  "SN_A1_REWARD": "Output of Spark through Star ×{NUMBER_1}",
-  "SN_A2_RULE": "Orbit price growth factors squared",
-  "SN_A2_REWARD": "Orbit price growth exponents ×{NUMBER_1}",
-  "SN_A3_RULE": "Conjunction and overdrive unavailable",
-  "SN_A3_REWARD": "Conjunction multiplier ×{NUMBER_1}",
-  "SN_A4_RULE": "Each orbit's output multiplier raised to {NUMBER_1}",
-  "SN_A4_REWARD": "Energy output multiplier raised to {NUMBER_1}",
-  "SN_A5_RULE": "Energy decays {NUMBER_1}% per second",
+  "SN_A0_RULE": "Gravity Well is disabled",
+  "SN_A0_REWARD": "Gravity Well boost per level +{NUMBER_1}%",
+  "SN_A1_RULE": "Only the four orbits Spark–Star can be used",
+  "SN_A1_REWARD": "Spark–Star production ×{NUMBER_1}",
+  "SN_A2_RULE": "Orbit cost growth is squared",
+  "SN_A2_REWARD": "Orbit cost growth eased to ^{NUMBER_1}",
+  "SN_A3_RULE": "Syzygy and Overdrive are disabled",
+  "SN_A3_REWARD": "Syzygy multiplier ×{NUMBER_1}",
+  "SN_A4_RULE": "Each orbit's production multiplier becomes ^{NUMBER_1}",
+  "SN_A4_REWARD": "Energy production multiplier ^{NUMBER_1}",
+  "SN_A5_RULE": "Energy dissipates {NUMBER_1}% every second",
   "SN_A5_REWARD": "Time flow ×{NUMBER_1}",
-  "SN_A6_RULE": "Tier bonus halved (extra multiplier halved)",
-  "SN_A6_REWARD": "Tier base bonus +{NUMBER_1}",
-  "SN_A7_RULE": "All star and constellation bonuses disabled",
-  "SN_A7_REWARD": "Energy output ×{NUMBER_1} per owned star",
+  "SN_A6_RULE": "The tier bonus is halved (half of its extra multiplier)",
+  "SN_A6_REWARD": "Tier bonus multiplier +{NUMBER_1}",
+  "SN_A7_RULE": "All Star Chart and constellation bonuses are disabled",
+  "SN_A7_REWARD": "Energy production ×{NUMBER_1} per star owned",
   "SN_AUTO_CHALLENGES": "Initial auto-challenge (recommended)",
   "SN_GAME_AUTO": "Game automation",
   "SN_GAME_NOVA": "Auto-Supernova",
@@ -1277,21 +1278,22 @@ OG_LOCALES.en = {
   "SN_NOVA_COUNT_LABEL": "Total supernovas",
   "SN_NOVA_AGE": "Run",
   "SN_NOVA_BEST": "Best",
-  "SN_AT_CAP": "At cap",
-  "SN_BELOW_CAP": "Below cap",
+  "SN_AT_CAP": "At ceiling",
+  "SN_BELOW_CAP": "Below ceiling",
   "SN_NOVA_ROUND": "Supernova count: {COUNT}",
   "SN_REWARD_CANDIDATE": "Reward formula — candidate model",
   "SN_CURVE_SHORT": "Growth curve",
   "SIM_WINDOW": "Forecast window (min)",
   "SN_MANUAL_NOVA": "Supernova",
   "SN_GATE_NEXT": "Next gate e{EXP}",
+  "SN_ALL_GATES_OPEN": "All gates open",
   "SN_ANOMALY_GATE_RECOMMEND": "Recommended at gate e{EXP}",
   "SN_GATE_BLOCKED": "Gate e{EXP} blocked",
   "SN_SYNTHESIZE": "Synthesize",
   "SN_CHALLENGE_ENTER": "Enter",
   "SN_CHALLENGE_EXIT": "Exit",
   "SN_CHALLENGE_DONE": "Complete",
-  "SN_CAP_PER_MIN": "Cap growth +{VALUE} orders/min",
+  "SN_CAP_PER_MIN": "Rise +{VALUE} orders/min",
   "SN_ACHIEVEMENT_MULTIPLIER": "Achievement · all orbit output",
   "SN_ACHIEVEMENTS": "Achievement count",
   "SN_WAIT_NOVA": "Waiting for supernova",
@@ -1309,6 +1311,9 @@ OG_LOCALES.en = {
   "OR_ORBIT": "orbit",
   "OR_S": "s",
   "OR_CORE_PULSE_AUTO_CLICK": "Core pulse — auto-click",
+  "OR_CORE_PULSE_MANUAL_CLICK": "Manual click",
+  "MAIN_AUTO_CLICK_OUTPUT": "Auto-click",
+  "MAIN_AUTO_CLICK_FREQUENCY": "Auto-click frequency",
   "OR_TOTAL_MULTIPLIER": "Total multiplier",
   "OR_REVOLUTION": "Revolution",
   "OR_BASE": "base",
@@ -1353,13 +1358,14 @@ OG_LOCALES.en = {
   "SN_OWNED_STARS": "Owned stars",
   "SN_SPARK_TO_STAR": "Spark to Star",
   "SN_INCOMPLETE": "Incomplete",
-  "SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST": "Select an element to inspect effects and cost",
+  "SN_SELECT_AN_ELEMENT_TO_INSPECT_EFFECTS_AND_COST": "Select an element and use Nova Cores to increase its synthesis level",
+  "SN_NO_SELECTION_HINT": "Iron and gold once slept deep within the stars. Ignite the furnace. The periodic table is the memory of the stars.",
   "SN_CATEGORIES": "Categories",
   "SN_CURRENT": "Current ",
   "SN_NEXT": "Next ",
-  "SN_CAP_EXPONENT_GROWTH_MIN": "Cap exponent growth / min",
+  "SN_CAP_EXPONENT_GROWTH_MIN": "Ceiling rise per minute",
   "SN_PER_REAL_MINUTE_INCLUDING_EXTRA_TIME_FLOW": "Per real minute (including primordial universe time flow): ",
-  "SN_STORED_GROWTH": "Stored growth +",
+  "SN_STORED_GROWTH": "Stored +",
   "SN_NEXT_SUPERNOVA": "Next supernova",
   "SN_TOTAL_NOVA_CORES": "Total nova cores",
   "SN_RETRY": "Retry",
@@ -1650,24 +1656,24 @@ OG_LOCALES.en = {
   "ORBIT_NAME_7": "Galaxy",
   "UPGRADE_NAME_0": "Ignition",
   "UPGRADE_NAME_1": "Resonance",
-  "UPGRADE_NAME_2": "Perihelion Pass",
+  "UPGRADE_NAME_2": "Perihelion",
   "UPGRADE_NAME_3": "Tidal Heating",
   "UPGRADE_NAME_4": "Lagrange Point",
   "UPGRADE_NAME_5": "Synodic Period",
-  "UPGRADE_NAME_6": "Kepler's 3rd Law",
+  "UPGRADE_NAME_6": "Kepler's Third Law",
   "UPGRADE_NAME_7": "Swing-by",
-  "UPGRADE_NAME_8": "Big Bang Echo",
-  "UPGRADE_NAME_9": "Collapse Omen",
-  "UPGRADE_EFFECT_0": "Doubles energy output.",
-  "UPGRADE_EFFECT_1": "Energy increases by {NUMBER_1}% of total orbit purchases.",
-  "UPGRADE_EFFECT_2": "All orbital speed ×{NUMBER_1}.",
-  "UPGRADE_EFFECT_3": "Core touch ×3; maximum overdrive acceleration +10% (dynamics pending).",
-  "UPGRADE_EFFECT_4": "Raises the tier multiplier base by {NUMBER_1}.",
-  "UPGRADE_EFFECT_5": "Conjunction charging time ×{NUMBER_1}.",
-  "UPGRADE_EFFECT_6": "Orbit tiers {NUMBER_1}–{NUMBER_2} speed ×{NUMBER_3}.",
-  "UPGRADE_EFFECT_7": "Gravity-well acceleration +1 percentage point per level.",
-  "UPGRADE_EFFECT_8": "Energy output ×({NUMBER_1} + log{NUMBER_2}(max(E,{NUMBER_1}))).",
-  "UPGRADE_EFFECT_9": "Collapse reward ×{NUMBER_1}.",
+  "UPGRADE_NAME_8": "Cosmic Background",
+  "UPGRADE_NAME_9": "Prelude",
+  "UPGRADE_EFFECT_0": "Energy output ×2",
+  "UPGRADE_EFFECT_1": "Energy Production +2% per orbit purchase",
+  "UPGRADE_EFFECT_2": "Revolution speed ×1.2",
+  "UPGRADE_EFFECT_3": "Maximum overdrive acceleration +10% · Click gain ×3",
+  "UPGRADE_EFFECT_4": "Tier bonus multiplier +0.1",
+  "UPGRADE_EFFECT_5": "Syzygy charge time −25%",
+  "UPGRADE_EFFECT_6": "Outer orbit (Binary Star–Galaxy) revolution speed ×1.5",
+  "UPGRADE_EFFECT_7": "Gravity well acceleration +1% per level",
+  "UPGRADE_EFFECT_8": "Energy output ×(1 + log₁₀ energy)",
+  "UPGRADE_EFFECT_9": "Stardust gain ×2",
   "CONSTELLATION_EFFECT_0": "Charge time ×{NUMBER_1}; conjunction energy ×{NUMBER_2}",
   "CONSTELLATION_EFFECT_1": "Passive stardust: {NUMBER_1}% of collapse reward per second",
   "CONSTELLATION_EFFECT_2": "All orbit output ×{NUMBER_1}",
@@ -1703,6 +1709,12 @@ OG_LOCALES.en = {
   "OR_PRODUCTION_FACTOR_LABELS_overdrive": "Overdrive",
   "OR_PRODUCTION_FACTOR_LABELS_heat": "Heat death exponent",
   "OR_PRODUCTION_FACTOR_LABELS_challengePower": "Challenge exponent",
+  "MAIN_NEXT_GENESIS": "next Genesis",
+  "MAIN_CAP_INHERITANCE": "Ceiling inheritance",
+  "SN_ELEMENT_UNLOCK_CONDITION": "Unlock condition",
+  "SN_COMPLETED_ANOMALY_COUNT": "Completed anomalies",
+  "SN_NO_EXTRA_UNLOCK_CONDITION": "No additional requirements",
+  "SN_ELEMENT_PREREQUISITE": "Unlock after {NAME} ({SYMBOL}) Lv1",
   "SN_UNLOCK_LABELS_0": "Locked",
   "SN_UNLOCK_LABELS_1": "Unlock after",
   "SN_UNLOCK_LABELS_2": "Prerequisite unverified",
@@ -1710,7 +1722,7 @@ OG_LOCALES.en = {
   "OR_FORMULA_FREQUENCY": "Orbit speed (rev/s)",
   "OR_FORMULA_COMPLETED_TURNS": "Completed turns this tick",
   "OR_FORMULA_ORBIT_PHASE": "Partial revolution",
-  "OR_FORMULA_OVERDRIVE": "Overdrive multiplier",
+  "OR_FORMULA_OVERDRIVE": "Overdrive",
   "OR_FORMULA_TERMS_0": "All-orbit output multiplier",
   "OR_FORMULA_TERMS_1": "Energy boost",
   "OR_FORMULA_TERMS_2": "Orbit speed multiplier",
@@ -1721,7 +1733,7 @@ OG_LOCALES.en = {
   "OR_FORMULA_TERMS_7": "Active time",
   "OR_FORMULA_TERMS_8": "Tier bonus multiplier",
   "OR_FORMULA_TERMS_9": "Tier bonus",
-  "OR_FORMULA_TERMS_10": "Dust boost",
+  "OR_FORMULA_TERMS_10": "Unused stardust bonus",
   "OR_FORMULA_TERMS_11": "Well cost",
   "OR_FORMULA_TERMS_12": "Gravity Well cost growth factor",
   "OR_FORMULA_TERMS_13": "Orbit limit",
@@ -1862,7 +1874,7 @@ OG_LOCALES.en = {
   "BH_F_D2": "Photon sphere and tidal disruption cap at Lv10; Endless Fall adds 20 s. Costs are for the next upgrade.",
   "BH_F_D3": "Adopted from the 180-second ordinary-universe experiment: base log10 growth coefficient 0.00021/ln(10), with a candidate active-phase 0.05-second tick. Each tick adds coefficient × total time flow × mass multipliers × 0.05. Primordial-universe discrepancy remains open.",
   "BH_F_D4": "Dark Embrace uses dark matter earned during this Genesis. Singularity count scope is unverified. Origin is Genesis currency; only IV reward factors are listed here.",
-  "BH_F_D5": "Accretion Memory ×2, stage e50 ×2, Endless Accretion ×2; together ×8. The saturation model is supported by early and late samples. Auto-feed consumes 10% at each Supernova until 99.9% spin; reward versus balance remains unverified.",
+  "BH_F_D5": "Accretion Memory ×2, stage e50 ×2, Endless Accretion ×2; together ×8. Auto-feed consumes 10% of the post-Supernova core balance until 99.9% spin.",
   "BH_F_D6": "During dormancy a burst starts the active phase plus extension; during activity it extends the timer.",
   "BH_F_D7": "Candidate accumulation model; Path of Light triples radiation gain; Bell of the Void doubles half-life (120 to 240 seconds). Natural active-phase decay remains unverified.",
   "BH_F_D8": "Accretion Memory confirmed; two independent exclusive pairs. Redefine at stage 2 for 1e3 dark matter.",
@@ -2023,18 +2035,18 @@ OG_LOCALES.en = {
   "BH_UI_MASS_ACCRETION_FEEDING_RESEARCH_AND_TRIALS_VERIFIED_AND_FITTED_FO": "Mass, accretion, feeding, research and trials. Verified and fitted formulas are distinguished.",
   "BH_TRIAL_0": "Frozen Time",
   "BH_TRIAL_0_RULE": "Time flow ×0.1",
-  "BH_TRIAL_0_REWARD": "Energy ×1e10",
-  "BH_TRIAL_1_RULE": "No mass growth; mass effect ^0.5",
-  "BH_TRIAL_1_REWARD": "Dark matter ×2",
+  "BH_TRIAL_0_REWARD": "Energy production ×1.00e10",
+  "BH_TRIAL_1_RULE": "Mass does not grow — mass effect ^0.5",
+  "BH_TRIAL_1_REWARD": "Dark Matter gain ×2.00",
   "BH_TRIAL_2": "Dark Silence",
-  "BH_TRIAL_2_RULE": "Research disabled except Horizon Breach",
-  "BH_TRIAL_2_REWARD": "Energy ×1e15",
+  "BH_TRIAL_2_RULE": "Dark Research disabled (except Horizon Breach)",
+  "BH_TRIAL_2_REWARD": "Energy production ×1.00e15",
   "BH_TRIAL_3": "Twilight Universe",
-  "BH_TRIAL_3_RULE": "Energy production multiplier ^0.9",
-  "BH_TRIAL_3_REWARD": "Black hole power +1",
+  "BH_TRIAL_3_RULE": "Energy production multipliers ^0.9",
+  "BH_TRIAL_3_REWARD": "Black Hole power +1",
   "BH_TRIAL_4": "Unbound Horizon",
-  "BH_TRIAL_4_RULE": "Black hole power fixed at 1",
-  "BH_TRIAL_4_REWARD": "Origin ×1.5",
+  "BH_TRIAL_4_RULE": "Black Hole power is 1",
+  "BH_TRIAL_4_REWARD": "Origin gain ×1.50",
   "BH_UI_POWER": "Power",
   "BH_UI_FEED": "Feed",
   "CONTROL_RESET": "↺ Reset",
@@ -2057,7 +2069,7 @@ OG_LOCALES.en = {
   "BH_UI_DISK_DESC": "+1 base power per level; upgrade cost ×4 per level.",
   "BH_UI_PHOTON_DESC": "+3 seconds of base active time per level; cost ×3 per level; maximum level 10.",
   "BH_UI_TIDAL_DESC": "Base dormant time ×0.85 per level; cost ×3 per level; maximum level 10.",
-  "BH_UI_AUTO_FEED_NOTE": "A Singularity automatically feeds unused Nova Cores. At e1, auto-feeding consumes 10% of Nova Cores at each Supernova (reward or balance not yet verified) and stops at 99.9% spin. Feeding accumulates orders of magnitude, not raw core counts.",
+  "BH_UI_AUTO_FEED_NOTE": "A Singularity feeds all unused Nova Cores. Accretion stage 1 (highest mass this Genesis e1) unlocks auto-feeding 10% of the post-Supernova core balance, until 99.9% spin.",
   "BH_UI_RAD_NOTE": "Radiation accumulates during dormancy. A burst spends all radiation, wakes a dormant Black Hole and adds active time, or extends an active one. Auto-burst unlocks at e3 with threshold 30, reduced to 1 with element 113. Observed half-life: 120 seconds early, 240 later.",
   "BH_UI_TRIALS_NOTE": "Entering or abandoning a trial restarts the current universe. Ordinary rebirth and anomaly entry are unavailable during trials. Success preserves energy and grants a permanent reward without ordinary reset resources.",
   "BH_UI_RESEARCH_NOTE": "Research II has two mutually exclusive pairs. Redefine costs 1,000 dark matter and clears exclusive choices. Auto-research unlocks at accretion stage 2.",
@@ -2065,7 +2077,8 @@ OG_LOCALES.en = {
   "HUD_RATE_GAME": "In-game displayed output per second",
   "HUD_RATE_REAL": "Production per real second",
   "OR_SOURCE_SPARK_COUNT": "Spark count",
-  "OR_SOURCE_DISPLAY_FREQUENCY": "Revolutions/sec",
+  "OR_SOURCE_DISPLAY_FREQUENCY": "Revolution",
+  "MAIN_OUTPUT_REVOLUTION_SCOPE": "Output",
   "OR_SOURCE_INTERNAL_FREQUENCY": "Revolutions per game second",
   "OR_SOURCE_INTERNAL_SPARK_FACTOR": "Single Spark output per game second",
   "OR_SOURCE_TIME_FACTORS": "Time flow",
@@ -2100,11 +2113,23 @@ OG_LOCALES.en = {
   "FLOW_PANEL": "Displayed time multiplier",
   "FLOW_SCOPE_NOTE": "Displayed time flow excludes primordial universe time flow. Simulation flow multiplies both. IV is not yet integrated into the I–III simulation; phase countdown has a separate clock.",
   "COLLAPSE_MODEL_NOTE": "Current candidate uses round peak; recommendation uses 50% of earned dust or 300 game seconds. Exact integer boundary is unverified.",
-  "SN_GATE_TERM": "Current anomaly gate",
-  "SN_RAW_CAP_TERM": "Accumulated cap",
-  "SN_RESERVE_TERM": "Cap reserve",
+  "SN_GATE_TERM": "Current gate",
+  "SN_RAW_CAP_TERM": "Accumulated ceiling progress",
+  "SN_RESERVE_TERM": "Ceiling storage",
+  "MAIN_BEFORE_FIRST_SINGULARITY": "Before first Singularity",
+  "MAIN_ALL_GATES_OPEN": "All gates open",
+  "MAIN_RECOVERY_NOVA_PENDING": "Linked Supernova pending",
+  "MAIN_SINGULARITY_SWITCH_ENABLED": "Auto-Singularity enabled",
+  "MAIN_SINGULARITY_PAUSED": "Singularity paused",
+  "MAIN_NOVA_SWITCH_ENABLED": "Auto-Supernova enabled",
+  "MAIN_NOVA_RECOMMENDATION": "Recommended Supernova",
+  "MAIN_NOVA_AUTOMATION_PAUSED": "Supernova paused",
+  "MAIN_NOVA_EFFECTIVE_ENERGY": "Effective energy for Nova Cores",
+  "MAIN_DARK_INHERITANCE": "Dark matter inheritance",
+  "MAIN_ENERGY_FORMULA_TITLE": "Energy/s",
+  "MAIN_ENERGY_STEP_GAIN": "step gain",
   "SN_TRIGGER_ENERGY": "Energy at Supernova trigger",
-  "SN_REWARD_MODEL_NOTE": "The exponential reward is capped at the ceiling; each excess decade provisionally adds 10% of the capped reward, linearly (supported by live e146 measurements). Record still uses trigger energy capped by the ceiling. Exact peak timing and other gates remain to be checked.",
+  "SN_REWARD_MODEL_NOTE": "Effective energy for Nova Cores is limited to Double.MaxValue. Exponential reward stops at the ceiling; each excess decade adds 10% linearly. The final reward, balance and iron level are not capped by this energy limit. The record still uses trigger energy and the ceiling.",
   "BH_F_TIMER_FLOW": "Phase countdown flow",
   "BH_F_PRODUCTION_MULT": "Energy production multiplier",
   "BH_F_ORIGIN_BASE": "Base Origin gain",
@@ -2113,7 +2138,7 @@ OG_LOCALES.en = {
   "FORMULA_RESET_OVERRIDE": "Game-described starting energy; the current reset model uses 10 and does not yet apply this effect.",
   "FORMULA_WINDBOX_NOTE": "Current clock candidate divides settlement seconds by the Last Moment multiplier before converting to minutes. Unverified.",
   "FORMULA_OVERDRIVE_NOTE": "Manual and automatic touch charge are implemented; charge, decay and automatic touch timing remain uncalibrated.",
-  "SN_CAP_MODEL_NOTE": "Base cap grows at 1.02 exponent/min; current cap e306, reserve up to 16. Black Hole effect on cap growth is unverified.",
+  "SN_CAP_MODEL_NOTE": "The ceiling limits the Supernova record; gates start at e50, spaced 32 orders apart. Up to 16 orders are stored while stopped. After all gates open, display stops at e306 and internal progress at e322. Genesis and Big Freeze halve internal progress above 40; display has a floor of e50. Growth coefficient 1.02/min remains fitted.",
   "BH_F_TRIAL2_ACTIVE": "Starved Hole active",
   "BH_F_SPIN_OTHER": "Other spin multipliers",
   "BH_F_HORIZON_CAP": "Event horizon cap",
@@ -2373,10 +2398,10 @@ Object.assign(OG_LOCALES.en, {"CF_TOUCH_MULT": "Touch multiplier", "CF_TIME_MULT
 
 Object.assign(OG_LOCALES.en, {
   "NAV_FREEZE_GROUP": "VII Big Freeze · VIII Eternity · IX Rebirth",
-  "CF_CAP_GROWTH": "Supernova progression",
-  "CF_CAP_RAW": "Accumulated cap exponent",
-  "CF_NEXT_GATE": "Next gate exponent",
-  "CF_CAP_START": "Segment initial cap",
+  "CF_CAP_GROWTH": "Ceiling growth",
+  "CF_CAP_RAW": "Accumulated ceiling progress",
+  "CF_NEXT_GATE": "Next gate",
+  "CF_CAP_START": "Initial ceiling of segment",
   "CF_ELAPSED_MIN": "Real minutes",
   "CF_PEAK_ENERGY": "Peak energy",
   "CF_DUST_GAIN": "Stardust gain",
@@ -2384,7 +2409,9 @@ Object.assign(OG_LOCALES.en, {
   "CF_PASSIVE_DUST": "Passive Stardust",
   "CF_PASSIVE_FRACTION": "Passive fraction",
   "CF_CORE_GAIN": "Nova core gain",
-  "CF_CAP_EXCESS": "Over-cap compensation",
+  "MAIN_RESOURCE_PASSIVE": "Passive",
+  "MAIN_RESOURCE_NOVA_CUMULATIVE": "Cumulative this Supernova",
+  "CF_REWARD_ENERGY_LOG": "Maximum effective energy",
   "CF_HORIZON_RATIO": "Horizon exponent ratio",
   "CF_GOLD_LEVEL": "Gold level",
   "CF_RESIDUE_MULT": "Residue multiplier",
@@ -2422,7 +2449,7 @@ Object.assign(OG_LOCALES.en, {
   "CF_MECHANISM_VIII": "VIII Superheavy element crafting",
   "CF_MECHANISM_IX": "IX Crown Star",
   "CF_SUPERHEAVY_CRAFT": "Superheavy element crafting",
-  "CF_CAP_RESERVE": "Cap reserve exponent"
+  "CF_CAP_RESERVE": "Ceiling storage"
 });
 
 Object.assign(OG_LOCALES.en, {"CF_FREEZE_AND_LAWS": "Freeze and Laws"});
@@ -2476,7 +2503,7 @@ Object.assign(OG_LOCALES.en, {
 
 Object.assign(OG_LOCALES.en, {"CF_FACTOR_ENERGY_ONLY": "Energy-only output", "CF_FACTOR_ALL_ORBIT": "All-orbit output", "CF_DARK_GAIN": "Dark Matter gain", "CF_ENERGY_DESC": "Combine orbital production, touches and time flow. Expand the dependent mechanisms for equations and the era breakdown for source effects.", "CF_BASE_TIME": "Base time flow"});
 
-Object.assign(OG_LOCALES.en, {"CF_CAP_GROWTH": "Supernova cap growth", "CF_MASS": "Black hole mass growth", "CF_ENERGY": "Energy/s", "CF_CLOCK": "Time flow"});
+Object.assign(OG_LOCALES.en, {"CF_CAP_GROWTH": "Ceiling growth", "CF_MASS": "Black hole mass growth", "CF_ENERGY": "Energy/s", "CF_CLOCK": "Time flow"});
 
 Object.assign(OG_LOCALES.en, {
   "GAME_ENERGY_PRODUCTION": "Energy production",
@@ -2528,9 +2555,9 @@ Object.assign(OG_LOCALES.en, {"MAIN_CONDITIONS": "Conditional effects"});
 
 Object.assign(OG_LOCALES.en, {"MAIN_CORES": "Nova cores", "MAIN_DARK": "Dark matter", "MAIN_SHARDS": "Dimension shards", "MAIN_ORBIT_COUNT": "{NAME} count", "MAIN_ORBIT_PURCHASED": "{NAME} purchases", "MAIN_ORBIT_PRODUCED": "Total output from {NAME}", "MAIN_ORBIT_PER_TURN": "{NAME} output per revolution", "MAIN_ORBIT_TURNS": "{NAME} completed revolutions", "MAIN_ORBIT_SUM_NOTE": "Accumulated since the current collapse; k indexes settlements and m is the number completed. Locked upper orbits contribute zero.", "MAIN_ORBIT_NORMAL": "Outside Heat Death challenge", "MAIN_ORBIT_HEAT_ACTIVE": "During Heat Death challenge", "MAIN_ORBIT_PHASE": "Fractional revolution carried over", "MAIN_ORBIT_TICK": "Production time this tick"});
 
-Object.assign(OG_LOCALES.en, {"MAIN_CAP_GROWTH": "Supernova cap rise per minute", "MAIN_CAP_VALUE": "Cap", "MAIN_ENERGY_OUTPUT": "Energy output", "MAIN_ORBIT_BUY": "Purchase", "MAIN_ORBIT_DELIVERY": "{NAME} output", "MAIN_ORBIT_STOCK_NOTE": "Each settlement adds units bought and units delivered by the upper orbit. Inherited initial units are part of the starting stock. Purchases here are not cumulative.", "MAIN_ORBIT_DELIVERY_NOTE": "Units delivered to the lower orbit in this settlement; only completed revolutions deliver units. Zero while locked.", "MAIN_CAP_RATE_NOTE": "Orders of magnitude per game minute. 1.02 is the fitted model coefficient. Gates limit the actual cap; primordial flow is not counted again in game minutes.", "MAIN_CAP_VALUE_NOTE": "Δt is game minutes in this segment; c₀ is its initial log cap including reserve. The visible cap is gated, the internal reserve is limited to 16 orders above the gate, and the maximum is 306."});
+Object.assign(OG_LOCALES.en, {"MAIN_CAP_GROWTH": "Rise per minute", "MAIN_CAP_VALUE": "Ceiling", "MAIN_ENERGY_OUTPUT": "Energy Production", "MAIN_ORBIT_BUY": "Purchase", "MAIN_ORBIT_DELIVERY": "{NAME} output", "MAIN_ORBIT_STOCK_NOTE": "Each settlement adds units bought and units delivered by the upper orbit. Inherited initial units are part of the starting stock. Purchases here are not cumulative.", "MAIN_ORBIT_DELIVERY_NOTE": "Units delivered to the lower orbit in this settlement; only completed revolutions deliver units. Zero while locked.", "MAIN_CAP_RATE_NOTE": "Orders of magnitude per game minute. 1.02 is the fitted model coefficient. Gates limit the actual cap; primordial flow is not counted again in game minutes.", "MAIN_CAP_VALUE_NOTE": "The ceiling is expressed in orders of magnitude and displayed between e50 and e306. Genesis and Big Freeze decay internal progress, not the display."});
 
-Object.assign(OG_LOCALES.en, {"MAIN_CAP_ROOT": "Supernova cap", "MAIN_CAP_GROWTH": "Rise per minute", "MAIN_CAP_RESERVE": "Extra accumulation", "MAIN_GAME_STEP": "Game step", "MAIN_GAME_STEP_NOTE": "The simulation uses a 50 ms base game-time step. The real-time step is 50 ms divided by primordial time flow; production multipliers are already included in the rates.", "MAIN_ORBIT_FREQUENCY": "{NAME} revolutions/sec", "MAIN_ORBIT_SETTLEMENT": "{NAME} settlement duration", "MAIN_ORBIT_RATE_NOTE": "Rate per base game second, including time flow. Locked orbits produce zero.", "MAIN_ORBIT_SETTLEMENT_NOTE": "Effective duration from completed revolutions. Fractional progress carries over, so settlement duration need not equal the game step.", "MAIN_ORBIT_TURNS_NOTE": "Completed revolutions use carried fractional progress plus the current advance. No orbit means no settlement.", "MAIN_CAP_VALUE_NOTE": "Add the previous log cap, previous extra accumulation and current growth in orders of magnitude. The gate limits the visible cap; accumulation is released when the gate clears.", "MAIN_CAP_RESERVE_NOTE": "Extra accumulation is measured in orders of magnitude. The model limits it to 16 and the total log cap to 306. x is the accumulated log cap before the gate limit.", "MAIN_CAP_RATE_NOTE": "Orders of magnitude per game minute. 1.02 is the fitted coefficient; time flow is included in the rate, not counted twice. Growth stops at e306."});
+Object.assign(OG_LOCALES.en, {"MAIN_CAP_ROOT": "Ceiling", "MAIN_CAP_GROWTH": "Rise per minute", "MAIN_CAP_RESERVE": "Ceiling storage", "MAIN_GAME_STEP": "Game step", "MAIN_GAME_STEP_NOTE": "The simulation uses a 50 ms base game-time step. The real-time step is 50 ms divided by primordial time flow; production multipliers are already included in the rates.", "MAIN_ORBIT_FREQUENCY": "{NAME} revolutions/sec", "MAIN_ORBIT_SETTLEMENT": "{NAME} settlement duration", "MAIN_ORBIT_RATE_NOTE": "Rate per base game second, including time flow. Locked orbits produce zero.", "MAIN_ORBIT_SETTLEMENT_NOTE": "Effective duration from completed revolutions. Fractional progress carries over, so settlement duration need not equal the game step.", "MAIN_ORBIT_TURNS_NOTE": "Completed revolutions use carried fractional progress plus the current advance. No orbit means no settlement.", "MAIN_CAP_VALUE_NOTE": "The ceiling is expressed in orders of magnitude and displayed between e50 and e306. Genesis and Big Freeze decay internal progress, not the display.", "MAIN_CAP_RESERVE_NOTE": "Up to 16 orders are stored while stopped at a gate. After all gates open, the displayed ceiling stops at e306 while internal progress can reach e322.", "MAIN_CAP_RATE_NOTE": "Orders of magnitude per game minute. 1.02 is the fitted coefficient; time flow is included in the rate, not counted twice. Growth stops at e306."});
 
 Object.assign(OG_LOCALES.en, {"MAIN_ORBIT_BOUGHT": "{NAME} purchased", "MAIN_ORBIT_LEAF_NOTE": "Exact stock sums all settlements since collapse (k is settlement index; m is the count; locked or zero-speed orbits contribute zero). The second equation is a continuous approximation. Inherited purchases count toward purchases; tier and price depend only on purchases.", "MAIN_TOTAL_NOTE": "Heat Death reward affects output factors before revolution speed; Heat Death and Twilight challenge effects apply after speed. Inactive rewards or challenges use exponent 1.", "MAIN_TIER_INCREMENT": "Tier bonus increment", "MAIN_CORE_EXP": "Nova core bonus exponent", "MAIN_SPARK_RATE": "Spark output (excluding time flow)"});
 
@@ -2562,7 +2589,7 @@ Object.assign(OG_LOCALES.en, {"MAIN_MAX_ENERGY": "Maximum energy", "MAIN_NOVA_PE
 
 Object.assign(OG_LOCALES.en, {"MAIN_FREEZE_REQUIRED": "Rung required for Big Freeze"});
 
-Object.assign(OG_LOCALES.en, {"MAIN_CAP_VALUE": "Supernova cap", "MAIN_CAP_VALUE_NOTE": "The supernova cap grows in orders of magnitude; excess accumulation is released when the next gate opens.", "MAIN_CAP_RESERVE_NOTE": "Extra accumulation is measured in orders of magnitude, limited to 16 in the current model and a total exponent of 306."});
+Object.assign(OG_LOCALES.en, {"MAIN_CAP_VALUE": "Ceiling", "MAIN_CAP_VALUE_NOTE": "The ceiling is expressed in orders of magnitude and displayed between e50 and e306. Genesis and Big Freeze decay internal progress, not the display.", "MAIN_CAP_RESERVE_NOTE": "Up to 16 orders are stored while stopped at a gate. After all gates open, the displayed ceiling stops at e306 while internal progress can reach e322."});
 
 Object.assign(OG_LOCALES.en, {"MAIN_CORE_TOUCH": "Core touch", "MAIN_MANUAL_CLICK": "Manual click", "MAIN_TOUCH_ENERGY_CURRENCY": "Energy"});
 
@@ -2584,7 +2611,7 @@ Object.assign(OG_LOCALES.en, {"MAIN_POLISHED_COUNT": "Number polished to ★1", 
 
 Object.assign(OG_LOCALES.en, {"MAIN_CONSTANT_EFFECT": "Constant effect"});
 
-Object.assign(OG_LOCALES.en, {"MAIN_CAP_VALUE": "Supernova cap", "MAIN_CAP_VALUE_NOTE": "The cap exponent is the energy order of magnitude: 200 means 1e200. Each update adds the previous cap exponent, reserve and growth; reserve is released when the gate opens.", "MAIN_CAP_RESERVE_NOTE": "Reserve is measured in orders of magnitude, at most 16, with a total cap exponent of 306.", "MAIN_FORMULA_SEARCH": "Search formulas or game items", "MAIN_FORMULA_NO_MATCH": "No matching formulas", "MAIN_FORMULA_CLEAR_SEARCH": "Clear search", "MAIN_FORMULA_BACK": "Back to directory"});
+Object.assign(OG_LOCALES.en, {"MAIN_CAP_VALUE": "Ceiling", "MAIN_CAP_VALUE_NOTE": "The ceiling is expressed in orders of magnitude and displayed between e50 and e306. Genesis and Big Freeze decay internal progress, not the display.", "MAIN_CAP_RESERVE_NOTE": "Up to 16 orders are stored while stopped at a gate. After all gates open, the displayed ceiling stops at e306 while internal progress can reach e322.", "MAIN_FORMULA_SEARCH": "Search formulas or game items", "MAIN_FORMULA_NO_MATCH": "No matching formulas", "MAIN_FORMULA_CLEAR_SEARCH": "Clear search", "MAIN_FORMULA_BACK": "Back to directory"});
 
 Object.assign(OG_LOCALES.en, {"MAIN_COLLAPSE_MECHANISM": "Collapse mechanics", "MAIN_VOID_MECHANISM": "Singularity mechanics", "MAIN_MULTIVERSE_MECHANISM": "Multiverse mechanics", "MAIN_FREEZE_MECHANISM": "Big Freeze mechanics", "MAIN_ETERNITY_MECHANISM": "Eternity mechanics", "MAIN_FORMULA_OUTPUTS": "Resources and output", "MAIN_FORMULA_MECHANISMS": "Game mechanics", "MAIN_DISTORTION_ACTIVE_COUNT": "Active distortions", "MAIN_DISTORTION_LEVEL": "Distortion level", "MAIN_DISTORTION_PAIR_LEVEL": "Minimum level of both distortions", "MAIN_LAW_COUNT": "Enacted laws", "MAIN_HEAT_HEAVY_COUNT": "Heat-boosting superheavy elements"});
 
@@ -2594,13 +2621,13 @@ Object.assign(OG_LOCALES.en, {"MAIN_NOVA_RECORD_EXP": "Supernova record", "MAIN_
 
 Object.assign(OG_LOCALES.en, {"MAIN_DISTORTION_REWARD_MULT": "Distortion reward", "MAIN_SPIN_FEED_NOTE": "Nova cores k is the amount consumed in feed k; n is the number of feeds this Genesis cycle. Manual feeding consumes the entire current balance; spin accumulates contributions from each feed.", "MAIN_SET_PIECES": "pieces"});
 
-Object.assign(OG_LOCALES.en, {"MAIN_AUTO_COLLAPSE": "Auto collapse", "MAIN_COLLAPSE_CYCLE": "Current supernova cycle", "MAIN_AFTER_FIRST_SINGULARITY": "After first singularity", "MAIN_AUTO_COLLAPSE_NOTE": "Current model: the larger of Stardust earned this supernova cycle and balance (at least 1); 50% reward or 5 game minutes. Unlocked by the blueprint or e40 milestone; yields priority to supernova.", "MAIN_AUTO_NOVA_NOTE": "Formal auto supernova unlocks at record exponent 45; initial mode can execute at e40. Recommended at cap or 5 game minutes, blocked during challenges, trials or singularity waits. The 1-game-second recovery after the first singularity is current simulator policy.", "MAIN_AUTO_SINGULARITY_NOTE": "First singularity requires all gates open and the energy threshold. Later executions require the energy threshold and either 30% or 2 game seconds. Blocked by challenges, trials and pending recovery supernova. Controlled recordings indicate remaining cores are consumed at singularity settlement, a reset behavior separate from the auto-feed switch.", "MAIN_AUTO_FEED_NOTE": "Feeds 10% of each new supernova reward, limited by the current balance, until spin reaches 99.9%. Unlocks at mass e1; the percentage basis and rounding remain unverified.", "MAIN_AUTO_BURST_NOTE": "Unlocked at mass e3; 30 is the early simulator default. Nh reduces the threshold to 1; initial fast burst also uses 1.", "MAIN_AUTO_FREEZE_NOTE": "Candidate: on a Genesis boundary, at the required rung or above, base hourly reward ≥50 or 15 extra rungs marks the first opportunity. The next Genesis marks it passed. The extra-rung fallback is unverified; optimization is independent."});
+Object.assign(OG_LOCALES.en, {"MAIN_AUTO_COLLAPSE": "Auto collapse", "MAIN_COLLAPSE_CYCLE": "Current supernova cycle", "MAIN_AFTER_FIRST_SINGULARITY": "After first singularity", "MAIN_AUTO_COLLAPSE_NOTE": "Current model: the larger of Stardust earned this supernova cycle and balance (at least 1); 50% reward or 5 game minutes. Unlocked by the blueprint or e40 milestone; yields priority to supernova.", "MAIN_AUTO_NOVA_NOTE": "Before Horizon Breakthrough, recommendation uses peak energy and the ceiling/5-minute criterion; execution also respects singularity priority and waiting. After Horizon Breakthrough, produce again after singularity and execute one recommended Supernova if enabled. No forced linked Supernova at the first singularity.", "MAIN_AUTO_SINGULARITY_NOTE": "Before the first singularity, all gates and the energy threshold are required. After it, recommendation requires the energy threshold and either 30% of the current Dark Matter balance or 2 game seconds. Automatic execution additionally requires the switch, 1 game second, and no pending linked Supernova. Fixed cooldown and current-balance basis are the current model choices. Singularity consumes remaining cores.", "MAIN_AUTO_FEED_NOTE": "Feeds 10% of the core balance after the Supernova reward is credited. Unlocks at highest mass e1 this Genesis; stops at 99.9% spin.", "MAIN_AUTO_BURST_NOTE": "Unlocked at mass e3; 30 is the early simulator default. Nh reduces the threshold to 1; initial fast burst also uses 1.", "MAIN_AUTO_FREEZE_NOTE": "Candidate: on a Genesis boundary, at the required rung or above, base hourly reward ≥50 or 15 extra rungs marks the first opportunity. The next Genesis marks it passed. The extra-rung fallback is unverified; optimization is independent."});
 
 Object.assign(OG_LOCALES.en, {"MAIN_INSTANT_GENESIS": "Instant Genesis", "MAIN_MANUAL_GENESIS": "Manual Genesis", "MAIN_GENESIS_BATCH": "Consecutive Genesis count", "MAIN_MANUAL_GENESIS_NOTE": "One in-game click attempts up to 10 consecutive rungs. After each Genesis, continue only if the fastest Genesis time at the current rung is less than 1 second and the requirement is met. Player observation; not implemented in the simulator.", "MAIN_AUTO_FREEZE_NOTE": "Candidate: on a Genesis boundary, at the required rung or above, base hourly reward ≥50 or 15 extra rungs marks the first opportunity. The next Genesis marks it passed. The extra-rung fallback is unverified; optimization is independent."});
 
 Object.assign(OG_LOCALES.en, {"MAIN_BH_OTHER_POWER": "Other black hole power bonuses"});
 
-Object.assign(OG_LOCALES.en, {"MAIN_CHALLENGE_INITIAL_EXP": "Initial goal energy exponent", "MAIN_CHALLENGE_GAME_TIME": "Current challenge game time", "MAIN_CHALLENGE_REAL_TIME": "Current challenge real time"});
+Object.assign(OG_LOCALES.en, {"MAIN_CHALLENGE_INITIAL_EXP": "Initial challenge goal energy", "MAIN_CHALLENGE_MINUTES": "Elapsed time (minutes)", "MAIN_CHALLENGE_SCOPE": "Challenge", "MAIN_CHALLENGE_GAME_TIME": "Current challenge game time", "MAIN_CHALLENGE_REAL_TIME": "Current challenge real time"});
 
 Object.assign(OG_LOCALES.en, {"MAIN_GENESIS_FLOW": "Genesis time flow multiplier"});
 
@@ -2658,11 +2685,11 @@ Object.assign(OG_LOCALES.en, {"LATE_FREEZE_PASSED": "Opportunity passed", "MAIN_
 
 Object.assign(OG_LOCALES.en, {"MAIN_AUTO_FREEZE_NOTE": "Candidate: on a Genesis boundary, at the required rung or above, base hourly reward ≥50 or 15 extra rungs marks the first opportunity. The next Genesis marks it passed. The extra-rung fallback is unverified; optimization is independent."});
 
-Object.assign(OG_LOCALES.en, {"NAV_FALSE_VACUUM": "X False Vacuum", "FREEZE_BASE_HOURLY": "Base hourly reward", "MAIN_AUTO_FREEZE_NOTE": "Candidate: on a Genesis boundary, at the required rung or above, base hourly reward ≥50 or 15 extra rungs marks the first opportunity. The next Genesis marks it passed. The extra-rung fallback is unverified; optimization is independent.", "FV_ENERGY": "Vacuum energy", "FV_CRYSTALS": "Stardust crystals", "FV_ASH": "Supernova ash", "FV_TITLE": "False Vacuum", "FV_NOTE": "Game reference · not simulated", "FV_BUBBLES": "Bubbles", "FV_RESEARCH": "Research", "FV_TERRAIN": "Terrain", "FV_TYPES": "Vacuum types", "FV_LAYER": "Bubble wall expansion", "FV_LAYER_NOTE": "One layer every 20 seconds. Stop from IV; collapse possible from IV, always preceded by tremors. Collapse grants no energy or effect.", "FV_GENERATION": "Generate bubble · 30+ min", "FV_COLLISION": "Collision · 60+ min", "FV_COMBOS": "Collision combinations", "FV_COMBO_NOTE": "Each discovered distinct-type combination grants +2% bubble energy.", "FV_VALLEYS": "Vacuum valleys", "FV_VALLEY_NOTE": "Reach the required collision count and spend vacuum energy to unlock the next valley and bubble type.", "FV_TERRAIN_NOTE": "After reaching true vacuum, bubbles continue to produce vacuum energy, stardust crystals and supernova ash.", "FV_PENDING": "Pending data", "FV_RESEARCH_NOTE": "12 research entries; effects, costs and prerequisites to be documented.", "FV_RESEARCH_0": "Wall Energy I", "FV_RESEARCH_0_EFFECT": "Stopped bubble energy ×1.25", "FV_HEAT": "Latent heat", "FV_SNAPSHOT": "Observed layer IV generation values (not simulation)", "FV_RULE_TITLE": "Vacuum energy settlement", "FV_RULE_NOTE": "Formula archived in research; layer exponent baseline pending. No calculator yet.", "FV_0": "Swift Vacuum", "FV_1": "Strong Vacuum", "FV_2": "Scorching Vacuum", "FV_3": "Heavy Vacuum", "FV_4": "Clear Vacuum", "FV_5": "True Vacuum", "FV_EFFECT_0": "Time flow +20%; latent heat gain −10% at full decay.", "FV_EFFECT_1": "All orbit production +20%; Genesis requirement +2% at full decay.", "FV_EFFECT_2": "Heat gain +20%; required Freeze rung +2 at full decay.", "FV_EFFECT_3": "Relic max level +2; time flow −10% at full decay.", "FV_EFFECT_4": "Observation rate +20%; all orbit production −10% at full decay.", "FV_EFFECT_5": "All orbit production +10%; heat gain +10%; no penalty, cannot collapse without collision.", "FV_SLOT_NOTE": "Bubble slots accrue over time. Four slots observed; upgrades pending.", "FV_STOP": "Can stop", "FV_RISK": "Collapse risk"});
+Object.assign(OG_LOCALES.en, {"NAV_FALSE_VACUUM": "X False Vacuum", "FREEZE_BASE_HOURLY": "Base hourly reward", "MAIN_AUTO_FREEZE_NOTE": "Candidate: on a Genesis boundary, at the required rung or above, base hourly reward ≥50 or 15 extra rungs marks the first opportunity. The next Genesis marks it passed. The extra-rung fallback is unverified; optimization is independent.", "FV_ENERGY": "Vacuum energy", "FV_CRYSTALS": "Stardust crystals", "FV_ASH": "Supernova ash", "FV_TITLE": "False Vacuum", "FV_NOTE": "Game reference · not simulated", "FV_BUBBLES": "Bubbles", "FV_RESEARCH": "Vacuum Research", "FV_RESEARCH_PANEL": "Research", "FV_VALLEY_NUMBER": "Valley {NUMBER}", "FV_TERRAIN": "Terrain", "FV_TYPES": "Vacuum types", "FV_LAYER": "Bubble wall expansion", "FV_LAYER_NOTE": "One layer every 20 seconds. Stop from IV; collapse possible from IV, always preceded by tremors. Collapse grants no energy or effect.", "FV_GENERATION": "Generate bubble · 30+ min", "FV_COLLISION": "Collision · 60+ min", "FV_COMBOS": "Collision combinations", "FV_COMBO_NOTE": "Each discovered distinct-type combination grants +2% bubble energy.", "FV_VALLEYS": "Vacuum valleys", "FV_VALLEY_NOTE": "Reach the required collision count and spend vacuum energy to unlock the next valley and bubble type.", "FV_TERRAIN_NOTE": "After reaching true vacuum, bubbles continue to produce vacuum energy, stardust crystals and supernova ash.", "FV_PENDING": "Pending data", "FV_RESEARCH_NOTE": "12 research entries; effects, costs and prerequisites to be documented.", "FV_RESEARCH_0": "Wall Energy I", "FV_RESEARCH_0_EFFECT": "Stopped bubble energy ×1.25", "FV_HEAT": "Latent heat", "FV_SNAPSHOT": "Observed layer IV generation values (not simulation)", "FV_RULE_TITLE": "Vacuum energy settlement", "FV_RULE_NOTE": "Formula archived in research; layer exponent baseline pending. No calculator yet.", "FV_0": "Swift Vacuum", "FV_1": "Strong Vacuum", "FV_2": "Scorching Vacuum", "FV_3": "Heavy Vacuum", "FV_4": "Clear Vacuum", "FV_5": "True Vacuum", "FV_EFFECT_0": "Time flow +20%; latent heat gain −10% at full decay.", "FV_EFFECT_1": "All orbit production +20%; Genesis requirement +2% at full decay.", "FV_EFFECT_2": "Heat gain +20%; required Freeze rung +2 at full decay.", "FV_EFFECT_3": "Relic max level +2; time flow −10% at full decay.", "FV_EFFECT_4": "Observation rate +20%; all orbit production −10% at full decay.", "FV_EFFECT_5": "All orbit production +10%; heat gain +10%; no penalty, cannot collapse without collision.", "FV_SLOT_NOTE": "Bubble slots accrue over time. Four slots observed; upgrades pending.", "FV_STOP": "Can stop", "FV_RISK": "Collapse risk"});
 
 Object.assign(OG_LOCALES.en, {"CF_MECHANISM_X": "X False Vacuum", "FV_HEAVY_RELIC_NOTE": "Relic level cap +2 at full decay.", "CF_RELIC_MECHANICS_DESC": "The base relic level cap is 5. Permanent cap bonuses add independently, and locked bonuses contribute zero. Heavy Vacuum temporarily raises the cap by 2; attained relic levels are retained when the effect expires. Discovery limit and choice slots are separate."});
 
-Object.assign(OG_LOCALES.en, {"FV_SLOT_NOTE": "Base storage: 2 bubbles; Bubble Reserve raises it to 4.", "FV_GENERATION": "Generate bubble · base 45 min/bubble", "FV_COLLISION": "Collision · uses 2 bubbles", "FV_RESEARCH_NOTE": "12 research entries · base values or the new value after the listed upgrade; prerequisites pending.", "FV_RESEARCH_TOTAL": "Total research costs", "FV_LAYER_NOTE": "One layer every 20 seconds. Stop from IV; collapse possible from IV. Base warning starts 12 seconds before collapse; no vacuum energy or bubble effect on collapse.", "FV_LAYER_II_REWARD": "Layer II: +4 crystals below 1e330 stardust, +5 at or above it (single bubble).", "FV_LAYER_III_REWARD": "Layer III: supernova ash depends on supernova count since Genesis.", "FV_LAYER_IV_REWARD": "Layer IV: vacuum energy becomes available; the bubble can be stopped.", "FV_GENERATION_INTERVAL": "Generation interval (min)", "FV_DURATION": "Bubble effect duration", "FV_WALL_ENERGY": "Stopped bubble energy", "FV_SLOT_COUNT": "Bubble storage cap", "FV_WARNING_DURATION": "Bubble tremor", "FV_COLLISION_MULT": "Collision energy multiplier", "FV_R_nucleation1": "Nucleation I", "FV_R_EFFECT_nucleation1": "One bubble every 40 min (base 45).", "FV_R_nucleation2": "Nucleation II", "FV_R_EFFECT_nucleation2": "One bubble every 35 min.", "FV_R_nucleation3": "Nucleation III", "FV_R_EFFECT_nucleation3": "One bubble every 30 min.", "FV_R_memory": "Bubble Memory", "FV_R_EFFECT_memory": "Effects last 60 min (base 30).", "FV_R_wall1": "Wall Energy I", "FV_R_EFFECT_wall1": "Stopped bubble energy ×1.25.", "FV_R_wall2": "Wall Energy II", "FV_R_EFFECT_wall2": "Stopped bubble energy ×1.5625 (1.25²).", "FV_R_reserve": "Bubble Reserve", "FV_R_EFFECT_reserve": "Store up to 4 bubbles (base 2).", "FV_R_wall3": "Wall Energy III", "FV_R_EFFECT_wall3": "Stopped bubble energy ×1.953125 (1.25³, inferred).", "FV_R_voice": "Voice of the Wall", "FV_R_EFFECT_voice": "Warning begins 20 s before collapse (base 12); unlocks automatic Deep mode.", "FV_R_collision": "Bubble Collision", "FV_R_EFFECT_collision": "Use 2 bubbles to collide two vacua; energy ×1.25.", "FV_R_stability": "Wall Stability", "FV_R_EFFECT_stability": "Less likely to collapse, more likely to fully decay (probabilities unknown).", "FV_R_foreknowledge": "Rewrite Foreknowledge", "FV_R_EFFECT_foreknowledge": "Preview the physics rewritten by full decay at bubble creation (specific effects unknown)."});
+Object.assign(OG_LOCALES.en, {"FV_SLOT_NOTE": "Base storage: 2 bubbles; Bubble Reserve raises it to 4.", "FV_GENERATION": "Generate bubble · base 45 min/bubble", "FV_COLLISION": "Collision · uses 2 bubbles", "FV_RESEARCH_NOTE": "12 research entries · base values or the new value after the listed upgrade; prerequisites pending.", "FV_RESEARCH_TOTAL": "Total research costs", "FV_LAYER_NOTE": "One layer every 20 seconds. Stop from IV; collapse possible from IV. Base warning starts 12 seconds before collapse; no vacuum energy or bubble effect on collapse.", "FV_LAYER_II_REWARD": "Layer II: +4 crystals below 1e330 stardust, +5 at or above it (single bubble).", "FV_LAYER_III_REWARD": "Layer III: supernova ash depends on supernova count since Genesis.", "FV_LAYER_IV_REWARD": "Layer IV: vacuum energy becomes available; the bubble can be stopped.", "FV_GENERATION_INTERVAL": "Generation interval (min)", "FV_DURATION": "Bubble effect duration", "FV_WALL_ENERGY": "Stopped bubble energy", "FV_SLOT_COUNT": "Bubble storage cap", "FV_WARNING_DURATION": "Bubble tremor", "FV_COLLISION_MULT": "Collision energy multiplier", "FV_R_nucleation1": "Nucleation I", "FV_R_EFFECT_nucleation1": "One bubble every 40 min (base 45).", "FV_R_nucleation2": "Nucleation II", "FV_R_EFFECT_nucleation2": "One bubble every 35 min.", "FV_R_nucleation3": "Nucleation III", "FV_R_EFFECT_nucleation3": "One bubble every 30 min.", "FV_R_memory": "Bubble Memory", "FV_R_EFFECT_memory": "Effects last 60 min (base 30).", "FV_R_wall1": "Wall Energy I", "FV_R_EFFECT_wall1": "Stopped bubble energy ×1.25.", "FV_R_wall2": "Wall Energy II", "FV_R_EFFECT_wall2": "Stopped bubble energy ×1.5625 (1.25²).", "FV_R_reserve": "Bubble Reserve", "FV_R_EFFECT_reserve": "Store up to 4 bubbles (base 2).", "FV_R_wall3": "Wall Energy III", "FV_R_EFFECT_wall3": "Stopped bubble energy ×1.953125.", "FV_R_voice": "Voice of the Wall", "FV_R_EFFECT_voice": "Warning begins 20 s before collapse (base 12); unlocks automatic Deep mode.", "FV_R_collision": "Bubble Collision", "FV_R_EFFECT_collision": "Use 2 bubbles to collide two vacua; energy ×1.25.", "FV_R_stability": "Wall Stability", "FV_R_EFFECT_stability": "Less likely to collapse, more likely to fully decay.", "FV_R_foreknowledge": "Rewrite Foreknowledge", "FV_R_EFFECT_foreknowledge": "Preview the physics rewritten by full decay at bubble creation."});
 
 Object.assign(OG_LOCALES.en, {"FV_MECHANISM": "Vacuum mechanics", "FV_LAYER_NUMBER": "Depth", "FV_OPTION_A": "Bubble option A", "FV_OPTION_B": "Bubble option B", "FV_WALL_LEVEL": "Highest wall energy level", "FV_COMBO_COUNT": "Discovered collision combinations", "FV_TYPE_MULT": "Bubble type multiplier", "FV_SINGLE": "Generation", "FV_COLLISION_SHORT": "Collision", "FV_BASE_RULES": "Base rules", "FV_NUCLEATION_LEVEL": "Highest nucleation level", "FV_INACTIVE": "Inactive", "FV_LAYER_STEP": "Layer interval", "FV_STRENGTH_NOTE": "", "FV_ENERGY_NOTE": "Options 0–5; absolute layer exponent and lower bound of rung difference unverified.", "FV_BASE_NOTE": "Use the highest nucleation and wall energy research level; other research is 1 when unlocked, otherwise 0."});
 
@@ -2670,17 +2697,17 @@ Object.assign(OG_LOCALES.en, {"FV_GENERATION_INTERVAL": "Bubble generation inter
 
 Object.assign(OG_LOCALES.en, {"FV_ACTIVE": "Effect active"});
 
-Object.assign(OG_LOCALES.en, {"BH_TRIAL_RECOMMENDED_ENERGY": "Recommended energy", "BH_TRIAL_AVAILABLE_CONDITION": "Available and incomplete", "BH_TRIAL_RECOMMEND_VERIFIED": "Recommendation requires an available, incomplete trial; use the current singularity-cycle peak energy and the peak mass in this Genesis.", "BH_TRIAL_RECOMMEND_CANDIDATE": "The energy threshold uses the current simulator candidate, not independently verified. Use current singularity-cycle peak energy and peak mass in this Genesis.", "FV_COLLAPSED": "Bubble collapse", "FV_NOT_COLLAPSED": "Bubble intact"});
+Object.assign(OG_LOCALES.en, {"BH_TRIAL_RECOMMENDED_ENERGY": "Recommended energy", "BH_TRIAL_AVAILABLE_CONDITION": "Available and incomplete", "FV_COLLAPSED": "Bubble collapse", "FV_NOT_COLLAPSED": "Bubble intact"});
 
 Object.assign(OG_LOCALES.en, {"FV_LAYER_NOTE": "One layer every 20 seconds. Collapse is possible from IV. Base warning starts 12 seconds before collapse; no vacuum energy or bubble effect on collapse.", "FV_LAYER_IV_REWARD": "Layer IV: vacuum energy becomes available."});
 Object.assign(OG_LOCALES.en, {"SIM_VETERAN_JUMP": "Go to veteran perk"});
 Object.assign(OG_LOCALES.en, {"CONTROL_ANALYSIS_TOOLS": "ANALYSIS TOOLS"});
 Object.assign(OG_LOCALES.en, {"MAIN_BLACKHOLE_MECHANISM": "Black hole mechanics"});
 Object.assign(OG_LOCALES.en, {"MAIN_ORIGIN_DISTORTION_BONUS": "Origin distortion bonus", "MAIN_SHARD_DISTORTION_BONUS": "Dimensional shard distortion bonus"});
-Object.assign(OG_LOCALES.en, {"FV_REWRITES": "Complete decay · Physics rewrites", "FV_COMPLETE_DECAY": "Complete decay", "FV_REWRITE_NOTE": "Temporary physics rewrites that may occur on complete decay."});
+Object.assign(OG_LOCALES.en, {"FV_REWRITES": "Full Decay · Physics rewrites", "FV_COMPLETE_DECAY": "Full Decay", "FV_REWRITE_NOTE": "Temporary physics rewrites that may occur on Full Decay."});
 
 Object.assign(OG_LOCALES.en, {"FV_NOVA_COUNT": "Supernova count"});
-Object.assign(OG_LOCALES.en, {"LATE_FREEZE_BELOW": "Big Freeze available at rung {MIN} (current {RUNG})", "LATE_FREEZE_NOW_NEXT": "Latent heat · Now +{NOW} / Next rung +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "Per hour +{CURRENT} (previous cycle +{PREVIOUS})", "LATE_FREEZE_PREVIOUS_ONLY": "Previous cycle per hour +{PREVIOUS}", "MAIN_SHARD_CARRY": "Accumulated shard time", "MAIN_SHARD_ROUND_ELIGIBLE": "Eligible time this round"});
+Object.assign(OG_LOCALES.en, {"LATE_FREEZE_BELOW": "Big Freeze available at rung {MIN} (current {RUNG})", "LATE_FREEZE_NOW_NEXT": "Latent heat · Now +{NOW} / Next rung +{NEXT}", "LATE_FREEZE_CURRENT_HOURLY": "Per hour +{CURRENT} (previous cycle +{PREVIOUS})", "LATE_FREEZE_PREVIOUS_ONLY": "Previous cycle per hour +{PREVIOUS}", "MAIN_SHARD_CARRY": "Accumulated dimensional shards", "MAIN_SHARD_ROUND_ELIGIBLE": "Before Genesis is ready"});
 Object.assign(OG_LOCALES.en, {"MAIN_SHARD_BEFORE": "Before Genesis", "MAIN_SHARD_AFTER": "After Genesis"});
 Object.assign(OG_LOCALES.en, {"MAIN_SHARD_PENDING": "Pending settlement"});
 Object.assign(OG_LOCALES.en, {"LATE_FREEZE_TAB_OPTIMAL": "Optimal timing", "LATE_FREEZE_TAB_HIGH": "High-rung time", "HIGH_RUNG_START": "Calculate", "HIGH_RUNG_STOP": "Stop", "HIGH_RUNG_RESUME": "Resume", "HIGH_RUNG_REQUIREMENT": "Genesis requirement", "HIGH_RUNG_DURATION": "Rung duration", "HIGH_RUNG_TOTAL": "Cumulative time", "HIGH_RUNG_CURRENT": "Current rung time", "HIGH_RUNG_PROGRESS": "Progress", "HIGH_RUNG_INITIAL_DISK": "Estimated initial disk level", "HIGH_RUNG_DISK": "Current disk level", "HIGH_RUNG_POWER": "Current black hole power", "HIGH_RUNG_NOTE": "Starts at rung 0 with zero mass exponent and Origin. Input power estimates the inherited disk level; automatic purchases can raise power. Uses the existing tick simulator without random bubbles or universe traits. High rungs may take substantial computation.", "HIGH_RUNG_IDLE": "Not started", "HIGH_RUNG_RUNNING": "Calculating", "HIGH_RUNG_STOPPED": "Paused", "HIGH_RUNG_DONE": "Complete", "HIGH_RUNG_LIMIT": "Simulation or numeric limit; results retained", "HIGH_RUNG_DAY": "d", "HIGH_RUNG_HOUR": "h", "HIGH_RUNG_MINUTE": "min", "HIGH_RUNG_SECOND": "s"});
@@ -2717,3 +2744,136 @@ Object.assign(OG_LOCALES.en,{"CF_MECHANISM_A": "Achievements", "ACH_FORMULA_ALL_
 
 Object.assign(OG_LOCALES.en, {"HIGH_RUNG_ACCEL_CYCLES": "Accelerated cycles"});
 Object.assign(OG_LOCALES.en, {"HIGH_RUNG_CYCLE_PREVIEW":"Multi-cycle preview (experimental)","HIGH_RUNG_CYCLE_PREVIEW_WAIT":"Waiting for an eligible singularity boundary; predictions do not change simulation state.","HIGH_RUNG_CYCLE_PREVIEW_REJECT":"Interval not admitted","HIGH_RUNG_CYCLE_SAFE":"Predicted safe cycles","HIGH_RUNG_CYCLE_ELEMENT":"Element purchase cycle","HIGH_RUNG_CYCLE_GENESIS":"Genesis cycle"});
+
+Object.assign(OG_LOCALES.en, {"MAIN_SHARD_CUMULATIVE":"accumulated","MAIN_SHARD_FIRST_REACH":"First reach","MAIN_SHARD_AFTER":"after Genesis"});
+
+Object.assign(OG_LOCALES.en, {
+  "NAV_COSMIC_WEB": "XI Cosmic Web",
+  "CW_TITLE": "Cosmic Web Map",
+  "CW_MAP": "Cosmic Web",
+  "CW_FLOW": "Flow",
+  "CW_THREADS": "Threads",
+  "CW_RULERS": "Ruler threads",
+  "CW_VOIDS": "Cosmic Voids",
+  "CW_HOME": "Here (Local Group)",
+  "CW_SELECT": "Select a knot or thread to view details.",
+  "CW_LINKS": "Threads of this knot",
+  "CW_CONNECTED": "Connected",
+  "CW_CLOSED": "Enclosed",
+  "CW_REQUIRED": "Threads required",
+  "CW_BASE_RATE": "Base Vacuum Energy / hour",
+  "CW_MEMBER": "Laniakea member",
+  "CW_DISTANCE": "Distance (million light-years)",
+  "CW_ASH": "Scatter Ash",
+  "CW_ASH_GAIN": "New matter gathering",
+  "CW_SURVEY": "Send probe",
+  "CW_SURVEY_DONE": "All knots in this direction revealed",
+  "CW_MASS": "Great Attractor mass",
+  "CW_STRANDS": "Laid strands",
+  "CW_COMPLETE": "All flows converge into one basin. The next era will open in a future update.",
+  "CW_RATE": "Cosmic Web Vacuum Energy / hour",
+  "CW_SPEED": "Web flow speed bonus",
+  "CW_AUTO_THREADS": "Auto raise threads",
+  "CW_AUTO_THREADS_DESC": "Choose by cost and extra Vacuum Energy, favoring void-completing and ruler threads; may scatter ash.",
+  "CW_AUTO_SURVEY": "Auto surveys",
+  "CW_AUTO_SURVEY_DESC": "Choose the direction with the most unrevealed knots, retaining at least",
+  "CW_REFERENCE": "Reference",
+  "CW_GLOSSARY": "Glossary",
+  "CW_KIND_cluster": "Cluster",
+  "CW_KIND_supercluster": "Supercluster",
+  "CW_KIND_group": "Group",
+  "CW_KIND_wall": "Great Wall",
+  "CW_NODE_local": "Local Group",
+  "CW_NODE_ursa": "Ursa Major Supercluster",
+  "CW_NODE_cfa": "CfA2 Great Wall",
+  "CW_NODE_coma": "Coma Cluster",
+  "CW_NODE_borealis": "Corona Borealis Supercluster",
+  "CW_NODE_hercules": "Hercules Supercluster",
+  "CW_NODE_a2256": "Abell 2256",
+  "CW_NODE_a2199": "Abell 2199",
+  "CW_NODE_a2319": "Abell 2319",
+  "CW_NODE_virgo": "Virgo Cluster",
+  "CW_NODE_sloan": "Sloan Great Wall",
+  "CW_NODE_ngc5044": "NGC 5044 Group",
+  "CW_NODE_shapley": "Shapley Supercluster",
+  "CW_NODE_centaurus": "Centaurus Cluster",
+  "CW_NODE_hydra": "Hydra Cluster",
+  "CW_NODE_antlia": "Antlia Cluster",
+  "CW_NODE_ophiuchus": "Ophiuchus Cluster",
+  "CW_NODE_attractor": "Great Attractor (Norma Cluster)",
+  "CW_NODE_pavo": "Pavo-Indus Supercluster",
+  "CW_NODE_a3744": "Abell 3744",
+  "CW_NODE_a2399": "Abell 2399",
+  "CW_NODE_a2634": "Abell 2634",
+  "CW_NODE_a2589": "Abell 2589",
+  "CW_NODE_horologium": "Horologium Supercluster",
+  "CW_NODE_a3376": "Abell 3376",
+  "CW_NODE_a539": "Abell 539",
+  "CW_NODE_fornax": "Fornax Cluster",
+  "CW_NODE_eridanus": "Eridanus Group",
+  "CW_NODE_a400": "Abell 400",
+  "CW_NODE_perseus": "Perseus-Pisces Supercluster",
+  "CW_VOID_local-void": "Local Void",
+  "CW_VOID_sculptor": "Sculptor Void",
+  "CW_VOID_taurus": "Taurus Void",
+  "CW_VOID_microscopium": "Microscopium Void",
+  "CW_VOID_capricornus": "Capricornus Void",
+  "CW_VOID_bootes": "Boötes Void",
+  "CW_VOID_dipole": "Dipole Repeller",
+  "CW_SURVEY_eridanus-horologium": "Eridanus / Horologium",
+  "CW_SURVEY_pegasus-pisces": "Pegasus / Pisces",
+  "CW_SURVEY_ophiuchus-pavo": "Ophiuchus / Pavo",
+  "CW_SURVEY_hercules-bootes": "Hercules / Boötes",
+  "CW_SURVEY_hydra-centaurus": "Hydra / Centaurus",
+  "CW_G_threads": "Threads",
+  "CW_G_knots": "Knots",
+  "CW_G_matter": "Matter",
+  "CW_G_flow": "Flow",
+  "CW_G_watershed": "Watershed",
+  "CW_G_basin": "Basin",
+  "CW_G_voids": "Cosmic Voids",
+  "CW_G_ruler": "Cosmic Ruler",
+  "CW_G_surveys": "Surveys",
+  "CW_G_ash": "Scatter Ash",
+  "CW_G_attractor": "Great Attractor",
+  "CW_G_laniakea": "Laniakea",
+  "CW_G_strand": "Lay a Strand"
+});
+
+Object.assign(OG_LOCALES.en, {
+  "CW_G_threads_DESC": "Galaxy chains linking knots. Raising threads costs Vacuum Energy and Stardust Crystals; costs increase and longer threads require more crystals.",
+  "CW_G_knots_DESC": "Connected knots gather matter and reveal adjacent knots.",
+  "CW_G_matter_DESC": "Matter gathers at connected knots and flows along threads, generating Vacuum Energy.",
+  "CW_G_flow_DESC": "Matter flows along threads, each with a transport capacity.",
+  "CW_G_watershed_DESC": "Threads crossing the Laniakea boundary connect knots and enclose voids without transporting matter.",
+  "CW_G_basin_DESC": "A region whose flows converge into one basin.",
+  "CW_G_voids_DESC": "Raise all surrounding threads to enclose a void, generating Vacuum Energy and accelerating flow.",
+  "CW_G_ruler_DESC": "A roughly 500-million-light-year sound-wave scale; matching threads are brighter and have higher capacity.",
+  "CW_G_surveys_DESC": "Spend Latent Heat to send one survey probe at a time to reveal distant knots.",
+  "CW_G_ash_DESC": "Scatter Supernova Ash once per connected knot to increase new matter gathering.",
+  "CW_G_attractor_DESC": "Laniakea flows converge here; revealed once flow grows enough.",
+  "CW_G_laniakea_DESC": "Connect key knots and gather matter at the Great Attractor to complete Era XI.",
+  "CW_G_strand_DESC": "Lay strands on threads to the Great Attractor to increase capacity, limited by mass and ruler threads."
+});
+
+Object.assign(OG_LOCALES.en, {"LATE_GENESIS_READY": "Genesis ready"});
+
+Object.assign(OG_LOCALES.en, {"CW_THREAD_LANIAKEA": "Thread counted in Laniakea flow", "CW_THREAD_WATERSHED": "Watershed thread (does not transport matter)", "CW_THREAD_RULER": "Aligned with cosmic ruler (25% more matter transport)", "CW_LENGTH": "Length (million light-years)", "CW_THREAD_RAISED": "Raised", "CW_VOID_THREADS": "Enclosing threads", "CW_VOID_PARTIAL": "Only verified enclosing threads are listed."});
+
+Object.assign(OG_LOCALES.en, {"LATE_GENESIS_FLAVOR": "Return everything and begin a new universe. Once more, journey to the end of the universe.", "LATE_REPEAT_UNAVAILABLE": "Genesis is not available in this simulation preset. Select a full-unlock VIII preset in Simulation settings."});
+
+Object.assign(OG_LOCALES.en, {"CW_SELECT": "Select a node or thread for details. The Here (Local Group) button can also be selected. Click empty space to clear the selection.", "CW_LEGEND_HINT": "Void markers show raised / required threads; survey markers show unrevealed nodes. Both can be selected.", "CW_LEGEND_RAISED": "Raised thread", "CW_LEGEND_AVAILABLE": "Available thread", "CW_LEGEND_UNRAISED": "Unraised thread", "CW_LEGEND_AUTO": "Automatically selected thread", "CW_VOID_UNKNOWN_THREAD": "Enclosing thread not yet verified", "CW_ATTRACTOR_FLOW": "Thread transporting matter to the Great Attractor", "CW_NEXT_STRAND": "Next strand"});
+
+Object.assign(OG_LOCALES.en, {"CW_VOID_INFERRED": "Dashed border: candidate inferred from known connections and enclosure size, not yet verified in footage."});
+
+Object.assign(OG_LOCALES.en, {"CW_SURVEY_coma": "Coma direction"});
+
+Object.assign(OG_LOCALES.en, {"CW_MAP_zenith": "Zenith +", "CW_MAP_core": "○ Core", "CW_MAP_horizon": "Horizon", "CW_MAP_galaxy": "Milky Way"});
+
+Object.assign(OG_LOCALES.en, {"LATE_REPEAT_NEXT_EFFECT": "Next level effect", "LATE_REPEAT_AVAILABLE": "Levels available", "LATE_REPEAT_AFFORDABLE": "Available", "LATE_REPEAT_INSUFFICIENT": "Insufficient Origin", "LATE_REPEAT_AUTO_DESC": "Automatically buy after each Genesis"});
+
+Object.assign(OG_LOCALES.en, {"LATE_AUTO_REPEAT": "Auto-buy repeatables"});
+
+Object.assign(OG_LOCALES.en, {"LATE_ORIGIN_NOTE": "Genesis earns Origin, spent on Origin Tree upgrades. Cumulative Origin determines base orbit output and time flow bonuses and is not reduced by purchases."});
+
+Object.assign(OG_LOCALES.en, {"LATE_PRIMORDIAL_COMPLETE": "Primordial universe completed — rewind to continue", "LATE_PRIMORDIAL_END_NOTE": "Genesis ends the primordial simulation at the threshold. No Origin or next round is granted; rewind to continue."});

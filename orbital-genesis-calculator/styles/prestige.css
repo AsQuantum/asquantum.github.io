@@ -1,0 +1,13 @@
+/* Shared prestige action appearance, independent of era card selection colors. */
+.og-prestige-action[data-prestige=origin]{--prestige-color:#f1f1ef;--prestige-bg:#626777}
+.og-prestige-action[data-prestige=heat]{--prestige-color:#a7ddff;--prestige-bg:#27455e}
+.og-prestige-action.og-prestige-action:not([hidden]){display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;font-weight:700;line-height:1.25;min-height:108px;padding:12px!important;border:1px solid var(--prestige-color)!important;border-radius:10px;background:var(--prestige-bg)!important;color:var(--prestige-color)!important;box-shadow:0 0 12px color-mix(in srgb,var(--prestige-color) 24%,transparent);text-align:center;box-sizing:border-box}
+.og-prestige-action.og-prestige-action[hidden]{display:none!important}
+.og-prestige-action.og-prestige-action:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.og-prestige-action:not(:disabled):hover{filter:brightness(1.15)}
+/* Color is solely determined by reset type; resource reward retains its own currency color. */
+.og-prestige-action[data-prestige=dust]{--prestige-color:#f4d16c;--prestige-bg:#51421f}
+.og-prestige-action[data-prestige=nova]{--prestige-color:#ffad86;--prestige-bg:#593934}
+.og-prestige-action[data-prestige=dark]{--prestige-color:#c8a5fa;--prestige-bg:#46305e}
+.og-prestige-action .og-prestige-title{color:#f4f4fa!important;font-size:20px!important;line-height:1.2}
+.og-prestige-action .og-prestige-reward{font-size:18px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere;max-width:100%}

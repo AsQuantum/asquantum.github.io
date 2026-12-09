@@ -5,7 +5,7 @@ const R=OGFormulaModules;
 const refs={
  'total-rate':'energy','source-total':'term:total','orbit-speed':'term:revolution',
  'well-factor':'term:well','well-level-speed':'well:per-level','well-cost':'term:well','well-ratio':'well-price-growth',
- 'touch-energy':'term:touch','overdrive-factor':'term:overdrive','overdrive-limit':'term:overdriveLimit',
+ 'touch-energy':'term:touch','click-gain':'term:click','overdrive-factor':'term:overdrive','overdrive-limit':'term:overdriveLimit',
  'overdrive-decay':'term:overdriveDecay','overdrive-charge':'overdrive:charge-per-touch','overdrive-auto-charge':'term:overdrive',
  'core-pulse':'term:pulse','all-output':'term:all','outer-orbit-speed':'term:specificSpeed',
  'tier-base':'tier:base','tier-boost':'term:tier','tier-level':'tier:level','orbit-limit':'orbit:limit','orbit-rate':'orbit:rates','orbit-frequency':'term:frequency',
@@ -15,7 +15,7 @@ const refs={
  'energy-dust':'term:dust','dust-energy-exponent':'dust:exponent','energy-mass':'term:mass',
  'reward':'dust:gain','reward-upgrades':'dust:multiplier','reward-stars':'dust:multiplier','dust-boost':'dust:multiplier',
  'passive-dust':'dust','passive-fraction':'dust:passive','nova-core-boost':'term:core',
- 'conj-speed':'term:conj','conj-energy':'term:conj','conj-charge':'term:conjCharge','conj-duration':'term:conjDuration',
+ 'conj-speed':'term:conjSpeed','conj-energy':'term:conjEnergy','conj-charge':'term:conjCharge','conj-duration':'term:conjDuration',
  'time-flow':'clock:flow','simulation-flow':'clock','bh-power':'term:power','bh-mass-growth':'mass','bh-mass-effect':'term:mass',
  'nova-reward':'cores','nova-reward-factor':'cores:multiplier','nova-record':'nova-record','nova-cap':'cap:value','nova-cap-growth':'cap:rate','nova-reserve':'cap:reserve',
  'bh-dm-gain':'dark','bh-origin-gain':'origin','bh-phase-flow':'phase:flow','bh-extension':'radiation:extension',

@@ -34,3 +34,18 @@
 [data-resource=vacuum]{--currency-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M6 8 A7 7 0 0 1 11 5' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")}
 [data-resource=crystal]{--currency-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 2 11 9 18 11 11 13 9 20 7 13 0 11 7 9ZM20 1 21 5 24 6 21 7 20 11 19 7 16 6 19 5ZM18 13 19.5 17 24 18.5 19.5 20 18 24 16.5 20 12 18.5 16.5 17Z'/%3E%3C/svg%3E")}
 [data-resource=ash]{--currency-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 0 14 8 20.5 3.5 16 10 24 12 16 14 20.5 20.5 14 16 12 24 10 16 3.5 20.5 8 14 0 12 8 10 3.5 3.5 10 8Z'/%3E%3C/svg%3E")}
+
+/* Inline prices reuse the same resource identity as metric strips. */
+.og-resource-value[data-resource]{font-variant-numeric:tabular-nums}
+.og-resource-value[data-resource=matter]{color:#b8cfe6}
+.og-resource-value[data-resource=matter]::before{content:"●";margin-right:.3em}
+
+/* Origin uses the same SVG in balances, prices, HUD, wallet and Genesis dial. */
+:root{--currency-origin:#f1f1ef;--currency-origin-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2214%22%20fill%3D%22white%22%2F%3E%3Cg%20stroke%3D%22white%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%228%22%3E%3Cpath%20d%3D%22M50%204V27%20M50%2073V96%20M4%2050H27%20M73%2050H96%22%2F%3E%3Cpath%20d%3D%22M23%2023L33%2033%20M67%2067L77%2077%20M23%2077L33%2067%20M67%2033L77%2023%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+[data-resource=origin]{--currency-glyph:var(--currency-origin-glyph)}
+.og-resource-value[data-resource=origin]::before,.og-resource-icon[data-resource=origin]{
+ content:"";display:inline-block;width:.9em;height:.9em;background:currentColor;vertical-align:-.06em;
+ mask:var(--currency-glyph) center/contain no-repeat;-webkit-mask:var(--currency-glyph) center/contain no-repeat
+}
+.og-resource-value[data-resource=origin]::before{margin-right:.3em}
+.og-resource-icon[data-resource=origin]{color:var(--currency-origin)}

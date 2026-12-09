@@ -3,7 +3,7 @@
 'use strict';
 const tx=k=>'\\text{'+t(k)+'}';
 let selected=0;
-const targets={energy:['total-rate'],click:['touch-energy'],overdrive:['overdrive-limit'],autoClick:['core-pulse','overdrive-auto-charge'],allOrbit:['all-output'],orbitSpeed:['orbit-speed'],innerSpeed:['orbit-speed'],outerSpeed:['outer-orbit-speed'],syzygyCharge:['conj-charge'],syzygyDuration:['conj-duration'],orbit:['orbit-rate','orbit-per-turn'],syzygy:['conj-energy','conj-speed'],dust:['reward'],passiveDust:['passive-dust','passive-fraction'],nova:['nova-reward','nova-reward-factor'],flow:['time-flow'],dark:['bh-dm-gain'],power:['bh-power'],active:['bh-active'],mass:['bh-mass-growth'],origin:['bh-origin-gain']};
+const targets={energy:['total-rate'],click:['click-gain'],overdrive:['overdrive-limit'],autoClick:['core-pulse','overdrive-auto-charge'],allOrbit:['all-output'],orbitSpeed:['orbit-speed'],innerSpeed:['orbit-speed'],outerSpeed:['outer-orbit-speed'],syzygyCharge:['conj-charge'],syzygyDuration:['conj-duration'],orbit:['orbit-rate','orbit-per-turn'],syzygy:['conj-energy','conj-speed'],dust:['reward'],passiveDust:['passive-dust','passive-fraction'],nova:['nova-reward','nova-reward-factor'],flow:['time-flow'],dark:['bh-dm-gain'],power:['bh-power'],active:['bh-active'],mass:['bh-mass-growth'],origin:['bh-origin-gain']};
 function detail(i){
  const item=OGRelicEffects.data()[i],title=t('LATE_RELIC_'+i);
  return {title,description:t('LATE_RELIC_EFFECT_'+item[0]),lines:OGFormulaEffects.get('V','relic:'+i).map(e=>e.lhs+'='+e.rhs),refs:['relic-'+i],named:true,related:OGOrbitalFormulas.related(targets[item[0]]||[])};
@@ -68,7 +68,7 @@ function bonusLine(scope,origin=tx('LATE_TOTAL_ORIGIN')){
  return tx('LATE_GENESIS')+'_{'+tx(scope==='time-flow'?'LATE_FLOW':'GAME_ALL_ORBIT')+'}='+bonusRhs(scope,origin);
 }
 function bonusLines(){return ['all-orbits','time-flow'].map(scope=>bonusLine(scope))}
-function cumulativeOriginLine(reward=tx('CF_ORIGIN_REWARD')){
+function cumulativeOriginLine(reward=OGFormulaNotation.resourceAmount('origin','LATE_GENESIS')){
  const origin=tx('LATE_TOTAL_ORIGIN');
  return origin+'_{'+tx('MAIN_GENESIS_CURRENT')+'}='+origin+'_{'+tx('MAIN_GENESIS_PREVIOUS')+'}+'+reward;
 }

@@ -10,7 +10,7 @@ const profile=L=>OGLateProfile.profile(L);
 function target(s,p){return G.requirementLog(s.rung,{...p.requirement,distortionLevel:s.distortions[7]})}
 function initial(p,o={}){
  const minimum=G.freezeRequiredRung(p.freeze),inherited=o.startPreset==='normal-inherited',n=minimum,explicit=Number.isFinite(o.priorMassLog)&&o.priorMassLog>=0,before=explicit?o.priorMassLog:G.requirementLog(n-1,p.requirement)/p.K40;
- return {rung:0,totalOrigin:0,origin:0,repeat:[0,0],distortions:M.empty(),totalGenesis:0,totalFreezes:0,freezeHistory:[],deepestFreeze:0,fastestFreeze:null,largestFreeze:0,lastFreezeHourly:0,simulationAge:0,shards:0,totalShards:0,shardTimeBank:0,heat:0,totalHeat:0,cycleAge:0,roundAge:0,peakGenesis:0,freezeOpportunity:false,freezeOpportunitySeen:false,lastEligibleHourly:null,lastGenesisTime:null,manualGenesisRemaining:0,seedMassLog:inherited?q*before:0,seedEstimated:inherited&&!explicit,priorRung:inherited?n:null,previousMass:inherited?before:null};
+ return {rung:0,totalOrigin:0,origin:0,repeat:[0,0],distortions:M.empty(),totalGenesis:0,totalFreezes:0,freezeHistory:[],deepestFreeze:0,fastestFreeze:null,largestFreeze:0,lastFreezeHourly:0,simulationAge:0,shards:0,totalShards:0,shardCarry:0,shardAccountingVersion:3,heat:0,totalHeat:0,cycleAge:0,roundAge:0,roundReadyAge:null,peakGenesis:0,freezeOpportunity:false,freezeOpportunitySeen:false,lastEligibleHourly:null,lastGenesisTime:null,manualGenesisRemaining:0,seedMassLog:inherited?q*before:0,seedEstimated:inherited&&!explicit,priorRung:inherited?n:null,previousMass:inherited?before:null};
 }
 function effects(s,p,external){
  const d=M.effects(s.distortions);
@@ -23,15 +23,20 @@ function effects(s,p,external){
   displayFactorGroups.lateAllOrbit=[...rows(a.all,[['tree','originTree'],['relic','relic'],['set','relicSet'],['probe','probe'],['G','constant'],['catalog','catalog'],['objects','celestial'],['law','law']]),['origin',G.productionFromOrigin(s.totalOrigin)],['originRepeat',G.originRepeatProduction(s.repeat[0])]];
   displayFactorGroups.lateTime=[['relic',1.05**p.L],['constantCombo',1.1],['law',1.25],['celestial',1.1]];
  }
- return {...external,displayFactorGroups,lateBatch:p.batch!==false,unboundedLateBuy:p.batch!==false&&p.unboundedLateBuy!==false,energyFactors:[...(external?.energyFactors||[]),['lateEnergy',W.from(p.energyLog)]],timeFactors:[...(external?.timeFactors||[]),['genesisTime',G.timeFlowFromOrigin(s.totalOrigin)],['lateTime',p.flow],['distortionTime',d.timeMultiplier]],speedFactors:[...(external?.speedFactors||[]),['lateOrbitSpeed',p.speed]],allOrbitMultiplier:OP.late({permanentLog:p.allLog,totalOrigin:s.totalOrigin,repeatLevel:s.repeat[0]}),orbitFactors:p.orbitFactors,orbitSpeeds:p.orbitSpeeds,priceExponent:d.priceGrowthMultiplier,productionExponent:(external?.productionExponent??1)*d.energyExponent,dustMultiplier:W.mul(external?.dustMultiplier??1,p.dustMultiplier),novaRewardMultiplier:W.mul(external?.novaRewardMultiplier??1,p.novaMultiplier),initialEnergy:p.initialEnergy,initialDust:p.initialDust,conjunctionMultiplier:p.syzygyMultiplier,conjunctionChargeMultiplier:p.syzygyCharge,conjunctionDurationBonus:p.syzygyDuration,autoTouchRate:p.autoTouch,clickMultiplier:p.clickMultiplier,overdriveBonus:p.overdrive,passiveFractionBonus:p.passive};
+ return {...external,displayFactorGroups,retainOrbitUpgradesOnHigherReset:true,lateBatch:p.batch!==false,unboundedLateBuy:p.batch!==false&&p.unboundedLateBuy!==false,energyFactors:[...(external?.energyFactors||[]),['lateEnergy',W.from(p.energyLog)]],timeFactors:[...(external?.timeFactors||[]),['genesisTime',G.timeFlowFromOrigin(s.totalOrigin)],['lateTime',p.flow],['distortionTime',d.timeMultiplier]],speedFactors:[...(external?.speedFactors||[]),['lateOrbitSpeed',p.speed]],allOrbitMultiplier:OP.late({permanentLog:p.allLog,totalOrigin:s.totalOrigin,repeatLevel:s.repeat[0]}),orbitFactors:p.orbitFactors,orbitSpeeds:p.orbitSpeeds,priceExponent:d.priceGrowthMultiplier,productionExponent:(external?.productionExponent??1)*d.energyExponent,dustMultiplier:W.mul(external?.dustMultiplier??1,p.dustMultiplier),novaRewardMultiplier:W.mul(external?.novaRewardMultiplier??1,p.novaMultiplier),initialEnergy:p.initialEnergy,initialDust:p.initialDust,conjunctionMultiplier:p.syzygyMultiplier,conjunctionChargeMultiplier:p.syzygyCharge,conjunctionDurationBonus:p.syzygyDuration,autoTouchRate:p.autoTouch,clickMultiplier:p.clickMultiplier,overdriveBonus:p.overdrive,passiveFractionBonus:p.passive};
 }
 function bhSeed(s,p,old=null,preferences=null){
  const d=M.effects(s.distortions),mass=old?.mass??s.seedMassLog,choices=B.normalizeResearchChoices(preferences??old?.researchChoices),research2=[...(old?.research2??[0,1,2,3,8,9,10,11]).filter(i=>i<4||i>7),...Object.values(choices)].sort((a,b)=>a-b);
- return {...B.defaults(),...old,born:true,mass,peak:mass,dm:'0',earned:'0',cores:'0',energyPeak:0,singularities:0,swallowed:0,feeds:0,levels:old?.levels?.slice()??[p.initialDisk??0,10,10],research1:old?.research1?.slice()??range(12),research2,researchChoices:choices,trials:old?.trials?.slice()??range(5),trial:-1,active:old?.active??true,remaining:old?.remaining??(60+p.activeBonus),phaseDuration:old?.phaseDuration??(60+p.activeBonus),radiation:old?.radiation??0,baseMassBonus:p.massBonus*d.massGrowthMultiplier,massBonus:p.massBonus*d.massGrowthMultiplier,extraPower:p.power-d.powerReduction,activeBonus:p.activeBonus,massEffectMultiplier:d.massEffectExponent,burstThreshold:1,originAutoSingularity:true,fixedPower:p.fixedPower??null,darkMultiplier:p.darkMultiplier,followNovaCycle:true,novaSinceSingularity:1,firstAutoNovaPending:false,singularityGameAge:0,bestSingularityGameTime:null};
+ const seed={...B.defaults(),...old,born:true,mass,peak:mass,dm:String(W.floor(W.mul(old?.dm??0,.25))),earned:String(W.floor(W.mul(old?.dm??0,.25))),cores:'0',energyPeak:0,singularities:0,swallowed:0,feeds:0,levels:old?.levels?.slice()??[p.initialDisk??0,10,10],research1:old?.research1?.slice()??range(12),research2,researchChoices:choices,trials:old?.trials?.slice()??range(5),trial:-1,active:false,remaining:0,phaseDuration:0,radiation:old?.radiation??0,baseMassBonus:p.massBonus*d.massGrowthMultiplier,massBonus:p.massBonus*d.massGrowthMultiplier,extraPower:p.power-d.powerReduction,activeBonus:p.activeBonus,massEffectMultiplier:d.massEffectExponent,burstThreshold:1,originAutoSingularity:true,fixedPower:p.fixedPower??null,darkMultiplier:p.darkMultiplier,followNovaCycle:true,novaSinceSingularity:1,firstAutoNovaPending:false,massTickCarry:0,singularityGameAge:0,bestSingularityGameTime:null};
+ seed.remaining=seed.phaseDuration=B.dynamics(seed).dormant;
+ return seed;
 }
 function lowerSeed(s,p,old=null,preferences=null){
  const half=old?Object.fromEntries(Object.entries(old.levels||{}).map(([k,v])=>[k,W.floor(W.mul(v,.5))])):{};
- return {...SupernovaModel.initial({capStart:100}),record:100,milestoneRecord:100,cap:100,capReserve:0,starNodes:range(37),starPrevious:range(37),completedChallenges:range(8),levels:half,dust:p.initialDust,earned:p.initialDust,totalEarnedDust:old?.totalEarnedDust??p.initialDust,totalPeak:old?.totalPeak??0,earnedCores:old?.earnedCores??0,totalCollapses:old?.totalCollapses??0,totalSingularities:old?.totalSingularities??0,novaCount:old?.novaCount??0,blackhole:bhSeed(s,p,old?.blackhole?{...old.blackhole,mass:W.mul(old.blackhole.mass,q,M.effects(s.distortions).initialMassLogMultiplier)}:null,preferences)};
+ // Decay raw progress above e40; the e50 floor applies only to display.
+ const inheritedRaw=old?40+(OGSupernovaProgression.capRawOf(old)-40)*.5:50;
+ const inheritedCap=Math.max(50,inheritedRaw);
+ return {...SupernovaModel.initial({capStart:50}),record:100,milestoneRecord:100,cap:inheritedCap,capRaw:inheritedRaw,capFloor:50,capReserve:0,starNodes:range(37),starPrevious:range(37),completedChallenges:range(8),levels:half,dust:p.initialDust,earned:p.initialDust,totalEarnedDust:old?.totalEarnedDust??p.initialDust,totalPeak:old?.totalPeak??0,earnedCores:old?.earnedCores??0,totalCollapses:old?.totalCollapses??0,totalSingularities:old?.totalSingularities??0,novaCount:old?.novaCount??0,blackhole:bhSeed(s,p,old?.blackhole?{...old.blackhole,mass:W.mul(old.blackhole.mass,q,M.effects(s.distortions).initialMassLogMultiplier)}:null,preferences)};
 }
 // Genesis owns its own wide-number peak; lower resets do not clear it.
 const peakGenesis=(f,s)=>W.max(W.max(s.peakGenesis??0,f?.peak??0),f?.prePurchaseEnergy??0);
@@ -51,31 +56,36 @@ function freezeDue(s,p){
  return W.cmp(s.rung,minimum)>=0&&(!!s.freezeOpportunity||!!s.freezeOpportunitySeen||W.cmp(s.rung,minimum+15)>=0);
 }
 function heatReward(s,p){return G.freezeReward(s.rung,G.freezeRequiredRung(p.freeze),G.heatMultiplier(p.freeze))}
-// Accrual starts after completing rung 50: the next Genesis is 51 or later.
-const shardEligible=(s,p)=>W.cmp(s.rung,p.shardUnlockGenesis??50)>=0;
-function shardSettlement(s,p,age=s.roundAge){
- if(!shardEligible(s,p))return {pending:s.shardTimeBank??0,gain:0,carry:s.shardTimeBank??0};
- return M.settleShardTime(s.shardTimeBank??0,age,s.distortions);
+// Dec09 21-37-30: pre-ready time from every rung accrues; payout only
+// when the destination rung reaches 50. The fractional, weighted bank remains.
+const shardEligible=(s,p,destination=W.intAdd(s.rung,1))=>W.cmp(destination,(p.shardUnlockGenesis??49)+1)>=0;
+const shardRoundAge=s=>s.roundReadyAge??0;
+function shardSettlement(s,p,age=shardRoundAge(s),destination=W.intAdd(s.rung,1)){
+ const carry=s.shardCarry??M.shardAccrual(s.shardTimeBank??0),x=M.settleShards(carry,age,s.distortions);
+ return shardEligible(s,p,destination)?x:{pending:x.pending,gain:0,carry:x.pending};
 }
-function shardGain(s,p,age=s.roundAge){return shardSettlement(s,p,age).gain}
+function shardGain(s,p,age=shardRoundAge(s)){return shardSettlement(s,p,age).gain}
 function freezeStatus(s,p){
  const minimum=G.freezeRequiredRung(p.freeze);
  return W.cmp(s.rung,minimum)<0?0:freezeDue(s,p)?2:1;
 }
 function view(f,s,p,cycleAge,roundAge){
- const need=target(s,p),gain=reward(f,s,p),heat=heatReward(s,p),minimum=G.freezeRequiredRung(p.freeze),freezeStage=freezeStatus(s,p),shard=shardSettlement(s,p,roundAge);
- return {...f,genesis:{...s,repeat:s.repeat.slice(),distortions:s.distortions.slice(),cycleAge,roundAge,simulationAge:(s.simulationAge??0)+cycleAge-s.cycleAge,requirementConfig:{...p.requirement,distortionLevel:s.distortions[7]},requirementLog:need,peakGenesis:peakGenesis(f,s),progress:W.cmp(W.logValue(W.max(1,peakGenesis(f,s))),need)>=0?1:Math.max(0,Number(W.div(W.logValue(W.max(1,peakGenesis(f,s))),need))),ready:ready(f,s,p),reward:gain,production:G.productionFromOrigin(s.totalOrigin),timeFlow:G.timeFlowFromOrigin(s.totalOrigin),nextProduction:G.productionFromOrigin(W.add(s.totalOrigin,gain)),nextTimeFlow:G.timeFlowFromOrigin(W.add(s.totalOrigin,gain))},freeze:{config:p.freeze,heat:s.heat,requiredRung:G.freezeRequiredRung(p.freeze),heatPerRung:G.heatMultiplier(p.freeze),reward:heat,nextReward:G.freezeReward(W.intAdd(s.rung,1),minimum,G.heatMultiplier(p.freeze)),ready:W.cmp(heat,0)>0,stage:freezeStage,opportunity:freezeStage===2&&!!s.freezeOpportunity,passed:freezeStage===2&&!s.freezeOpportunity,due:freezeDue(s,p),previousHourly:s.lastFreezeHourly??0,currentHourly:freezeHourly(heat,cycleAge),history:s.freezeHistory??[],deepest:s.deepestFreeze??0,fastest:s.fastestFreeze??null,largest:s.largestFreeze??0,resetRequirementLog:G.requirementLog(0,p.requirement)},multiverse:{shards:s.shards??0,distortions:s.distortions.slice(),reward:shard.gain,timeBank:s.shardTimeBank??0,pendingTime:shard.pending,eligible:shardEligible(s,p)},totalShards:s.totalShards??0,totalOrigin:s.totalOrigin,totalGenesis:s.totalGenesis,totalHeat:s.totalHeat,totalFreezes:s.totalFreezes};
+ const need=target(s,p),gain=reward(f,s,p),heat=heatReward(s,p),minimum=G.freezeRequiredRung(p.freeze),freezeStage=freezeStatus(s,p),shard=shardSettlement(s,p);
+ return {...f,genesis:{...s,repeat:s.repeat.slice(),distortions:s.distortions.slice(),cycleAge,roundAge,simulationAge:(s.simulationAge??0)+cycleAge-s.cycleAge,requirementConfig:{...p.requirement,distortionLevel:s.distortions[7]},requirementLog:need,peakGenesis:peakGenesis(f,s),progress:W.cmp(W.logValue(W.max(1,peakGenesis(f,s))),need)>=0?1:Math.max(0,Number(W.div(W.logValue(W.max(1,peakGenesis(f,s))),need))),ready:ready(f,s,p),reward:gain,production:G.productionFromOrigin(s.totalOrigin),timeFlow:G.timeFlowFromOrigin(s.totalOrigin),nextProduction:G.productionFromOrigin(W.add(s.totalOrigin,gain)),nextTimeFlow:G.timeFlowFromOrigin(W.add(s.totalOrigin,gain))},freeze:{config:p.freeze,heat:s.heat,requiredRung:G.freezeRequiredRung(p.freeze),heatPerRung:G.heatMultiplier(p.freeze),reward:heat,nextReward:G.freezeReward(W.intAdd(s.rung,1),minimum,G.heatMultiplier(p.freeze)),ready:W.cmp(heat,0)>0,stage:freezeStage,opportunity:freezeStage===2&&!!s.freezeOpportunity,passed:freezeStage===2&&!s.freezeOpportunity,due:freezeDue(s,p),previousHourly:s.lastFreezeHourly??0,currentHourly:freezeHourly(heat,cycleAge),history:s.freezeHistory??[],deepest:s.deepestFreeze??0,fastest:s.fastestFreeze??null,largest:s.largestFreeze??0,resetRequirementLog:G.requirementLog(0,p.requirement)},multiverse:{shards:s.shards??0,distortions:s.distortions.slice(),reward:shard.gain,carry:s.shardCarry??M.shardAccrual(s.shardTimeBank??0),pendingShards:shard.pending,eligible:shardEligible(s,p)},totalShards:s.totalShards??0,totalOrigin:s.totalOrigin,totalGenesis:s.totalGenesis,totalHeat:s.totalHeat,totalFreezes:s.totalFreezes};
 }
 function simulate(options,child){
  const p=options.lateProfile,prev=options.resume,s=prev?.genesis?{...prev.genesis,repeat:prev.genesis.repeat.slice(),distortions:M.normalize(prev.genesis.distortions)}:initial(p,options);
+ // Version 2 credited at readiness; preserve its original credited amount when recorded, otherwise approximate with saved distortion levels.
+ if(s.shardAccountingVersion!==3){if(s.shardAccountingVersion===2&&s.roundReadyAge!=null)s.shardCarry=W.max(0,W.sub(s.shardCarry??0,s.shardReadyCredit??M.shardReward(s.roundReadyAge,s.distortions)));s.shardAccountingVersion=3;}
  const auto=options.automation?.genesis??{},draft=M.normalize(options.nextDistortions),base=OGProgression.TICK_SECONDS/(options.timeFlow??1),ticks=Math.floor(Math.max(0,options.seconds??300)/base+1e-10);
  const points=[],events=[];let acceleratedCount=0,preferences=B.normalizeResearchChoices(options.researchChoices??prev?.blackhole?.researchChoices),used=0,frame=prev??null,seed=frame?null:lowerSeed(s,p,null,preferences),limit=false,halt='';
- const put=(f,event)=>{s.peakGenesis=peakGenesis(f,s);const next={...view(f,s,p,s.cycleAge,s.roundAge),time:used*base,...(event?{event}:{})};if(options.compact)points.splice(0,points.length,next);else points.push(next)};
+ const latchReady=(f,age)=>{if(s.roundReadyAge==null&&ready(f,s,p))s.roundReadyAge=age};
+ const put=(f,event)=>{s.peakGenesis=peakGenesis(f,s);latchReady(f,s.roundAge);const next={...view(f,s,p,s.cycleAge,s.roundAge),time:used*base,...(event?{event}:{})};if(options.compact)points.splice(0,points.length,next);else points.push(next)};
  const record=(kind,extra)=>events.push({time:used*base,kind,...extra});
- const buy=()=>{const b=R.buyCheapest(s.origin,s.repeat);s.origin=b.balance;s.repeat=b.levels;return b.purchases.length};
+ const buy=(index)=>{const b=index==null?R.buyCheapest(s.origin,s.repeat):R.buyOne(s.origin,s.repeat,index);s.origin=b.balance;s.repeat=b.levels;return b.purchases.length};
  function freeze(){
   const gain=heatReward(s,p);if(W.cmp(gain,0)<=0)return false;
-  const before=s.rung,keep=frame?.blackhole?.mass??seed?.blackhole?.mass??0;
+  const before=s.rung,previousMass=frame?.blackhole?.mass??seed?.blackhole?.mass??0;
   const duration=s.cycleAge,hourly=freezeHourly(gain,duration),entry={number:W.intAdd(s.totalFreezes,1),rung:before,gain,duration,hourly,at:s.simulationAge??0};
   // Immutable bounded record list shared by snapshots; totals cover every completed cycle.
   s.freezeHistory=[...(s.freezeHistory??[]),entry].slice(-8);
@@ -83,34 +93,40 @@ function simulate(options,child){
   s.fastestFreeze=s.fastestFreeze==null?duration:Math.min(s.fastestFreeze,duration);
   s.largestFreeze=W.max(s.largestFreeze??0,gain);
   s.lastFreezeHourly=hourly;
-  // Keep previously completed Genesis time across Freeze; do not count an interrupted universe.
-  s.heat=W.add(s.heat,gain);s.totalHeat=W.add(s.totalHeat,gain);s.totalFreezes=W.intAdd(s.totalFreezes,1);s.rung=0;s.totalOrigin=G.retainOrigin(s.totalOrigin,true);s.origin=0;s.repeat=[0,0];s.distortions=M.empty();s.cycleAge=0;s.roundAge=0;s.peakGenesis=0;s.freezeOpportunity=false;s.freezeOpportunitySeen=false;s.lastEligibleHourly=null;s.lastGenesisTime=null;s.manualGenesisRemaining=0;
-  // If Freeze directly follows Genesis, its seed is already inherited.
+  // Freeze settles the latched time at the current distortion multiplier; unfinished rounds add zero.
+  const shard=shardSettlement(s,p,shardRoundAge(s),s.rung),shards=shard.gain;s.shardCarry=shard.carry;
+  s.shards=W.add(s.shards??0,shards);s.totalShards=W.add(s.totalShards??0,shards);
+  s.heat=W.add(s.heat,gain);s.totalHeat=W.add(s.totalHeat,gain);s.totalFreezes=W.intAdd(s.totalFreezes,1);s.rung=0;s.totalOrigin=G.retainOrigin(s.totalOrigin,true);s.origin=0;s.repeat=[0,0];s.distortions=draft.slice();s.cycleAge=0;s.roundAge=0;s.roundReadyAge=null;s.peakGenesis=0;s.freezeOpportunity=false;s.freezeOpportunitySeen=false;s.lastEligibleHourly=null;s.lastGenesisTime=null;s.manualGenesisRemaining=0;
+  // Both resets inherit half the elements and q of the mass logarithm.
+  // A Genesis and its immediate automatic Freeze share one lower reset.
   if(frame)seed=lowerSeed(s,p,frame,preferences);
-  seed.blackhole=bhSeed(s,p,{...seed.blackhole,mass:keep},preferences);seed.levels={};frame=null;
-  record('freeze',{gain,rung:before,mass:keep,duration,hourly});return true;
+  else seed.blackhole=bhSeed(s,p,seed.blackhole,preferences);
+  frame=null;
+  record('freeze',{gain,shards,shardCarry:s.shardCarry,rung:before,mass:previousMass,initialMass:seed.blackhole.mass,duration,hourly});return true;
  }
  function genesis(){
   if(!frame||!ready(frame,s,p))return false;
-  const previousRung=s.rung,gain=reward(frame,s,p),mass=frame.blackhole.mass,roundAge=s.roundAge,shard=shardSettlement(s,p),shards=shard.gain,applied=s.distortions.slice();
-  s.shardTimeBank=shard.carry;
+  const previousRung=s.rung,gain=reward(frame,s,p),mass=frame.blackhole.mass,roundAge=s.roundAge,roundReadyAge=shardRoundAge(s),shard=shardSettlement(s,p),shards=shard.gain,applied=s.distortions.slice();
+  s.shardCarry=shard.carry;
   s.shards=W.add(s.shards??0,shards);s.totalShards=W.add(s.totalShards??0,shards);
-  s.totalOrigin=G.creditOrigin(s.totalOrigin,gain);s.origin=W.add(s.origin,gain);s.rung=W.intAdd(s.rung,1);s.totalGenesis=W.intAdd(s.totalGenesis,1);s.manualGenesisRemaining=Math.max(0,(s.manualGenesisRemaining??0)-1);s.lastGenesisTime=roundAge;s.roundAge=0;s.peakGenesis=0;
-  s.distortions=M.nextUniverse(draft,W.intAdd(s.rung,1));
+  s.totalOrigin=G.creditOrigin(s.totalOrigin,gain);s.origin=W.add(s.origin,gain);s.rung=W.intAdd(s.rung,1);s.totalGenesis=W.intAdd(s.totalGenesis,1);s.manualGenesisRemaining=Math.max(0,(s.manualGenesisRemaining??0)-1);s.lastGenesisTime=roundAge;s.roundAge=0;s.roundReadyAge=null;s.peakGenesis=0;
+  s.distortions=draft.slice();
   if(auto.repeat)buy();
-  seed=lowerSeed(s,p,frame,preferences);frame=null;
-  record('genesis',{gain,shards,shardTimeBank:s.shardTimeBank,appliedDistortions:applied,rung:s.rung,mass,initialMass:seed.blackhole.mass,nextDistortions:s.distortions.slice(),roundAge});
   // Evaluate only on Genesis boundaries, with a one-shot per-cycle latch.
   const decision=freezeDecision({rung:s.rung,minimum:G.freezeRequiredRung(p.freeze),heat:heatReward(s,p),seconds:s.cycleAge,perRung:G.heatMultiplier(p.freeze),seen:s.freezeOpportunitySeen,previous:s.lastEligibleHourly??null});
   s.freezeOpportunity=decision.opportunity;s.freezeOpportunitySeen=decision.seen;s.lastEligibleHourly=decision.previous;
-  if(auto.freeze&&freezeDue(s,p))freeze();
+  const freezing=auto.freeze&&freezeDue(s,p);
+  // Both reset paths use the new draft; never inherit mass twice.
+  seed=lowerSeed(s,p,frame,preferences);frame=null;
+  record('genesis',{gain,shards,shardCarry:s.shardCarry,appliedDistortions:applied,rung:s.rung,mass,initialMass:seed.blackhole.mass,nextDistortions:s.distortions.slice(),roundAge,roundReadyAge});
+  if(freezing)freeze();
   return true;
  }
  function run(count,manual=null){
-  const r=child({...options,lateProfile:null,seconds:count*base,resume:frame,initialState:seed,blackholeEnabled:true,blackholeInitial:seed?.blackhole??options.blackholeInitial,fromStart:false,researchChoices:preferences,higherEffects:effects(s,p,options.higherEffects),stopEnergyLog:auto.genesis||s.manualGenesisRemaining>0?target(s,p):null,onCycleAnchor:options.onCycleAnchor?(f,t)=>options.onCycleAnchor({...f,genesis:{...s,requirementLog:target(s,p)}},used*base+t):null,manual});
+  const r=child({...options,lateProfile:null,seconds:count*base,resume:frame,initialState:seed,blackholeEnabled:true,blackholeInitial:seed?.blackhole??options.blackholeInitial,fromStart:false,researchChoices:preferences,higherEffects:effects(s,p,options.higherEffects),stopEnergyLog:s.roundReadyAge==null?target(s,p):null,onCycleAnchor:options.onCycleAnchor?(f,t)=>options.onCycleAnchor({...f,genesis:{...s,requirementLog:target(s,p)}},used*base+t):null,manual});
   const offset=used*base,age=s.cycleAge,round=s.roundAge;
   acceleratedCount+=r.acceleratedCount??0;s.peakGenesis=W.max(s.peakGenesis,r.acceleratedPeak??0);
-  for(const [i,f] of r.points.entries()){s.peakGenesis=peakGenesis(f,s);if(options.compact&&i!==r.points.length-1)continue;if(points.length&&f.time===0&&count>0)continue;const next={...view(f,s,p,age+f.time*(options.timeFlow??1),round+f.time*(options.timeFlow??1)),time:offset+f.time};if(options.compact)points.splice(0,points.length,next);else points.push(next)}
+  for(const [i,f] of r.points.entries()){s.peakGenesis=peakGenesis(f,s);latchReady(f,round+f.time*(options.timeFlow??1));if(options.compact&&i!==r.points.length-1)continue;if(points.length&&f.time===0&&count>0)continue;const next={...view(f,s,p,age+f.time*(options.timeFlow??1),round+f.time*(options.timeFlow??1)),time:offset+f.time};if(options.compact)points.splice(0,points.length,next);else points.push(next)}
   for(const e of r.events)events.push({...e,time:offset+e.time});
   const n=Math.round(r.elapsed/base);used+=n;s.cycleAge+=n*OGProgression.TICK_SECONDS;s.simulationAge=(s.simulationAge??0)+n*OGProgression.TICK_SECONDS;s.roundAge+=n*OGProgression.TICK_SECONDS;frame=r.points.at(-1);preferences=B.normalizeResearchChoices(frame?.blackhole?.researchChoices??preferences);seed=null;limit=r.limit;halt=r.halt;return n;
  }
@@ -132,11 +148,11 @@ function simulate(options,child){
    record('removeDistortion',{before,after:s.distortions.slice()});run(0);points.at(-1).event='removeDistortion';
   }
  }
- if(manual?.kind==='originRepeat'&&buy()){record('originRepeat',{});put(frame,'originRepeat')}
+ if(manual?.kind==='originRepeat'&&buy(manual.index)){record('originRepeat',{index:manual.index??null});run(0);points.at(-1).event='originRepeat'}
  // Enabling Auto Freeze on a resumed overdue frame must settle even
  // with zero requested ticks, and before a competing automatic Genesis.
  if(auto.freeze&&freezeDue(s,p)&&freeze()){run(0);points.at(-1).event='freeze'}
- if(auto.repeat&&buy())put(frame,'originRepeat');
+ // Repeat automation settles on Genesis only, not on forecast slice or a manual purchase.
  const reachedLimit=()=>Number.isInteger(options.stopRung)&&W.cmp(s.rung,options.stopRung)>=0;
  const manualActive=()=>s.manualGenesisRemaining>0&&s.roundAge<=1+1e-9;
  while(used<ticks&&!limit&&!reachedLimit()){
@@ -147,7 +163,7 @@ function simulate(options,child){
   const n=run(count);
   if((auto.genesis||manualActive())&&ready(frame,s,p)&&genesis()){run(0);points.at(-1).event=events.at(-1)?.kind;halt='';continue}
   if(s.manualGenesisRemaining>0&&s.roundAge>=1-1e-9){s.manualGenesisRemaining=0;put(frame)}
-  if(n<=0||halt&&halt!=='external')break;
+  if(n<=0&&!(halt==='external'&&s.roundReadyAge!=null)||halt&&halt!=='external')break;
  }
  return {points,events,elapsed:used*base,limit,acceleratedCount,halt:halt==='external'?'':halt};
 }

@@ -78,7 +78,7 @@ define('freeze:origin-retention',api=>{
 define('origin:cumulative',api=>{
  const title=t('LATE_TOTAL_ORIGIN'),n=k=>T(api,k);
  return api.definition('combined|origin:cumulative',title,()=>[
-  api.equationBlock({title,lines:[api.semantic(ref=>OGGenesisFormulas.cumulativeOriginLine(ref(n('CF_ORIGIN_REWARD'),api.ref('combined|origin'))))]}),
+  api.equationBlock({title,lines:[api.semantic(ref=>OGGenesisFormulas.cumulativeOriginLine(ref(OGFormulaNotation.resourceAmount('origin','LATE_GENESIS'),api.ref('combined|origin'))))]}),
   api.equationBlock({title:t('LATE_FREEZE'),lines:[api.semantic(ref=>ref(n('LATE_FREEZE'),api.ref('combined|freeze:origin-retention')))]})
  ]);
 });
