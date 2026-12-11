@@ -6,8 +6,8 @@
  const freezeAge=scope=>n('OR_FORMULA_TERMS_23')+'_{'+n('LATE_FREEZE')+','+n(scope)+'}';
  const label={collapse:'MAIN_AUTO_COLLAPSE',nova:'SN_GAME_NOVA',singularity:'SIM_AUTO_BH_SINGULARITY',feed:'SIM_AUTO_BH_FEED',burst:'SIM_AUTO_BH_BURST',genesis:'LATE_AUTO_GENESIS',freeze:'LATE_AUTO_FREEZE'}[id];
  const title=t(label),line=condition=>n(label)+':\\quad '+condition;
- const peak=sc('MAIN_MAX_ENERGY','SN_MANUAL_NOVA'),cap=n('MAIN_CAP_VALUE');
- const singularityPeak=sc('MAIN_MAX_ENERGY','BH_UI_SINGULARITY'),energy=n('STAR_ENERGY'),mass=n('BH_UI_MASS'),dust=n('CF_DUST_GAIN'),dm=n('BH_F_DMGAIN'),origin=n('CF_ORIGIN_REWARD'),heat=n('LATE_HEAT');
+ const peak=sc('MAIN_MAX_ENERGY','MAIN_BEFORE_RESET'),cap=n('MAIN_CAP_VALUE');
+ const singularityPeak=peak,energy=n('STAR_ENERGY'),mass=n('BH_UI_MASS'),dust=n('CF_DUST_GAIN'),dm=n('BH_F_DMGAIN'),origin=n('CF_ORIGIN_REWARD'),heat=n('LATE_HEAT');
  const link=(ref,label,key)=>ref(n(label),api.ref('combined|'+key));
  const amount=OGFormulaNotation.resourceAmount,resourceLink=(ref,kind,scope,key)=>ref(amount(kind,scope),api.ref('combined|'+key));
  const spec={

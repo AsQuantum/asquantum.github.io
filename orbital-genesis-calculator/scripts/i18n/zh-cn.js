@@ -1011,6 +1011,7 @@ OG_LOCALES.zh = {
   "OR_TIME": "当前耗时",
   "OR_MECHANICS": "天体机制",
   "OR_SYZYGY": "行星连珠",
+  "MAIN_WELL_REVOLUTION": "重力井_公转速度",
   "OR_GRAVITY": "重力井",
   "OR_ORBITS": "轨道生产",
   "OR_UPGRADES": "轨道强化",
@@ -1353,6 +1354,9 @@ OG_LOCALES.zh = {
   "SN_ORBIT_COST_GROWTH": "轨道价格增长率",
   "SN_SYZYGY_MULTIPLIER": "行星连珠倍率",
   "SN_ENERGY_PRODUCTION_MULTIPLIER": "能量产出倍率",
+  "MAIN_DARK_SCOPE_NOTE": "视界突破前按基础奖励3结算；未达奇点门槛无奖励。",
+  "MAIN_APPLIED_POWER_NOTE": "休眠期该乘区取1；活跃期等于黑洞威力。",
+  "SN_PROGRESS_TIME_FLOW": "超新星时间流速",
   "SN_TIME_FLOW": "时间流速",
   "SN_TIER_BONUS_MULTIPLIER": "阶层加成倍率",
   "SN_OWNED_STARS": "已获得星数",
@@ -1625,7 +1629,7 @@ OG_LOCALES.zh = {
   "STAR_EFFECT_13": "引力坍缩时生效：保留局内强化",
   "STAR_EFFECT_14": "重力井需要能量门槛但不扣能量",
   "STAR_EFFECT_15": "能量产出 ×{NUMBER_1}",
-  "STAR_EFFECT_16": "能量产出 ×min({NUMBER_1}, {NUMBER_2} + 本轮分钟)",
+  "STAR_EFFECT_16": "能量产出 ×({NUMBER_2} + 本轮经过的分钟数) · 最多 ×{NUMBER_1}",
   "STAR_EFFECT_17": "解锁星系（第八轨道）",
   "STAR_EFFECT_18": "阶层加成倍率 +{NUMBER_1}",
   "STAR_EFFECT_19": "能量 ×({NUMBER_1} + log{NUMBER_2}({NUMBER_1} + 本超新星周期获得的星尘))²",
@@ -1746,6 +1750,7 @@ OG_LOCALES.zh = {
   "OR_FORMULA_TERMS_20": "引力坍缩奖励",
   "OR_FORMULA_TERMS_21": "本超新星周期的引力坍缩次数",
   "OR_FORMULA_TERMS_22": "重力井等级",
+  "MAIN_MAJOR_RESET": "大重置",
   "OR_FORMULA_TERMS_23": "游戏时间",
   "OR_FORMULA_TERMS_24": "最后一刻时间倍率",
   "OR_FORMULA_TERMS_25": "时间流速",
@@ -1822,6 +1827,7 @@ OG_LOCALES.zh = {
   "SIM_INITIAL_LOCKED": "锁定",
   "SIM_INITIAL_UNLOCKED": "已解锁",
   "SIM_INITIAL_TAKEN_OVER": "已接管",
+  "SIM_INITIAL_PARTIAL_TAKEOVER": "部分接管",
   "NAV_BLACKHOLE": "IV 虚无",
   "FORMULA_OPEN": "公式",
   "FORMULA_CLOSE": "折叠",
@@ -1865,7 +1871,6 @@ OG_LOCALES.zh = {
   "BH_F_RADAFTER": "迸发后辐射",
   "BH_F_HALF": "半衰期",
   "BH_F_GAME": "游戏时间",
-  "BH_F_DORMANT": "休眠状态（1/0）",
   "BH_F_ENERGY": "能量产出",
   "BH_F_ORIGIN": "起源获取量",
   "BH_F_MEF": "质量效果",
@@ -2136,7 +2141,7 @@ OG_LOCALES.zh = {
   "BH_F_TRIAL5_DONE": "松解的视界已完成",
   "FLOW_BASE_OUTPUT": "基础产出倍率",
   "FORMULA_RESET_OVERRIDE": "游戏原说明如此；当前重置模型统一从10能量开始，此效果尚未叠加。",
-  "FORMULA_WINDBOX_NOTE": "当前候选时钟：本轮结算秒除以最后一刻倍率后换算为分钟。仍待验证。",
+  "FORMULA_WINDBOX_NOTE": "使用最近一次大重置后的基础游戏时间（秒），除以60换算分钟；不乘内部时间流速。",
   "FORMULA_OVERDRIVE_NOTE": "手动与自动触碰均已接入过载充能；充能、衰减系数与自动触碰相位仍待校准。",
   "SN_CAP_MODEL_NOTE": "上限限制超新星记录，从e50起每隔32个数量级设关门；停止期间最多储存16个数量级。全部关门开启后显示最高e306，内部最高e322。创世和大冻结使内部进度超出40的部分减半，显示最低e50。增长系数1.02/分钟为当前拟合值。",
   "BH_F_TRIAL2_ACTIVE": "消瘦的黑洞进行中",
@@ -2577,7 +2582,7 @@ Object.assign(OG_LOCALES.zh, {"MAIN_TOTAL_SIMPLIFIED_NOTE": "热寂奖励只修�
 
 Object.assign(OG_LOCALES.zh, {"MAIN_GENESIS_CURRENT": "本次创世", "MAIN_GENESIS_NEXT": "下次创世"});
 
-Object.assign(OG_LOCALES.zh, {"MAIN_DIRECT_SOURCES": "直接引用的来源", "MAIN_WIND_MINUTES": "本轮分钟"});
+Object.assign(OG_LOCALES.zh, {"MAIN_DIRECT_SOURCES": "直接引用的来源"});
 
 Object.assign(OG_LOCALES.zh, {"MAIN_DARK_MULT": "暗物质倍率"});
 
@@ -2877,3 +2882,23 @@ Object.assign(OG_LOCALES.zh, {"LATE_AUTO_REPEAT": "自动购买反复"});
 Object.assign(OG_LOCALES.zh, {"LATE_ORIGIN_NOTE": "创世获得起源，用于购买起源之树升级。累计起源决定基础轨道产出与时间流速加成，购买不会扣减累计起源。"});
 
 Object.assign(OG_LOCALES.zh, {"LATE_PRIMORDIAL_COMPLETE": "原初宇宙已完成 · 倒退后可继续", "LATE_PRIMORDIAL_END_NOTE": "达到创世条件后可点击创世，结束原初宇宙模拟。不会获得起源或进入下一轮；倒退时间轴可继续。"});
+
+Object.assign(OG_LOCALES.zh, {CONTROL_HOME:"主页"});
+
+Object.assign(OG_LOCALES.zh, {"MAIN_BEFORE_RESET": "重置前", "MAIN_NOVA_PEAK_NOTE": "引力坍缩、超新星与奇点共用最近一次重置后的最大能量；任意重置后重新计算。"});
+
+Object.assign(OG_LOCALES.zh, {"DA_POWER_SIMULATION": "主模拟正常威力", "DA_POWER_INPUT": "独立计算器威力", "DA_TOP_NOTE": "主模拟运行时采用当前威力（还原当前扭曲减值），未运行时采用下方输入；独立计算器使用自己的输入。"});
+
+Object.assign(OG_LOCALES.zh, {"DA_VERIFIED_CONDITIONS": "已验证的条件关系", "DA_VERIFIED_CONDITIONS_NOTE": "固定威力、常驻活跃、50阶以上；仅为独立条件倍率，非完整耗时解析解。", "DA_LEGACY_WARNING": "旧耗时估算尚未验证；下方条件公式不代表整体解析解。"});
+
+Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_NATURE": "VIII全解锁（继承质量，宇宙特性）", "HIGH_RUNG_NOTE": "根据模拟预设计算；继承质量由上一轮最低冻结阶实算，宇宙特性模式使用固定随机种子及每跨10阶金色保底（额外金色概率暂设5%）。"});
+
+Object.assign(OG_LOCALES.zh, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "宇宙特质", "LATE_FREEZE_OPTIMAL_NOTE": "先模拟至最低冻结阶并执行大冻结，再逐阶测量；使用当前模拟预设的宇宙特质开关。随机模式为固定种子的一条样本轨迹，不代表期望最优阶。每小时潜热按60秒下限结算。"});
+
+Object.assign(OG_LOCALES.zh, {"LATE_NATURE_PROBABILITY": "宇宙特质概率", "LATE_NATURE_WEIGHT_TOTAL": "总权重", "LATE_NATURE_NORMAL": "普通特质", "LATE_NATURE_PITY": "连续9个宇宙为普通特质时，第10个宇宙必为稀有特质；抽到稀有即重置保底。", "LATE_NATURE_UNAVAILABLE": "宇宙特质模拟不可用", "LATE_NATURE_NOW": "当前宇宙", "LATE_NATURE_AGO": "个宇宙之前", "HIGH_RUNG_NOTE": "根据模拟预设计算。继承质量由上一轮最低冻结阶实算；特质模式采用固定种子、普通86%、稀有14%（排行榜拟合，组内均匀）及连续9次普通后的保底。"});
+
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_YEAR": "年", "HIGH_RUNG_PREDICTION": "预测（虚线）"});
+
+
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_PRED_EXPAND": "展开预测值", "HIGH_RUNG_PRED_COLLAPSE": "收起预测值", "HIGH_RUNG_PRED_ROWS": "预测值 · 创世条件按普通宇宙计算，耗时为估计值"});
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_PRED_MASS": "黑洞质量预测", "HIGH_RUNG_PRED_ANCHOR": "基准阶", "HIGH_RUNG_PRED_POWER": "饱和威力", "HIGH_RUNG_PRED_ACTIVE": "活跃/周期", "HIGH_RUNG_PRED_NOTE": "冻结最近一次创世结束的实际质量指数与创世条件指数之比，按后续普通宇宙创世条件反推质量，再计算活跃休眠耗时。假设饱和自旋、质量与时间元素满级及当前吸积盘不变；累计耗时逐阶累加同一活跃休眠反函数的结果。无轨道预测或曲线拟合，不参与实际模拟。", "HIGH_RUNG_PRED_WAIT": "预测：等待黑洞进入高阶质量驱动阶段。", "HIGH_RUNG_PRED_LOCAL": "预测达到数值范围上限。"});

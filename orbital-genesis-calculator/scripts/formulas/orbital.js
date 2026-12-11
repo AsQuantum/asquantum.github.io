@@ -104,7 +104,7 @@ const starEffects=i=>({
  6:[effect(I(6,'conjEnergy'),'2','M_{\\mathrm{conj}}')],
  7:[effect(I(7,'cap'),'0.1',T('OF_OVERDRIVE_CAP'),'+'),effect(I(7,'decay'),'0.5',T('OR_EFFECT_DECAY'))],
  15:[effect(I(15,'energy'),'5',T('OR_TOTAL_MULTIPLIER'))],
- 16:[effect(scoped(sf(16),'MAIN_ENERGY_OUTPUT'),'\\min(10,1+'+T('MAIN_WIND_MINUTES')+')',T('OR_TOTAL_MULTIPLIER'))],
+ 16:[effect(scoped(sf(16),'MAIN_ENERGY_OUTPUT'),'\\min(10,1+\\frac{'+scoped(T('OR_FORMULA_TERMS_23'),'MAIN_MAJOR_RESET')+'}{60})',T('OR_TOTAL_MULTIPLIER'))],
  18:[effect(I(18,'tier'),'0.1','B_{\\mathrm{base}}','+')],
  19:[effect(I(19,'energy'),'(1+\\log_{10}(1+S_{\\mathrm{cycle}}))^2',T('OR_TOTAL_MULTIPLIER'))],
  20:[effect(I(20,'dustExp'),'0.1',T('SN_STARDUST_EXPONENT'),'+')],
@@ -246,7 +246,7 @@ const refs=()=>{
  ['simulation-step',T('OF_SIM_STEP')+'='+OGProgression.TICK_SECONDS+'\\text{ s}']
  ],'OF_TIME_NOTE'),
  make('orbRewardFormula','FORMULA_REWARD',[
- ['reward',OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy(T('OR_COLLAPSE_ACTION')),coefficient:'\\frac{1}{6}',cap:T('MAIN_CAP_VALUE'),multiplier:'M_{\\mathrm{dust}}',exponent:'0.12',threshold:12})],
+ ['reward',OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy(),coefficient:'\\frac{1}{6}',cap:T('MAIN_CAP_VALUE'),multiplier:'M_{\\mathrm{dust}}',exponent:'0.12',threshold:12})],
  ['dust-boost','M_{\\mathrm{dust}}='+product(T('OR_UPGRADE_REWARD_BOOST'),T('OR_STAR_REWARD_BOOST'),El('C','dust'))],
  ['reward-upgrades',T('OR_UPGRADE_REWARD_BOOST')+'='+U(9,'dust')],
  ['reward-stars',T('OR_STAR_REWARD_BOOST')+'='+product(I(29,'dust'),I(32,'dust'),I(30,'dust'),c('Phoenix'),I(36,'dust'))],
@@ -276,7 +276,7 @@ function references(){return refs()}
 const relationKeys={
  'total-rate':'OR_ENERGY_S','source-total':'OR_TOTAL_MULTIPLIER','energy-stars':'ES_STAR','energy-constellations':'ES_CONSTELLATION','energy-upgrades':'ES_UPGRADE','energy-elements':'ES_ELEMENT','energy-anomalies':'ES_ANOMALY','energy-research':'ES_RESEARCH','energy-accretion':'ES_ACCRETION','energy-trials':'ES_TRIAL','energy-mass':'BH_UI_MASS_ENERGY_MULTIPLIER',
  'orbit-limit':'OR_FORMULA_TERMS_13','orbit-rate':'OR_FORMULA_TERMS_30','orbit-per-turn':'OF_PER_TURN','orbit-frequency':'OR_SOURCE_DISPLAY_FREQUENCY','orbit-speed':'OR_FORMULA_TERMS_2','outer-orbit-speed':'OR_FORMULA_TERMS_36','all-output':'OR_FORMULA_TERMS_0','tier-boost':'ES_TIER','tier-base':'OR_FORMULA_TERMS_8','tier-level':'OF_TIER_LEVEL',
- 'well-factor':'OR_FORMULA_TERMS_3','well-level-speed':'SN_GRAVITY_WELL_SPEED_PER_LEVEL','well-cost':'OR_FORMULA_TERMS_11','well-ratio':'OR_FORMULA_TERMS_12','orbit-cost':'OR_FORMULA_TERMS_31','cost-power':'OR_COST_POWER',
+ 'well-factor':'MAIN_WELL_REVOLUTION','well-level-speed':'SN_GRAVITY_WELL_SPEED_PER_LEVEL','well-cost':'OR_FORMULA_TERMS_11','well-ratio':'OR_FORMULA_TERMS_12','orbit-cost':'OR_FORMULA_TERMS_31','cost-power':'OR_COST_POWER',
  'conj-charge':'OR_FORMULA_TERMS_6','conj-duration':'OR_FORMULA_TERMS_7','conj-energy':'OR_FORMULA_TERMS_4','conj-speed':'OR_FORMULA_TERMS_5',
  'core-pulse':'OR_CORE_PULSE_AUTO_CLICK','touch-energy':'OR_TOUCH_ENERGY','click-gain':'LATE_RELIC_EFFECT_click','overdrive-factor':'OR_FORMULA_OVERDRIVE','overdrive-limit':'OF_OVERDRIVE_CAP','overdrive-charge':'OF_TOUCH_CHARGE','overdrive-auto-charge':'OF_OVERDRIVE_CHARGE','overdrive-decay':'OR_EFFECT_DECAY','time-flow':'SN_TIME_FLOW','simulation-flow':'OF_SIM_FLOW',
  'reward':'OR_FORMULA_TERMS_20','dust-boost':'OR_FORMULA_TERMS_10','reward-upgrades':'OR_UPGRADE_REWARD_BOOST','reward-stars':'OR_STAR_REWARD_BOOST','passive-dust':'OR_DUST_S','passive-fraction':'OR_PASSIVE_DUST_FRACTION','dust-energy-exponent':'SN_STARDUST_EXPONENT',

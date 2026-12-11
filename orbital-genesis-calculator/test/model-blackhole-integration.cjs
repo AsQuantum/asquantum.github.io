@@ -308,8 +308,9 @@ console.log('PASS lifetime singularity count independent of local IV count');
 
 // Explicit depletion boundary: current energy below cap, historical peak above.
 {const seed={...pre,energy:1e48,prePurchaseEnergy:1e48,peak:1e51,cap:50,novaGameAge:0};const view=f(run(seed,{seconds:0,gameNova:false}));assert.equal(view.novaRecommended,true);assert.equal(view.atCap,true);assert.ok(run(seed,{seconds:.05,gameNova:true}).events.some(e=>e.kind==="supernova"));}
-// A prior lower reset does not erase the current singularity-cycle peak.
-{const seed={...capped,energy:1e290,prePurchaseEnergy:1e290,peak:1e290,blackhole:{...capped.blackhole,energyPeak:B.HORIZON_LOG,singularityGameAge:2,novaSinceSingularity:1}};assert.equal(f(run(seed,{seconds:0})).blackhole.recommended,true);const r=run(seed,{seconds:.05,automation:on});assert.equal(r.events.filter(e=>e.kind==="singularity").length,1);assert.ok(f(r).blackhole.energyPeak<B.HORIZON_LOG);}
+// Legacy snapshots may contain a stale independent IV peak. It is no
+// longer authoritative, including at zero elapsed time and manual action.
+{const seed={...capped,energy:1e290,prePurchaseEnergy:1e290,peak:1e290,blackhole:{...capped.blackhole,energyPeak:B.HORIZON_LOG,singularityGameAge:2,novaSinceSingularity:1}};const view=f(run(seed,{seconds:0}));assert.equal(view.blackhole.recommended,false);assert.equal(view.blackhole.energyPeak,290);assert.equal(run(seed,{seconds:0,manual:{kind:'singularity'}}).events.length,0);}
 console.log("PASS depletion peak criteria and reset isolation");
 
 // Recommendation stays visible during independent 1s IV cooldown. At 1s it executes, and no shared cooldown suppresses III.

@@ -19,10 +19,13 @@ function register(era,group,extra={}){
     const parentElement=parent&&OG_NOVA_ELEMENTS.find(e=>e.symbol===parent);
     const parentToken=parentElement?api.tex(t(parentElement.nameKey)+' ('+parent+') Lv'):null;
     const unlockPrefix=api.tex(t('SN_ELEMENT_UNLOCK_CONDITION'))+'=';
-    const lines=rows.map(x=>parentToken&&x.line.startsWith(unlockPrefix)&&x.line.includes(parentToken)?api.semantic(ref=>x.line.replace(parentToken,()=>ref(parentToken,api.ref('III|element:'+parent)))):extra.operands?.length?explicitOperand(api,x.line,...extra.operands[0]):x.line);
-    return api.equationBlock({title:base.title||title,lines,refs:rows.map(x=>x.ref),description:base.description,
+    const inline=rows.map(x=>OGFormulaNotation.itemInline(api,x.line,base.related||[],key,[
+     ...(extra.operands||[]).map(([label,key])=>[api.tex(t(label)),key]),
+     ...(parentToken&&x.line.startsWith(unlockPrefix)?[[parentToken,'III|element:'+parent]]:[])
+    ]));
+    return api.equationBlock({title:base.title||title,lines:inline,refs:rows.map(x=>x.ref),description:base.description,
      showDescription:!!extra.showDescription||!!base.showDescription,sectionLabel:base.mainSectionLabel,
-     related:extra.hideRelated?[]:base.related||[],note:extra.challenge?undefined:base.note,links});
+     related:extra.hideRelated||inline.length?[]:base.related||[],note:extra.challenge?undefined:base.note,links});
    });
    if(extra.challenge)blocks.push(api.references(t('SN_CHALLENGE_TARGET_ENERGY'),[api.ref('combined|challenge:goal')]));
    return blocks;

@@ -24,7 +24,7 @@
 - I/II 拥有轨道与坍缩；III 拥有元素、超新星和异常；IV 拥有黑洞与奇点；V–VII 外层负责创世、冻结及下一宇宙草案。资格、奖励和扣费读取同一预重置快照；协调器执行清除、继承和跨层优先级。
 - 低阶推荐、游戏自动化规则和计算器最优策略分离。自动化不得重复结算同一预重置状态；不得把 UI 峰值显示当作余额或推荐当作真实资格。
 - 遗物与套装的数值乘区由 relic-effects.js 提供统一的普通数值/对数数值函数，V–VII 内核与独立高阶研究共用；不重复枚举遗物效果。
-- higherEffects 具名乘区在层边界组合；生产与公转、时间、奖励、价格指数分别处理。独立硬上限取最小非空值。
+- higherEffects 具名乘区在每个基础tick开始时组合；生产与公转、时间、奖励、价格指数分别处理。独立硬上限取最小非空值。
 - Worker 与主线程使用同一模型和数据；预测输入可序列化，模型内部构造停止谓词。快照发布、回放图表抽样与结算相互独立；分支使旧预测失效。
 
 ## 公式系统
@@ -50,7 +50,7 @@
 
 ### Independent calculator multi-cycle preview
 
-The two Freeze analysis calculators (high-rung time and optimal Freeze) share an opt-in, default-off 150-cycle interval diagnostic. Each worker slice tries at most three eligible singularity reset anchors, stopping after an accepted estimate. The anchor is cloned; the estimate is returned as diagnostic metadata only. Interval endpoints are not full resume snapshots and must not be committed to the simulation. All events, elapsed time, Genesis rows and Freeze results continue to use the existing exact single-cycle map or 50 ms fallback. The main simulation does not request this diagnostic. The prediction assumes the current model order: automatic feed before element synthesis.
+The former 150-cycle interval diagnostic is disabled for the global 50ms scheduler (global-50ms-revalidation). The two Freeze analysis calculators previously shared an opt-in, default-off diagnostic. Each worker slice tries at most three eligible singularity reset anchors, stopping after an accepted estimate. The anchor is cloned; the estimate is returned as diagnostic metadata only. Interval endpoints are not full resume snapshots and must not be committed to the simulation. All current events, elapsed time, Genesis rows and Freeze results use the global 50ms fallback. The old map and its parity tests remain for later revalidation. The main simulation does not request this diagnostic. The prediction assumes the current model order: automatic feed before element synthesis.
 
 
 ### 基础时钟作用域（2026-12-09）
@@ -58,3 +58,10 @@ The two Freeze analysis calculators (high-rung time and optimal Freeze) share an
 
 ### 快速计算重建（2026-12-09）
 固定e306单周期内核复用正式OGOrbitalRules.dustReward，保持原50ms递推；20周期含/不含成就全状态及事件对照通过。多周期研究包络的星尘上/下界及元素购买阈值已同步截断奖励；仍仅作为诊断，不提交区间端点。旧genesis-cycle-round等独立解析近似的无限星尘反馈和时序需重推，不能当成主模拟等价快速计算。当前可从主模拟固定快照开始逐事件构建长区间，遇到元素、黑洞强化、相位、创世等边界退回精确结算。
+
+
+### 全局50ms调度与购买请求（2026-12-11）
+
+统一的是结算边界，不把所有纪元的数据结构合并成一个巨型文件。supernova.js 每次调用 childDriver 精确推进一tick，在 orbital.js 的 beforePurchases 回调完成IV生产；随后低层FIFO/自动购买、II手动/自动星图、III手动/自动元素、IV手动/自动购买，再经V onPurchaseBoundary 处理起源请求。父层停止谓词读取已完成生产和购买的快照。自动化在该边界执行，已结算的重置不再使用旧峰值。
+features/supernova.js 管理单一 purchaseRequests 调度集合：branch 识别购买命令并按目标去重调度，播放循环按tick消耗，回放到旧快照/重启清除队列，暂停不消费；相同请求不累积。同一结算窗口的同目标请求合并，正常HUD刷新250ms与基础tick独立；成功请求带 requestId，只有成功才取消未来预测；请求处理不重置 novaDebt。旧显式 manual 零时长命令仍可用于受控实验和非购买交互。
+progression.js LEGACY_CYCLE_ENABLED=false：旧周期图和区间诊断不参与新时序的正式计算；高阶/冻结工具使用50ms回退，速度需要重新基准测试。旧研究文件不删除，但历史误差统计不代表新内核精度。新增 model-global-tick / web-purchase-queue 验证生产后扣款、峰值、请求一次性、失败、暂停及恢复、分段一致。详见 SIMULATION-RULES.md。

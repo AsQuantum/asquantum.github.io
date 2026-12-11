@@ -23,7 +23,7 @@ for(const locale of ['zh','ja','en']){
 }
 await ev("OGFormulaPrefab.open('IV','research:2:5')");await locate();
 assert(await ev("!document.querySelector('#view-blackhole').hidden&&ogCurrentBlackholeFormulaId()==='IV|research:2:5'"));
-await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await ev("document.querySelector('.og-mobile-nav button:last-child').click()");await wait(300);
+await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await ev("document.querySelector('.og-mobile-nav [data-mobile-tab=formula]').click()");await wait(300);
 assert(await ev("(()=>{const p=document.querySelector('#ogFormulaPopup'),r=p.getBoundingClientRect();return !p.hidden&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&getComputedStyle(p).position==='static'&&document.documentElement.scrollWidth<=innerWidth+1&&!p.querySelector('.katex-error')})()"));
 for(const [era,id] of [['I','orbit:7'],['II','group:STAR_FORNAX'],['III','element:Si'],['IV','research:2:5']]){
  await ev("OGFormulaPrefab.open('"+era+"','"+id+"')");await wait(100);

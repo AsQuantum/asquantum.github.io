@@ -4,7 +4,7 @@
 const R=OGFormulaModules,define=(group,factory)=>R.registerDefinition({key:'combined|'+group,factory});
 const n=(api,key)=>api.tex(t(key)),source=OGFormulaCatalogSource.create;
 const rewardItems=(kind,label)=>OGCombinedFormulas.outputSources(kind,t(label)).sourceLists.find(x=>x.role==='REWARD').sections.flatMap(s=>s.items);
-const maxEnergy=(api,reset)=>n(api,'MAIN_MAX_ENERGY')+'_{'+n(api,reset)+'}';
+const maxEnergy=api=>n(api,'MAIN_MAX_ENERGY')+'_{'+n(api,'MAIN_BEFORE_RESET')+'}';
 const atom=(api,ref,label,key)=>ref(n(api,label),api.ref('combined|'+key));
 for(const [key,target] of [
  ['combined|reward:energy-log','combined|reward:effective-energy'],['combined|cores|sheet:0','combined|cores:multiplier'],['combined|cores|line:1','combined|cores'],['combined|cores:excess','combined|cores'],['combined|reward:ceiling-mult','combined|cores'],
@@ -14,10 +14,9 @@ for(const [key,target] of [
 define('mass:growth-factor',api=>api.aggregate({key:'combined|mass:growth-factor',title:t('BH_F_MBONUS'),items:OGCombinedFormulas.massSources().map(x=>source(api,x,'mass-growth'))}));
 define('mass',api=>{
  const title=t('BH_UI_MASS'),m=n(api,'BH_UI_MASS'),lhs='\\frac{d'+m+'}{dt}';
- const local=n(api,'BH_UI_SINGULARITIES')+'_{'+n(api,'MAIN_GENESIS_CURRENT')+'}';
  return api.definition('combined|mass',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>lhs+'=\\begin{cases}0.00021\\times '+m+'\\times '+atom(api,ref,'SN_TIME_FLOW','clock:flow')+'\\times '+atom(api,ref,'BH_F_MBONUS','mass:growth-factor')+',&'+n(api,'GAME_ACTIVE_PHASE')+'\\land '+local+'\\ge1\\\\0,&'+n(api,'OR_SOURCE_OTHERWISE')+'\\end{cases}')
- ]})]);
+  api.semantic(ref=>lhs+'=0.00021\\times '+m+'\\times '+atom(api,ref,'SN_TIME_FLOW','clock:flow')+'\\times '+atom(api,ref,'BH_F_MBONUS','mass:growth-factor')+'\\quad('+n(api,'GAME_ACTIVE_PHASE')+'\\land '+n(api,'MAIN_AFTER_FIRST_SINGULARITY')+')')
+ ],showDescription:false})]);
 });
 define('cores:multiplier',api=>api.aggregate({key:'combined|cores:multiplier',title:t('SN_TERM_MULT'),items:rewardItems('cores','CF_CORE_GAIN').map(x=>source(api,x,'nova-cores'))}));
 const doubleMax=(api,ref)=>ref('\\mathrm{Double.MaxValue}',api.ref('combined|double:max'));
@@ -29,13 +28,13 @@ define('dark:inherit',api=>api.definition('combined|dark:inherit',t('MAIN_DARK_I
 define('reward:effective-energy',api=>{
  const title=t('CF_REWARD_ENERGY_LOG');
  return api.definition('combined|reward:effective-energy',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>n(api,'CF_REWARD_ENERGY_LOG')+'=\\min('+n(api,'MAIN_MAX_ENERGY')+','+doubleMax(api,ref)+')')
+  api.semantic(ref=>n(api,'CF_REWARD_ENERGY_LOG')+'_{'+n(api,'MAIN_BEFORE_RESET')+'}=\\min('+maxEnergy(api)+','+doubleMax(api,ref)+')')
  ]})]);
 });
 define('cores',api=>{
  const title=t('MAIN_CORES');
  return api.definition('combined|cores',title,()=>[api.equationBlock({title:t('CF_CORE_GAIN'),lines:[
-  api.semantic(ref=>OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('cores','SN_MANUAL_NOVA'),h:OGFormulaNotation.effectiveRewardEnergy(n(api,'SN_MANUAL_NOVA'),(value,key)=>ref(value,api.ref(key))),cap:atom(api,ref,'MAIN_CAP_VALUE','cap:value'),multiplier:atom(api,ref,'SN_TERM_MULT','cores:multiplier'),exponent:'0.15',threshold:40,coefficient:'0.1'}))
+  api.semantic(ref=>OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('cores','SN_MANUAL_NOVA'),h:OGFormulaNotation.effectiveRewardEnergy((value,key)=>ref(value,api.ref(key))),cap:atom(api,ref,'MAIN_CAP_VALUE','cap:value'),multiplier:atom(api,ref,'SN_TERM_MULT','cores:multiplier'),exponent:'0.15',threshold:40,coefficient:'\\frac{1}{10}'}))
  ]})]);
 });
 define('dark:multiplier',api=>api.aggregate({key:'combined|dark:multiplier',title:t('MAIN_DARK_MULT'),items:rewardItems('dark','CF_DARK_GAIN').map(x=>source(api,x,'dark-matter'))}));
@@ -43,10 +42,10 @@ define('dark',api=>{
  const title=t('MAIN_DARK');
  return api.definition('combined|dark',title,()=>[api.equationBlock({title:t('CF_DARK_GAIN'),lines:[
   api.semantic(ref=>{
-   const lhs=OGFormulaNotation.resourceAmount('dark','BH_UI_SINGULARITY'),mult=atom(api,ref,'MAIN_DARK_MULT','dark:multiplier'),peak=maxEnergy(api,'BH_UI_SINGULARITY'),gate=doubleMax(api,ref);
-   return lhs+'=\\begin{cases}0,&'+peak+'<'+gate+'\\\\\\left\\lfloor3\\times '+mult+'\\right\\rfloor,&'+ref(n(api,'BH_F_HORIZON_LOCKED'),api.ref('IV|research:1:8'))+'\\\\\\left\\lfloor3\\times\\left(\\frac{\\log_{10}('+peak+')}{\\log_{10}('+gate+')}\\right)^3\\times '+mult+'\\right\\rfloor,&'+ref(n(api,'BH_F_HORIZON_UNLOCKED'),api.ref('IV|research:1:8'))+'\\end{cases}';
+   const lhs=OGFormulaNotation.resourceAmount('dark','BH_UI_SINGULARITY'),mult=atom(api,ref,'MAIN_DARK_MULT','dark:multiplier'),peak=maxEnergy(api),gate=doubleMax(api,ref);
+   return lhs+'=\\left\\lfloor3\\times\\left(\\frac{\\log_{10}('+peak+')}{\\log_{10}('+gate+')}\\right)^3\\times '+mult+'\\right\\rfloor';
   })
- ]})]);
+ ],description:t('MAIN_DARK_SCOPE_NOTE'),showDescription:true})]);
 });
 const distortionTex=(api,k)=>'1+'+k+'\\times '+n(api,'MAIN_DISTORTION_REWARD_MULT')+'\\times '+n(api,'CF_DIST_LEVEL_SUM');
 define('origin:multiplier',api=>api.aggregate({key:'combined|origin:multiplier',title:t('BH_UI_ORIGIN_GAIN'),items:rewardItems('origin','GAME_ORIGIN_GAIN').map(item=>item.era==='VI'&&item.group==='shards'?api.source({...item,title:()=>t('MAIN_ORIGIN_DISTORTION_BONUS'),target:api.ref('combined|dist:origin'),previewTex:distortionTex(api,'0.3'),rule:'×1'}):source(api,item,'origin'))}));

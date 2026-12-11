@@ -45,7 +45,7 @@ define('mechanism:radiation',api=>{
  return api.definition('combined|mechanism:radiation',title,()=>{
   const half=api.ref('combined|radiation:half-life'),gain=api.ref('combined|radiation:gain');
   return [api.equationBlock({title,lines:[
-   api.semantic(ref=>'\\frac{d'+rad+'}{d'+age+'}='+n('BH_F_DORMANT')+'\\times '+ref(n('BH_F_RADGAIN'),gain)+'-\\frac{\\ln 2}{'+ref(n('BH_F_HALF'),half)+'}\\times '+rad),
+   api.semantic(ref=>'\\frac{d'+rad+'}{d'+age+'}='+ref(n('BH_F_RADGAIN'),gain)+'_{'+n('BH_UI_DORMANT')+'}-\\frac{\\ln 2}{'+ref(n('BH_F_HALF'),half)+'}\\times '+rad),
    api.semantic(ref=>ref(n('BH_F_RADGAIN'),gain)),api.semantic(ref=>ref(n('BH_F_HALF'),half)),
    api.semantic(ref=>ref(n('BH_F_EXTENSION'),api.ref('combined|radiation:extension'))),rad+'_{'+n('MAIN_AFTER_BURST')+'}=0'
   ],description:t('MAIN_RADIATION_NOTE'),showDescription:false})];
@@ -62,13 +62,13 @@ define('term:power',api=>{
    previewTex:disk?n('BH_F_DISK'):target?'+4\\times '+n('BH_F_SPIN'):effect?.rhs,effectId:effect?.id??item.effectId});
  });
  return api.aggregate({key:'combined|term:power',title,operation:'custom',
-  formulaTex:n('BH_F_POWER')+'=\\begin{cases}1,&'+n('BH_TRIAL_4')+'_{'+n('SN_CHALLENGE_PARAMETER')+'}\\text{ '+t('GAME_ACTIVE')+'}\\\\\\max(1,3+\\cdots),&'+n('OF_OUTSIDE_CHALLENGE')+'\\end{cases}',items});
+  formulaTex:n('BH_F_POWER')+'=\\max(1,3+\\cdots)',items});
 });
 define('phase:flow',api=>{
  const title=t('BH_F_ACTIVE_FLOW'),n=k=>T(api,k);
  return api.definition('combined|phase:flow',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>OGOrbitalFormulas.flowBlackhole()+'=\\begin{cases}'+ref(n('BH_F_POWER'),api.ref('combined|term:power'))+',&'+n('BH_UI_ACTIVE')+'\\\\1,&'+n('BH_UI_DORMANT')+'\\end{cases}')
- ]})]);
+  api.semantic(ref=>n('BH_F_ACTIVE_FLOW')+'='+ref(n('BH_F_POWER'),api.ref('combined|term:power')))
+ ],description:t('MAIN_APPLIED_POWER_NOTE'),showDescription:true})]);
 });
 define('radiation:extension',api=>{
  const title=t('BH_F_EXTENSION'),n=k=>T(api,k);

@@ -19,7 +19,7 @@ Initial automation settings are independent of game automation. Before each corr
 ## IV Black Hole integration
 - The shared I–III scheduler owns the IV state and resets. The ordinary simulation enables IV through game automation preferences; historical route cases do not. File and HTTP workers load the same pure IV model.
 - Separate supernova reward ceiling from hard energy cap. First singularity changes the reward ceiling to Double.MaxValue (candidate); only Horizon Breakthrough removes the hard cap. No automatic pre-first-singularity stop threshold: the e247 video stop was manual. The after-breach recovery nova count remains provisional.
-- IV mass has a 50ms physical tick with preserved fractional phase; lower production retains its 0.05 game-second tick. Refresh higher-layer factors in bounded segments up to 0.5 real seconds and at phase changes; sampling/rendering remain independent.
+- IV mass has a 50ms physical tick with preserved fractional phase; lower production retains its 0.05 game-second tick. 2026-12-11 supersedes the old 0.5-second factor refresh: all I–VII production factors refresh on the common 50ms base grid; sampling/rendering remain independent.
 
 - Automatic supernova milestone settlement uses the current production tick energy before automatic purchase deductions; manual supernova uses current balance. Neither uses a previous tick or lifetime peak for milestone records. Ordinary reward preview still uses the round peak. Star inheritance and automation policy are unchanged. See the following updated stardust rule.
 
@@ -47,7 +47,7 @@ Initial automation settings are independent of game automation. Before each corr
 
 - 2026-12-06 15:01 correction: initial auto-singularity is not handed off merely at black-hole birth. Use the provisional mass gate e1 (current or recorded peak), shared by game automation availability, initial takeover and the scheduler. Both toggles retain independent preferences and the same recommendation predicate; no automatic reset from both switches. Exact original auto-singularity unlock is not directly established by the available screenshots; stage 1 evidence explicitly establishes auto-upgrades and auto-feed. This supersedes the earlier birth-based handoff.
 
-- Shared UI cadence: 150 ms wall-clock (about 6.67 Hz) for dynamic I–IV panels, HUD and current formula readouts. HUD consumes the same published display frame instead of polling separately; seeks and manual operations still publish immediately. Pure visual orbital motion may remain RAF-driven. Mathematical settlement remains 50 ms game time, independent of rendering and playback speed. First-singularity handoff e1 remains provisional; the long video has no exact unlock frame, while an earlier controlled screenshot already shows game auto-singularity available at mass e1.60.
+- Shared UI cadence: 250 ms wall-clock (4 Hz; Dec11 matching observed HUD cadence) for dynamic I–IV panels, HUD and current formula readouts. HUD consumes the same published display frame instead of polling separately; seeks and explicit immediate non-purchase operations still publish immediately; scheduled purchases settle at the next game tick. Pure visual orbital motion may remain RAF-driven. Mathematical settlement remains 50 ms game time, independent of rendering and playback speed. First-singularity handoff e1 remains provisional; the long video has no exact unlock frame, while an earlier controlled screenshot already shows game auto-singularity available at mass e1.60.
 
 - 2026-12-06 15:16 correction: the user directly read the original UI “在首次到达奇点后解锁”; game auto-singularity unlocks at first singularity, irrespective of mass. Retract the provisional e1 handoff. Before the final III gate e306 is unlocked (all eight anomalies completed), keep ordinary moving supernova reward ceiling and normal recommendation even after the first singularity. Enable horizon-mode supernova only once both first singularity and the final gate are satisfied; thereafter retain the existing pre-/post-breakthrough rules. This ceiling/recommendation interpretation is a modeling choice based on the user’s observation of the waiting status, not a separately measured cap-transition frame. The physical energy hard cap and singularity eligibility remain independent of III gate completion.
 
@@ -103,3 +103,11 @@ Initial automation settings are independent of game automation. Before each corr
 - 2026-12-06 工程规则：累计奇点 `totalSingularities` 位于完整模拟快照，不等于 IV 局内 `blackhole.singularities`。成功奇点同时增加两者；未来高层重置可显式继承累计、清除局内。模拟时长以整数基础 tick 预算限制，避免浮点相减损失末尾一帧。任意分段的浮点状态逐位一致性尚未完全证明。
 
 - 2026-12-06 过载继承修订（用户暂定，原版待确认）：超新星（含首次奇点后的补偿超新星）将核心过载充能清零至 ×1.00；保留 Cu/Li/K 等级及自动触碰相位、累计次数。坍缩、奇点、非日食挑战暂维持原有继承逻辑，日食仍强制禁止过载。单次触碰收益、充能、衰减与频率不修改。
+
+
+## 2026-12-11 全局50ms结算顺序
+
+用户选定的模拟规则（不是已独立测得原游戏全部内部顺序）：计算系数→生产→购买→自动化→提交。所有纪元共享基础50ms；原初倍速只改变现实tick间隔。每步用已提交的上一状态计算黑洞威力、质量效应及内部生产流速；I计算铜触碰次数、过载、连珠、井和公转次数，再结算核心脉动、点击、轨道库存、能量、被动星尘及峰值；IV在首笔购买前完成质量/辐射积分。生产前后、购买前的能量快照独立于余额。低到高的轨道结算不允许一tick穿透多级生产链。
+购买按I轨道/强化/井、II星图、III元素、IV吸积盘/强化/研究、V起源升级处理，同纪元手动请求先FIFO、自动购买后执行；自动起源反复购买仍属于创世内部事务。生产所得可在本tick消费，新加成下一tick进入生产。UI购买请求按物件身份在同一tick内去重，暂停时等待恢复，已开始的tick不会被插入请求；拖动回放、重开、切换会话清除旧请求。余额不足或失去资格时拒绝，不反复重试。成功请求才废弃旧预测，不清空播放时间债务。
+自动化在购买后检查：父层创世目标优先返回V–VII处理；IV奇点优先于III超新星；独立重置之后不得沿用旧峰值。试炼、迸发和异常/坍缩继续使用各自资格规则。重置自身的奖励、继承、自动捕食、元素合成等保持原事务；新规则不把这些拆成虚构的额外tick。已有零时长显式manual接口保留给受控实验及非购买操作（触碰、重置等）；并非所有UI输入都改为队列。旧版自动冻结的零时长恢复规则也暂保留。
+旧500ms段首乘区加速器及150周期诊断不再向正式模型提交或展示可用预测，待按新时序重新验证；先使用严格50ms回退，不宣称高阶加速仍等价。此前录像中e120可作为生产后、购买扣款前能量的候选观察，但UI异步刷新可能产生同样读数。

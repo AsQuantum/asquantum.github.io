@@ -37,13 +37,13 @@ console.log('PASS 50ms base tick, production clock separation, 1x/2.53x I-IV rep
  const run=(resume,seconds,extra={})=>N.simulate({...options,resume,seconds,...extra});
  const a=last(run(seed,4)),first=last(run(seed,1)),b=last(run(first,3));
  // Entropy reward adds x1.2 production flow in both phases.
- near(first.cap,100+3*1.2*1.02/60);
- near(a.cap,100+(3*1.2+3*1.2)*1.02/60);
+ near(first.cap,100+1.2*1.02/60);
+ near(a.cap,100+4*1.2*1.02/60);
  near(a.cap,b.cap);near(a.blackhole.mass,b.blackhole.mass);
  const stepMass=B.MASS_GROWTH_LOG10*3*1.2*.05;
  const r=run(seed,4,{stopCondition:f=>f.blackhole.mass>=stepMass*3.5});
  assert.equal(r.halt,'external');near(r.elapsed,.2);near(last(r).blackhole.mass,stepMass*4);near(last(r).blackhole.singularityGameAge,.2);
- near(last(r).cap,100+.2*3*1.2*1.02/60);
+ near(last(r).cap,100+.2*1.2*1.02/60);
 }
 console.log('PASS piecewise reward ceiling and exact higher-layer mass boundary');
 

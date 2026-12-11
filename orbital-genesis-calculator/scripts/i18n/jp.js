@@ -1011,6 +1011,7 @@ OG_LOCALES.ja = {
   "OR_TIME": "経過時間",
   "OR_MECHANICS": "天体力学",
   "OR_SYZYGY": "惑星直列",
+  "MAIN_WELL_REVOLUTION": "重力井戸_公転速度",
   "OR_GRAVITY": "重力井戸",
   "OR_ORBITS": "軌道生産",
   "OR_UPGRADES": "軌道強化",
@@ -1353,6 +1354,9 @@ OG_LOCALES.ja = {
   "SN_ORBIT_COST_GROWTH": "リング価格上昇率",
   "SN_SYZYGY_MULTIPLIER": "惑星直列倍率",
   "SN_ENERGY_PRODUCTION_MULTIPLIER": "エネルギー生産倍率",
+  "MAIN_DARK_SCOPE_NOTE": "事象の地平線突破前の基本報酬は3。特異点の条件未達では報酬なし。",
+  "MAIN_APPLIED_POWER_NOTE": "休眠期は1、活性期はブラックホールの威力。",
+  "SN_PROGRESS_TIME_FLOW": "超新星の時間流速",
   "SN_TIME_FLOW": "時間の流れ",
   "SN_TIER_BONUS_MULTIPLIER": "階層ボーナス倍率",
   "SN_OWNED_STARS": "取得済みの星数",
@@ -1746,6 +1750,7 @@ OG_LOCALES.ja = {
   "OR_FORMULA_TERMS_20": "崩壊報酬",
   "OR_FORMULA_TERMS_21": "今の超新星周期の崩壊回数",
   "OR_FORMULA_TERMS_22": "重力井戸Lv",
+  "MAIN_MAJOR_RESET": "大リセット",
   "OR_FORMULA_TERMS_23": "ゲーム時間",
   "OR_FORMULA_TERMS_24": "最後の一刻の時間倍率",
   "OR_FORMULA_TERMS_25": "時間速度",
@@ -1822,6 +1827,7 @@ OG_LOCALES.ja = {
   "SIM_INITIAL_LOCKED": "ロック中",
   "SIM_INITIAL_UNLOCKED": "解放済み",
   "SIM_INITIAL_TAKEN_OVER": "引継済み",
+  "SIM_INITIAL_PARTIAL_TAKEOVER": "一部引き継ぎ済み",
   "NAV_BLACKHOLE": "IV 虚無",
   "FORMULA_OPEN": "数式",
   "FORMULA_CLOSE": "閉じる",
@@ -1865,7 +1871,6 @@ OG_LOCALES.ja = {
   "BH_F_RADAFTER": "バースト後の放射",
   "BH_F_HALF": "半減期",
   "BH_F_GAME": "ゲーム時間",
-  "BH_F_DORMANT": "休眠状態（1/0）",
   "BH_F_ENERGY": "エネルギー産出",
   "BH_F_ORIGIN": "起源獲得量",
   "BH_F_MEF": "質量効果",
@@ -2136,7 +2141,7 @@ OG_LOCALES.ja = {
   "BH_F_TRIAL5_DONE": "地平面の試練5完了",
   "FLOW_BASE_OUTPUT": "基礎産出倍率",
   "FORMULA_RESET_OVERRIDE": "ゲームの説明値。現在のリセットモデルは10で開始し、この効果は未適用。",
-  "FORMULA_WINDBOX_NOTE": "現候補では決済秒を最後の一刻の倍率で割り、分に換算する。未検証。",
+  "FORMULA_WINDBOX_NOTE": "重力崩壊または上位リセットからの基礎ゲーム時間（秒）を60で割る。内部の時間流速は含まない。",
   "FORMULA_OVERDRIVE_NOTE": "手動・自動タッチの充電を実装。充電・減衰係数と自動タッチ位相は未検証。",
   "SN_CAP_MODEL_NOTE": "天井は超新星記録を制限する。e50から32桁ごとに関門があり、停止中は最大16桁を貯蔵する。全関門開放後の表示上限はe306、内部上限はe322。創世と大凍結で40を超える内部進度を半減し、表示下限はe50。成長係数1.02/分は近似値。",
   "BH_F_TRIAL2_ACTIVE": "試練2進行中",
@@ -2577,7 +2582,7 @@ Object.assign(OG_LOCALES.ja, {"MAIN_TOTAL_SIMPLIFIED_NOTE": "熱的死報酬は�
 
 Object.assign(OG_LOCALES.ja, {"MAIN_GENESIS_CURRENT": "今回の創世", "MAIN_GENESIS_NEXT": "次回の創世"});
 
-Object.assign(OG_LOCALES.ja, {"MAIN_DIRECT_SOURCES": "直接参照する効果", "MAIN_WIND_MINUTES": "今回の経過分"});
+Object.assign(OG_LOCALES.ja, {"MAIN_DIRECT_SOURCES": "直接参照する効果"});
 
 Object.assign(OG_LOCALES.ja, {"MAIN_DARK_MULT": "暗黒物質倍率"});
 
@@ -2877,3 +2882,23 @@ Object.assign(OG_LOCALES.ja, {"LATE_AUTO_REPEAT": "反復を自動購入"});
 Object.assign(OG_LOCALES.ja, {"LATE_ORIGIN_NOTE": "創世で起源を獲得し、起源の樹の強化に使用します。累計起源は軌道産出と時間の流れの基本ボーナスを決め、購入では減少しません。"});
 
 Object.assign(OG_LOCALES.ja, {"LATE_PRIMORDIAL_COMPLETE": "原初宇宙完了・巻き戻して続行", "LATE_PRIMORDIAL_END_NOTE": "創世条件を満たして創世すると原初宇宙のシミュレーションが終了します。起源や次の周回は発生しません。巻き戻して続行できます。"});
+
+Object.assign(OG_LOCALES.ja, {CONTROL_HOME:"ホーム"});
+
+Object.assign(OG_LOCALES.ja, {"MAIN_BEFORE_RESET": "リセット前", "MAIN_NOVA_PEAK_NOTE": "引力崩壊・超新星・特異点は直近のリセット以降の最大エネルギーを共有します。"});
+
+Object.assign(OG_LOCALES.ja, {"DA_POWER_SIMULATION": "メインシミュレーションの通常威力", "DA_POWER_INPUT": "独立計算機の威力", "DA_TOP_NOTE": "シミュレーション中は現在の歪み減少分を戻した威力を使用し、未実行時は下の入力を使用します。独立計算機は自身の入力を使用します。"});
+
+Object.assign(OG_LOCALES.ja, {"DA_VERIFIED_CONDITIONS": "検証済みの条件式", "DA_VERIFIED_CONDITIONS_NOTE": "威力固定・常時活動期・50段階以上。条件倍率であり、全体の所要時間の解析解ではありません。", "DA_LEGACY_WARNING": "旧所要時間推定は未検証です。条件式は全体の解析解ではありません。"});
+
+Object.assign(OG_LOCALES.ja, {"SIM_NORMAL_NATURE": "VIII全解放（質量継承、宇宙特性）", "HIGH_RUNG_NOTE": "選択したプリセットを使用。継承質量は最低凍結階層まで実測計算。特性モードは固定シード、10階層ごとのレア確定と暫定5%の追加レア率。"});
+
+Object.assign(OG_LOCALES.ja, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "宇宙特性", "LATE_FREEZE_OPTIMAL_NOTE": "最低凍結階層まで計算して凍結し、到達した階層を測定。特性は選択プリセットに従う。固定シードの1軌跡であり、期待最適値ではない。毎時潜熱は60秒下限を使用。"});
+
+Object.assign(OG_LOCALES.ja, {"LATE_NATURE_PROBABILITY": "宇宙特性の確率", "LATE_NATURE_WEIGHT_TOTAL": "合計重み", "LATE_NATURE_NORMAL": "通常特性", "LATE_NATURE_PITY": "通常特性が9回連続すると次の宇宙はレア確定。レアを引くとカウントがリセットされる。", "LATE_NATURE_UNAVAILABLE": "宇宙特性シミュレーション無効", "LATE_NATURE_NOW": "現在の宇宙", "LATE_NATURE_AGO": "宇宙前", "HIGH_RUNG_NOTE": "選択したプリセットを使用。質量は最低凍結階層まで計算し、特性は固定シード、通常86%・レア14%（ランキングから推定、各グループ内は均等）、通常9回連続後の確定を使用。"});
+
+Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_YEAR": "年", "HIGH_RUNG_PREDICTION": "予測（破線）"});
+
+
+Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_PRED_EXPAND": "予測値を展開", "HIGH_RUNG_PRED_COLLAPSE": "予測値を折りたたむ", "HIGH_RUNG_PRED_ROWS": "予測値 · 通常宇宙の創世条件、推定所要時間"});
+Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_PRED_MASS": "ブラックホール質量予測", "HIGH_RUNG_PRED_ANCHOR": "基準階層", "HIGH_RUNG_PRED_POWER": "飽和威力", "HIGH_RUNG_PRED_ACTIVE": "活性／周期", "HIGH_RUNG_PRED_NOTE": "直前の創世終了時の質量指数と創世条件指数の比を固定し、通常宇宙の創世条件から必要質量と活性・休眠時間を逆算します。飽和スピン、質量・時間元素の上限、降着円盤の固定を仮定。累積時間は各階層の同じ活性・休眠逆関数の結果を合計します。軌道予測や曲線フィッティングは行わず、実際の計算には影響しません。", "HIGH_RUNG_PRED_WAIT": "予測：質量が支配的な高階層を待機中。", "HIGH_RUNG_PRED_LOCAL": "予測が数値範囲の上限に達しました。"});

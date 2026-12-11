@@ -44,7 +44,7 @@ assert.ok(result);assert.equal(result.energy,10);assert.equal(result.dust,31);as
 assert.equal(success.events.filter(e=>e.kind==='collapse').length,1);
 const full=M.simulate({...opts,timeFlow:2.53,manual:{kind:'challenge',index:0},seconds:900});
 const completeIndex=full.points.findIndex(f=>f.event==='challenge'),pre=full.points[completeIndex-1],post=full.points[completeIndex];
-assert.ok(completeIndex>0);assert.equal(pre.starNodes.length,0);assert.equal(pre.upgrades[9],1);assert.equal(pre.challengeGoalExponent,22);assert.equal(pre.reward,31);assert.equal(post.dust,31);assert.equal(post.cores,0);assert.equal(post.totalCollapses,1);assert.equal(post.energy,10);
+assert.ok(completeIndex>0);assert.equal(pre.starNodes.length,0);assert.equal(pre.upgrades[9],1);assert.equal(pre.challengeGoalExponent,22);const expectedReward=Math.floor(2*Math.pow(10,.12*(Math.log10(Number(pre.peak))-12)));assert.ok(Number(pre.peak)>=1e22);assert.equal(expectedReward,32);assert.equal(pre.reward,expectedReward);assert.equal(post.dust,expectedReward);assert.equal(post.cores,0);assert.equal(post.totalCollapses,1);assert.equal(post.energy,10);
 console.log('PASS manual entry, exit, upgrades, restrictions, success reset and early automatic gating');
 
 // Eclipse blocks conjunction and overdrive, not manual or copper touch energy.

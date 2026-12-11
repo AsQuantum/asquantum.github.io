@@ -18,7 +18,8 @@ function solve(anchor,cfg,{goal=anchor.genesis?.requirementLog,higherEffectsReso
  const higher=higherEffectsResolved??R.effects(anchor.genesis,p,cfg.higherEffects);
  const combine=()=>{const a=higher,b=B.effects(bh);return {...a,...b,energyFactors:[...a.energyFactors,...b.energyFactors],timeFactors:[...a.timeFactors,...b.timeFactors],speedFactors:[...a.speedFactors,...b.speedFactors],novaRewardMultiplier:W.mul(a.novaRewardMultiplier??1,b.novaRewardMultiplier??1),dustMultiplier:W.mul(a.dustMultiplier??1,b.dustMultiplier??1),productionExponent:(a.productionExponent??1)*(b.productionExponent??1),energyHardCap:null}};
  const opts=()=>E.lowerOptions(state,{automation:cfg.automation,timeFlow:1,achievements:cfg.achievements??0,achievementMultiplier:cfg.achievementMultiplier??1,achievementEffects:cfg.achievementEffects,higherEffects:combine()});
- const flow=()=>1.25*(1+.05*(state.levels.Ar||0))*1.2*[...(higher.timeFactors||[]),...B.timeFactors(bh)].reduce((v,[,x])=>v*x,1);
+ const clockFactors=()=>[...(higher.timeFactors||[]),...B.timeFactors(bh)];
+ const flow=factors=>1.25*(1+.05*(state.levels.Ar||0))*1.2*factors.reduce((v,[,x])=>v*x,1);
  const auto={...cfg.automation.blackhole,fastBurst:!!cfg.automation.initial?.fastBurst,initialBuy:!!cfg.automation.initial?.blackholeBuy};
  const update=()=>{
   state.dust=lower.dust;state.earned=lower.earned;state.totalEarnedDust=lower.totalEarnedDust;state.totalPeak=lower.totalPeak;state.rounds=lower.rounds;
@@ -27,12 +28,12 @@ function solve(anchor,cfg,{goal=anchor.genesis?.requirementLog,higherEffectsReso
  const reset=from=>OrbitalModel.simulate({...opts(),retained:higher.retainOrbitUpgradesOnHigherReset?from.upgrades.flatMap((v,i)=>v?[i]:[]):[],seconds:0,resume:null,resetFrom:from}).points[0];
  function segment(ticks,terminal=false,untilReset=Infinity){
   if(B.automate(bh,auto))return false;
-  const f=flow(),r=A.solve({...opts(),resume:lower},ticks,{discardLast:terminal&&(process.env.OG_DISCARD_RESET==='1'||process.env.OG_CAUSAL_CONE==='1'),untilReset:process.env.OG_CAUSAL_CONE==='1'?untilReset:Infinity,historyState:history});
+  const factors=clockFactors(),f=flow(factors),capFlow=E.progressTimeFlow(f,factors),r=A.solve({...opts(),resume:lower},ticks,{discardLast:false,untilReset:process.env.OG_DISABLE_CAUSAL_CONE==='1'?Infinity:untilReset,historyState:history});
   let t0=0;
   for(const t of r.sampleTimes){B.advanceShared(bh,t-t0,1,f);bh.singularityGameAge+=(t-t0);t0=t}
-  bh.energyPeak=Math.max(bh.energyPeak??0,W.log(W.max(1,r.peak)));
+  bh.energyPeak=W.log(W.max(1,r.peak));
   history=r.history??null;lower={...lower,...r};delete lower.rows;delete lower.sampleTimes;delete lower.history;
-  capRaw=E.capAt(ticks*.05,f,capRaw,ceilingGrowth,322);time+=ticks*.05;H=Math.max(H,W.log(W.max(1,lower.peak)));peak=W.max(peak,lower.peak);
+  capRaw=E.capAt(ticks*.05,capFlow,capRaw,ceilingGrowth,322);time+=ticks*.05;H=Math.max(H,W.log(W.max(1,lower.peak)));peak=W.max(peak,lower.peak);
   update();return true;
  }
  if(!segment(1,true,1))return {ok:false,why:'automation at start'};
@@ -49,12 +50,12 @@ function solve(anchor,cfg,{goal=anchor.genesis?.requirementLog,higherEffectsReso
  state.novaCount++;bh.massBonus=bh.baseMassBonus*(1+.1*(state.levels.U||0));
  const dustBeforeReset=state.dust,settlementEnergy=lower.prePurchaseEnergy??lower.energy;const inherited=E.startingDust(state.dust,{Si:0});state.dust=E.startingDust(state.dust,state.levels);state.earned=state.dust;
  state.totalEarnedDust=W.add(state.totalEarnedDust,W.sub(state.dust,inherited));novaDetails={gain:nova,retainedStars:true,settlementEnergy,dustBeforeReset,initialDust:state.dust,inheritedDust:inherited,siliconTopUp:W.sub(state.dust,inherited)};state.rounds=0;state.bestCollapseGameTime=null;
- lower=reset({...lower,overdriveCharge:0});history=null;
+ lower=reset({...lower,overdriveCharge:0});bh.energyPeak=W.log(W.max(1,lower.peak));history=null;
  let remaining=39;
  for(const ticks of [10,10,10,9]){
   if(!segment(ticks,ticks===9,remaining))return {ok:false,why:'automation mid-cycle'};
   if(H>=goal)return {ok:false,why:'genesis'};
-  if(!globalTimer&&!B.timerOnlyBefore(bh,state.levels.Au||0,Math.max(B.HORIZON_LOG,H)))return {ok:false,why:'local 30%'};
+  if(!globalTimer&&!B.timerOnlyBefore(bh,state.levels.Au||0,Math.max(B.HORIZON_LOG,bh.energyPeak)))return {ok:false,why:'local 30%'};
   remaining-=ticks;
  }
  if(!bh.active||!B.timerReached(bh.singularityGameAge)||bh.energyPeak<B.HORIZON_LOG)return {ok:false,why:'end timer'};
@@ -160,8 +161,17 @@ function solve(o,ticks,{trace=false,discardLast=false,untilReset=Infinity,histor
    candidates.forEach((q,i)=>{const k=batch.counts[i];if(k)update(q,P.from(q.log+k*Math.log10(q.node.factor)),k)});
    candidates.sort(cmp);
   }
+  let firstCount=0;
+  for(const q of candidates.filter(q=>q.k<8?n[q.k]===0:q.k===8?L===0:true)){
+   const numeric=P.numeric(q.value)&&P.numeric(E);
+   if((numeric?q.value>E:q.log>getLog())&&!(numeric&&q.value-E<=1e-12*Math.max(1,q.value)))break;
+   if(q.k<=8){if(q.k<8)debit(q.value,q.log);update(q,P.mul(q.value,q.node.factor),1)}
+   else{candidates.splice(candidates.indexOf(q),1);debit(q.value,q.log);U[q.k-9]=1;if(q.k===14)ct*=.75}
+   firstCount++;
+  }
+  if(firstCount)candidates.sort(cmp);if(dirty){E=P.from(walletLog);dirty=false}
   bulk();
-  for(let j=0;j<2000;j++){
+  for(let j=firstCount;j<2000;j++){
    const q=candidates[0];if(!q)break;
    const numeric=P.numeric(q.value)&&P.numeric(E);
    if((numeric?q.value>E:q.log>getLog())&&!(numeric&&q.value-E<=1e-12*Math.max(1,q.value)))break;
@@ -181,7 +191,7 @@ function solve(o,ticks,{trace=false,discardLast=false,untilReset=Infinity,histor
   const discard=discardLast&&k===ticks-1;
   const remaining=untilReset-k-1,live=Math.min(8,Math.max(1,remaining+1));
   phase+=Math.max(0,o.autoTouchRate)*dt;const touches=Math.floor(phase+1e-10);phase=Math.max(0,phase-touches);touchCount+=touches;
-  over=Math.min(maxOver(),Math.max(0,over-.05*.5*o.overdriveDecay*dt)+touches*.04);
+  over=Math.min(maxOver(),Math.max(0,over-.05*.5*o.overdriveDecay*.05)+touches*.04);
   if(active<=1e-9){ct=Math.max(0,ct-dt);if(ct<=1e-9){active=8+4+o.conjunctionDurationBonus;ct=charge*(U[5]?.75:1)}}
   const Rules=OGOrbitalRules,tier=Rules.tierBase({upgrade:U[4],star:true,bonus:o.tierBonus,anomaly:true}),A=active>1e-9,well=Rules.wellFactor({level:L,upgrade:U[7],star23:true,star26:true,bonus:o.wellBonus,anomaly:true});
   const rev=Rules.revolution({well,upgrade:U[2],star:true,constellation:true,element:o.orbitSpeedMultiplier,active:A,conjunctionStar:true,overdrive:1+Math.min(maxOver(),over),higher:higherSpeed,allOrbit:allprod});
@@ -193,7 +203,7 @@ function solve(o,ticks,{trace=false,discardLast=false,untilReset=Infinity,histor
   let em=Q.mul(U[0]?2:1,U[1]?1+.02*buys:1,5,earnedFactor,dustFactor,1+L/10);
   em=Q.mul(em,o.energyMultiplier,anomaly);
   if(A)em=Q.mul(em,2,o.conjunctionMultiplier,5,2,1.5);
-  const w=Math.min(10,1+age/(60*1.25)),logmul=U[8]?1+Math.max(0,Q.log(Q.max(E,1))):1;
+  const w=Rules.windEnergy(gameAge),logmul=U[8]?1+Math.max(0,Q.log(Q.max(E,1))):1;
   let boost=Q.mul(tier0,allprod,em,w,logmul,2);boost=Q.mul(boost,o.allOrbitMultiplier,o.orbitFactors[0]);
   boost=Q.pow(Q.mul(Q.pow(boost,1.05),revolution),1);boost=Q.mul(boost,o.orbitSpeeds[0]);
   if(historyMode){stats.historyTicks++;const v=evaluate(paths[0]);if(Q.materialize(v)!==Q.materialize(N[0]))throw Error('diagonal path mismatch');stats.historyVerified++;stats.maxHistory=Math.max(stats.maxHistory,paths[0].ops.length)}
@@ -623,11 +633,17 @@ module.exports={solve,balance,total,events,refineElement,affineFirst};
 // Cross-phase coarse affine candidate. Every input is from the anchor.
 // The lower/upper time factors deliberately ignore the phase profile
 // within each 2s cycle, so this is conservative and may be too wide.
-const C=require('./phase-clock-macro.cjs'),E=require('./block-end-state.cjs'),F=require('./affine-cycle-envelope.cjs');
+const C=require('./phase-clock-macro.cjs'),E=require('./block-end-state.cjs'),F=require('./affine-cycle-envelope.cjs'),Boundary=require('./stable-saturation-boundary.cjs');
 const log=Math.log10;
 function solve(anchor,cfg,n){
+ // No collapse settlements inside a stable block (including pre-Nova).
+ if(cfg.autoCollapse!==false||cfg.automation?.collapse!==false)return {ok:false,why:'collapse'};
  const W=OGWide,B=OGBlackHole,P=OGSupernovaProgression,R=OGGenesisRuntime,s=anchor.blackhole,d=B.derive(s),clock=C.schedule(s);
  if(!clock||n<1||!Number.isSafeInteger(40*n)||s.singularities<20||anchor.cap!==306||anchor.record!==306||anchor.cores!==0||anchor.rounds!==0||anchor.starNodes.length!==37||anchor.completedChallenges.length!==8||anchor.challenge!==null||s.levels[1]!==10||s.levels[2]!==10)return {ok:false,why:'anchor'};
+ // The affine research envelope has fixed normal-universe exponents.
+ if(anchor.genesis?.distortions?.some(Boolean))return {ok:false,why:'distorted profile'};
+ const saturation=Boundary.boundary(anchor,cfg);
+ if(!saturation.ok||!saturation.admitted)return {ok:false,why:'saturation mass',saturation};
  const goal=anchor.genesis.requirementLog,base=R.effects(anchor.genesis,cfg.lateProfile,cfg.higherEffects),flow=E.lowerOptions(anchor,cfg,s,0).flow,rate=d.growth/d.p*(flow/d.p)*.05,pmax=d.p+4*(1-d.spin);
  const duty=clock.steady.activeTicks/clock.period,delta=clock.steady.activeTicks*(1-duty),pad=1e-5;
  const ticks=clock.activeBefore(40*n),massHi=s.mass+rate*pmax*ticks+pad;
@@ -635,7 +651,8 @@ function solve(anchor,cfg,n){
  const timerWallet=cfg.researchTimerBalanceLog??B.log(s.dm);
  const dm=[B.log(s.dm),B.add(B.log(s.dm),gain+log(n))+pad],earned=[B.log(s.earned),B.add(B.log(s.earned),gain+log(n))+pad];
  const mult=require('./shared-model-options.cjs').nova(cfg,base.novaRewardMultiplier??1,B.novaMultiplier(s));
- const q=[W.log(P.rewardAt(W.from(306),306,306,anchor.levels,anchor.starNodes,mult))-pad,W.log(P.rewardAt(W.from(goal),306,306,anchor.levels,anchor.starNodes,mult))+pad];
+ const saturatedReward=W.log(P.rewardAt(Number.MAX_VALUE,306,306,anchor.levels,anchor.starNodes,mult));
+ const q=[saturatedReward-pad,saturatedReward+pad];
  // With the 10% Nova feed active, the remainder available for
  // production/purchases is >= .9Q (minus rounding). Both feeds add
  // their logarithms, rather than log of their combined amount.
@@ -677,7 +694,7 @@ function solve(anchor,cfg,n){
  const events=F.events(anchor,cfg,r);
  const next=events.element.range[0],disk=events.disk[0],genesis=events.genesis[0];
  const safe=Math.min(n,next===null?n:next-1,disk===null?n:disk-1,genesis===null?n:genesis-1);
- return {ok:true,safe,events,r,coarse,period:clock.period,timerGainFloor:ownFloor,timerProof};
+ return {ok:true,safe,events,r,coarse,period:clock.period,timerGainFloor:ownFloor,timerProof,saturation};
 }
 module.exports={solve};
 
@@ -748,7 +765,7 @@ function schedule(s){
 
  return {first,steady,period,superTicks,superCycles:superTicks/40,phaseCount:superTicks/period,activeBefore,activeAt,tickForActive,params:p};
 }
-function massBounds(anchor,cfg,n,clock,q){
+function massBounds(anchor,cfg,n,clock,q,{mayFeed=true}={}){
  const B=OGBlackHole,R=OGGenesisRuntime,s=anchor.blackhole,d=B.derive(s),c=d.spinB/300,a=1+c*s.swallowed,pmax=d.p+4*(1-d.spin);
  if(!Number.isSafeInteger(40*n)||n<0||q[0]<0||q[1]<q[0])return null;
  if(!n)return {mass:[s.mass,s.mass],ticks:0};
@@ -757,8 +774,12 @@ function massBounds(anchor,cfg,n,clock,q){
  function reciprocal(q,upper){
   const b=c*q;if(!b)return ticks/a;
   const integral=t=>Math.log1p(b*t/a)/b;
-  const total=upper?1/a+integral(n-1):integral(n);
-  const spread=discrepancy*(1/a-1/(a+b*(n-1)));
+  // If a Nova feeds at the first tick, later ticks see higher spin.
+  // The complete-cycle ending capture bounds it from above. Use the
+  // right-shifted integral for the lower reciprocal in that case.
+  const shift=!upper&&mayFeed?1:0;
+  const total=upper?1/a+integral(n-1):Math.log1p(b*n/(a+b*shift))/b;
+  const spread=discrepancy*(1/(a+b*shift)-1/(a+b*(n-1+shift)));
   return Math.max(0,mean*total+(upper?spread:-spread));
  }
  const flow=1.25*(1+.05*(anchor.levels.Ar||0))*1.2*[...R.effects(anchor.genesis,cfg.lateProfile,cfg.higherEffects).timeFactors,...B.timeFactors(s)].reduce((v,[,x])=>v*x,1);
@@ -1047,8 +1068,8 @@ function elementEnergyThreshold(anchor,cfg,price,{feed=false}={}){
  const cap=W.log(P.rewardAt(W.from(306),306,306,anchor.levels,anchor.starNodes,h.novaRewardMultiplier));
  const fraction=feed?1-B.AUTO_FEED_FRACTION:1;
  const delta=price-cap-log(fraction);
- // Diagnostic threshold is itself an energy logarithm, potentially
- // beyond Number.MAX_VALUE. Preserve the wide representation there.
+ // A price above the maximum reward is unreachable at this fixed
+ // configuration, regardless of future energy growth.
  const max=W.log(P.rewardAt(Number.MAX_VALUE,306,306,anchor.levels,anchor.starNodes,h.novaRewardMultiplier))+log(fraction);
  const unreachable=price>max+1e-10;
  const energyLog=unreachable?null:delta<=0?306:Math.min(Math.log10(Number.MAX_VALUE),306+10*Math.expm1(Math.LN10*delta));
@@ -1314,6 +1335,7 @@ function upperSegment(o,start,dust,ticks){
 function block(anchor,cfg,n,{peakLimit=anchor.genesis.requirementLog,counterfactual=false}={}){
  const W=OGWide,B=OGBlackHole,R=OGGenesisRuntime,E=OGSupernovaProgression,s=anchor.blackhole,d=B.derive(s),goal=anchor.genesis.requirementLog;
  if(!Number.isSafeInteger(n)||n<1||!s.active||s.remaining<=2*n||s.singularities<20||anchor.cap!==306||anchor.record!==306||anchor.cores!==0||anchor.rounds!==0||anchor.starNodes.length!==37||anchor.completedChallenges.length!==8||anchor.challenge!==null||s.trial>=0||d.spin<B.AUTO_FEED_STOP_SPIN||s.levels[1]!==10||s.levels[2]!==10)return {ok:false,why:'anchor'};
+ if(anchor.genesis?.distortions?.some(Boolean))return {ok:false,why:'distorted profile'};
  const bh=structuredClone(s),gain=B.singularityReward(s,anchor.levels.Au||0,peakLimit,s.darkMultiplier??1);
  if(gain===null)return {ok:false,why:'gain'};
  const gl=B.log(gain),dm=B.log(s.dm),dmUpper=pad(add(dm,gl+log(n)));
@@ -1400,34 +1422,133 @@ function phaseAt(s,clock,n){
  }
  return null;
 }
+// Separate capped passive-dust envelope, independent of orbit feedback.
+ // Same VII admission assumptions: e306, unchanged levels, no competing
+ // reset/upgrade. The lower production envelope must certify saturation
+ // after BOTH resets. Dormant and maximum active flow bound every tick.
+ // All arithmetic is logarithmic; outward padding covers wide rounding
+ // and integer floors in this large-reward regime.
+function saturatedDust(anchor,cfg,r,n,clock,saturation){
+ const W=OGWide,B=OGBlackHole,s=anchor.blackhole,xmax=r.x(n-1),maxH=Math.log10(Number.MAX_VALUE);
+ if(!r.lo.rows?.[1]||[r.lo.rows[0],r.lo.rows[1]].some(l=>Math.min(F.val(l,0),F.val(l,xmax))<maxH+1e-5))return null;
+ const dormant={...s,active:false},d=B.derive(s),{o,flow}=E.lowerOptions(anchor,cfg,dormant,0);
+ const maxPower=d.p+4*(1-d.spin),retained=!!cfg.lateProfile&&anchor.upgrades?.[9]===1;
+ const grant=require('./shared-model-options.cjs').dustGrantLog;
+ const base=[grant(o,maxH,.05*flow,retained),grant(o,maxH,.05*flow,true)];
+ const g=[base[0],base[1]+log(maxPower)];
+ if(!g.every(Number.isFinite)||g[0]<20||g[1]<g[0])return null;
+ const initial=W.log(anchor.dust),silicon=2*(anchor.levels.Si||0),q=4;
+ const pad=j=>1e-5+Math.abs(g[j])*2**-40+n*1e-10;
+ // F(x) = max(silicon/100 + post/100, (x+pre+100post)/10000).
+ // Apply the geometric sum analytically for the skipped prefix.
+ const bulk=(j,count)=>{
+  if(!count)return initial;
+  const shift=j?1:-1,p=pad(j);
+  const pre=g[j]+shift*p,post=pre+log(39),b=B.add(pre,post+2),L=B.add(silicon,post)-2;
+  const affine=(v,k)=>k===0?v:B.add(v-q*k,b-log(9999)+Math.log1p(-(10**(-q*k)))/ln);
+  return Math.max(affine(initial,count),affine(L,count-1),L)+shift*p;
+ };
+ // Fully active grid ticks are guaranteed active at production; the
+ // fractional transition tick may still use active flow. Count it on the
+ // upper side only. No actual future snapshot or production loop.
+ const possibleBefore=t=>{
+  const a=clock.first,b=clock.steady;
+  if(t<=a.grid)return Math.min(t,a.activeGrid);
+  const v=t-a.grid;
+  return a.activeGrid+Math.floor(v/clock.period)*b.activeGrid+Math.min(v%clock.period,b.activeGrid);
+ };
+ const power=(i,j)=>{
+  if(!saturation)return j?maxPower:d.p;
+  if(Number.isFinite(s.fixedPower))return d.p;
+  const full=saturation.perUnfed,feed=saturation.perFed,delta=feed-full,[kl,ku]=saturation.fedCycles;
+  // Bound the capture available from the start through the end of the
+  // cycle; after the first tick a capture may change the active power.
+  const m=i+j,k=j?Math.min(m,ku):Math.max(0,kl-(n-m));
+  const v=s.swallowed+m*full+k*delta+(j?1:-1)*(saturation.roundingPad+1e-6);
+  return Math.max(1,Math.min(maxPower,maxPower-4/(1+d.spinB*Math.max(0,v)/300)));
+ };
+ const tail=Math.min(n,8),skip=n-tail;
+ const one=j=>{
+  let value=bulk(j,skip);
+  for(let i=skip;i<n;i++){
+   const begin=40*i,active=j?possibleBefore:clock.activeBefore,powerNow=power(i,j),sign=j?1:-1;
+   const a=active(begin+1)-active(begin),b=active(begin+40)-active(begin+1);
+   const pre=base[j]+log(1+(powerNow-1)*a)+sign*pad(j),post=base[j]+log(39+(powerNow-1)*b)+sign*pad(j);
+   value=Math.max(B.add(silicon,post)-2,B.add(B.add(value,pre),post+2)-4)+sign*pad(j);
+  }
+  return value;
+ };
+ return {dust:[Math.max(bulk(0,n),one(0)),Math.min(bulk(1,n),one(1))],grant:g,certified:true,tail};
+
+}
 function endpoint(anchor,cfg,r,n,{counterfactual=false}={}){
  if(n<1||n>r.n||(!counterfactual&&n>r.safe))return null;
  const B=OGBlackHole,W=OGWide,P=OGSupernovaProgression,s=anchor.blackhole,clock=C.schedule(s),h=E.lowerOptions(anchor,cfg,s,0).h;
  const cap=W.log(P.rewardAt(W.from(306),306,306,anchor.levels,anchor.starNodes,h.novaRewardMultiplier)),xmax=r.x(n-1);
- // q(x)=log10(coreCap)+log10(1+.1*(Hfirst(x)-306)).
- // Concave: chord below, tangent at midpoint above. Sum with the
- // corresponding class moments. Each reward stays above cap.
+ // The reward INPUT saturates at log10(Double.MaxValue), not the
+ // energy itself. The clipped log curve is still concave; above the
+ // clipping point the tangent is horizontal and its sum is constant.
+ const maxH=Math.log10(Number.MAX_VALUE);
  function qline(line,upper){
   const a=line.first[0],b=line.first[1],A=1+.1*(a-306),B=.1*b;
-  if(!(A>0&&B>=0&&Number.isFinite(A+B*xmax)))return null;
-  const q=x=>cap+log(A+B*x),x=xmax/2;
-  const slope=upper?B/((A+B*x)*ln):xmax?(q(xmax)-q(0))/xmax:0;
+  if(!(a>=306&&A>0&&B>=0&&Number.isFinite(A+B*xmax)))return null;
+  const q=x=>cap+log(1+.1*(Math.min(maxH,a+b*x)-306)),x=xmax/2;
+  const slope=upper?(a+b*x>=maxH?0:B/((A+B*x)*ln)):xmax?(q(xmax)-q(0))/xmax:0;
   const intercept=upper?q(x)-slope*x:q(0);
   return {intercept:intercept+(upper?1e-6:-1e-6),slope,min:q(0)-1e-6,max:q(xmax)+1e-6};
  }
  const lo=qline(r.lo,false),act=qline(r.active,false),hi=qline(r.hi,true);if(!lo||!act||!hi)return null;
  const a=T.moments(r.moments,n,0),b=T.moments(r.moments,n,1),sum=(l,m)=>l.intercept*m[0]+l.slope*m[1];
- const autoFeed=r.base.coarse.mayAutoFeed,swallowed=[s.swallowed+sum(act,a)+sum(lo,b),s.swallowed+(autoFeed?2:1)*(sum(hi,a)+sum(hi,b))];
- const pad=Math.max(1e-6,swallowed[1]*2**-40);
+ const autoFeed=r.base.coarse.mayAutoFeed;
+ let swallowed=[s.swallowed+sum(act,a)+sum(lo,b),s.swallowed+(autoFeed?2:1)*(sum(hi,a)+sum(hi,b))];
+ let q=[Math.min(lo.min,act.min),hi.max*(autoFeed?2:1)],saturation=null;
+ if([r.lo,r.active].every(l=>Math.min(F.val(l.first,0),F.val(l.first,xmax))>=maxH)){
+  const Q=P.rewardAt(Number.MAX_VALUE,306,306,anchor.levels,anchor.starNodes,h.novaRewardMultiplier);
+  saturation=saturatedCapture(s,cfg,Q,n);
+  if(saturation){swallowed=saturation.swallowed;q=saturation.q}
+ }
+ const pad=Math.max(1e-6,swallowed[1]*2**-40,saturation?.roundingPad??0);
  swallowed[0]-=pad;swallowed[1]+=pad;
- const q=[Math.min(lo.min,act.min),hi.max*(autoFeed?2:1)],mass=C.massBounds(anchor,cfg,n,clock,q);if(!mass)return null;
- const j=n-1,z=r.x(j),dust=[Math.max(F.val(r.base.r.lo.end,j),F.val(r.lo.end,z)),Math.min(F.val(r.base.r.hi.end,j),F.val(r.hi.end,z))];
+ const mass=C.massBounds(anchor,cfg,n,clock,q,{mayFeed:saturation?saturation.fedCycles[1]>0:autoFeed});if(!mass)return null;
+ const j=n-1,z=r.x(j),oldDust=[Math.max(F.val(r.base.r.lo.end,j),F.val(r.lo.end,z)),Math.min(F.val(r.base.r.hi.end,j),F.val(r.hi.end,z))];
+ const dustProof=saturatedDust(anchor,cfg,r,n,clock,saturation),dust=dustProof?[Math.max(oldDust[0],dustProof.dust[0]),Math.min(oldDust[1],dustProof.dust[1])]:oldDust;
+ if(dust[0]>dust[1])return null;
  const dm=[M.balance(r,n,false),M.balance(r,n,true)];
  // The same gained amount enters earned and spendable DM; evaluate
  // earned directly from gain bounds, not subtract nearly equal balances.
  const gain=[T.total(r,n,false)+r.base.r.K-2e-6,T.total(r,n,true)+r.base.r.K+2e-6];
  const earned=[B.add(B.log(s.earned),gain[0])-1e-6,B.add(B.log(s.earned),gain[1])+1e-6];
- return {mass:mass.mass,swallowed,dm,earned,dust,phase:phaseAt(s,clock,n),singularities:s.singularities+n,n,q,activeTicks:mass.ticks};
+ return {mass:mass.mass,swallowed,dm,earned,dust,phase:phaseAt(s,clock,n),singularities:s.singularities+n,n,q,activeTicks:mass.ticks,saturation,dustProof,oldDust};
+}
+// Once every first tick exceeds the reward input cap, Q is constant
+// until an element or other multiplier changes. At fixed stage/research,
+// pre-Nova spin is monotone in captured logarithm. Each fed cycle adds
+// log(floor(.1Q)) + log(Q-floor(.1Q)); later cycles add log(Q).
+// No element purchases may occur inside the certified prefix.
+function saturatedCapture(s,cfg,Q,n){
+ const B=OGBlackHole,W=OGWide,d=B.derive(s),full=W.log(Q);
+ if(!Number.isSafeInteger(n)||n<1||!Number.isFinite(full)||full<3||!Number.isFinite(s.swallowed)||!(d.spinB>0))return null;
+ const enabled=!!cfg.automation?.blackhole?.feed&&B.voidAutomationUnlocked(s,1)&&d.spin<B.AUTO_FEED_STOP_SPIN;
+ let fed=0,perFed=full,range=[0,0];
+ if(enabled){
+  const amount=W.fromLogValue(W.logValue(B.autoFeedAmount(s,Q)));
+  fed=W.floor(W.cmp(Q,amount)<0?Q:amount);
+  if(W.cmp(fed,1)>=0){
+   perFed=W.log(fed)+W.log(W.sub(Q,fed));
+   if(!(perFed>=full&&Number.isFinite(perFed)))return null;
+   const threshold=300/d.spinB*B.AUTO_FEED_STOP_SPIN/(1-B.AUTO_FEED_STOP_SPIN);
+   // Bound accumulated floating rounding near the single integer switch.
+   // The threshold is small for this full-unlock profile; widen rather
+   // than claim an exact count when a boundary is numerically ambiguous.
+   const tol=Math.max(1e-6,Math.abs(threshold)*2**-40,n*Number.EPSILON*Math.max(threshold,s.swallowed,perFed)*4);
+   const count=x=>Math.max(0,Math.min(n,Math.ceil((x-s.swallowed)/perFed)));
+   range=[count(threshold-tol),count(threshold+tol)];
+  }
+ }
+ const delta=perFed-full,swallowed=range.map(k=>s.swallowed+n*full+k*delta);
+ const q=[range[0]===n?perFed:full,range[1]===0?full:perFed].map((v,i)=>v+(i?1e-6:-1e-6));
+ const ne=2*n*Number.EPSILON;const roundingPad=(ne<.5?ne/(1-ne):2*ne)*Math.abs(swallowed[1])+n*1e-8;
+ return {rewardLog:full,fedCycles:range,perFed,perUnfed:full,swallowed,q,roundingPad};
 }
 // Fixed work at the end of a macro block. Use integrated slow-state
 // endpoints for each local cycle; only propagate the dust interval.
@@ -1480,7 +1601,77 @@ function carry(anchor,cfg,prior,n){
  for(const k of ['mass','swallowed','dm','earned','dust'])next[k]=[l[k][0],u[k][1]];
  return {ok:true,next};
 }
-module.exports={endpoint,carry,pair,phaseAt,refineDust};
+module.exports={endpoint,carry,pair,phaseAt,refineDust,saturatedCapture,saturatedDust};
+
+},
+"./stable-saturation-boundary.cjs":function(module,exports,require,process){
+'use strict';
+// Sufficient first-production-tick saturation condition. Do not require
+// a high post-purchase wallet: the game records the pre-debit peak.
+const E=require('./block-end-state.cjs');
+function purchaseBudget(pricePower,freeWell=true){
+ const B=OGBlackHole,{base,growth,upgradeCosts}=OG_ORBITAL_DATA,H=B.HORIZON_LOG;
+ if(!(pricePower>0&&Number.isFinite(pricePower)))return null;
+ const streams=base.map((a,i)=>({a,r:growth[i]**pricePower,paid:true}));
+ streams.push({a:1000,r:7,paid:!freeWell});
+ let cost=Math.log10(upgradeCosts.reduce((a,b)=>a+b,0));
+ const rows=streams.map(({a,r,paid})=>{
+  if(!(r>1))throw RangeError('price ratio');
+  const lr=Math.log10(r),la=Math.log10(a),n=Math.max(0,1+Math.floor((H-la)/lr));
+  if(!Number.isSafeInteger(n))throw RangeError('purchase count');
+  const last=n?la+(n-1)*lr:-Infinity;
+  const c=n?last+Math.log10(r/(r-1))+Math.log10(-Math.expm1(-n*Math.log(r))):-Infinity;
+  if(paid)cost=B.add(cost,c);
+  return {n,last,cost:paid?c:-Infinity,paid};
+ });
+ return {costLog:cost,budgetLog:B.add(cost,H),cap:H,rows};
+}
+function guard(a,cfg){
+ if(cfg.autoCollapse!==false||cfg.automation?.collapse!==false)return 'collapse';
+ if(a.record!==306||a.cap!==306||a.rounds!==0||a.challenge!==null||a.blackhole?.trial!==-1||a.starNodes.length!==37||a.completedChallenges.length!==8)return 'anchor';
+ if(!OGGenesisRuntime.effects(a.genesis,cfg.lateProfile,cfg.higherEffects).retainOrbitUpgradesOnHigherReset)return 'upgrade retention';
+ return null;
+}
+function boundary(anchor,cfg){
+ const W=OGWide,B=OGBlackHole,R=OGOrbitalRules,OP=OGOrbitProduction,s=anchor.blackhole;
+ const reject=why=>({ok:false,why});
+ const reason=guard(anchor,cfg);if(reason)return reject(reason);
+ if(!B.horizonUnlocked(s)||B.derive(s).stage!==8||!anchor.starPrevious.includes(12)||!anchor.starNodes.includes(12)||s.trial!==-1)return reject('reset seed/stage');
+ if(!Number.isFinite(s.mass)||!Number.isFinite(s.peak)||s.mass<0)return reject('mass');
+ // Hold peak, research, and earned DM fixed. In the admitted block these
+ // never decrease. Strip active power, dust, cores, upgrades, conjunction,
+ // overdrive, auto-touch and other nonnegative transient contributions.
+ const b0={...s,mass:0,active:false},b1={...b0,mass:1};
+ const a=E.lowerOptions(anchor,cfg,b0,0),o=a.o;
+ const l0=W.log(o.energyMultiplier);
+ const exponent=1.05*o.productionExponent;
+ const massCoefficient=Number(B.energyEffects(b1).actualMassEffect);
+ const slope=(massCoefficient+(s.research2.includes(10)?.05:0))*exponent;
+ const dt=.05*a.flow;
+ const all=OP.evaluate({nodes:anchor.starNodes,achievementEffects:o.achievementEffects}).early;
+ const tier=R.tierBase({upgrade:0,star:true,bonus:o.tierBonus,anomaly:true});
+ const rev=R.revolution({well:1,upgrade:false,star:true,constellation:true,element:o.orbitSpeedMultiplier,active:false,overdrive:1,higher:o.extraSpeedFactors.reduce((z,[,v])=>W.mul(z,v),1),allOrbit:all});
+ const sparkSpeed=o.orbitSpeeds[0],turn=rev.value/OG_ORBITAL_DATA.period[0]*sparkSpeed;
+ if(rev.wide||!Number.isFinite(turn)||!(turn>0&&dt>0&&Number.isFinite(dt)&&slope>0&&Number.isFinite(slope)&&exponent>0&&tier>=1&&o.dustExponentBonus>=-.6))return reject('coefficient');
+ if(!(o.wellBonus>=0&&o.conjunctionMultiplier>=1&&o.overdriveBonus>=0))return reject('positive factors');
+ // One revolution may be lost to phase/rounding; using dt-1/turn
+ // remains valid for zero reset phase and any subsequent phase.
+ const span=dt-1/turn;if(!(span>0))return reject('first revolution');
+ const constant=1+exponent*(Math.log10(tier)+W.log(all)+Math.log10(5)+l0+37*Math.log10(1.2)+Math.log10(2)+W.log(o.allOrbitMultiplier)+W.log(o.orbitFactors[0]))+Math.log10(rev.value)+Math.log10(sparkSpeed)+Math.log10(span);
+ const cap=Math.log10(Number.MAX_VALUE),margin=1e-5;
+ const budget=purchaseBudget(o.priceExponent*.95,true);
+ if(!budget||!(massCoefficient>0))return reject('budget');
+ const saturationMinimumMass=Math.max(0,(cap+margin-constant)/slope);
+ const productionBudgetMass=Math.max(0,(budget.budgetLog+margin-constant)/slope);
+ // Stronger, deliberately simple admission rule: the mass effect
+ // alone must reach the capped-price-prefix budget. Additionally
+ // require the first-tick production lower estimate to reach it.
+ const massOnlyMinimum=(budget.budgetLog+margin)/massCoefficient;
+ const minimumMass=Math.max(massOnlyMinimum,productionBudgetMass);
+ const lowerPeak=constant+slope*s.mass-margin;
+ return {ok:true,saturated:lowerPeak>=cap,admitted:s.mass>=minimumMass&&lowerPeak>=budget.budgetLog,minimumMass,saturationMinimumMass,productionBudgetMass,massOnlyMinimum,massCoefficient,budget,lowerPeak,cap,constant,slope,dt,turn,margin,assumptions:'dormant, zero dust/cores, reset seed 10, no upgrades/conjunction/auto touch; unchanged stage/research/elements and nondecreasing earned DM'};
+}
+module.exports={boundary,purchaseBudget,guard};
 
 },
 "./phase-disk-transition.cjs":function(module,exports,require,process){

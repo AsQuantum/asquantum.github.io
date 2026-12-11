@@ -20,14 +20,16 @@ function series(first,r,n){
 function buyWallet(wallet,N,p,s,well=0){
  const counts=Array(8).fill(0);
  if(!Number.isFinite(wallet))return {wallet,counts,well};
+ const firsts=s.base.map((v,i)=>({i,v})).filter(x=>p[x.i]===0);if(well===0)firsts.push({i:8,v:3});
+ for(const {i,v} of firsts.sort((a,b)=>a.v-b.v||a.i-b.i)){if(v>wallet)break;if(i===8)well++;else{wallet=sub(wallet,v);p[i]++;counts[i]++}}
  const limit=wallet-log(s.price.reduce((a,r)=>a+1/(-Math.expm1(-r*ln)),0))-1e-8;
- const costs=[];
+ const costs=[],prefix=Array(8).fill(0);
  for(let i=0;i<8;i++){
   const first=s.base[i]+p[i]*s.price[i],n=Math.max(0,Math.floor((limit-first)/s.price[i])+1);
-  counts[i]=n;costs.push(series(first,s.price[i],n));
+  prefix[i]=n;counts[i]+=n;costs.push(series(first,s.price[i],n));
  }
  wallet=sub(wallet,sum(costs));
- for(let i=0;i<8;i++)p[i]+=counts[i];
+ for(let i=0;i<8;i++)p[i]+=prefix[i];
  const wr=log(7);well=Math.max(well,Math.floor((limit-3)/wr)+1);
  for(let k=0;k<256;k++){
   const prices=s.price.map((r,i)=>s.base[i]+p[i]*r);
@@ -42,7 +44,7 @@ function buyWallet(wallet,N,p,s,well=0){
 }
 // The actual Windbox timer restarts at every lower-layer reset. The fixed
 // option is only for the agreed late-rung research simplification.
-function windMultiplier(age,c){return c.input.windFixed?1:Math.min(10,1+age/(60*1.25))}
+function windMultiplier(gameAge,c){return c.input.windFixed?1:OGOrbitalRules.windEnergy(gameAge)}
 function config(options={}){
  const input={...options},levels=options.elementLevels;
  if(levels)options={...options,H:levels.H||0,Clevel:levels.C||0,He:levels.He||0,Li:levels.Li||0,Nlevel:levels.N||0,Olevel:levels.O||0,Ne:levels.Ne||0,Na:levels.Na||0,Mg:levels.Mg||0,Al:levels.Al||0,Si:levels.Si||0,Slevel:levels.S||0,Ar:levels.Ar||0,Klevel:levels.K||0,Ca:levels.Ca||0,Fe:levels.Fe||0,Ni:levels.Ni||0,Cu:levels.Cu||0,Ag:levels.Ag||0,U:levels.U||0};
@@ -74,7 +76,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
  const clearLedger=()=>{segmentProductionTime=0;segmentDustGain=-Infinity;};
  let e=c.energyStart,peak=e,m=m0*s.f.initialMassLogMultiplier,cap=c.capStart,record=c.recordStart,
   dust=c.initialDustLog,earned=dust,core=c.coreStart,N=Array(8).fill(-Infinity),p=Array(8).fill(0),well=0,
-  phases=Array(8).fill(0),touchPhase=c.input.initialTouchPhase??0,charge=c.syzygyCharge,active=0,overdrive=0,age=0,novaAge=0,novas=0,events=[],rows=[],tangent=[],ticks=0,collapseChecks=0,collapseRecommended=0,maxCollapseRatio=0,lastCollapseRatio=0,maxPurchasesPerTick=0,purchaseTicksOver2000=0;
+  phases=Array(8).fill(0),touchPhase=c.input.initialTouchPhase??0,charge=c.syzygyCharge,active=0,overdrive=0,age=0,gameAge=0,novaAge=0,novas=0,events=[],rows=[],tangent=[],ticks=0,collapseChecks=0,collapseRecommended=0,maxCollapseRatio=0,lastCollapseRatio=0,maxPurchasesPerTick=0,purchaseTicksOver2000=0;
  function buy(){
   // Research-only approximation: total budget ≈ latest pre-buy peak.
   // Reconstruct all paid purchases from the reset seed, not from old wallet.
@@ -96,24 +98,24 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
   e=first?c.energyStart:c.resetEnergyLog;peak=e;N=Array(8).fill(-Infinity);p=Array(8).fill(0);
   // Existing I model: full previously unlocked star map grants 10 of first four orbits.
   for(let i=0;i<4;i++){N[i]=1;p[i]=10}
-  well=0;purchaseHistory=[];transferHistory=[];phases=Array(8).fill(0);age=0;charge=c.syzygyCharge;active=0;overdrive=c.overdriveMode==='full'?c.overdriveLimit:0;
+  well=0;purchaseHistory=[];transferHistory=[];phases=Array(8).fill(0);age=0;gameAge=0;charge=c.syzygyCharge;active=0;overdrive=c.overdriveMode==='full'?c.overdriveLimit:0;
  }
  function refresh(){c=config({...initialConfig.input,elementLevels:levels??undefined,dmLog:dmEarned,singularities});s=R.state(D,c);z=s.z;dt=s.dt;tier=log(c.tier);decay=c.sources.energySources.dust+c.sources.energySources.cores+c.sources.energySources.nickel+c.sources.energySources.star19;}
  function buyElements(){if(!levels||!c.autoElements)return;const st={levels,cores:W.from(core),completedChallenges:[0,1,2,3,4,5,6,7]};const count=E.buyElements(st);if(typeof count!=='number'||!Number.isSafeInteger(count)||Object.values(levels).some(l=>!Number.isSafeInteger(l)))throw new RangeError('Reduced research model exceeds safe integer levels; use full runtime');core=W.log(st.cores);elementPurchases+=count;refresh();}
  reset(true);
- const snap=()=>({t:ticks*c.step,productionAge:age,windMultiplier:windMultiplier(age,c),m,energy:e,peak,cap,capProgress:(cap-c.capStart)/Math.max(1,c.capMax-c.capStart),record,dust,core,purchases:p.slice(),stocks:N.slice(),well,active,charge,overdrive,overdriveLimit:c.overdriveLimit,novas,singularities,dm,dmEarned,elementLevels:levels?{...levels}:null,elementPurchases,totalGrowth,autoFed,singularityFed,pendingNova,collapseChecks,collapseRecommended,maxCollapseRatio,lastCollapseRatio,maxPurchasesPerTick,purchaseTicksOver2000,collapses:0});
+ const snap=()=>({t:ticks*c.step,productionAge:age,windMultiplier:windMultiplier(gameAge,c),m,energy:e,peak,cap,capProgress:(cap-c.capStart)/Math.max(1,c.capMax-c.capStart),record,dust,core,purchases:p.slice(),stocks:N.slice(),well,active,charge,overdrive,overdriveLimit:c.overdriveLimit,novas,singularities,dm,dmEarned,elementLevels:levels?{...levels}:null,elementPurchases,totalGrowth,autoFed,singularityFed,pendingNova,collapseChecks,collapseRecommended,maxCollapseRatio,lastCollapseRatio,maxPurchasesPerTick,purchaseTicksOver2000,collapses:0});
  if(trace)rows.push(snap());
  for(;ticks<maxTicks;){
   const pause=c.input.automationPause,paused=!!pause&&ticks>=pause[0]&&ticks<pause[1];
   if(stockReducer){purchaseHistory.push(p.slice());if(purchaseHistory.length>8){purchaseHistory.shift();transferHistory.shift();}N=stockReducer(purchaseHistory,transferHistory);}
-  const diag=c.input.tangentDetail?{productionAge:age,windMultiplier:windMultiplier(age,c),energy:e,peak,dust,earned,core,m,stocks:N.slice(),p:p.slice(),well}:null;
+  const diag=c.input.tangentDetail?{productionAge:age,windMultiplier:windMultiplier(gameAge,c),energy:e,peak,dust,earned,core,m,stocks:N.slice(),p:p.slice(),well}:null;
   const touches=Math.floor(touchPhase+c.autoClick*dt);touchPhase+=c.autoClick*dt-touches;
   // Research simplification: full overdrive even immediately after a reset.
    // Copper/relic automatic touches still produce discrete energy rewards.
-   overdrive=c.overdriveMode==='full'?c.overdriveLimit:Math.min(c.overdriveLimit,Math.max(0,overdrive-c.overdriveDecay*dt)+.04*touches);
+   overdrive=c.overdriveMode==='full'?c.overdriveLimit:Math.min(c.overdriveLimit,Math.max(0,overdrive-c.overdriveDecay*c.step)+.04*touches);
   if(c.syzygy&&active<=0){charge-=dt;if(charge<=0){active=c.syzygyDuration;charge=c.syzygyCharge}}
   const old=N.slice(),speed=c.speedLog-c.sources.speedSources.overdrive+log(1+overdrive)-(active>0?0:c.sources.speedSources.syzygy)+log(OGOrbitalRules.wellFromCoefficient(well,c.wellPerLevel)),
-   other=c.energyLog-decay+2*log(1+add(0,earned))+c.dustExp*add(0,dust)+c.coreExp*add(0,core)+.5*c.Ni*log(Math.max(1,record-39))-c.sources.energySources.wind+log(windMultiplier(age,c))-(active>0?0:c.sources.energySources.syzygy)
+   other=c.energyLog-decay+2*log(1+add(0,earned))+c.dustExp*add(0,dust)+c.coreExp*add(0,core)+.5*c.Ni*log(Math.max(1,record-39))-c.sources.energySources.wind+log(windMultiplier(gameAge,c))-(active>0?0:c.sources.energySources.syzygy)
     +log(OGOrbitalRules.purchaseEnergy(p.reduce((a,b)=>a+b,0)))+log(OGOrbitalRules.wellEnergy(well))+log(1+Math.max(0,e));
   const freq=O.period.map((v,i)=>speed+c.specificSpeed[i]-log(v));
   const cycles=freq.map((f,i)=>{
@@ -142,7 +144,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
   }
   e=add(e,add(log(dt),gain));N=next;peak=Math.max(peak,e);active=Math.max(0,active-dt);
   // Cap grows independently of whether the challenge gates are already cleared.
-  cap=Math.min(c.capMax,cap+c.capGrowth*dt/60);
+  cap=Math.min(c.capMax,cap+c.capGrowth*s.progressDt/60);
   if(c.input.ledgerDetail)segmentProductionTime+=dt;
   const passive=.01+.02*c.L+.30+(record>=110?.01:0)+(record>=206?.1:0);
   if(peak>=12){
@@ -154,7 +156,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
    if(lastCollapseRatio>=.5||novaAge+c.step>=300)collapseRecommended++;
   }
   if(diag)tangent.push({...diag,producedEnergy:e,producedPeak:peak,producedStocks:N.slice(),producedDust:dust,rate,gain,cycles:cycles.slice(),dt,record,cap,speed});
-  ticks++;m+=s.v;totalGrowth+=s.v;age+=dt;novaAge+=c.step;singAge+=c.step;
+  ticks++;m+=s.v;totalGrowth+=s.v;age+=dt;gameAge+=c.step;novaAge+=c.step;singAge+=c.step;
   if(peak>=target&&m>=c.massFloor){if(trace)rows.push(snap());break}
   // During the final climb no auto reset. Optional first Nova is a separate
   // scenario for testing the effect of a rising cap, not assumed game policy.

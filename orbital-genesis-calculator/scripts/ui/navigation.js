@@ -1,9 +1,9 @@
 let orbitalSection=safeStorage.getItem('og-orbital-section')==='map'?'map':'orbit';
 function setView(view){
- const views=['simulation','achievements','orbital','supernova','blackhole','genesis','multiverse','freeze','false-vacuum','cosmic-web'];if(!views.includes(view))view='orbital';
+ const views=['simulation','achievements','orbital','supernova','blackhole','genesis','multiverse','freeze','false-vacuum','cosmic-web','navigation'];if(!views.includes(view))view='orbital';
  document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==view});
  document.querySelectorAll('[data-view-target]').forEach(el=>{const active=el.dataset.viewTarget===view&&(!el.dataset.orbitalSection||el.dataset.orbitalSection===orbitalSection);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
- safeStorage.setItem('og-view',view);
+ if(view!=='navigation')safeStorage.setItem('og-view',view);
  document.dispatchEvent(new CustomEvent('og:view',{detail:view}));
 }
 function setTab(tab){setView(tab==='debuff'?'multiverse':tab)}

@@ -54,7 +54,7 @@ const tableUI=await ev(`(()=>{
   ogProjectNova(frame,0);S.publish();
   const expectedNova=!novaOn?'OR_STOPPED':stage===2?'SN_WAIT_FIRST_SINGULARITY':stage===3&&high?'SN_WAIT_HORIZON':stage===4?(singOn?'SN_WAIT_SINGULARITY':'SN_CLIMB_GENESIS'):'OR_RUNNING';
   const recommendation=document.querySelector('.bh-singularity-action .og-reset-recommendation');
-  out.push({stage,high,singOn,novaOn,nova:status(nova()),expectedNova:t(expectedNova),sing:status(sing()),expectedSing:stage<3?null:t(singOn?'OR_RUNNING':'OR_STOPPED'),unlocked:sing().dataset.gameUnlocked,recommended:!!recommendation&&!recommendation.hidden,expectedRecommended:stage>1&&stage<4&&high});
+  out.push({stage,high,singOn,novaOn,nova:status(nova()),expectedNova:t(expectedNova),sing:status(sing()),expectedSing:stage<3?null:t(singOn?'OR_RUNNING':'OR_STOPPED'),unlocked:sing().dataset.gameUnlocked,recommended:!!recommendation&&!recommendation.hidden,expectedRecommended:stage===2&&high});
  }
  set(nova,savedNova);set(sing,savedSing);S.select(old);document.querySelector('[data-view-target=simulation]').click();ogProjectNova(base,base.time);return out;
 })()`);
@@ -96,7 +96,7 @@ const seedAt=await ev("(()=>{const C=ogNovaControls,M=SupernovaModel,B=OGBlackHo
 for(let i=0;i<120;i++){if(await ev("ogNovaControls.getState().computedEnd")>=seedAt+125)break;await wait(100)}
 assert.ok(await ev("ogNovaControls.getState().computedEnd")>=seedAt+100,'IV forecast buffer prepared');
 // UI publishes at a shared real-time cadence, independent of playback speed.
-assert.equal(await ev("OGSimulationSession.UI_REFRESH_MS"),150);
+assert.equal(await ev("OGSimulationSession.UI_REFRESH_MS"),250);
 await ev("ogNovaControls.speed(1);OGFormulaPrefab.openSection('simulation');globalThis.__uiTimes=[];globalThis.__hudTimes=[];globalThis.__frameWatch=()=>__uiTimes.push(performance.now());document.addEventListener('og:simulation-frame',__frameWatch);globalThis.__hudWatch=new MutationObserver(()=>__hudTimes.push(performance.now()));__hudWatch.observe(document.querySelector('#ogHudEnergy'),{childList:true,characterData:true,subtree:true});ogNovaControls.play()");
 await wait(3200);
 const cadence=await ev("(()=>{const gaps=a=>a.slice(2,-1).map((v,i)=>v-a[i+1]);const r={frames:gaps(__uiTimes),hud:gaps(__hudTimes),frameCount:__uiTimes.length,hudCount:__hudTimes.length};document.removeEventListener('og:simulation-frame',__frameWatch);__hudWatch.disconnect();ogNovaControls.pause();return r})()");

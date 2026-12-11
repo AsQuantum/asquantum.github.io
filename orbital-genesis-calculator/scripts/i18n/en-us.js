@@ -1011,6 +1011,7 @@ OG_LOCALES.en = {
   "OR_TIME": "Elapsed time",
   "OR_MECHANICS": "Celestial mechanics",
   "OR_SYZYGY": "Syzygy",
+  "MAIN_WELL_REVOLUTION": "Gravity well_Revolution",
   "OR_GRAVITY": "Gravity Well",
   "OR_ORBITS": "Orbital production",
   "OR_UPGRADES": "Orbit Upgrades",
@@ -1353,6 +1354,9 @@ OG_LOCALES.en = {
   "SN_ORBIT_COST_GROWTH": "Orbit cost growth",
   "SN_SYZYGY_MULTIPLIER": "Syzygy multiplier",
   "SN_ENERGY_PRODUCTION_MULTIPLIER": "Energy production multiplier",
+  "MAIN_DARK_SCOPE_NOTE": "Before the Event Horizon breakthrough the base reward is 3; no reward below the Singularity threshold.",
+  "MAIN_APPLIED_POWER_NOTE": "The applied factor is 1 during dormancy and Black Hole Power during activity.",
+  "SN_PROGRESS_TIME_FLOW": "Supernova time flow",
   "SN_TIME_FLOW": "Time flow",
   "SN_TIER_BONUS_MULTIPLIER": "Tier bonus multiplier",
   "SN_OWNED_STARS": "Owned stars",
@@ -1746,6 +1750,7 @@ OG_LOCALES.en = {
   "OR_FORMULA_TERMS_20": "Collapse reward",
   "OR_FORMULA_TERMS_21": "Collapses this supernova cycle",
   "OR_FORMULA_TERMS_22": "Well level",
+  "MAIN_MAJOR_RESET": "Major reset",
   "OR_FORMULA_TERMS_23": "Game time",
   "OR_FORMULA_TERMS_24": "Last Moment time multiplier",
   "OR_FORMULA_TERMS_25": "Time flow",
@@ -1822,6 +1827,7 @@ OG_LOCALES.en = {
   "SIM_INITIAL_LOCKED": "Locked",
   "SIM_INITIAL_UNLOCKED": "Unlocked",
   "SIM_INITIAL_TAKEN_OVER": "Taken over",
+  "SIM_INITIAL_PARTIAL_TAKEOVER": "Partially taken over",
   "NAV_BLACKHOLE": "IV Void",
   "FORMULA_OPEN": "Formulas",
   "FORMULA_CLOSE": "Collapse",
@@ -1865,7 +1871,6 @@ OG_LOCALES.en = {
   "BH_F_RADAFTER": "Radiation after burst",
   "BH_F_HALF": "Half-life",
   "BH_F_GAME": "Game time",
-  "BH_F_DORMANT": "Dormant state (1/0)",
   "BH_F_ENERGY": "Energy output",
   "BH_F_ORIGIN": "Origin gain",
   "BH_F_MEF": "Mass effect",
@@ -2136,7 +2141,7 @@ OG_LOCALES.en = {
   "BH_F_TRIAL5_DONE": "Unbound Horizon completed",
   "FLOW_BASE_OUTPUT": "Base output multiplier",
   "FORMULA_RESET_OVERRIDE": "Game-described starting energy; the current reset model uses 10 and does not yet apply this effect.",
-  "FORMULA_WINDBOX_NOTE": "Current clock candidate divides settlement seconds by the Last Moment multiplier before converting to minutes. Unverified.",
+  "FORMULA_WINDBOX_NOTE": "Uses base game seconds since the last collapse or higher reset, divided by 60; internal time-flow bonuses are excluded.",
   "FORMULA_OVERDRIVE_NOTE": "Manual and automatic touch charge are implemented; charge, decay and automatic touch timing remain uncalibrated.",
   "SN_CAP_MODEL_NOTE": "The ceiling limits the Supernova record; gates start at e50, spaced 32 orders apart. Up to 16 orders are stored while stopped. After all gates open, display stops at e306 and internal progress at e322. Genesis and Big Freeze halve internal progress above 40; display has a floor of e50. Growth coefficient 1.02/min remains fitted.",
   "BH_F_TRIAL2_ACTIVE": "Starved Hole active",
@@ -2577,7 +2582,7 @@ Object.assign(OG_LOCALES.en, {"MAIN_TOTAL_SIMPLIFIED_NOTE": "Heat Death reward a
 
 Object.assign(OG_LOCALES.en, {"MAIN_GENESIS_CURRENT": "Current Genesis", "MAIN_GENESIS_NEXT": "Next Genesis"});
 
-Object.assign(OG_LOCALES.en, {"MAIN_DIRECT_SOURCES": "Direct sources", "MAIN_WIND_MINUTES": "Minutes this run"});
+Object.assign(OG_LOCALES.en, {"MAIN_DIRECT_SOURCES": "Direct sources"});
 
 Object.assign(OG_LOCALES.en, {"MAIN_DARK_MULT": "Dark matter multiplier"});
 
@@ -2877,3 +2882,23 @@ Object.assign(OG_LOCALES.en, {"LATE_AUTO_REPEAT": "Auto-buy repeatables"});
 Object.assign(OG_LOCALES.en, {"LATE_ORIGIN_NOTE": "Genesis earns Origin, spent on Origin Tree upgrades. Cumulative Origin determines base orbit output and time flow bonuses and is not reduced by purchases."});
 
 Object.assign(OG_LOCALES.en, {"LATE_PRIMORDIAL_COMPLETE": "Primordial universe completed — rewind to continue", "LATE_PRIMORDIAL_END_NOTE": "Genesis ends the primordial simulation at the threshold. No Origin or next round is granted; rewind to continue."});
+
+Object.assign(OG_LOCALES.en, {CONTROL_HOME:"Home"});
+
+Object.assign(OG_LOCALES.en, {"MAIN_BEFORE_RESET": "Before reset", "MAIN_NOVA_PEAK_NOTE": "Collapse, supernova and singularity use the same maximum energy since the most recent reset."});
+
+Object.assign(OG_LOCALES.en, {"DA_POWER_SIMULATION": "Normal power from simulation", "DA_POWER_INPUT": "Independent calculator power", "DA_TOP_NOTE": "While the simulation runs, the preview uses its current power before the active distortion penalty. Otherwise it uses the calculator input. The independent calculator retains its own input."});
+
+Object.assign(OG_LOCALES.en, {"DA_VERIFIED_CONDITIONS": "Verified conditional relations", "DA_VERIFIED_CONDITIONS_NOTE": "Fixed power, continuously active, rung 50 or above. These are conditional factors, not a full time solution.", "DA_LEGACY_WARNING": "Legacy time estimates are unverified; conditional equations do not establish total time."});
+
+Object.assign(OG_LOCALES.en, {"SIM_NORMAL_NATURE": "VIII fully unlocked (inherited mass, universe traits)", "HIGH_RUNG_NOTE": "Uses the selected preset; inherited mass is calibrated by simulating the minimum Freeze rung. Trait mode uses a fixed seed, a rare trait at each crossed 10-rung boundary and an assumed 5% extra rare chance."});
+
+Object.assign(OG_LOCALES.en, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "Universe trait", "LATE_FREEZE_OPTIMAL_NOTE": "Simulate to the minimum Freeze rung and Freeze, then measure each reached rung. Trait mode follows the selected preset; its seeded trajectory is one sample, not an expected optimum. Hourly heat uses the 60-second minimum."});
+
+Object.assign(OG_LOCALES.en, {"LATE_NATURE_PROBABILITY": "Universe trait probability", "LATE_NATURE_WEIGHT_TOTAL": "Total weight", "LATE_NATURE_NORMAL": "Common trait", "LATE_NATURE_PITY": "After nine consecutive common traits the next universe is guaranteed rare. Any rare trait resets the counter.", "LATE_NATURE_UNAVAILABLE": "Universe trait simulation unavailable", "LATE_NATURE_NOW": "Current universe", "LATE_NATURE_AGO": "universes ago", "HIGH_RUNG_NOTE": "Uses the selected preset. Inherited mass is calibrated at the minimum Freeze rung; traits use a fixed seed, 86% common and 14% rare (leaderboard fit, uniform within each group) and a guarantee after nine common traits."});
+
+Object.assign(OG_LOCALES.en, {"HIGH_RUNG_YEAR": "yr", "HIGH_RUNG_PREDICTION": "Forecast (dashed)"});
+
+
+Object.assign(OG_LOCALES.en, {"HIGH_RUNG_PRED_EXPAND": "Expand forecast", "HIGH_RUNG_PRED_COLLAPSE": "Collapse forecast", "HIGH_RUNG_PRED_ROWS": "Forecast · Nominal Genesis requirements; estimated times"});
+Object.assign(OG_LOCALES.en, {"HIGH_RUNG_PRED_MASS": "Black hole mass forecast", "HIGH_RUNG_PRED_ANCHOR": "Anchor rung", "HIGH_RUNG_PRED_POWER": "Saturated power", "HIGH_RUNG_PRED_ACTIVE": "Active / cycle", "HIGH_RUNG_PRED_NOTE": "Freezes the last completed Genesis mass-log / requirement-log ratio and inverts mass growth for subsequent normal-universe requirements. Assumes saturated spin, capped mass/time elements and unchanged disk. Cumulative time sums the same per-rung active/dormant inverse. No orbital forecast or curve fitting; simulation is unchanged.", "HIGH_RUNG_PRED_WAIT": "Forecast: waiting for the high-rung mass-driven stage.", "HIGH_RUNG_PRED_LOCAL": "Forecast reached the numeric range limit."});

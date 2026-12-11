@@ -37,7 +37,7 @@ define('requirement:factor',api=>{
 define('requirement',api=>{
  const title=t('LATE_REQUIREMENT'),n=k=>T(api,k),req=n('LATE_REQUIREMENT'),rung=n('LATE_RUNG');
  return {...api.definition('combined|requirement',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>n('STAR_ENERGY')+'_{'+req+'}=10^{1000\\times'+ref(req,api.ref('combined|requirement:factor'))+'\\times1.11^{\\max(0,'+rung+'-20)}}')
+  api.semantic(ref=>n('STAR_ENERGY')+'_{'+req+'}=10^{1000\\times'+ref(req,api.ref('combined|requirement:factor'))+'\\times'+OGGenesisBonuses.requirementGrowth+'^{\\max(0,'+rung+'-20)}}')
  ]})]),group:'requirement',referenceTex:n('STAR_ENERGY')+'_{'+req+'}'};
 });
 define('genesis:initial-energy',api=>{
@@ -56,10 +56,10 @@ define('mass:retention',api=>{
   return api.source({era,group,category,title:()=>label,rule,effectId,previewTex:e?.rhs});
  };
  return api.aggregate({key:'combined|mass:retention',title,operation:'custom',formulaTex:n('LATE_FORMULA_MASS_INHERIT')+'=(0+\\cdots)\\times '+api.tex(debuffName(3)),items:[
-  source('V','origin-tree:INHERIT:3','LATE_ORIGIN_TREE',t('LATE_INHERIT_3'),'+0.75'),
-  source('V','origin-tree:ACCEL:7','LATE_ORIGIN_TREE',t('LATE_ACCEL_7'),'+0.05'),
-  source('VI','combo:0','LATE_COMBINATIONS',t('DB_PAIR_CONSTANT_0_1'),'+0.02'),
-  source('VI','combo:2','LATE_COMBINATIONS',t('DB_PAIR_CONSTANT_2_1'),'+0.02'),
+  source('V','origin-tree:INHERIT:3','LATE_ORIGIN_TREE',t('LATE_INHERIT_3'),'+'+OGGenesisBonuses.massRetentionSources.find(x=>x.era==='V'&&x.group==='origin-tree:INHERIT:3').hundredths/100),
+  source('V','origin-tree:ACCEL:7','LATE_ORIGIN_TREE',t('LATE_ACCEL_7'),'+'+OGGenesisBonuses.massRetentionSources.find(x=>x.era==='V'&&x.group==='origin-tree:ACCEL:7').hundredths/100),
+  source('VI','combo:0','LATE_COMBINATIONS',t('DB_PAIR_CONSTANT_0_1'),'+'+OGGenesisBonuses.massRetentionSources.find(x=>x.era==='VI'&&x.group==='combo:0').hundredths/100),
+  source('VI','combo:2','LATE_COMBINATIONS',t('DB_PAIR_CONSTANT_2_1'),'+'+OGGenesisBonuses.massRetentionSources.find(x=>x.era==='VI'&&x.group==='combo:2').hundredths/100),
   source('VI','distortion:3','LATE_DISTORTION',debuffName(3),'×1','initial-mass-log')
  ]});
 });

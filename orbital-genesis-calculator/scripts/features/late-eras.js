@@ -218,17 +218,33 @@ tabs(multi,[
   const removalRows=Array.from({length:4},()=>({title:node('div','late-dist-summary-caption late-dist-removal-title',totals),values:Array.from({length:4},()=>node('div','late-dist-removal-value',totals))}));
   const clear=label(footer,'LATE_NEXT_NO_DIST','button','late-action late-dist-clear');clear.type='button';
   const multiplier=v=>'×'+(Math.round((v+Number.EPSILON)*100)/100).toFixed(2);
-  const timeDisplay=a=>{const r=OGDistortionAnalytic.calculate(a,power);return [multiplier(r.first),multiplier(r.same)]};
+  // The draft estimates the NEXT universe, so remove the CURRENT
+  // distortion's power penalty before applying the draft penalty.
+  // The independent lower calculator retains its own input.
+  function summaryPower(){
+   const session=globalThis.OGSimulationSession,f=session?.frame(),b=f?.blackhole;
+   if(!session?.state()?.started||!b?.born||!f?.genesis)return {value:power,source:'input'};
+   const d=OGBlackHole.spinPower(b,undefined,true).power;
+   const reduction=S.effects(f.genesis.distortions).powerReduction;
+   const raw=d.override?.id==='fixedPower'?d.value:OGWide.add(d.raw,reduction);
+   const value=Number(raw);
+   return {value:Number.isFinite(value)?Math.max(1,value):null,source:'simulation'};
+  }
+  let summaryPowerKey='';
+  const timeDisplay=(a,p)=>{const r=p===null?null:OGDistortionAnalytic.calculate(a,p);return r?[multiplier(r.first),multiplier(r.same)]:['—','—']};
+  function refreshPower(){if(totals.closest('[hidden]'))return;const p=summaryPower(),key=JSON.stringify(p);if(key!==summaryPowerKey)renderSummary()}
+
   function renderSummary(){
+   const p=summaryPower();summaryPowerKey=JSON.stringify(p);totals.dataset.powerSource=p.source;totals.dataset.power=String(p.value??'');
    const r=S.rewardMultipliers(levels),active=levels.flatMap((lv,i)=>lv>0?[i]:[]);
    head.textContent=active.length?t('LATE_DIST_SELECTED_COUNT',{COUNT:active.length}):t('LATE_DIST_NO_DISTORTION');
-   const [first,same]=timeDisplay(levels);cells[0].title=cells[1].title=t('DA_NOTE');cells[0].textContent=first;cells[1].textContent=same;cells[2].textContent=multiplier(r.origin);cells[3].textContent=multiplier(r.shards);
+   const [first,same]=timeDisplay(levels,p.value);cells[0].title=cells[1].title=t('DA_LEGACY_WARNING')+' · '+t(p.source==='simulation'?'DA_POWER_SIMULATION':'DA_POWER_INPUT')+': '+(p.value??'—');cells[0].textContent=first;cells[1].textContent=same;cells[2].textContent=multiplier(r.origin);cells[3].textContent=multiplier(r.shards);
    removalRows.forEach(({title,values},j)=>{
     const i=active[j],preview=i===undefined?null:S.removalPreview(levels,i);
     title.hidden=!preview;values.forEach(e=>e.hidden=!preview);if(!preview)return;
     title.textContent=t('LATE_DIST_REMOVE_PREVIEW',{NAME:debuffName(i)});title.style.setProperty('--removal-accent',dbColors[i]);
-    const before=[...timeDisplay(levels),multiplier(preview.before.origin),multiplier(preview.before.shards)];
-    const after=[...timeDisplay(preview.levels),multiplier(preview.after.origin),multiplier(preview.after.shards)];
+    const before=[...timeDisplay(levels,p.value),multiplier(preview.before.origin),multiplier(preview.before.shards)];
+    const after=[...timeDisplay(preview.levels,p.value),multiplier(preview.after.origin),multiplier(preview.after.shards)];
     values.forEach((e,k)=>{e.textContent=before[k]+' → '+after[k];e.dataset.direction=k<2?'neutral':'loss'});
    });
   }
@@ -272,11 +288,41 @@ tabs(multi,[
    const minus=node('button','late-dist-adjust',row,'−'),plus=node('button','late-dist-adjust',row,'+');minus.type=plus.type='button';minus.dataset.delta='-1';plus.dataset.delta='1';for(const [button,delta] of [[minus,-1],[plus,1]]){button.setAttribute('aria-label',t('A11Y_DEBUFF_LEVEL',{NAME:debuffName(i)})+' '+button.textContent);button.onclick=()=>{if(S.canAdjust(levels,i,delta)){selected=i;commit(S.adjust(levels,i,delta));OGFormulaPrefab.selectCurrent('VI','distortion:'+i)}}}
    controls.push({dots:dotsList,level,minus,plus})
   }
-  clear.onclick=()=>{commit(S.empty());OGFormulaPrefab.selectCurrent('VI','multiverse-mechanism')};render();document.addEventListener('og:distortion-draft',()=>{({levels,power}=draft.snapshot());render()});document.addEventListener('og:language',()=>{buttons.forEach((b,i)=>{b.querySelector('.late-dist-badge').innerHTML=dbBadge(i);for(const el of [controls[i].minus,controls[i].plus])el.setAttribute('aria-label',t('A11Y_DEBUFF_LEVEL',{NAME:debuffName(i)})+' '+el.textContent)});render()});
+  clear.onclick=()=>{commit(S.empty());OGFormulaPrefab.selectCurrent('VI','multiverse-mechanism')};render();for(const name of ['og:simulation-frame','og:view'])document.addEventListener(name,refreshPower);document.addEventListener('og:distortion-draft',()=>{({levels,power}=draft.snapshot());render()});document.addEventListener('og:language',()=>{buttons.forEach((b,i)=>{b.querySelector('.late-dist-badge').innerHTML=dbBadge(i);for(const el of [controls[i].minus,controls[i].plus])el.setAttribute('aria-label',t('A11Y_DEBUFF_LEVEL',{NAME:debuffName(i)})+' '+el.textContent)});render()});
  }],
  ['LATE_CURRENT_UNIVERSE',p=>{
   const g=node('div','late-inspect-layout late-current-layout',p),l=node('div','',g),r=node('div','',g),card=node('div','late-detail late-nature-feature',l);const grid=node('div','late-nature-grid',l);
   let selected=0;const buttons=[];
+  const actual=label(l,'LATE_NATURE','p','late-note');
+   const history=node('div','late-nature-history',l),detail=node('div','late-nature-history-detail',l);
+   let historyOffset=0,historyData=[],historyKey='';
+   const dots=Array.from({length:10},(_,i)=>{
+    const b=node('button','late-nature-dot',history);b.type='button';
+    b.onclick=()=>{historyOffset=9-i;paintHistoryDetail()};return b;
+   });
+   function paintHistoryDetail(){
+    const entry=historyData[historyData.length-1-historyOffset];
+    dots.forEach((b,i)=>b.setAttribute('aria-pressed',String(9-i===historyOffset&&!!entry)));
+    detail.replaceChildren();
+    if(!entry){label(detail,'LATE_NATURE_UNAVAILABLE','p');return}
+    const title=node('b','',detail);title.textContent=(historyOffset===0?t('LATE_NATURE_NOW'):String(historyOffset)+' '+t('LATE_NATURE_AGO'))+' · '+t(key('NATURE',entry.nature));
+    label(detail,'LATE_E_NATURE_'+entry.nature,'p');
+   }
+   function paintHistory(v){
+    const started=!!globalThis.OGSimulationSession?.state()?.started;
+    const data=started&&v?.natureEnabled?v.natureHistory??[]:[];
+    const signature=lang+':'+JSON.stringify(data);
+    if(signature===historyKey)return;
+    historyKey=signature;historyData=data;historyOffset=0;
+    dots.forEach((b,i)=>{
+     const entry=data[data.length-10+i];
+     b.disabled=!entry;b.classList.toggle('is-normal',!!entry&&entry.nature<7);b.classList.toggle('is-gold',!!entry&&entry.nature>=7);
+     const title=entry?t(key('NATURE',entry.nature)):t('LATE_NATURE_UNAVAILABLE');
+     b.title=title;b.setAttribute('aria-label',title);
+    });
+    paintHistoryDetail();
+   }
+
   function pick(i){selected=i;card.replaceChildren();if(i<0){metric(card,'LATE_NATURE');return}label(card,key('NATURE',i),'h3');label(card,'LATE_E_NATURE_'+i,'p');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
   for(let i=0;i<10;i++){const b=label(grid,key('NATURE',i),'button','late-node'+(i>=7?' late-rare':'') );b.type='button';b.onclick=()=>{pick(i);globalThis.OGFormulaPrefab?.selectCurrent('VI','nature:'+i)};buttons.push(b)}
 
@@ -285,8 +331,12 @@ tabs(multi,[
    group(r,'LATE_REQUIREMENT');const calc=node('div','late-detail late-requirement-chain',r);const fields=['LATE_RUNG','LATE_BASE_REQUIREMENT','LATE_CONSTANT_FACTOR','LATE_DIST_FACTOR','LATE_FINAL_REQUIREMENT'].map(k=>blankLine(calc,k).querySelector('b'));
    const shards=blankLine(r,'LATE_SHARD_REWARD').querySelector('b');let previousKey='';
    function refreshCurrent(){
-    const f=globalThis.OGSimulationSession?.frame(),v=f?.genesis,levels=v?.distortions??S_EMPTY(),key=lang+':'+levels.join(',');
-    if(previousKey!==key){previousKey=key;current.replaceChildren();for(let i=0;i<8;i++)if(levels[i]){const row=node('section','late-dist-selected-effect',current);row.style.setProperty('--dist',dbColors[i]);currentDistortionEffect(row,i,levels[i])}if(!levels.some(Boolean))label(current,'LATE_DIST_NO_DISTORTION','p')}
+    const f=globalThis.OGSimulationSession?.frame(),v=f?.genesis,levels=v?.distortions??S_EMPTY(),currentKey=lang+':'+levels.join(',');
+    const available=!!v?.natureEnabled&&!!globalThis.OGSimulationSession?.state()?.started;
+    actual.textContent=available?t('LATE_NATURE')+': '+t(key('NATURE',v.nature)):t('LATE_NATURE_UNAVAILABLE');
+    paintHistory(v);
+    buttons.forEach((b,i)=>b.classList.toggle('is-current',available&&i===v?.nature));
+    if(previousKey!==currentKey){previousKey=currentKey;current.replaceChildren();for(let i=0;i<8;i++)if(levels[i]){const row=node('section','late-dist-selected-effect',current);row.style.setProperty('--dist',dbColors[i]);currentDistortionEffect(row,i,levels[i])}if(!levels.some(Boolean))label(current,'LATE_DIST_NO_DISTORTION','p')}
     remove.disabled=!v||!levels.some(Boolean)||!globalThis.OGSimulationSession?.state()?.started;
     const G=OGGenesisBonuses,rung=v?.rung??0,config=v?.requirementConfig??(OGSimulationSettings.earlyUniverse()?{}:{...G.fullRequirement,relicLevel:Number(relicRange.value)});
     fields[0].textContent=String(rung);fields[1].textContent=G.formatRequirement(G.requirementLog(rung));
@@ -415,9 +465,7 @@ optimal.insertBefore(calcActions,optimal.querySelector('.late-tab-content'));
 const calcPrimary=node('button','late-action freeze-calc-primary',calcActions),calcReset=node('button','late-action freeze-calc-reset',calcActions);
 calcPrimary.id='freezeCalcPrimary';calcReset.id='freezeCalcReset';calcPrimary.type=calcReset.type='button';
 label(calcPrimary,'HIGH_RUNG_START');label(calcReset,'HIGH_RUNG_RESET');
-const previewToggle=node('button','late-action',calcActions);previewToggle.id='freezeCyclePreview';previewToggle.type='button';label(previewToggle,'HIGH_RUNG_CYCLE_PREVIEW');previewToggle.setAttribute('aria-pressed','false');
-let previewEnabled=false;
-const optStatus=node('p','late-note',optPane),optPreview=node('p','late-note',optPane),optResult=node('div','late-optimal-result',optPane);optPreview.hidden=true;
+const optStatus=node('p','late-note',optPane),optResult=node('div','late-optimal-result',optPane);
 let activeCalc=0,highController=null;
 function activeController(){return activeCalc===0?optController:highController}
 function renderControls(){
@@ -465,10 +513,8 @@ let optPaintTimer=null,optPaintAt=-Infinity,optPainted=null,optPaintedRows=0,opt
 function renderOptimal(){
  if(optPaintTimer!==null){clearTimeout(optPaintTimer);optPaintTimer=null}
  optPaintAt=performance.now();
- const text=t(optStatusKey)+(optRunState?' · '+t(optRunState.phase==='warmup'?'FREEZE_OPT_WARMUP':'HIGH_RUNG_PROGRESS')+' '+optRunState.rung+' / '+(optRunState.phase==='warmup'?optRunState.minimum:optRunState.options.maxRung)+' · '+t('HIGH_RUNG_ACCEL_CYCLES')+' '+(optRunState.acceleratedCount??0):'');
+ const text=t(optStatusKey)+(optRunState?' · '+t(optRunState.phase==='warmup'?'FREEZE_OPT_WARMUP':'HIGH_RUNG_PROGRESS')+' '+optRunState.rung+' / '+(optRunState.phase==='warmup'?optRunState.minimum:optRunState.options.maxRung):'');
  if(optStatus.textContent!==text)optStatus.textContent=text;
- optPreview.hidden=!previewEnabled;
- if(previewEnabled){const v=optRunState?.cyclePreview,range=x=>x?.map(y=>y??'—').join('–')??'—';optPreview.textContent=!v?t('HIGH_RUNG_CYCLE_PREVIEW_WAIT'):!v.ok?t('HIGH_RUNG_CYCLE_PREVIEW_REJECT')+': '+v.why:t('HIGH_RUNG_CYCLE_PREVIEW')+' · '+t('LATE_RUNG')+' '+(v.rung+1)+' · '+t('HIGH_RUNG_CYCLE_SAFE')+' '+v.safe+'/'+v.horizon+' · '+t('HIGH_RUNG_CYCLE_ELEMENT')+' '+range(v.events.element.range)+' · '+t('HIGH_RUNG_DISK')+' '+range(v.events.disk)+' · '+t('HIGH_RUNG_CYCLE_GENESIS')+' '+range(v.events.genesis)+' · '+v.ms.toFixed(1)+' ms';}
  renderControls();
  const count=optValue?.rows.length??0,changed=optPainted!==optValue||optPaintedLang!==lang;
  if(!changed&&optPaintedRows===count)return;
@@ -505,6 +551,7 @@ function queueOptimalRender(){
 function stopOptimal(key){optGeneration++;optWorker.cancel();optRunning=false;optStatusKey=key;renderOptimal()}
 function clearOptimal(){optRunState=null;optValue=null;stopOptimal('LATE_FREEZE_OPTIMAL_IDLE')}
 optMax.addEventListener('input',clearOptimal);
+ $('simStartPreset')?.addEventListener('change',clearOptimal);
 relicRange.addEventListener('input',clearOptimal);
 optPower.addEventListener('input',()=>{const power=Number(optPower.value);if(optPower.value.trim()&&Number.isFinite(power)&&power>=OGDistortionDraft.minPower)OGDistortionDraft.update({power})});
 optPower.addEventListener('change',()=>{const v=Number(optPower.value);if(optPower.value.trim()&&Number.isFinite(v))OGDistortionDraft.update({power:v});optPower.value=OGDistortionDraft.snapshot().power});
@@ -516,8 +563,7 @@ function optSchedule(id){
  const state=optRunState,started=performance.now();
  if(!optWorker.submit({...state.options,resume:state.frame,phase:state.phase,elapsed:state.elapsed,simulated:state.simulated,sliceSeconds:state.slice},v=>{
   if(!optRunning||id!==optGeneration)return;
-  Object.assign(state,{frame:v.frame,phase:v.phase,elapsed:v.elapsed,simulated:v.simulated,rung:v.rung,minimum:v.minimum,acceleratedCount:(state.acceleratedCount??0)+(v.acceleratedCount??0)});
-  if(previewEnabled&&v.cyclePreview&&(v.cyclePreview.ok||!state.cyclePreview?.ok))state.cyclePreview=v.cyclePreview;
+  Object.assign(state,{frame:v.frame,phase:v.phase,elapsed:v.elapsed,simulated:v.simulated,rung:v.rung,minimum:v.minimum});
   state.slice=Math.min(300,Math.max(.25,state.slice*250/Math.max(50,performance.now()-started)));
   for(const row of v.rows){optValue.rows.push(row);if(!optValue.best||row.hourly>optValue.best.hourly)optValue.best=row}
   if(v.complete||v.limit){stopOptimal(v.complete?'LATE_FREEZE_OPTIMAL_DONE':'LATE_FREEZE_OPTIMAL_PARTIAL');return}
@@ -527,8 +573,8 @@ function optSchedule(id){
 function beginOptimal(){
  const maxRung=Number(optMax.value),power=OGDistortionDraft.snapshot().power;
  if(!Number.isInteger(maxRung)||maxRung<55||maxRung>100){optStatusKey='LATE_FREEZE_OPTIMAL_INVALID';renderOptimal();return}
- const options={lateProfile:OGGenesisRuntime.profile(Number(relicRange.value)),power,maxRung,achievementEffects:OGSimulationSettings.achievement(),cyclePreview:previewEnabled};
- const key=JSON.stringify([maxRung,power,options.lateProfile.L,options.achievementEffects]);
+ const options={startPreset:$('simStartPreset').value,lateProfile:OGGenesisRuntime.profile(Number(relicRange.value)),power,maxRung,achievementEffects:OGSimulationSettings.achievement()};
+ const key=JSON.stringify([maxRung,power,options.lateProfile.L,options.achievementEffects,options.startPreset]);
  if(!optRunState||optRunState.key!==key||optStatusKey!=='HIGH_RUNG_STOPPED'){
   optRunState={options,key,phase:'warmup',frame:null,elapsed:0,simulated:0,slice:2,rung:0,minimum:OGGenesisBonuses.freezeRequiredRung(options.lateProfile.freeze)};
   optValue={rows:[],best:null};
@@ -537,7 +583,6 @@ function beginOptimal(){
 }
 const optController=Object.freeze({begin:beginOptimal,pause:()=>{if(optRunning)stopOptimal('HIGH_RUNG_STOPPED')},reset:clearOptimal,state:()=>({running:optRunning,resumable:!!optRunState&&optStatusKey==='HIGH_RUNG_STOPPED'&&JSON.stringify(optRunState.options.achievementEffects)===JSON.stringify(OGSimulationSettings.achievement()),hasResult:!!optRunState,valid:Number.isInteger(Number(optMax.value))&&Number(optMax.value)>=55&&Number(optMax.value)<=100})});
 highController=globalThis.OGHighRungCalculator.mount(highPane,{node,label,note,strip,target:highMax,relicRange,power:()=>OGDistortionDraft.snapshot().power,onChange:renderControls});
-previewToggle.onclick=()=>{previewEnabled=!previewEnabled;previewToggle.setAttribute('aria-pressed',String(previewEnabled));if(optRunState){optRunState.options.cyclePreview=previewEnabled;optRunState.cyclePreview=null}highController.setPreview(previewEnabled);renderOptimal()};
 calcPrimary.onclick=()=>{const c=activeController();if(c.state().running)c.pause();else c.begin()};
 calcReset.onclick=()=>activeController().reset();
 for(const [i,b] of [...optimal.querySelectorAll('[role=tab]')].entries())b.addEventListener('click',()=>{

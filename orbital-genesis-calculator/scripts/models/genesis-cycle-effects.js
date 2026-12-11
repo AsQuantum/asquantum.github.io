@@ -32,7 +32,7 @@ function state(D,c){
  const z=c.heat*f.energyExponent,alpha=sum(a.slice(1))+z*a[0],beta=z*(1.25*f.massEffectExponent+.05),g=c.k*dt/c.step*c.massBonus*f.massGrowthMultiplier;
  const ci=O.period.map((v,i)=>c.allLog+c.specific[i]+c.speedLog+c.specificSpeed[i]+log(dt/v)-a[i]*base[i]);
  ci[0]=z*(c.allLog+c.energyLog+c.specific[0]-a[0]*base[0])+c.speedLog+c.specificSpeed[0]+log(dt);
- return {f,dt,price,base,a,z,alpha,beta,g,v:g*c.step,ci};
+ return {f,dt,progressDt:c.flow*f.timeMultiplier*c.step,price,base,a,z,alpha,beta,g,v:g*c.step,ci};
 }
 const target=(n,D,c)=>G.requirementLog(n,{...c.requirement,distortionLevel:D[7]});
 function weak(e,s,c,counts=null){

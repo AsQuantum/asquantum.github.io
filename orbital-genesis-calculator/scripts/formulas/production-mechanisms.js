@@ -8,7 +8,7 @@ const titleOf=id=>OGCombinedFormulas.termName(id);
 const effectSource=OGFormulaCatalogSource.create;
 for(const [key,target] of [['combined|clock|sheet:0','combined|clock:flow'],['combined|clock|sheet:1','VI|primordial:veteran']])OGFormulaModules.registerAlias({key,target});
 define('clock:flow',api=>{
- const title=t('SN_TIME_FLOW'),items=OGCombinedFormulas.clockSources().map(x=>x.group==='1'?{...x,term:'power',group:'term:power',title:()=>t('BH_F_POWER'),rule:'',category:''}:x);
+ const title=t('SN_TIME_FLOW'),items=OGCombinedFormulas.clockSources().map(x=>x.group==='1'?{...x,term:'power',group:'term:power',title:()=>t('BH_F_POWER'),rule:()=> '×'+t('BH_F_POWER')+' · '+t('GAME_ACTIVE_PHASE'),category:''}:x);
  return api.aggregate({key:'combined|clock:flow',title,items:items.map(x=>effectSource(api,x,'time-flow'))});
 });
 define('clock',api=>{
@@ -29,7 +29,7 @@ OGFormulaModules.registerAlias({key:'combined|dust:gain|sheet:0',target:'combine
 define('dust:gain',api=>{
  const title=t('CF_DUST_GAIN');
  return api.definition('combined|dust:gain',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy(n(api,'OR_COLLAPSE_ACTION'),(value,key)=>ref(value,api.ref(key))),cap:ref(n(api,'MAIN_CAP_VALUE'),api.ref('combined|cap:value')),multiplier:ref(api.tex(api.ref('combined|dust:multiplier').title),api.ref('combined|dust:multiplier')),exponent:'0.12',threshold:12,coefficient:'\\frac{1}{6}'}))
+  api.semantic(ref=>OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy((value,key)=>ref(value,api.ref(key))),cap:ref(n(api,'MAIN_CAP_VALUE'),api.ref('combined|cap:value')),multiplier:ref(api.tex(api.ref('combined|dust:multiplier').title),api.ref('combined|dust:multiplier')),exponent:'0.12',threshold:12,coefficient:'\\frac{1}{6}'}))
  ]})]);
 });
 define('dust',api=>{

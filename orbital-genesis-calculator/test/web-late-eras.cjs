@@ -54,7 +54,8 @@ for(const l of ['en','ja','zh']){
  assert.equal(await ev("document.querySelectorAll('#distortionAnalytic .katex-error').length"),0);
  assert.equal(await ev("document.querySelectorAll('[data-da-derivation] .katex').length"),6);
  assert.equal(await ev("document.querySelectorAll('.da-matrix .da-named-equation').length"),0);
- assert.equal(await ev("document.querySelectorAll('[data-da-inspect-equations] .da-equation-section').length"),4);
+ assert.equal(await ev("document.querySelectorAll('[data-da-inspect-equations] .da-equation-section').length"),5);
+ assert(await ev("document.querySelector('[data-da-inspect-equations] .da-equation-section').textContent.includes(t('DA_VERIFIED_CONDITIONS'))"));
  assert(await ev("Array.from(document.querySelectorAll('[data-da-ref]')).every(e=>OGFormulaPrefab.mainFormulaKeys().includes(e.dataset.daRef))"));
  assert.equal(await ev("document.querySelectorAll('[data-da-inspect-equations] .katex-error').length"),0);
  assert.equal(await ev("document.querySelectorAll('[data-da-result] > div').length"),2);

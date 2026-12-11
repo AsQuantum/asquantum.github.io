@@ -4,6 +4,7 @@ const root=globalThis;
 'use strict';
 if(!root.OGProgression&&typeof require==='function')require('./progression.js');
 if(!root.OGWide&&typeof require==='function')require('./wide.js');
+if(!globalThis.OGPurchaseMath&&typeof require==='function')require('./purchase-math.js');
 if(!root.OGBlackHoleData&&typeof require==='function')require('./blackhole-data.js');
 const data=root.OGBlackHoleData;
 const MASS_GROWTH_NATURAL=0.00021, MASS_GROWTH_LOG10=MASS_GROWTH_NATURAL/Math.LN10, MASS_TICK_SECONDS=root.OGProgression?.TICK_SECONDS??0.05;
@@ -138,14 +139,15 @@ function singularityRecommended(s,reward,roundGameSeconds){
  // can trigger. The caller must re-evaluate after each state mutation.
 function timerOnlyBefore(s,goldLevel,upperPeak){
  if(!s?.born||!Number.isFinite(upperPeak)||upperPeak<HORIZON_LOG)return false;
- const gain=singularityReward(s,goldLevel,root.OGWide.max(upperPeak,s.energyPeak??0),s.darkMultiplier??1);
+ const gain=singularityReward(s,goldLevel,upperPeak,s.darkMultiplier??1);
  return gain!==null&&Number.isFinite(log(gain))&&log(gain)<log(s.dm)+Math.log10(.3)-1e-9;
 }
 // IV owns its eligibility and waiting policy. The coordinator supplies only
 // the III gates, gold level, switches and base clock. Predicates never mutate.
 function cyclePolicy(state,{challenge,allGatesOpen,goldLevel,initialEnabled,gameEnabled,novaEnabled,timeFlow}){
  const W=root.OGWide;
- const peak=(f,s=state)=>W.max(s?.energyPeak??0,W.logValue(W.max(1,f?.peak??0)));
+ // All energy resets restart the same lower-round peak (Dec 10 user test).
+ const peak=f=>W.logValue(W.max(1,f?.peak??0));
  const atEnergy=(f,s=state)=>!!s&&!!f&&challenge()===null&&s.trial<0&&W.cmp(peak(f,s),HORIZON_LOG)>=0;
  const reward=(f,s=state)=>atEnergy(f,s)?singularityReward(s,goldLevel(),W.max(HORIZON_LOG,peak(f,s)),s.darkMultiplier??1):null;
 
@@ -212,9 +214,9 @@ function automate(s,a){if(!s.born||!a)return false;let changed=false;const buy=p
  if(buy.upgrades){
   const W=root.OGWide;
   for(let n=0;n<1000;n++){
-   const costs=upgradeCosts(s),i=[0,1,2].filter(i=>i===0||s.levels[i]<10).sort((i,j)=>W.cmp(costs[i],costs[j]))[0];
+   const costs=upgradeCosts(s),eligible=[0,1,2].filter(i=>i===0||s.levels[i]<10),firsts=s.levels.some(OGPurchaseMath.first)?eligible.filter(i=>OGPurchaseMath.first(s.levels[i])&&W.cmp(log(s.dm),costs[i])>=0):[],i=(firsts.length?firsts:eligible).sort((i,j)=>W.cmp(costs[i],costs[j]))[0];
    if(i===0&&s.levels[1]>=10&&s.levels[2]>=10&&(W.layered(s.dm)||typeof costs[0]==='string'||log(s.dm)-costs[0]>500)){
-    const b=W.geometricPurchase(s.dm,[{value:W.mul(2,W.integerPow(4,s.levels[0])),node:{factor:4},paid:true}]);
+    const b=OGPurchaseMath.precise(s.dm,[{value:W.mul(2,W.integerPow(4,s.levels[0])),node:{factor:4},paid:true}]);
     if(b&&W.cmp(b.counts[0],0)>0){s.levels[0]=W.intAdd(s.levels[0],b.counts[0]);s.dm=String(b.energy);changed=true}
     break;
    }

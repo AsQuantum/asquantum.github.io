@@ -1,5 +1,20 @@
 'use strict';
 const assert=require('node:assert/strict'),{fixture,ach}=require('../research/test-cycle-current-model.cjs'),R=OGGenesisRuntime;
+if(!OGProgression.LEGACY_CYCLE_ENABLED){
+ for(const effects of [undefined,ach]){
+  const {cfg,anchor}=fixture(effects),opts={...cfg,resume:anchor,seconds:4,compact:true};
+  const a=SupernovaModel.simulate({...opts,acceleratedCycles:false}),b=SupernovaModel.simulate({...opts,acceleratedCycles:true});
+  assert.equal(b.acceleratedCount,0);assert.deepEqual(a,b);
+  const args={lateProfile:R.profile(),power:100,achievementEffects:effects,resume:anchor,maxRung:161,sliceSeconds:2};
+  const x=R.highRungSlice(args),y=R.highRungSlice({...args,cyclePreview:true}),{cyclePreview,...same}=y;
+  assert.deepEqual(same,x);assert.equal(cyclePreview.ok,false);assert.equal(cyclePreview.why,'global-50ms-revalidation');
+ }
+ const args={lateProfile:R.profile(),power:100,maxRung:75,sliceSeconds:2};
+ const a=R.freezeOptimalSlice(args),b=R.freezeOptimalSlice({...args,cyclePreview:true}),{cyclePreview,...same}=b;
+ assert.deepEqual(same,a);assert.equal(cyclePreview.why,'global-50ms-revalidation');
+ console.log('PASS global 50ms fallback, legacy map disabled, high-rung and Freeze preview cannot change results');
+ process.exit(0);
+}
 for(const a of [undefined,ach]){
  const {cfg,anchor}=fixture(a),opts={...cfg,resume:anchor,seconds:40,compact:true};
  const t=performance.now(),plain=SupernovaModel.simulate({...opts,acceleratedCycles:false}),mid=performance.now(),fast=SupernovaModel.simulate({...opts,acceleratedCycles:true}),end=performance.now();

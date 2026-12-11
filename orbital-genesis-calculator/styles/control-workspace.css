@@ -83,11 +83,13 @@
 .og-mobile-nav{display:none}
 @media(max-width:750px){
  .og-formula-float{display:none!important}
- .og-mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surface);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+ .og-mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surface);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
  .og-mobile-nav button{min-height:40px;font-size:12px;padding:5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
  .app-shell{padding-bottom:70px!important}
- .og-nav-menu{justify-self:stretch;min-width:0}
- .og-nav-menu>.app-nav{left:0;transform:none;width:100%;min-width:0;max-width:none}
+ .app-header .og-nav-menu{display:none!important}
+ .app-header-inner{grid-template-areas:"brand actions";grid-template-columns:minmax(0,1fr) auto}
+ #ogMobileNavHost .app-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #ogMobileNavHost .app-nav button{min-height:54px!important;text-align:left;white-space:normal;border:1px solid var(--line);background:var(--surface2)}
  .og-mobile-formulas .app-view,.og-mobile-formulas .footer{display:none!important}
  .og-formula-popup.og-control-mobile{position:static;min-width:0;min-height:0;width:100%;height:auto;max-width:none;max-height:none;resize:none;box-shadow:none;margin:12px 0 0;overflow:visible}
  .og-control-mobile .og-popup-head{cursor:default;touch-action:auto}

@@ -83,11 +83,11 @@ define('well-price-growth',api=>{
 });
 function wellRhs(api,ref){return '1+'+ref(n(api,'SN_A0'),api.ref('III|anomaly:0'))+'_{'+n(api,'SN_CHALLENGE_PARAMETER')+'}\\times'+ref(n(api,'MAIN_WELL_PER_LEVEL'),api.ref('combined|well:per-level'))+'\\times'+n(api,'OR_FORMULA_TERMS_22');}
 define('term:well',api=>{
- const title=label('well');
- return api.definition('combined|term:well',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>api.tex(title)+'='+wellRhs(api,ref)),
+ const title=label('well'),name=n(api,'OR_GRAVITY')+'_{'+n(api,'LATE_RELIC_EFFECT_orbitSpeed')+'}';
+ return {...api.definition('combined|term:well',title,()=>[api.equationBlock({title,lines:[
+  api.semantic(ref=>name+'='+wellRhs(api,ref)),
   api.semantic(ref=>n(api,'MAIN_WELL_PRICE')+'=1000\\times'+ref(n(api,'OR_FORMULA_TERMS_12'),api.ref('combined|well-price-growth'))+'^{'+n(api,'OR_FORMULA_TERMS_22')+'}')
- ]})]);
+ ]})]),referenceTex:name};
 });
 // Display the game attributes, not the runtime activation switch.
 const conjunctionSpeedRhs=(api,ref)=>'1.25+'+ref(api.tex(starName(5)),api.ref('II|star5'));
@@ -117,7 +117,7 @@ function overdriveOperations(api,ref){
  decay=ref(n(api,'OR_EFFECT_DECAY'),term(api,'overdriveDecay'));
  return [
  over+'\\leftarrow\\min(1+'+cap+','+over+'+'+charge+')\\quad('+n(api,'MAIN_CORE_TOUCH')+')',
- over+'\\leftarrow\\max(1,'+over+'-'+decay+'\\times\\Delta t)',
+ over+'\\leftarrow\\max(1,'+over+'-'+decay+'\\times 0.05)',
  over+'=1\\quad('+ref(n(api,'SN_A3'),api.ref('III|anomaly:3'))+'_{'+n(api,'SN_CHALLENGE_PARAMETER')+'}=0)'
  ];
 }

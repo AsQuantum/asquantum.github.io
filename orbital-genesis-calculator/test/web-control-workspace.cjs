@@ -44,16 +44,30 @@ await ev("document.querySelector('[data-view-target=blackhole]').click()");
 assert(await ev("getComputedStyle(document.querySelector('#bhEnergy')).color===getComputedStyle(document.querySelector('#snEnergy')).color&&getComputedStyle(document.querySelector('#bhEnergy'),'::before').clipPath===getComputedStyle(document.querySelector('#snEnergy'),'::before').clipPath&&getComputedStyle(document.querySelector('#bhDark'),'::before').content==='\"☾\"'&&getComputedStyle(document.querySelector('#bhDarkTotal'),'::before').content==='\"☾\"'&&!document.querySelector('#bhDark').previousElementSibling.textContent.includes('☾')"));
 await ev("OGFormulaPrefab.open('IV','2')");
 await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await wait(150);
-await ev("document.querySelector('.og-mobile-nav button:nth-child(2)').click()");await wait(150);
+await ev("document.querySelector('.og-mobile-nav [data-mobile-tab=simulation]').click()");await wait(150);
 assert(await ev("document.querySelector('#ogFormulaPopup .og-unified-simulator')&&getComputedStyle(document.querySelector('#ogFormulaPopup')).position==='static'&&document.documentElement.scrollWidth<=innerWidth+1"));
+await ev("document.querySelector('.og-mobile-nav [data-mobile-tab=automation]').click()");
+assert(await ev("!document.querySelector('#ogFormulaPopup').hidden&&document.querySelector('#ogFormulaPopup .og-unified-automation')"));
+await ev("document.querySelector('.og-mobile-nav [data-mobile-tab=navigation]').click()");
+assert(await ev("!document.querySelector('#view-navigation').hidden&&document.querySelector('#ogMobileNavHost .app-nav')&&getComputedStyle(document.querySelector('#ogNavMenu')).display==='none'&&document.querySelector('#ogFormulaPopup').hidden&&document.querySelectorAll('.og-mobile-nav button').length===5"));
+assert(await ev("document.querySelectorAll('#ogMobileNavHost [data-view-target]').length===10&&document.documentElement.scrollWidth<=innerWidth+1"));
+await ev("document.querySelector('#ogMobileNavHost [data-view-target=blackhole]').click()");
+assert(await ev("document.querySelector('#view-navigation').hidden&&!document.querySelector('#view-blackhole').hidden"));
 await ev("document.querySelector('.og-mobile-nav button:first-child').click()");
 assert(await ev("document.querySelector('#ogFormulaPopup').hidden&&!document.querySelector('#view-blackhole').hidden&&document.querySelector('#view-simulation .og-unified-simulator')"));
+for(const width of [320,390,750]){
+ await c('Emulation.setDeviceMetricsOverride',{width,height:850,deviceScaleFactor:1,mobile:true});await wait(50);
+ await ev("document.querySelector('.og-mobile-nav [data-mobile-tab=navigation]').click()");
+ assert(await ev("document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('#ogMobileNavHost .app-nav')&&document.querySelector('.og-mobile-nav [data-mobile-tab=navigation]').getAttribute('aria-current')==='page'"),'mobile navigation '+width);
+}
 await c('Emulation.clearDeviceMetricsOverride');await wait(100);
+assert(await ev("document.querySelector('#ogNavMenu .app-nav')&&document.querySelector('#view-navigation').hidden&&getComputedStyle(document.querySelector('#ogNavMenu')).display!=='none'"));
+
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=automation]').click()");
 assert(await ev("!document.querySelector('#ogFullAuto').hidden&&document.querySelector('#ogFullSim').hidden&&document.querySelector('#ogFormulaPopup').hidden"));
 await ev("document.querySelector('[data-full-section=formula]').click()");
 assert(await ev("!document.querySelector('#ogFullFormula').hidden&&document.querySelector('#ogFullFormula .og-popup-block')&&document.querySelector('#ogFullAuto').hidden"));
-assert(await ev("document.querySelectorAll('#ogFullFormula [data-main-root]').length===49&&document.querySelectorAll('#ogFullFormula [data-root-formula]').length===1&&!document.querySelector('#ogFullFormula select')"));
+const roots=await ev("({actual:[...document.querySelectorAll('#ogFullFormula [data-main-root]')].map(b=>b.dataset.mainRoot),expected:OGFormulaDirectories.mainRootIds,root:document.querySelectorAll('#ogFullFormula [data-root-formula]').length,select:!!document.querySelector('#ogFullFormula select')})");console.log('formula roots',roots.actual.length,roots.expected.length,roots.root,roots.select);assert.deepEqual(roots.actual,roots.expected);assert.equal(roots.root,1);assert(!roots.select);
 await ev("document.querySelector('[data-full-section=simulation]').click()");
 await wait(150);
 assert(await ev("ogSimulationPanelVisible()&&document.querySelector('#ogFullFormula').hidden&&document.querySelectorAll('#snPlay').length===1"));

@@ -7,6 +7,7 @@ if(typeof require==='function'){
  if(!globalThis.OG_ORBITAL_DATA)require('./orbital-data.js');
 }
 const W=OGWide,OP=OGOrbitProduction,{growth}=OG_ORBITAL_DATA;
+const growthLogs=growth.map(x=>new W.Dec(x).log(10));
 const linear=(level,coefficient)=>typeof level==='number'?1+coefficient*level:W.add(1,W.mul(coefficient,level));
 function wellPerLevel({upgrade=0,star23=false,star26=false,bonus=0,anomaly=false}={}){
  return .06+.01*upgrade+.02*star23+.03*star26+bonus+(anomaly?.03:0);
@@ -39,7 +40,7 @@ function earnedDustEnergy(earned,enabled=true,wide=false){
  return (1+W.log(W.add(1,earned)))**(enabled?2:0);
 }
 function dustEnergy(dust,star=false,bonus=0){return W.pow(W.add(1,dust),.5+.1*star+bonus)}
-function windEnergy(age,clock,enabled=true){return enabled?(W.cmp(age,540*clock)>=0?10:Math.min(10,1+Number(age)/(60*clock))):1}
+function windEnergy(majorResetGameSeconds,enabled=true){return enabled?Math.min(10,1+Math.max(0,majorResetGameSeconds)/60):1}
 function logEnergy(energy,enabled=true,wide=false){return enabled?(wide||W.layered(energy)?W.add(1,W.max(0,W.logValue(W.max(energy,1)))):1+Math.max(0,W.log(W.max(energy,1)))):1}
 function energyProduction({upgrades=[],buys=0,well=0,earned=0,dust=0,dustExponentBonus=0,star15=false,star19=false,star20=false,star25=false,external=1,anomaly=1,conjunction={},wide=false}={}){
  const fixed=upgrades[0]?2:1,purchase=purchaseEnergy(buys,!!upgrades[1]),star=star15?5:1,earnedFactor=earnedDustEnergy(earned,star19,wide),dustFactor=dustEnergy(dust,star20,dustExponentBonus),wellFactor=wellEnergy(well,star25),con=conjunctionEnergy(conjunction);
@@ -56,7 +57,7 @@ const Rules=Object.freeze({
  tierCount:W.tierCount,
  tierMultiplier:(tier,n)=>W.integerPow(tier,W.tierCount(n)),
  priceGrowth:(i,power=1)=>growth[i]**power,
- priceGrowthLog:(i,power=1)=>new W.Dec(growth[i]).log(10).times(power),
+ priceGrowthLog:(i,power=1)=>growthLogs[i].times(power),
  wellPerLevel,wellFactor,wellFromCoefficient:linear,
  starRevolution,conjunctionSpeed,conjunctionEnergy,revolution,purchaseEnergy,wellEnergy,earnedDustEnergy,dustEnergy,windEnergy,logEnergy,energyProduction,
  countAdd:W.intAdd

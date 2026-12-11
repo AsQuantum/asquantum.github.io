@@ -11,9 +11,9 @@ assert.ok(Math.abs(R.totalCost(0,22)+R.totalCost(1,13)-81432354.06409946)<1e-4);
 const b=R.buyCheapest(1000);
 assert.deepEqual(b.levels,[3,1]);
 assert.ok(b.balance>=0&&b.balance<Math.min(...b.levels.map((v,i)=>R.nextCost(i,v))));
-assert.deepEqual(b.purchases.map(x=>x.i),[0,0,1,0]);
+assert.deepEqual(b.purchases.map(x=>x.i),[0,1,0,0]);
 assert.deepEqual(R.buyCheapest(1000,[0,0],1).levels,[1,0]);
-console.log('PASS repeat effects, cumulative prices, cheapest-first purchase candidate');
+console.log('PASS repeat effects, cumulative prices, first-purchase then cheapest candidate');
 
 const single=R.buyOne(1000,[0,0],1);assert.deepEqual(single.levels,[0,1]);assert.equal(single.balance,700);
 assert.deepEqual(R.buyOne(299,[0,0],1).levels,[0,0]);assert.equal(R.buyOne(299,[0,0],1).balance,299);

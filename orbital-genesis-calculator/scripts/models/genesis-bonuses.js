@@ -27,7 +27,15 @@ function originReward({base,rung,blackHoleMultiplier=1,repeatMultiplier=1,distor
 // is independent of the not-yet-implemented continuous Genesis state.
 const fullRequirement=Object.freeze({constants:8,pairCuts:3,relicLevel:12,polished:16,timeArrow:true,distortionLevel:0,natureMultiplier:1});
 function requirementMultiplier({constants=0,pairCuts=0,relicLevel=0,polished=0,timeArrow=false,distortionLevel=0,natureMultiplier=1}={}){return .98**constants*.97**pairCuts*.98**relicLevel*.997**polished*(timeArrow?.8:1)*(1+.05*distortionLevel)*natureMultiplier}
-function requirementLog(rung=0,config={}){return W.mul(1000*requirementMultiplier(config),W.pow(1.11,W.max(0,W.sub(rung,20))))}
+const requirementGrowth=1.11;
+const massRetentionSources=Object.freeze([
+ Object.freeze({era:'V',group:'origin-tree:INHERIT:3',hundredths:75}),
+ Object.freeze({era:'V',group:'origin-tree:ACCEL:7',hundredths:5}),
+ Object.freeze({era:'VI',group:'combo:0',hundredths:2}),
+ Object.freeze({era:'VI',group:'combo:2',hundredths:2})
+]);
+function massRetention(){return massRetentionSources.reduce((a,x)=>a+x.hundredths,0)/100}
+function requirementLog(rung=0,config={}){return W.mul(1000*requirementMultiplier(config),W.pow(requirementGrowth,W.max(0,W.sub(rung,20))))}
 function formatRequirement(exponent){if(!globalThis.OGWide&&typeof require==='function')require('./wide.js');return typeof exponent==='number'?OGWide.formatLog(exponent,2):OGWide.formatSimulationValue(OGWide.fromLogValue(exponent))}
 function freezeRequiredRung({constantLaw=false,heatLaw=false}={}){return 60-(constantLaw?2:0)-(heatLaw?3:0)}
 // The base reward is one latent heat per eligible rung. Each unlocked effect
@@ -42,7 +50,7 @@ function freezePreview({rung=0,requirementConfig={},requirementLog:current,freez
  return {rung,minimum,perRung,reward:freezeReward(rung,minimum,perRung),requirementLog:current??requirementLog(rung,requirementConfig),resetRequirementLog};
 }
 function freezeReward(rung,minimum,multiplier){return W.floor(W.mul(W.max(0,W.sub(W.add(rung,1),minimum)),multiplier))}
-globalThis.OGGenesisBonuses=Object.freeze({timeCapBase,production,timeFlow,nextBase,nextProduction,productionFromOrigin,timeFlowFromOrigin,allOrbitProduction,originRepeatProduction,originReward,creditOrigin,retainOrigin,fullRequirement,requirementMultiplier,requirementLog,formatRequirement,freezeRequiredRung,fullFreeze,heatFactors,heatMultiplier,freezeReward,freezePreview});
+globalThis.OGGenesisBonuses=Object.freeze({timeCapBase,production,timeFlow,nextBase,nextProduction,productionFromOrigin,timeFlowFromOrigin,allOrbitProduction,originRepeatProduction,originReward,creditOrigin,retainOrigin,fullRequirement,requirementGrowth,massRetentionSources,massRetention,requirementMultiplier,requirementLog,formatRequirement,freezeRequiredRung,fullFreeze,heatFactors,heatMultiplier,freezeReward,freezePreview});
 if(typeof module!=='undefined')module.exports=OGGenesisBonuses;
 };
 globalThis.OGInstallGenesisBonuses();

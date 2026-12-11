@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const host=document.getElementById('distortionAnalytic');if(!host)return;
-const A=OGDistortionAnalytic,zero=()=>Array(8).fill(0);
+const A=OGDistortionAnalytic,G=OGGenesisBonuses,inheritanceSum=()=>G.massRetentionSources.map(x=>x.hundredths/100).join("+"),zero=()=>Array(8).fill(0);
 const M=OGMultiverseSelection;
 const minPower=32.6;
 let L=zero(),P=100;
@@ -60,8 +60,8 @@ function gameEquations(a,d){
  if(d[5])growth.push(distorted('BH_F_POWER')+'=\\max(1,'+P+'-2\\times '+d[5]+')='+p);
  if(d[6])growth.push(distorted('BH_F_MBONUS')+'='+normal('BH_F_MBONUS')+'\\times '+levelFactor(d,6));
  return {K0,KD,inherit,first,same,growth,ret:[
- normal('LATE_FORMULA_MASS_INHERIT')+'=0.75+0.05+0.02+0.02=0.84',
- distorted('LATE_FORMULA_MASS_INHERIT')+'='+normal('LATE_FORMULA_MASS_INHERIT')+(d[3]?'\\times '+levelFactor(d,3)+'=0.84\\times '+qtex(a.s):'')+'='+qtex(inherit),
+ normal('LATE_FORMULA_MASS_INHERIT')+'='+inheritanceSum()+'='+qtex(a.q),
+ distorted('LATE_FORMULA_MASS_INHERIT')+'='+normal('LATE_FORMULA_MASS_INHERIT')+(d[3]?'\\times '+levelFactor(d,3)+'='+qtex(a.q)+'\\times '+qtex(a.s):'')+'='+qtex(inherit),
  '\\log_{10}('+labelTex('MAIN_INITIAL_MASS')+')=\\log_{10}('+labelTex('MAIN_PREVIOUS_FINAL_MASS')+')\\times '+q
  ],endpoint:[
  'K_{40}=\\lim_{n\\to\\infty}'+frac('\\log_{10}('+labelTex('STAR_ENERGY')+')_{\\mathrm{peak}}','\\log_{10}('+m+')'),
@@ -108,8 +108,8 @@ function details(a,d){
   ['DA_DERIVED_H','H_{39}=[x^{38}]'+frac('1','(1-x)(1-B(x))'),fmt(a.H)],
   ['DA_DERIVED_B',mult(z,'(1.25\\times'+n(a.w)+'+0.05)'),fmt(a.B)],
   ['DA_DERIVED_K',frac(n(a.B0)+'\\times '+n(a.H0),'1-0.0882\\times '+n(a.H0))+';\\quad'+frac(n(a.B)+'\\times '+n(a.H),'1-'+n(a.rho)),fmt(f.K0)+' / '+fmt(f.KD)],
-  ['LATE_FORMULA_MASS_INHERIT','(0.75+0.05+0.02+0.02)\\times '+n(a.s),n(f.inherit)],
-  ['DA_RUNG_GROWTH','1.11','1.11'],
+  ['LATE_FORMULA_MASS_INHERIT','('+inheritanceSum()+')\\times '+n(a.s),n(f.inherit)],
+  ['DA_RUNG_GROWTH',n(a.k),n(a.k)],
   ['BH_F_POWER','\\max(1,'+P+'-2\\times'+d[5]+')',String(Math.max(1,P-2*d[5]))],
   ['LATE_REQUIREMENT',M.effectTex(7,String(d[7])),n(a.d)],
   ['DA_FIRST_SHORT',f.first,ratio(a.first)],
@@ -156,7 +156,17 @@ function showInspection(){
  host.querySelector('[data-da-inspect-members]').innerHTML=d.map((lv,i)=>lv?dbBadge(i,lv):'').join('');
  host.querySelector('[data-da-inspect-results]').innerHTML=mode==='custom'?'':[['DA_FIRST_SHORT',a.first],['DA_SAME_SHORT',a.same]].map(([k,v])=>'<div><small>'+t(k)+'</small><strong>'+ratio(v)+'</strong></div>').join('');
  host.querySelector('[data-da-inspect-close]').hidden=mode==='custom';
+ const c=A.conditions(d,P);
  host.querySelector('[data-da-inspect-equations]').innerHTML=[
+  eqSection('DA_VERIFIED_CONDITIONS',[
+   labelTex('BH_F_POWER')+'='+qtex(c.power),
+   frac(labelTex('SN_PROGRESS_TIME_FLOW')+'_{D}',labelTex('SN_PROGRESS_TIME_FLOW')+'_{0}')+'='+qtex(c.capFlowRatio),
+   frac(labelTex('BH_UI_MASS')+'_{D}\\prime',labelTex('BH_UI_MASS')+'_{0}\\prime')+'='+qtex(c.massGrowthRatio),
+   labelTex('LATE_FORMULA_MASS_INHERIT')+'='+qtex(c.initialMassRetention),
+   'C_i(t)=a_i\\frac{r_i^{n_i(t)}-r_i^{n_i(0)}}{r_i-1}',
+   'E(t)=E(0)+\\sum_{k=0}^{t-1}Q(k)-\\sum_iC_i(t)',
+   '\\boldsymbol N(t)=(I+A)^t\\boldsymbol N(0)+\\sum_{j=1}^t(I+A)^{t-j}\\Delta\\boldsymbol n(j)'
+  ],'DA_VERIFIED_CONDITIONS_NOTE',[['combined|cap:flow','SN_PROGRESS_TIME_FLOW'],['combined|mass','BH_UI_MASS']]),
   eqSection('LATE_FORMULA_MASS_INHERIT',f.ret,'DA_RETENTION_NOTE',[['combined|mass:retention','LATE_FORMULA_MASS_INHERIT'],['combined|mass:initial','MAIN_INITIAL_MASS']]),
   eqSection('DA_MASS_DERIVATIVE',f.growth,'DA_GROWTH_NOTE',[['combined|mass','BH_UI_MASS'],['combined|clock:flow','SN_TIME_FLOW'],['combined|term:power','BH_F_POWER']]),
   eqSection('DA_TARGET_MASS',f.endpoint,'DA_K_NOTE',[['combined|requirement','LATE_REQUIREMENT'],['combined|tier:base','OR_FORMULA_TERMS_8'],['combined|term:mass','massEffectLabel']]),

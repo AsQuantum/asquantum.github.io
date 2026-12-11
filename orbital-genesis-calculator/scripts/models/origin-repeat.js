@@ -2,6 +2,7 @@
 globalThis.OGInstallOriginRepeat=function(){
 'use strict';
 if(!globalThis.OGWide&&typeof require==='function')require('./wide.js');
+if(!globalThis.OGPurchaseMath&&typeof require==='function')require('./purchase-math.js');
 const W=OGWide;
 const items=Object.freeze([Object.freeze({base:100,growth:1.8,bonus:100}),Object.freeze({base:300,growth:2.5,bonus:1.2})]);
 function nextCost(i,level){const a=items[i];return W.mul(a.base,W.integerPow(a.growth,level))}
@@ -13,9 +14,14 @@ function bonus(i,level){return W.integerPow(items[i].bonus,level)}
 function buyCheapest(balance,levels=[0,0],limit=Infinity){
  if(!(W.log(balance)>-Infinity||W.cmp(balance,0)===0)||W.cmp(balance,0)<0||!Array.isArray(levels)||levels.length!==2||levels.some(l=>typeof l==='string'?!(W.finite(l)&&W.cmp(l,0)>=0):!Number.isSafeInteger(l)||l<0)||!(limit>=0))throw new RangeError('Invalid Origin repeat state');
  const next=levels.slice(),purchases=[];
+ if(OGPurchaseMath.first(next[0])||OGPurchaseMath.first(next[1]))for(const i of [0,1].filter(i=>OGPurchaseMath.first(next[i]))){
+  if(purchases.length>=limit)break;
+  const cost=nextCost(i,next[i]);if(W.cmp(cost,balance)>0)break;
+  balance=W.sub(balance,cost);next[i]=W.intAdd(next[i],1);purchases.push({i,cost});
+ }
  if(limit===Infinity&&(W.log(balance)>1000||levels.some(l=>typeof l==='string'))){
   const streams=items.map((a,i)=>({value:nextCost(i,next[i]),node:{factor:a.growth},ratioLog:new W.Dec(a.growth).log(10),rank:i,paid:true}));
-  const b=W.geometricPurchase(balance,streams);
+  const b=OGPurchaseMath.precise(balance,streams);
   if(b){for(let i=0;i<2;i++)if(b.counts[i]){next[i]=W.intAdd(next[i],b.counts[i]);purchases.push({i,count:b.counts[i]})}
    return {balance:b.energy,levels:next,purchases,batched:true}}
  }

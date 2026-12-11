@@ -29,7 +29,7 @@ function repeatEffects(i){
 function treeDetail(g,i){
  const k=treeKey(g,i),e=treeEffect(g,i),spec=g==='EXPLORE'&&i===5?[['',tx('LATE_EXPLORE_5')+'=1.5']]:treeMath[g]?.[i]||[];
  const localize=f=>f.replace('q_{\\rm tree}',tx('LATE_FORMULA_MASS_INHERIT')).replace('\\Delta q',tx('LATE_FORMULA_MASS_INHERIT_EXTRA')).replace('M\\geq',tx('LATE_FORMULA_PREV_MASS')+'\\geq').replace('O_{\\rm reward}',tx('LATE_FORMULA_ORIGIN_REWARD')).replace('O_{\\rm peak}',tx('LATE_FORMULA_PEAK_ORIGIN')).replace('B_{\\rm set}',tx('LATE_RELIC_SET_BOOSTED')).replace('b_{\\rm set}',tx('LATE_FORMULA_SET_BASE')).replace(/\bL\b/g,tx(g==='INHERIT'?'LATE_FORMULA_ELEMENT_LEVEL':'LATE_FORMULA_EFFECT_LEVEL'));
- const lines=spec.map(([effect,f])=>{f=localize(f);return f.includes('=')||f.includes('\\geq')?f:(effect?tx('LATE_RELIC_EFFECT_'+effect)+'=':'')+f});
+ const lines=spec.map(([effect,f])=>{f=localize(f);return f.includes('=')||f.includes('\\geq')?f:(effect?tx('LATE_RELIC_EFFECT_'+effect)+(g==='INHERIT'?'=':/^[+-]/.test(f)?'':'\\times '):'')+f});
  const canonical=OGFormulaEffects.get('V','origin-tree:'+g+':'+i);
  if(canonical.length)lines.splice(0,lines.length,...canonical.map(e=>e.lhs+'='+e.rhs));
  if(!lines.length)lines.push('\\text{'+t(e).replaceAll('%','\\%')+'}');

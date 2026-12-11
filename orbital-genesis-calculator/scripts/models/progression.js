@@ -2,6 +2,7 @@
 globalThis.OGInstallProgression=function(){
 'use strict';
 const TICK_SECONDS=0.05;
+const LEGACY_CYCLE_ENABLED=false; // old segment maps are not compatible with global ticks
 const forecasts=new Map();
 // Purchase is atomic: validate before touching balance or levels. Each layer
 // supplies its own resource math (wide values or logarithmic balances).
@@ -20,6 +21,15 @@ function childDriver(simulate,options){
  });
 }
 // A command is dispatched by its owning layer, not by UI or forecast worker.
+function uniquePurchases(requests){
+ const seen=new Set();
+ return (Array.isArray(requests)?requests:[]).filter(q=>{
+  if(!q||typeof q.kind!=='string')return false;
+  const key=JSON.stringify([q.kind,q.action??null,q.index??null,q.symbol??null,q.tier??null]);
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ });
+}
 function dispatch(handlers,command){
  const handler=command&&Object.hasOwn(handlers,command.kind)?handlers[command.kind]:null;
  return handler?handler(command):false;
@@ -37,6 +47,6 @@ function handleForecast({data},post){
  try{post({result:forecast(data.kind,data.options)})}
  catch(e){post({error:String(e)})}
 }
-globalThis.OGProgression=Object.freeze({TICK_SECONDS,purchase,childDriver,dispatch,registerForecast,forecast,handleForecast});
+globalThis.OGProgression=Object.freeze({TICK_SECONDS,LEGACY_CYCLE_ENABLED,purchase,childDriver,dispatch,uniquePurchases,registerForecast,forecast,handleForecast});
 };
 globalThis.OGInstallProgression();

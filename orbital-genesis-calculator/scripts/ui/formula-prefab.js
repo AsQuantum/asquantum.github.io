@@ -92,7 +92,7 @@ function saveGeometry(){if(mobile.matches||popup.hidden)return;const r=popup.get
 function locate(){if(popup.hidden||mobile.matches)return;const w=Math.min(innerWidth-20,Math.max(340,geometry.w||Math.min(710,innerWidth-40))),h=Math.min(innerHeight-20,Math.max(300,geometry.h||Math.min(700,innerHeight*.8)));popup.style.width=w+'px';popup.style.height=h+'px';popup.style.left=Math.max(10,Math.min(innerWidth-w-10,geometry.x??innerWidth-w-20))+'px';popup.style.top=Math.max(10,Math.min(innerHeight-h-10,geometry.y??innerHeight-h-65))+'px';popup.style.maxWidth=(innerWidth-parseFloat(popup.style.left)-10)+'px';popup.style.maxHeight=(innerHeight-parseFloat(popup.style.top)-10)+'px'}
 function restoreAuto(){if(formulaHost?.parentNode===$('ogFullFormula'))content.append(formulaHost);for(const view of Object.values(sharedViews))view.unmount();if(auto.parentNode===automationHost)marker.after(auto);if(sim.parentNode===simulationHost)simMarker.after(sim)}
 function mount(){if(mobile.matches){document.querySelector('.app-shell').append(popup);popup.classList.add('og-control-mobile');popup.classList.remove('og-compact');document.body.classList.toggle('og-mobile-formulas',!popup.hidden);popup.removeAttribute('style')}else{document.body.append(popup);popup.classList.remove('og-control-mobile');document.body.classList.remove('og-mobile-formulas');locate()}}
-function close(){if(popup.hidden)return;saveGeometry();restoreAuto();releaseOrbitalEquations(body);popup.hidden=true;document.body.classList.remove('og-mobile-formulas');last='';float.setAttribute('aria-expanded','false');if(fullSimulationView()&&fullMode==='simulation')refreshSimulation();persist()}
+function close(){if(popup.hidden)return;saveGeometry();restoreAuto();releaseOrbitalEquations(body);popup.hidden=true;document.body.classList.remove('og-mobile-formulas');document.dispatchEvent(new CustomEvent('og:control-mode',{detail:fullSimulationView()?fullMode:null}));last='';float.setAttribute('aria-expanded','false');if(fullSimulationView()&&fullMode==='simulation')refreshSimulation();persist()}
 const fullSimulationView=()=>!$('view-simulation').hidden;
 let fullMode=safeStorage.getItem('og-full-control-section')||'simulation';
 if(!['automation','simulation','formula'].includes(fullMode))fullMode='simulation';
@@ -113,6 +113,7 @@ function refreshSimulation(){requestAnimationFrame(()=>{if(globalThis.ogSimulati
  function setFullMode(next){
  if(!['automation','simulation','formula'].includes(next))return;
  fullMode=next;safeStorage.setItem('og-full-control-section',next);
+ if(fullSimulationView()&&popup.hidden)document.dispatchEvent(new CustomEvent('og:control-mode',{detail:next}));
  if(popup.hidden)restoreAuto();
  $('ogFullAuto').hidden=next!=='automation';$('ogFullSim').hidden=next!=='simulation';$('ogFullFormula').hidden=next!=='formula';
  for(const b of $('ogFullControlTabs').querySelectorAll('button')){const active=b.dataset.fullSection===next;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1}
@@ -122,7 +123,7 @@ function refreshSimulation(){requestAnimationFrame(()=>{if(globalThis.ogSimulati
 }
 function formulaVisible(){return !popup.hidden&&mode==='formula'}
 function setMode(next){
- mode=next;
+ mode=next;document.dispatchEvent(new CustomEvent('og:control-mode',{detail:next}));
  formulaHost.hidden=next!=='formula';automationHost.hidden=next!=='automation';simulationHost.hidden=next!=='simulation';
   syncSharedPanels();
   if(next==='simulation'||fullSimulationView()&&fullMode==='simulation')refreshSimulation();

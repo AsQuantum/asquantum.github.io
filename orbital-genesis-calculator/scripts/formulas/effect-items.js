@@ -20,10 +20,17 @@ for(const era of ['V','VI','VII','X']){
    return {...api.item({era,group,title,category,get:()=>{
     const effects=api.effects(era,group),base=e.get()[0],lines=set?base.lines:effects.map(x=>x.lhs+(x.relation??'=')+x.rhs);
     const link=constant?['MAIN_CONSTANT_EFFECT','combined|constant:power']:set?['LATE_EXPLORE_5','V|origin-tree:EXPLORE:5']:null;
-    const rows=lines.map(l=>link?operand(api,l,...link):l);
+    const rows=lines.map((l,i)=>{
+     const effect=effects[i],attr=effect&&!veteran?OGFormulaNotation.effectAttribute(api,effect):null;
+     if(attr){
+      const {lhs,rhs,op,target}=attr,token=link?api.tex(t(link[0])):null;
+      return api.semantic(ref=>ref(lhs,target)+op+(token?rhs.replaceAll(token,()=>ref(token,api.ref(link[1]))):rhs));
+     }
+     return OGFormulaNotation.itemInline(api,link?operand(api,l,...link):l,base.related||[],key);
+    });
     return [api.equationBlock({title,lines:rows,effectIds:effects.map(x=>x.id),
      description:set||constant||veteran||key==='V|relic:39'?undefined:base.description,
-     showDescription:false,note:veteran||set?undefined:base.note,related:veteran||set?[]:base.related,
+     showDescription:false,note:veteran||set?undefined:base.note,related:rows.length?[]:base.related,
      links:link?[{name:t(link[0]),target:api.ref(link[1])}]:[]
     })];
    }}),locate:e.locate};

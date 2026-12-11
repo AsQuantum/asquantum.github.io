@@ -154,7 +154,7 @@ function factorEffect(item){
  return rules[era+'|'+g]||'';
 }
 // Game vocabulary is the identity of a formula, rather than a generic factor letter.
-const termKeys={total:'OR_TOTAL_MULTIPLIER','energy-multiplier':'SN_ENERGY_PRODUCTION_MULTIPLIER','orbit-multiplier':'SN_ORBIT_PRODUCTION_MULTIPLIER',production:'MAIN_ENERGY_OUTPUT',all:'GAME_ALL_ORBIT',revolution:'GAME_REVOLUTION_SPEED',frequency:'OR_SOURCE_DISPLAY_FREQUENCY',tier:'ES_TIER',well:'OR_GRAVITY',conj:'GAME_SYZYGY_MULT',conjEnergy:'GAME_SYZYGY_MULT',conjSpeed:'OR_FORMULA_TERMS_5',conjCharge:'GAME_SYZYGY_CHARGE',conjDuration:'GAME_SYZYGY_DURATION',overdrive:'OR_OVERDRIVE',overdriveLimit:'OF_OVERDRIVE_CAP',overdriveDecay:'OR_EFFECT_DECAY',pulse:'OR_CORE_PULSE_AUTO_CLICK',touch:'OR_TOUCH_ENERGY',click:'LATE_RELIC_EFFECT_click',auto:'MAIN_AUTO_CLICK_FREQUENCY',dust:'OR_FORMULA_TERMS_10',core:'SN_CORE_BOOST',mass:'BH_F_MEF',specific:'GAME_SPECIFIC_OUTPUT',specificSpeed:'GAME_SPECIFIC_SPEED',chain:'CF_UPPER_ORBITS',exponents:'GAME_PRODUCTION_EXPONENT',power:'BH_F_POWER'};
+const termKeys={total:'OR_TOTAL_MULTIPLIER','energy-multiplier':'SN_ENERGY_PRODUCTION_MULTIPLIER','orbit-multiplier':'SN_ORBIT_PRODUCTION_MULTIPLIER',production:'MAIN_ENERGY_OUTPUT',all:'GAME_ALL_ORBIT',revolution:'GAME_REVOLUTION_SPEED',frequency:'OR_SOURCE_DISPLAY_FREQUENCY',tier:'ES_TIER',well:'MAIN_WELL_REVOLUTION',conj:'GAME_SYZYGY_MULT',conjEnergy:'GAME_SYZYGY_MULT',conjSpeed:'OR_FORMULA_TERMS_5',conjCharge:'GAME_SYZYGY_CHARGE',conjDuration:'GAME_SYZYGY_DURATION',overdrive:'OR_OVERDRIVE',overdriveLimit:'OF_OVERDRIVE_CAP',overdriveDecay:'OR_EFFECT_DECAY',pulse:'OR_CORE_PULSE_AUTO_CLICK',touch:'OR_TOUCH_ENERGY',click:'LATE_RELIC_EFFECT_click',auto:'MAIN_AUTO_CLICK_FREQUENCY',dust:'OR_FORMULA_TERMS_10',core:'SN_CORE_BOOST',mass:'BH_F_MEF',specific:'GAME_SPECIFIC_OUTPUT',specificSpeed:'GAME_SPECIFIC_SPEED',chain:'CF_UPPER_ORBITS',exponents:'GAME_PRODUCTION_EXPONENT',power:'BH_F_POWER'};
 const termName=id=>id==='output-frequency'?t('OR_REVOLUTION')+' · '+t('MAIN_OUTPUT_REVOLUTION_SCOPE'):id==='research-energy'?t('ES_RESEARCH')+' · '+t('MAIN_ENERGY_OUTPUT'):t(termKeys[id]);
 const T=id=>tex(termName(id));
 const row=(item,rule,condition='GAME_UNLOCKED')=>({...item,rule,condition});
@@ -232,7 +232,7 @@ function freezeSources(){return {required:[row(law(5),'−2'),row(law(10),'−3'
 function outputSources(id,title){
  const all=factorSections(id),byRole={};
  for(const {items} of all)for(const item of items)for(const role of item.roles)if(role!=='BASE')(byRole[role]??=[]).push({...item,roles:[role]});
- const name=id==='cores'?t('SN_TERM_MULT'):id==='dark'?t('BH_UI_DARK_MATTER_GAIN'):id==='origin'?t('BH_UI_ORIGIN_GAIN'):t('GAME_GAIN_MULT',{NAME:title});
+ const name=id==='cores'?t('SN_TERM_MULT'):id==='dark'?t('BH_UI_DARK_MATTER_GAIN'):id==='origin'?t('BH_UI_ORIGIN_GAIN'):id==='dust'?t('CF_DUST_GAIN'):t('GAME_GAIN_MULT',{NAME:title});
  let sourceLists=Object.entries(byRole).map(([role,items])=>({role,title:role==='REWARD'?name:role==='PASSIVE'?t('CF_PASSIVE_FRACTION'):t('CF_FACTOR_'+role),operation:['PASSIVE','THRESHOLD','POWER'].includes(role)?'add':role==='CLOCK'?'definition':'multiply',sections:termSections(items)}));
  const rewardEffect={dust:'dust',cores:'nova',dark:'dark',origin:'origin'}[id];
  if(rewardEffect)sourceLists=sourceLists.map(x=>({...x,sections:x.sections.map(sec=>({...sec,items:sec.items.flatMap(v=>{

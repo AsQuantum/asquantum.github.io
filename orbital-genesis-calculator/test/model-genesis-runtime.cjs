@@ -28,10 +28,13 @@ const inherited=last(run({seconds:0,startPreset:'normal-inherited',priorRung:55,
 assert.equal(inherited.blackhole.mass,840);
 assert.equal(inherited.genesis.seedEstimated,false);
 const required=OGGenesisBonuses.freezeRequiredRung(p.freeze);
-const inheritedAtRequirement=R.initial(p,{startPreset:'normal-inherited'});
+const estimate=R.estimatePriorMass({...cfg,lateProfile:p});
+const inheritedAtRequirement=last(run({seconds:0,startPreset:'normal-inherited'})).genesis;
 assert.equal(inheritedAtRequirement.priorRung,required);
-assert.equal(inheritedAtRequirement.previousMass,OGGenesisBonuses.requirementLog(required-1,p.requirement)/p.K40);
-assert.deepEqual(R.initial(p,{startPreset:'normal-inherited',priorRung:150}),inheritedAtRequirement);
+assert.equal(inheritedAtRequirement.previousMass,estimate);
+assert.equal(inheritedAtRequirement.seedMassLog,estimate*R.q);
+assert.equal(inheritedAtRequirement.seedEstimated,true);
+assert.equal(last(run({seconds:0,startPreset:'normal-inherited',priorRung:150})).genesis.previousMass,estimate);
 
 let comparisons=0;
 for(const startPreset of ['normal-full','normal-inherited'])for(const nextDistortions of [Z,D,[0,4,0,0,4,4,0,4]]){
@@ -68,7 +71,7 @@ assert.equal(ff.blackhole.swallowed,0);assert.equal(ff.blackhole.feeds,0);
 assert.equal(OGBlackHole.derive(ff.blackhole).spin,0);
 assert.equal(ff.blackhole.levels[0],68);
 
-assert.equal(fr.events.find(e=>e.kind==='freeze').rung,55);assert.equal(ff.genesis.rung,0);assert.equal(ff.genesis.totalOrigin,1e9);assert.equal(ff.blackhole.mass,OGWide.mul(beforeFreeze.blackhole.mass,R.q,M.effects(D).initialMassLogMultiplier));assert.deepEqual(ff.genesis.repeat,[0,0]);assert.equal(ff.multiverse.shards,1);assert(ff.totalHeat>0);
+assert.equal(fr.events.find(e=>e.kind==='freeze').rung,55);assert.equal(ff.genesis.rung,0);assert.equal(ff.genesis.totalOrigin,1e9);assert.deepEqual(ff.genesis.distortions,Z);assert.equal(ff.blackhole.mass,OGWide.mul(beforeFreeze.blackhole.mass,R.q));assert.deepEqual(ff.genesis.repeat,[0,0]);assert.equal(ff.multiverse.shards,1);assert(ff.totalHeat>0);
 console.log('PASS',JSON.stringify({comparisons,rung:r.points.at(-1).genesis.rung,freeze:fr.events,shards:ff.multiverse.shards}));
 
 // Immediate Genesis uses the simulation clock, not wall-clock callbacks.

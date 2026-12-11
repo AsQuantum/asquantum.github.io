@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const engines=new Map();let mode='sim';
- const UI_REFRESH_MS=150;
+ const UI_REFRESH_MS=250;
 const active=()=>engines.get(mode);
 function register(name,adapter){
  if(!adapter||['getState','getFrame','play','pause','reset','seek'].some(k=>typeof adapter[k]!=='function'))throw Error('Invalid simulation adapter: '+name);

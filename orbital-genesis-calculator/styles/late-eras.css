@@ -769,3 +769,27 @@
 .late-origin-note{margin:0;font-size:12px;line-height:1.45}
 
 .late-genesis-info [hidden]{display:none!important}
+
+.late-nature-history{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:8px 0 10px;align-items:center}
+.late-nature-dot{appearance:none;display:block;box-sizing:border-box;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px;max-height:18px;aspect-ratio:1 / 1;border-radius:50%;border:1px solid #7d879080;background:transparent;justify-self:center;cursor:pointer;padding:0}
+.late-nature-dot:disabled{opacity:.4;cursor:default}
+.late-nature-dot.is-normal{background:#6ca3bd;border-color:#9ad0e5}
+.late-nature-dot.is-gold{background:#d8ac50;border-color:#ffe0a0}
+.late-nature-dot[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:3px}
+.late-nature-history-detail{min-height:48px;font-size:12px}.late-nature-history-detail p{margin:5px 0}
+.late-nature-grid .is-current{box-shadow:inset 0 0 0 1px #65b88d}
+
+.high-rung-chart-legend .high-rung-prediction-key::before{height:0;border-top:2px dashed currentColor;background:none;border-radius:0}
+.high-rung-forecast-line{stroke-dasharray:5 4;opacity:.8}
+.high-rung-forecast-boundary{stroke:currentColor;stroke-opacity:.35;stroke-dasharray:3 4}
+.high-rung-forecast-target{font-variant-numeric:tabular-nums}
+
+.high-rung-table-tools{gap:8px;flex-wrap:wrap}
+.high-rung-prediction-toggle{margin:0!important;font-size:12px;padding:5px 10px;background:transparent}
+.high-rung-prediction-toggle[aria-expanded="true"]{border-color:#79d5ef;color:#79d5ef;background:rgba(121,213,239,.08)}
+.high-rung-prediction-toggle::before{content:"▾";margin-right:6px}
+.high-rung-prediction-toggle[aria-expanded="true"]::before{content:"▴"}
+.high-rung-prediction-body[hidden]{display:none}
+.high-rung-prediction-heading td{border-top:1px dashed #79d5ef;color:#79d5ef;font-size:12px;white-space:normal;text-align:left!important}
+.high-rung-prediction-row{opacity:.72}
+.high-rung-prediction-row td{background:rgba(121,213,239,.035)}

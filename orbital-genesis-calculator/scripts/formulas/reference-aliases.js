@@ -17,7 +17,7 @@ const refs={
  'passive-dust':'dust','passive-fraction':'dust:passive','nova-core-boost':'term:core',
  'conj-speed':'term:conjSpeed','conj-energy':'term:conjEnergy','conj-charge':'term:conjCharge','conj-duration':'term:conjDuration',
  'time-flow':'clock:flow','simulation-flow':'clock','bh-power':'term:power','bh-mass-growth':'mass','bh-mass-effect':'term:mass',
- 'nova-reward':'cores','nova-reward-factor':'cores:multiplier','nova-record':'nova-record','nova-cap':'cap:value','nova-cap-growth':'cap:rate','nova-reserve':'cap:reserve',
+ 'nova-reward':'cores','nova-reward-factor':'cores:multiplier','nova-record':'nova-record','nova-cap':'cap:value','nova-progress-flow':'cap:flow','nova-cap-growth':'cap:rate','nova-reserve':'cap:reserve',
  'bh-dm-gain':'dark','bh-origin-gain':'origin','bh-phase-flow':'phase:flow','bh-extension':'radiation:extension',
  'bh-radiation':'mechanism:radiation','bh-horizon':'horizon','bh-spin':'spin','bh-swallowed':'spin',
  'bh-spin-speed':'spin:speed','bh-half-life':'radiation:half-life','bh-radiation-gain':'radiation:gain',

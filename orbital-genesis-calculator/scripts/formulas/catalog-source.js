@@ -39,7 +39,7 @@ function effectSource(api,item,scope){
    if(record?.formula)preview=api.elementTex(symbol,record.formula.replace(/L/g,api.elementLevel(symbol)));
   }
  }
- if(item.era==='II'&&item.group==='star16')preview='\\min(10,1+'+api.tex(t('MAIN_WIND_MINUTES'))+')';
+ if(item.era==='II'&&item.group==='star16')preview='\\min(10,1+\\frac{'+api.tex(t('OR_FORMULA_TERMS_23'))+'_{'+api.tex(t('MAIN_MAJOR_RESET'))+'}}{60})';
  return api.source({...item,rule,orbitScope:orbit,previewTex:preview??item.previewTex,effectId:selected?.id??item.effectId});
 }
 globalThis.OGFormulaCatalogSource=Object.freeze({create:effectSource,orbitScope});

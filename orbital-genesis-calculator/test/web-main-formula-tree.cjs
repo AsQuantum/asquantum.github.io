@@ -16,7 +16,7 @@ assert.equal(await E("document.querySelectorAll('#ogFullFormula select,#ogFullFo
 assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch,#ogFullFormula .og-equation-sheet:not(.og-tree-direct-sources)').length"),0);
 assert.deepEqual(await E("[...document.querySelectorAll('#ogFullFormula [data-main-root]')].map(e=>e.dataset.mainRoot)"),['energy','dust','cores','dark','origin','shards','heat','vacuum-energy','clock','achievement-mechanism','term:pulse','term:conj','term:well','catalog:I:orbits','catalog:I:upgrades','orbit-mechanism','catalog:II:stars','catalog:II:constellations','collapse-mechanism','catalog:III:elements','catalog:III:anomalies','catalog:III:milestones','cap','catalog:IV:upgrades','catalog:IV:research1','catalog:IV:research2','catalog:IV:stages','catalog:IV:trials','void-mechanism','catalog:V:tree','catalog:V:relics','relic-mechanism','genesis-mechanism','catalog:VI:distortions','catalog:VI:constants','catalog:VI:combinations','catalog:VI:tree','catalog:VI:nature','catalog:VI:catalog','catalog:VI:probe','observation-mechanism','multiverse-mechanism','catalog:VII:laws','freeze-mechanism','catalog:VIII:heavy','catalog:IX:crown','catalog:X:vacuum','catalog:X:decay','catalog:X:research','catalog:X:mechanism']);
 assert.equal(await E("document.querySelectorAll('#ogFullFormula [data-root-formula]').length"),1);
-assert(await E("(()=>{const f=document.querySelector('[data-root-formula=energy] > .og-formula'),rows=f.querySelectorAll('.og-named-equation');return rows.length===1&&[...document.querySelectorAll('[data-root-formula=energy] > .og-formula .og-named-equation')].some(e=>e.dataset.tex.includes(t('MAIN_GAME_STEP')))&&f.classList.contains('og-main-single-line')&&rows[0].dataset.tex.includes(t('OR_CORE_PULSE_AUTO_CLICK'))&&!rows[0].classList.contains('og-equation-fragmented')})()"));
+assert(await E("(()=>{const f=document.querySelector('[data-root-formula=energy] > .og-formula'),rows=f.querySelectorAll('.og-named-equation');return rows.length===1&&rows[0].dataset.tex.includes(t('OR_ENERGY_S'))&&!rows[0].dataset.tex.includes(t('MAIN_GAME_STEP'))&&f.classList.contains('og-main-single-line')&&rows[0].dataset.tex.includes(t('OR_CORE_PULSE_AUTO_CLICK'))&&!rows[0].classList.contains('og-equation-fragmented')})()"));
 console.log('root links',await E("[...document.querySelectorAll('#ogFullFormula .og-formula-link')].map(x=>x.textContent)"));
 await mathClick(root+' > .og-formula',await E("orbitName(0)"));
 assert(await E("document.querySelector('[data-tree-key=\"orbit-chain|0|count\"] .og-tree-locate')!==null"));
@@ -68,18 +68,20 @@ assert(await E("document.querySelector('[data-tree-key=\"orbit-chain|7|count\"] 
 assert.deepEqual(await E("[...document.querySelectorAll('#ogFullFormula .katex-error')].map(e=>({tex:e.textContent,error:e.title}))"),[]);
 await mathClick(root+' > .og-formula',await E("orbitName(0)"));
 assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch').length"),0);
-await E("OGFormulaPrefab.inspectMainFormula('combined|mass')");
+await E("OGFormulaPrefab.inspectMainFormula('V|origin-tree:ACCEL:1')");
+ assert(await E("(()=>{const b=document.querySelector('[data-search-target=\"V|origin-tree:ACCEL:1\"]');return b.querySelector('.og-named-equation').dataset.tex===OGFormulaSchema.tex(t('LATE_RELIC_EFFECT_orbitSpeed'))+String.fromCharCode(92)+'times 2'&&b.querySelector('.katex-html [data-formula-target-key=\"combined|term:revolution\"]')&&!b.querySelector('.og-tree-reference-buttons')})()"));
+ await E("OGFormulaPrefab.inspectMainFormula('combined|mass')");
 assert.equal(await E("document.querySelector('[data-root-formula]').dataset.searchTarget"),'combined|mass');
-assert(await E("(()=>{const r=document.querySelector('[data-search-target=\"combined|mass\"]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.startsWith('\\\\frac{d')&&tex.includes('}{dt}=0.00021')&&tex.includes(t('SN_TIME_FLOW'))&&tex.includes(t('BH_F_MBONUS'))&&!tex.includes(t('MAIN_GAME_STEP'))&&!tex.includes(t('CF_MASS_GAIN'))&&!tex.includes(t('CF_DELTA_TIME'))&&!tex.includes(t('OR_FORMULA_TERMS_26'))&&!tex.includes(t('GAME_ACTIVE_PHASE'))&&!tex.includes(t('CF_ACTIVE_FLAG'))})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-search-target=\"combined|mass\"]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.startsWith('\\\\frac{d')&&tex.includes('}{dt}=0.00021')&&tex.includes(t('SN_TIME_FLOW'))&&tex.includes(t('BH_F_MBONUS'))&&!tex.includes(t('MAIN_GAME_STEP'))&&!tex.includes(t('CF_MASS_GAIN'))&&!tex.includes(t('CF_DELTA_TIME'))&&!tex.includes(t('OR_FORMULA_TERMS_26'))&&!tex.includes('cases')&&!tex.includes(t('OR_SOURCE_OTHERWISE'))&&!tex.includes(t('CF_ACTIVE_FLAG'))})()"));
 await mathClick('[data-search-target=\"combined|mass\"] > .og-formula',await E("t('BH_F_MBONUS')"));
 assert(await E("document.querySelector('[data-search-target=\"combined|mass\"] [data-source-group=\"element:U\"]')!==null"));
 await mathClick('[data-search-target=\"combined|mass\"] > .og-formula',await E("t('SN_TIME_FLOW')"));
 await click('[data-tree-key="combined|clock:flow"] [data-term-link=power]');
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:power\"]');return b&&!b.querySelector(':scope > .og-formula')&&!b.querySelector('.og-tree-branch')&&b.querySelector('[data-source-group=\"item:disk\"]')&&b.querySelector('[data-source-group=\"research:1:7\"]')&&b.querySelector('[data-source-group=\"item:trial:4\"]')&&b.querySelector('.og-equation-start .katex')&&b.querySelector('.og-equation-start').textContent.includes(t('BH_F_POWER'))&&b.querySelector('.og-equation-start').textContent.includes(t('BH_F_ACTIVE_FLOW'))&&!b.querySelector('.og-equation-start').textContent.includes(t('BH_UI_ACCRETION_DISK'))})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:power\"]');return b&&!b.querySelector(':scope > .og-formula')&&!b.querySelector('.og-tree-branch')&&b.querySelector('[data-source-group=\"item:disk\"]')&&b.querySelector('[data-source-group=\"research:1:7\"]')&&b.querySelector('[data-source-group=\"item:trial:4\"]')&&b.querySelector('.og-equation-start .katex')&&b.querySelector('.og-equation-start').textContent.includes(t('BH_F_POWER'))&&!b.querySelector('.og-equation-start').textContent.includes(t('BH_TRIAL_4'))&&!b.querySelector('.og-equation-start').textContent.includes(t('OF_OUTSIDE_CHALLENGE'))&&!b.querySelector('.og-equation-start').textContent.includes(t('BH_F_ACTIVE_FLOW'))&&!b.querySelector('.og-equation-start').textContent.includes(t('BH_UI_ACCRETION_DISK'))})()"));
 assert.deepEqual(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:power\"]');return [...b.querySelectorAll('[data-factor-era]')].map(e=>e.dataset.factorEra)})()"),['IV','V','VI']);
 const diskPreview=await E("document.querySelector('[data-tree-key=\"combined|term:power\"] [data-source-group=\"item:disk\"]').closest('.og-equation-row').querySelector('.og-equation-value').dataset.previewTex");
 await click('[data-tree-key="combined|term:power"] [data-source-group="item:disk"]');
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"IV|item:disk\"]');return b&&[...b.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.split('=')[1]==="+JSON.stringify(diskPreview)+"&&e.dataset.tex.includes(t('MAIN_BH_POWER_BONUS'))&&e.dataset.tex.endsWith(t('BH_F_DISK')+'}'))})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"IV|item:disk\"]');return b&&[...b.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.split('=')[1]==="+JSON.stringify(diskPreview)+"&&e.dataset.tex.includes(t('BH_F_POWER'))&&e.dataset.tex.endsWith(t('BH_F_DISK')+'}'))})()"));
 await click('[data-tree-key="combined|term:power"] [data-source-group="1"]');
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:power\"] .og-tree-branch');return b&&b.querySelector('.og-named-equation')&&b.textContent.includes('300')})()"));
 
@@ -91,17 +93,17 @@ await click('[data-tree-key="combined|requirement:factor"] [data-source-group="p
 assert(await E("document.querySelector('[data-tree-key=\"combined|requirement:polish\"] .og-named-equation').dataset.tex.includes('0.997')"));
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|requirement:factor\"]');return [...b.querySelectorAll('[data-source-group^=\"constant:\"]')].every(e=>e.closest('.og-equation-row').dataset.effectId==='VI|'+e.dataset.sourceGroup+'|genesis-requirement'&&e.closest('.og-equation-row').querySelector('.og-equation-value').dataset.previewTex==='0.98')})()"));
 await click('[data-tree-key="combined|requirement:factor"] [data-source-group="constant:0"]');
-assert(await E("(()=>{const rows=[...document.querySelector('[data-tree-key=\"VI|constant:0\"]').querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex);return rows.length===2&&rows[1].includes(t('LATE_REQUIREMENT'))&&rows[1].endsWith('=0.98')})()"));
+assert(await E("(()=>{const rows=[...document.querySelector('[data-tree-key=\"VI|constant:0\"]').querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex);return rows.length===2&&rows[1].includes(t('LATE_REQUIREMENT'))&&rows[1].endsWith(String.fromCharCode(92)+'times 0.98')})()"));
 
 assert(await E("(()=>{const tex=document.querySelector('[data-tree-key=\"VI|constant:0\"] .og-named-equation').dataset.tex;return tex.includes('10^{15}')&&tex.includes(t('MAIN_CONSTANT_EFFECT'))&&!tex.includes('1000000000000000')})()"));
 await mathClick('[data-tree-key="VI|constant:0"] > .og-formula',await E("t('MAIN_CONSTANT_EFFECT')"));
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|constant:power\"]'),tex=b.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('LATE_MULTI_2'))&&tex.includes(t('LATE_LAW_5'))&&!tex.includes(t('GAME_RESONANCE_FLAG'))&&!tex.includes(t('GAME_CONSTANT_LAW_FLAG'))})()"));
 await mathClick('[data-tree-key="combined|constant:power"] > .og-formula',await E("t('LATE_MULTI_2')"));
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"VI|tree:2\"]');return b.querySelector('.og-named-equation').dataset.tex.endsWith('=1.5')&&b.querySelector('.og-tree-locate')})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"VI|tree:2\"]');return b.querySelector('.og-named-equation').dataset.tex.endsWith(String.fromCharCode(92)+'times 1.5')&&b.querySelector('.og-tree-locate')})()"));
 await mathClick('[data-tree-key="combined|constant:power"] > .og-formula',await E("t('LATE_LAW_5')"));
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"VII|law:5\"]'),rows=[...b.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex);return rows.length===2&&rows[0].endsWith('=2')&&rows[1].endsWith('=-2')&&b.querySelector('.og-tree-locate')})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"VII|law:5\"]'),rows=[...b.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex);return rows.length===2&&rows[0].endsWith(String.fromCharCode(92)+'times 2')&&rows[1].endsWith('-2')&&b.querySelector('.og-tree-locate')})()"));
 await click('[data-main-root="orbit-mechanism"]');
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=orbit-mechanism]'),rows=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(x=>x.dataset.tex);return rows.length===3&&rows.some(x=>x.includes(t('MAIN_ORBIT_UPGRADE_PRICE')))&&rows.some(x=>x.includes(t('OR_SOURCE_DISPLAY_FREQUENCY')))&&!rows.some(x=>x.includes(t('MAIN_WELL_PRICE')))})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-root-formula=orbit-mechanism]'),rows=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(x=>x.dataset.tex);return rows.length===4&&rows.some(x=>x.includes(t('MAIN_ORBIT_UPGRADE_PRICE')))&&rows.some(x=>x.includes(t('OR_SOURCE_DISPLAY_FREQUENCY')))&&!rows.some(x=>x.includes(t('MAIN_WELL_PRICE')))})()"));
 await mathClick('[data-root-formula=orbit-mechanism]',await E("t('SN_ORBIT_COST_GROWTH')"));
 assert(await E("document.querySelector('[data-tree-key=\"orbit-growth\"]')!==null"));
 await click('[data-main-root="term:conj"]');
@@ -155,32 +157,34 @@ await click('[data-main-root="cap"]');
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=cap]');return [...r.querySelectorAll(':scope > .og-formula .og-named-equation')].some(e=>e.dataset.tex.includes(t('MAIN_NOVA_RECORD_EXP'))&&e.dataset.tex.includes(t('OR_FORMULA_TERMS_18'))&&e.dataset.tex.includes(t('SN_MANUAL_NOVA')))})()"));
 
 assert.equal(await E("document.querySelector('[data-main-root=cap]').textContent"),await E("t('MAIN_NOVA_MECHANISM')"));
-assert.equal(await E("document.querySelectorAll('[data-root-formula=cap] [data-formula-target-key=\"V|origin-tree:INHERIT:8\"]').length"),2);
+assert.equal(await E("document.querySelectorAll('[data-root-formula=cap] [data-formula-target-key=\"V|origin-tree:INHERIT:8\"]').length"),1);
 await E("document.querySelector('[data-root-formula=cap] [data-formula-target-key=\"V|origin-tree:INHERIT:8\"]').click()");
 assert(await E("document.querySelector('[data-tree-key=\"V|origin-tree:INHERIT:8\"] .og-named-equation').dataset.tex.endsWith('=100')"));
 await E("document.querySelector('[data-root-formula=cap] [data-formula-target-key=\"V|origin-tree:INHERIT:8\"]').click()");
 
-assert.equal(await E("document.querySelectorAll('[data-root-formula=cap] > .og-formula .og-named-equation').length"),4);
+assert.equal(await E("document.querySelectorAll('[data-root-formula=cap] > .og-formula .og-named-equation').length"),13);
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=cap]');return [...r.querySelectorAll(':scope > .og-formula .og-named-equation')].some(e=>e.dataset.tex===OGNovaFormulas.challengeGoalLine())})()"));
 
 await mathClick('[data-root-formula=cap] > .og-formula',await E("t('MAIN_CAP_VALUE')"));
-assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|cap:value\"]'),eq=r.querySelector(':scope > .og-formula'),tex=eq.querySelector('.og-named-equation').dataset.tex;return eq.querySelectorAll('.og-named-equation').length===1&&tex.includes(t('MAIN_CAP_VALUE'))&&tex.includes('\\\\frac{\\\\text{'+t('MAIN_CAP_GROWTH')+'}}{60}\\\\times ')&&!eq.querySelector('.katex-error')})()"));
-await mathClick('[data-tree-key="combined|cap:value"] > .og-formula',await E("t('MAIN_CAP_GROWTH')"));
+ assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|cap:value\"]'),eq=r.querySelector(':scope > .og-formula'),tex=eq.querySelector('.og-named-equation').dataset.tex;return eq.querySelectorAll('.og-named-equation').length===1&&tex.includes(t('MAIN_CAP_VALUE'))&&tex.includes(t('SN_RAW_CAP_TERM'))&&!eq.querySelector('.katex-error')})()"));
+ await mathClick('[data-tree-key="combined|cap:value"] > .og-formula',await E("t('SN_RAW_CAP_TERM')"));
+ await mathClick('[data-tree-key="combined|cap:raw"] > .og-formula',await E("t('MAIN_CAP_GROWTH')"));
 assert(await E("document.querySelector('[data-tree-key=\"combined|cap:rate\"] .og-formula').textContent.includes('1.02')"));
-await mathClick('[data-tree-key="combined|cap:rate"] > .og-formula',await E("t('SN_TIME_FLOW')"));
-assert(await E("document.querySelector('[data-tree-key=\"combined|clock:flow\"] [data-source-group=\"element:Ar\"]')!==null"));
-await mathClick('[data-tree-key="combined|cap:value"] > .og-formula',await E("t('MAIN_CAP_RESERVE')"));
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|cap:reserve\"]'),tex=b.querySelector('.og-named-equation').dataset.tex;return b.querySelectorAll('.og-named-equation').length===1&&!tex.includes('x-')&&tex.includes('\\\\frac{\\\\text{'+t('MAIN_CAP_GROWTH')+'}}{60}\\\\times ')})()"));
+ await click('[data-tree-key="combined|cap:rate"] [data-formula-target-key="combined|cap:flow"]');
+assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|cap:flow\"]');return r&&r.querySelectorAll('.og-named-equation').length===1&&r.querySelector('.og-named-equation').dataset.tex.includes('\\\\frac')&&r.querySelector('[data-formula-target-key=\"combined|clock:flow\"]')&&r.querySelector('[data-formula-target-key=\"combined|phase:flow\"]')&&!r.querySelector('.og-equation-sheet')})()"));
+ assert(await E("(()=>{const r=document.querySelector('[data-root-formula=cap]');return [...r.querySelectorAll(':scope > .og-formula .og-named-equation')].some(e=>e.dataset.tex.includes(t('MAIN_CAP_RESERVE'))&&e.dataset.tex.includes(t('SN_RAW_CAP_TERM'))&&e.dataset.tex.includes(t('MAIN_CAP_VALUE')))})()"));
 
-assert(await E("document.querySelector('[data-tree-key=\"combined|cap:reserve\"] .og-formula').textContent.includes('16')"));
-await mathClick('[data-tree-key="combined|cap:value"] > .og-formula',await E("t('MAIN_GAME_STEP')"));
+
+ assert(await E("document.querySelector('[data-tree-key=\"combined|cap:raw\"] .og-formula').textContent.includes('16')"));
+await mathClick('[data-tree-key="combined|cap:raw"] > .og-formula',await E("t('MAIN_GAME_STEP')"));
 assert(await E("document.querySelector('[data-tree-key=\"game-step\"] .og-formula').textContent.includes('0.05')"));
 await click('[data-main-root=cores]');
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=cores]');return r.querySelectorAll(':scope > .og-formula .og-named-equation').length===1&&!r.querySelector('[data-formula-target-key=\"combined|nova-record\"]')})()"));
 await mathClick('[data-root-formula=cores] > .og-formula',await E("t('MAIN_CAP_VALUE')"));
 assert.equal(await E("document.querySelector('[data-root-formula]').dataset.rootFormula"),'cores');
 assert(await E("document.querySelector('[data-root-formula=cores] [data-tree-key=\"combined|cap:value\"]')!==null"));
-await mathClick('[data-tree-key="combined|cap:value"] > .og-formula',await E("t('MAIN_CAP_GROWTH')"));
+ await mathClick('[data-tree-key="combined|cap:value"] > .og-formula',await E("t('SN_RAW_CAP_TERM')"));
+ await mathClick('[data-tree-key="combined|cap:raw"] > .og-formula',await E("t('MAIN_CAP_GROWTH')"));
 assert(await E("document.querySelector('[data-tree-key=\"combined|cap:rate\"] .og-formula').textContent.includes('1.02')"));
 
 await click('[data-main-root=dark]');
@@ -190,23 +194,23 @@ assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dark]')
 await click('[data-root-formula=dark] [data-source-group="element:Au"]');
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"III|element:Au\"]');return b&&b.querySelector('.og-named-equation').dataset.tex.includes(t('MAIN_DARK_MULT'))})()"));
 await click('[data-main-root=dust]');
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dust]');return [...r.querySelectorAll(':scope > .og-formula .og-named-equation')].length===2&&[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].some(e=>e.dataset.tex.includes(t('MAIN_MAX_ENERGY'))&&e.dataset.tex.includes(t('OR_COLLAPSE_ACTION')))})()"));
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dust]'),eq=r.querySelector(':scope > .og-formula'),tex=eq.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('CF_PASSIVE_DUST'))&&tex.includes(t('CF_DUST_GAIN'))&&tex.includes(t('LATE_RELIC_EFFECT_passiveDust'))&&eq.querySelectorAll('.katex-html .og-formula-link').length===2&&!r.querySelector(':scope > .og-tree-references')})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dust]');return [...r.querySelectorAll(':scope > .og-formula .og-named-equation')].length===2&&[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].some(e=>e.dataset.tex.includes(t('CF_REWARD_ENERGY_LOG'))&&e.dataset.tex.includes(t('MAIN_BEFORE_RESET'))&&e.dataset.tex.includes(t('OR_COLLAPSE_ACTION')))})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dust]'),eq=r.querySelector(':scope > .og-formula'),tex=eq.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_RESOURCE_PASSIVE'))&&tex.includes(t('OR_COLLAPSE_ACTION'))&&tex.includes(t('LATE_RELIC_EFFECT_passiveDust'))&&eq.querySelectorAll('.katex-html .og-formula-link').length===2&&!r.querySelector(':scope > .og-tree-references')})()"));
 await mathClick('[data-root-formula=dust] > .og-formula',await E("t('LATE_RELIC_EFFECT_passiveDust')"));
 assert(await E("document.querySelector('[data-tree-key=\"combined|dust:passive\"] [data-source-group=\"milestone-110\"]')!==null"));
-await mathClick('[data-root-formula=dust] > .og-formula',await E("t('CF_DUST_GAIN')"));
-assert(await E("(()=>{const tex=document.querySelector('[data-tree-key=\"combined|dust:gain\"] .og-named-equation').dataset.tex;return tex.includes(t('MAIN_MAX_ENERGY'))&&tex.includes(t('OR_COLLAPSE_ACTION'))})()"));
+await click('[data-root-formula=dust] [data-formula-target-key="combined|dust:gain"]');
+assert(await E("(()=>{const tex=document.querySelector('[data-tree-key=\"combined|dust:gain\"] .og-named-equation').dataset.tex;return tex.includes(t('CF_REWARD_ENERGY_LOG'))&&tex.includes(t('MAIN_BEFORE_RESET'))&&tex.includes(t('OR_COLLAPSE_ACTION'))})()"));
 for(const id of ['cores']){
  await click('[data-main-root='+id+']');
- assert(await E("(()=>{const tex=document.querySelector('[data-root-formula="+id+"] .og-named-equation').dataset.tex;return tex.includes(t('MAIN_MAX_ENERGY'))&&tex.includes(t("+JSON.stringify(id==='cores'?'SN_MANUAL_NOVA':'OR_COLLAPSE_ACTION')+"))&&!tex.includes(t('CF_PEAK_ENERGY'))})()"));
+ assert(await E("(()=>{const tex=document.querySelector('[data-root-formula="+id+"] .og-named-equation').dataset.tex;return tex.includes(t('CF_REWARD_ENERGY_LOG'))&&tex.includes(t('MAIN_BEFORE_RESET'))&&tex.includes(t("+JSON.stringify(id==='cores'?'SN_MANUAL_NOVA':'OR_COLLAPSE_ACTION')+"))&&!tex.includes(t('CF_PEAK_ENERGY'))})()"));
  assert(await E("(()=>{const r=document.querySelector('[data-root-formula="+id+"]');return [...r.querySelectorAll(':scope > .og-formula .og-named-equation')].every(e=>!e.dataset.tex.includes('=0\\\\quad'))})()"));
 
 }
 await click('[data-main-root=dark]');
 await E("document.querySelector('[data-root-formula=dark] .og-tree-branch-title')?.click()");
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dark]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_MAX_ENERGY'))&&tex.includes(t('BH_UI_SINGULARITY'))&&tex.includes('1.7976931348623157')&&tex.includes('^3')&&!tex.includes(t('CF_PEAK_ENERGY'))&&!r.textContent.includes(t('CF_HORIZON_RATIO'))&&!tex.includes('cases')})()"));
+assert(await E("(()=>{const r=document.querySelector('[data-root-formula=dark]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_MAX_ENERGY'))&&tex.includes(t('BH_UI_SINGULARITY'))&&tex.includes('Double.MaxValue')&&tex.includes('^3')&&tex.includes(t('MAIN_BEFORE_RESET'))&&!tex.includes(t('CF_PEAK_ENERGY'))&&!r.textContent.includes(t('CF_HORIZON_RATIO'))&&!tex.includes('cases')})()"));
 await click('[data-main-root=shards]');
-assert(await E("(()=>{const r=document.querySelector('[data-root-formula=shards]'),tex=r.querySelector('.og-named-equation').dataset.tex;return tex.includes(t('MAIN_SHARD_DISTORTION_BONUS'))&&!tex.includes(t('CF_DIST_LEVEL_SUM'))&&[...r.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.includes(t('OR_FORMULA_TERMS_23')))&&tex.includes('}{3600}')&&tex.includes('lfloor')&&tex.includes(t('MAIN_SHARD_CARRY'))&&r.querySelectorAll('.og-named-equation').length>=2})()"));
+ assert(await E("(()=>{const r=document.querySelector('[data-root-formula=shards]'),lines=[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return lines.length===4&&lines[0].includes('lfloor')&&lines[0].includes(t('MAIN_SHARD_CUMULATIVE'))&&lines[1].includes(t('OR_FORMULA_TERMS_23'))&&lines[1].includes(t('HIGH_RUNG_HOUR'))&&lines[2].includes('15')&&lines[2].includes(t('MAIN_SHARD_DISTORTION_BONUS'))&&lines[3].includes('50')&&!lines.join(' ').includes(t('CF_DIST_LEVEL_SUM'))})()"));
 assert(await E("!document.querySelector('[data-root-formula=shards] > .og-tree-references')"));
 await mathClick('[data-root-formula=shards] > .og-formula',await E("t('MAIN_SHARD_DISTORTION_BONUS')"));
 assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|dist:shards\"]');return r&&r.querySelector('.og-named-equation').dataset.tex.includes('1+0.1')&&r.querySelector('.og-named-equation').dataset.tex.includes(t('MAIN_SHARD_DISTORTION_BONUS'))})()"));
@@ -238,7 +242,7 @@ const genesisSelector='[data-tree-key="V|genesis:bonus"] > .og-formula';
  assert(await E("(()=>{const b=document.querySelector("+JSON.stringify(genesisSelector)+");const rows=[...b.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex);return rows.length===2&&rows[0].endsWith(OGGenesisFormulas.bonusRhs('all-orbits'))&&rows[1].endsWith(OGGenesisFormulas.bonusRhs('time-flow'))})()"));
 await mathClick(genesisSelector,await E("t('LATE_TOTAL_ORIGIN')"));
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|origin:cumulative\"]');return b&&b.querySelector('.og-named-equation').dataset.tex===OGGenesisFormulas.cumulativeOriginLine()})()"));
-await mathClick('[data-tree-key="combined|origin:cumulative"] > .og-formula',await E("t('CF_ORIGIN_REWARD')"));
+await click('[data-tree-key="combined|origin:cumulative"] [data-formula-target-key="combined|origin"]');
  assert.equal(await E("document.querySelector('[data-root-formula]').dataset.rootFormula"),'clock');
  assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|origin\"]');return r&&r.querySelector('.og-named-equation').dataset.tex.includes('=')&&!r.querySelector('.og-named-equation').dataset.tex.includes('\\\\approx')&&![...r.querySelectorAll(':scope > .og-tree-references .og-tree-link')].some(x=>x.textContent===t('CF_SHARDS'))})()"));
 
@@ -246,23 +250,25 @@ await mathClick('[data-tree-key="combined|origin:cumulative"] > .og-formula',awa
 
 await E("OGFormulaPrefab.inspectMainFormula('combined|term:energy-multiplier')");
 await E("document.querySelector('[data-root-formula] .og-tree-branch-title')?.click()");
-await mathClick('[data-search-target="combined|term:energy-multiplier"] > .og-formula',await E("OGCombinedFormulas.termName('tier')"));
+await click('[data-search-target="combined|term:energy-multiplier"] [data-formula-target-key="combined|term:orbit-multiplier"]');
+await click('[data-tree-key="combined|term:orbit-multiplier"] [data-formula-target-key="combined|term:tier"]');
 assert(await E("(()=>{const tex=document.querySelector('[data-tree-key=\"combined|term:tier\"] .og-named-equation').dataset.tex;return tex.includes('}_{'+String.fromCharCode(92)+'text{'+t('OR_ORBIT_SHORT')+'}}')&&tex.includes('lfloor')&&tex.includes(t('MAIN_ORBIT_PURCHASE_COUNT'))&&!tex.includes(orbitName(0))&&!tex.includes(t('OF_TIER_LEVEL')+'}')})()"));
 await mathClick('[data-tree-key="combined|term:tier"] > .og-formula',await E("t('OR_FORMULA_TERMS_8')"));
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|tier:base\"]');return b&&!b.textContent.includes(t('MAIN_TIER_INCREMENT'))&&b.querySelector('[data-source-group=\"element:Na\"]')&&b.querySelector('[data-source-group=\"anomaly:6\"]')&&!b.querySelector('.katex-error')})()"));
 
 assert(!await E("document.querySelector('[data-search-target=\"combined|term:energy-multiplier\"]').textContent.includes('挑战指数')"));
-await mathClick('[data-search-target="combined|term:energy-multiplier"] > .og-formula',await E("t('GAME_SPECIFIC_OUTPUT')"));
+await click('[data-tree-key="combined|term:orbit-multiplier"] [data-formula-target-key="combined|term:specific"]');
 const scopes=await E("(()=>{const branch=document.querySelector('[data-tree-key=\"combined|term:specific\"]');return Object.fromEntries([...branch.querySelectorAll('[data-source-group]')].map(e=>[e.dataset.sourceGroup,e.closest('.og-equation-row').querySelector('[data-orbit-scope]')?.dataset.orbitScope]))})()");
 await E("OGFormulaPrefab.inspectMainFormula('combined|term:all')");
 assert(await E("(()=>{const r=document.querySelector('[data-search-target=\"combined|term:all\"]');return [12,14,15].every(i=>{const a=r.querySelector('[data-source-group=\"relic:'+i+'\"]');return a&&!a.closest('.og-equation-row').querySelector('[data-orbit-scope]')})})()"));
 await E("OGFormulaPrefab.inspectMainFormula('combined|term:energy-multiplier')");
-await mathClick('[data-search-target="combined|term:energy-multiplier"] > .og-formula',await E("t('GAME_SPECIFIC_OUTPUT')"));
+await click('[data-search-target="combined|term:energy-multiplier"] [data-formula-target-key="combined|term:orbit-multiplier"]');
+await click('[data-tree-key="combined|term:orbit-multiplier"] [data-formula-target-key="combined|term:specific"]');
 assert.deepEqual(scopes,{'anomaly:1':'0,1,2,3','object:1:1':'2','object:1:6':'2','object:1:7':'1','object:2:6':'7'});
 assert(!await E("document.querySelector('[data-tree-key=\"combined|term:specific\"]').textContent.includes('前四条轨道')"));
 
 await E("OGFormulaPrefab.inspectMainFormula('combined|term:total')");
-await mathClick('[data-search-target="combined|term:total"] > .og-formula',await E("t('SN_A4')"));
+await click('[data-search-target="combined|term:total"] [data-source-group="anomaly:4"]');
 assert(await E("document.querySelector('[data-tree-key=\"III|anomaly:4\"] .og-formula')!==null"));
 
 assert.equal(await E("document.querySelectorAll('[data-root-formula]').length"),1);
@@ -279,12 +285,13 @@ await E("document.querySelector('[data-root-formula] .og-tree-branch-title')?.cl
 await mathClick('[data-search-target="combined|term:energy-multiplier"] > .og-formula',await E("t('MAIN_ENERGY_OUTPUT')"));
 assert(await E("document.querySelector('[data-tree-key=\"combined|term:production\"] [data-source-group=\"element:H\"]')!==null"));
 await click('[data-tree-key="combined|term:production"] [data-source-group="star16"]');
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"II|star16\"]');return b&&b.querySelector('.og-named-equation').dataset.tex.includes(t('MAIN_WIND_MINUTES'))&&!b.textContent.includes(t('OR_FORMULA_TERMS_24'))})()"));
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"II|star16\"]');return b&&b.querySelector('.og-named-equation').dataset.tex.includes(t('OR_FORMULA_TERMS_23'))&&b.querySelector('.og-named-equation').dataset.tex.includes(t('MAIN_MAJOR_RESET'))&&b.querySelector('.og-named-equation').dataset.tex.includes('{60}')&&!b.textContent.includes(t('OR_FORMULA_TERMS_24'))})()"));
 await click('[data-tree-key="combined|term:production"] [data-source-group="element:H"]');
 assert(await E("document.querySelector('[data-tree-key=\"III|element:H\"] .og-formula')!==null"));
 assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch').length"),2);
-await mathClick('[data-search-target="combined|term:energy-multiplier"] > .og-formula',await E("t('GAME_ALL_ORBIT')"));
-assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch').length"),1);
+await click('[data-search-target="combined|term:energy-multiplier"] [data-formula-target-key="combined|term:orbit-multiplier"]');
+await click('[data-tree-key="combined|term:orbit-multiplier"] [data-formula-target-key="combined|term:all"]');
+assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch').length"),2);
 assert(!await E("document.querySelector('[data-tree-key=\\\"III|element:H\\\"]')!==null"));
 await mathClick('[data-search-target="combined|term:energy-multiplier"] > .og-formula',await E("t('MAIN_ENERGY_OUTPUT')"));
 assert.equal(await E("document.querySelectorAll('#ogFullFormula .og-tree-branch').length"),1);
@@ -328,10 +335,9 @@ await mathClick('[data-tree-key="combined|term:conjSpeed"] > .og-formula',await 
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"II|star5\"]');return b&&b.querySelector('[data-provenance-era=II]')&&b.querySelector('.og-formula').textContent.includes('0.25')})()"));
 await click('[data-tree-key="combined|term:revolution"] [data-term-link=overdrive]');
  assert.equal(await E("document.querySelector('[data-root-formula]').dataset.rootFormula"),'energy');
- assert(await E("document.querySelector('[data-tree-key=\"combined|term:pulse\"]')!==null"));
- await E("(()=>{document.querySelector('[data-tree-key=\"combined|term:pulse\"] [data-formula-target-key=\"combined|term:overdrive\"]').click()})()");
 
-assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:overdrive\"]');return b&&!b.textContent.includes(t('OF_OVERDRIVE_CHARGE'))&&!b.textContent.includes(t('OF_TOUCH_EVENT_COUNT'))&&!b.textContent.includes(t('GAME_TOUCH_CHARGE'))&&!b.querySelector('.katex-error')&&b.querySelector('.og-formula').textContent.includes(starName(3))})()"));
+
+assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"combined|term:overdrive\"]');return b&&!b.querySelector('.katex-error')&&[...b.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.includes(t('OR_EFFECT_DECAY'))&&e.dataset.tex.includes('0.05'))&&b.querySelector('[data-formula-target-key=\"combined|overdrive:charge-per-touch\"]')&&b.querySelector('[data-formula-target-key=\"combined|term:overdriveLimit\"]')})()"));
 await click('[data-tree-key="combined|term:revolution"] [data-term-link=well]');
 const wellSelector='[data-tree-key="combined|term:well"] > .og-formula';
 assert(await E("(()=>{const e=document.querySelector("+JSON.stringify(wellSelector)+");return e&&!e.querySelector('.katex-error')&&!e.textContent.includes('cases')&&e.textContent.replace(/\\s/g,'').includes(t('MAIN_WELL_PER_LEVEL').replace(/\\s/g,''))})()"));
@@ -380,7 +386,7 @@ for(const locale of ['zh','en','ja']){
  const query=await E("t('LATE_MULTI_2')");
  const indexReport=await E("OGFormulaPrefab.mainFormulaAudit()");
  console.log('formula index',locale,JSON.stringify(indexReport));
- assert(indexReport.definitions>300&&indexReport.directoryRoots===49);
+ assert(indexReport.definitions>300&&indexReport.directoryRoots===50);
  for(const [root,count] of [['catalog:I:orbits',8],['catalog:I:upgrades',10],['catalog:II:stars',37],['catalog:III:elements',28],['catalog:VIII:heavy',6]]){
   await E("document.querySelector('[data-main-root='+CSS.escape("+JSON.stringify(root)+")+']').click()");
   assert.equal(await E("document.querySelectorAll('#ogFullFormula [data-root-formula] .og-tree-reference-buttons [data-formula-target-key]').length"),count,root);
@@ -395,7 +401,7 @@ assert(await E("(()=>{const lines=OGCombinedFormulas.conjunctionActiveLines();re
  await E("(()=>{const q=document.querySelector('.og-formula-search-input');q.value="+JSON.stringify(query)+";q.dispatchEvent(new Event('input'))})()");
  assert(await E("document.querySelector('[data-formula-search-key=\"VI|tree:2\"]')!==null"),locale+' search result');
  await click('[data-formula-search-key="VI|tree:2"]');
- assert(await E("(()=>{const b=document.querySelector('[data-root-formula=search]');return b?.dataset.searchTarget==='VI|tree:2'&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=1.5')&&b.querySelector('.og-tree-locate')})()"),locale+' search preview');
+ assert(await E("(()=>{const b=document.querySelector('[data-root-formula=search]');return b?.dataset.searchTarget==='VI|tree:2'&&b.querySelector('.og-named-equation').dataset.tex.endsWith(String.fromCharCode(92)+'times 1.5')&&b.querySelector('.og-tree-locate')})()"),locale+' search preview');
  await E("document.querySelector('.og-formula-search-clear').click()");
  assert.equal(await E("document.querySelector('[data-root-formula]').dataset.rootFormula"),'cap');
  await E("(()=>{const q=document.querySelector('.og-formula-search-input');q.value='__not_a_formula_9132__';q.dispatchEvent(new Event('input'))})()");
@@ -409,8 +415,9 @@ await E("document.querySelector('[data-root-formula] .og-tree-branch-title')?.cl
 assert(await E("(()=>{const r=document.querySelector('[data-root-formula=energy]');const tex=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(e=>e.dataset.tex).join(' ');return tex.includes(t('OR_CORE_PULSE_AUTO_CLICK'))&&!tex.includes(t('MAIN_MANUAL_CLICK'))})()"));
 await mathClick(root+' > .og-formula',await E("t('OR_CORE_PULSE_AUTO_CLICK')"));
 assert.equal(await E("document.querySelector('[data-root-formula]').dataset.rootFormula"),'energy');
- assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|term:pulse\"]'),rows=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(e=>e.dataset.tex);return rows.length===3&&rows[0].includes(t('OR_CORE_PULSE_AUTO_CLICK'))&&rows[0].includes(t('LATE_RELIC_EFFECT_autoClick'))&&rows[1].includes(t('MAIN_CORE_PULSE'))&&rows[0].includes(t('OR_TOUCH_ENERGY'))&&rows[0].includes(t('SN_TIME_FLOW'))&&!rows[1].includes(t('SN_TIME_FLOW'))&&rows[1].includes(t('MAIN_MANUAL_CLICK'))&&rows[1].includes(t('OR_TOUCH_ENERGY'))&&rows[1].includes(t('MAIN_MANUAL_CLICK_LIMIT'))&&!rows[0].includes(t('MAIN_MANUAL_CLICK_LIMIT'))})()"));
- await mathClick('[data-tree-key="combined|term:pulse"] > .og-formula',await E("OGCombinedFormulas.termName('auto')"));
+ assert(await E("(()=>{const r=document.querySelector('[data-tree-key=\"combined|pulse:combined\"]'),rows=[...r.querySelectorAll(':scope > .og-formula .og-named-equation')].map(e=>e.dataset.tex);return rows.length===1&&rows[0].includes(t('OR_CORE_PULSE_AUTO_CLICK'))&&rows[0].includes(t('SN_TIME_FLOW'))&&r.querySelector('[data-formula-target-key=\"combined|pulse:base\"]')&&r.querySelector('[data-formula-target-key=\"combined|pulse:auto\"]')&&!rows[0].includes(t('MAIN_MANUAL_CLICK_LIMIT'))})()"));
+ await click('[data-tree-key="combined|pulse:combined"] [data-formula-target-key="combined|pulse:auto"]');
+ await click('[data-tree-key="combined|pulse:auto"] [data-formula-target-key="combined|term:auto"]');
 await click('[data-tree-key="combined|term:auto"] [data-source-group="element:Cu"]');
 assert(await E("(()=>{const b=document.querySelector('[data-tree-key=\"III|element:Cu\"]');return b&&![...b.querySelectorAll('.og-named-equation')].some(e=>e.dataset.tex.includes('\\\\min(5,'))})()"));
 await click('[data-main-root=energy]');
@@ -426,7 +433,7 @@ for(const locale of ['zh','en','ja']){
  await E("document.querySelector('#ogFormulaPopup [data-formula-target-key=\"combined|origin:cumulative\"]').click()");
  assert(await E("!document.querySelector('#ogFormulaPopup [data-tree-key=\"combined|origin:cumulative\"]')"));
  await E("OGFormulaPrefab.open('V','origin-tree:REPEAT:1')");
- assert(await E("(()=>{const root=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"V|origin-tree:REPEAT:1\"]');return root&&[...root.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex).join('|')===OGGenesisFormulas.repeatEffects(1).map(e=>e.lhs+'='+e.rhs).join('|')})()"));
+ assert(await E("(()=>{const root=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"V|origin-tree:REPEAT:1\"]'),rows=[...root.querySelectorAll('.og-named-equation')].map(x=>x.dataset.tex),effects=OGGenesisFormulas.repeatEffects(1);return rows.length===2&&rows[0].includes(effects[0].rhs)&&rows[1]===effects[1].lhs+'='+effects[1].rhs&&root.querySelector('[data-formula-target-key=\"combined|origin:multiplier\"]')})()"));
 }
 await E("OGFormulaPrefab.open('V','genesis:bonus')");
 await E("document.querySelector('#ogFormulaPopup [data-formula-target-key=\"combined|origin:cumulative\"]').click()");
@@ -441,7 +448,7 @@ assert(await E("!document.querySelector('#ogFormulaPopup').hidden&&!document.que
 
 await E("OGFormulaPrefab.open('III','snRecordFormula')");
 assert.equal(await E("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula"),'combined|cap');
-assert.equal(await E("document.querySelectorAll('#ogFormulaPopup [data-formula-target-key=\"V|origin-tree:INHERIT:8\"]').length"),2);
+assert.equal(await E("document.querySelectorAll('#ogFormulaPopup [data-formula-target-key=\"V|origin-tree:INHERIT:8\"]').length"),1);
 const checkCurrent=async (expression,key)=>{
  await E(expression);
  assert.equal(await E("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula"),key);

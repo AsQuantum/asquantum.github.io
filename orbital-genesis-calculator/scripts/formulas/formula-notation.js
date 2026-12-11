@@ -53,15 +53,15 @@ function prepare(line,named=true,orbit=null){
  const text=line.replaceAll(mt('OR_SOURCE_SPARK_COUNT'),mainTex(orbitName(0))).replaceAll(mt('GAME_ENERGY_PRODUCTION'),mt('MAIN_ENERGY_OUTPUT')).replaceAll(mt('SN_GRAVITY_WELL_SPEED_PER_LEVEL'),mt('MAIN_WELL_PER_LEVEL')).replaceAll(mt('OR_FORMULA_TERMS_27'),mt('MAIN_ORBIT_PURCHASE_COUNT')).replaceAll(mt('OF_OVERDRIVE_CAP'),mt('MAIN_OVERDRIVE_LIMIT'));
  return named?text:localize(text,orbit);
 }
-// A shared variable reference with a reset-scope subscript, not a function.
-function effectiveRewardEnergy(scope,ref=(value,key)=>value){
- return ref(mainTex(t('CF_REWARD_ENERGY_LOG')),'combined|reward:effective-energy')+(scope?'_{'+scope+'}':'');
+// The common energy peak resets with any energy-reset transaction.
+function effectiveRewardEnergy(ref=(value,key)=>value){
+ return ref(mainTex(t('CF_REWARD_ENERGY_LOG'))+'_{'+mainTex(t('MAIN_BEFORE_RESET'))+'}','combined|reward:effective-energy');
 }
 function ceilingRewardLine({lhs,h,cap,multiplier,exponent,threshold,coefficient}){
- const log='\\log_{10}('+h+')';
- const excess='\\max(0,'+log+'-'+cap+')';
- const bonus=coefficient==='\\frac{1}{6}'?'1+\\frac{'+excess+'}{6}':'1+'+coefficient+excess;
- return lhs+'=\\lfloor'+multiplier+'\\cdot\\left(\\frac{\\min('+h+',10^{'+cap+'})}{10^{'+threshold+'}}\\right)^{'+exponent+'}\\cdot('+bonus+')\\rfloor';
+ const capped='\\min('+h+',10^{'+cap+'})';
+ const excess='\\log_{10}\\left(\\frac{'+h+'}{'+capped+'}\\right)';
+ const bonus='1+'+coefficient+'\\cdot '+excess;
+ return lhs+'=\\lfloor'+multiplier+'\\cdot\\left(\\frac{'+capped+'}{10^{'+threshold+'}}\\right)^{'+exponent+'}\\cdot('+bonus+')\\rfloor';
 }
 // A bare resource denotes the current wallet; subscripts denote a distinct flow or accumulation.
 function resourceAmount(kind,scope=null){
@@ -69,5 +69,103 @@ function resourceAmount(kind,scope=null){
  if(!key)throw Error('Unknown resource '+kind);
  return mainTex(t(key))+(scope?'_{'+mainTex(t(scope))+'}':'');
 }
-globalThis.OGFormulaNotation=Object.freeze({resourceAmount,effectiveRewardEnergy,ceilingRewardLine,terms,groups,localize,elementLevel:mainElementLevel,elementTex:mainElementTex,prepare});
+
+// Item effect display: preserve named calculations, but link the affected
+// attribute directly in the equation rather than adding navigation shortcuts.
+const itemAttributes={
+ energy:['MAIN_ENERGY_OUTPUT','combined|term:production'],
+ 'all-orbits':['GAME_ALL_ORBIT','combined|term:all'],allOrbit:['GAME_ALL_ORBIT','combined|term:all'],
+ orbit:['LATE_RELIC_EFFECT_orbit','combined|term:specific'],
+ revolution:['GAME_REVOLUTION_SPEED','combined|term:revolution'],orbitSpeed:['LATE_RELIC_EFFECT_orbitSpeed','combined|term:revolution'],
+ innerSpeed:['LATE_RELIC_EFFECT_innerSpeed','combined|term:specificSpeed'],outerSpeed:['LATE_RELIC_EFFECT_outerSpeed','combined|term:specificSpeed'],
+ dust:['STAR_DUST','combined|dust:multiplier'],passiveDust:['LATE_RELIC_EFFECT_passiveDust','combined|dust:passive'],
+ nova:['MAIN_CORES','combined|cores:multiplier'],'nova-cores':['MAIN_CORES','combined|cores:multiplier'],
+ dark:['MAIN_DARK','combined|dark:multiplier'],'dark-matter':['MAIN_DARK','combined|dark:multiplier'],
+ origin:['LATE_RELIC_EFFECT_origin','combined|origin:multiplier'],
+ flow:['SN_TIME_FLOW','combined|clock:flow'],'time-flow':['SN_TIME_FLOW','combined|clock:flow'],
+ power:['BH_F_POWER','combined|term:power'],'black-hole-power':['BH_F_POWER','combined|term:power'],
+ mass:['BH_F_MBONUS','combined|mass:growth-factor'],'mass-growth':['BH_F_MBONUS','combined|mass:growth-factor'],
+ click:['LATE_RELIC_EFFECT_click','combined|term:click'],autoClick:['OF_AUTO_TOUCH_RATE','combined|term:auto'],
+ overdrive:['MAIN_OVERDRIVE_LIMIT','combined|term:overdriveLimit'],
+ active:['BH_F_ACTIVE','combined|phase:active'],
+ syzygy:['GAME_SYZYGY_MULT','combined|term:conjEnergy'],
+ syzygyCharge:['OR_FORMULA_TERMS_6','combined|term:conjCharge'],syzygyDuration:['OR_FORMULA_TERMS_7','combined|term:conjDuration'],
+ observation:['LATE_RELIC_EFFECT_observation','combined|collection:observation'],obs:['LATE_RELIC_EFFECT_observation','combined|collection:observation'],
+ rareObservation:['LATE_RELIC_EFFECT_rareObservation','combined|collection:rare-observation'],'rare-observation':['LATE_RELIC_EFFECT_rareObservation','combined|collection:rare-observation'],rare:['LATE_RELIC_EFFECT_rareObservation','combined|collection:rare-observation'],
+ relic:['MAIN_RELIC_SPEED','combined|collection:relic-speed'],'relic-speed':['MAIN_RELIC_SPEED','combined|collection:relic-speed'],
+ 'relic-max-level':['CF_RELIC_MAX_LEVEL','combined|collection:relic-max-level'],'relic-options':['MAIN_RELIC_OPTIONS','combined|collection:relic-options'],
+ 'relic-luck':['LATE_RELIC_EFFECT_luck','combined|collection:relic-luck'],luck:['LATE_RELIC_EFFECT_luck','combined|collection:relic-luck'],
+ 'genesis-requirement':['LATE_REQUIREMENT','combined|requirement:factor'],
+ heat:['LATE_HEAT','combined|heat:gain'],
+ 'freeze-required-rung':['MAIN_FREEZE_REQUIRED','combined|heat:required'],
+ 'constant-power':['MAIN_CONSTANT_EFFECT','combined|constant:power'],
+ 'distortion-reward':['MAIN_DISTORTION_REWARD_MULT','combined|dist:reward']
+};
+const attributeAliases={
+ 'orbit-speed':['LATE_RELIC_EFFECT_orbitSpeed','GAME_REVOLUTION_SPEED','OR_REVOLUTION'],
+ 'all-output':['LATE_RELIC_EFFECT_allOrbit','GAME_ALL_ORBIT'],
+ 'total-rate':['LATE_RELIC_EFFECT_energy','MAIN_ENERGY_OUTPUT'],
+ 'energy-upgrades':['GAME_ENERGY_PRODUCTION','MAIN_ENERGY_OUTPUT'],
+ 'bh-mass-growth':['LATE_RELIC_EFFECT_mass','BH_F_MBONUS'],
+ 'bh-power':['LATE_RELIC_EFFECT_power','BH_F_POWER'],
+ 'bh-active':['LATE_RELIC_EFFECT_active','BH_F_ACTIVE'],
+ 'nova-reward':['LATE_RELIC_EFFECT_nova','MAIN_CORES'],
+ 'nova-reward-factor':['LATE_RELIC_EFFECT_nova','MAIN_CORES'],
+ 'bh-dm-gain':['LATE_RELIC_EFFECT_dark','MAIN_DARK'],
+ 'bh-origin-gain':['LATE_RELIC_EFFECT_origin','LATE_ORIGIN'],
+ 'time-flow':['LATE_RELIC_EFFECT_flow','SN_TIME_FLOW'],
+ 'reward':['LATE_RELIC_EFFECT_dust','STAR_DUST'],
+ 'passive-fraction':['LATE_RELIC_EFFECT_passiveDust'],
+ 'conj-energy':['LATE_RELIC_EFFECT_syzygy','GAME_SYZYGY_MULT'],
+ 'conj-charge':['LATE_RELIC_EFFECT_syzygyCharge'],
+ 'conj-duration':['LATE_RELIC_EFFECT_syzygyDuration'],
+ 'click-gain':['LATE_RELIC_EFFECT_click'],
+ 'overdrive-limit':['LATE_RELIC_EFFECT_overdrive','MAIN_OVERDRIVE_LIMIT'],
+ 'outer-orbit-speed':['LATE_RELIC_EFFECT_outerSpeed'],
+ 'core-pulse':['LATE_RELIC_EFFECT_autoClick','OF_AUTO_TOUCH_RATE']
+};
+function effectAttribute(api,e){
+ const pieces=e.scope.startsWith('set:')?(Number(e.scope.split(':')[1])+1)*2:0;
+ const scope=pieces?e.scope.split(':').at(-1):e.scope,attr=itemAttributes[scope];
+ if(!attr||e.relation&&e.relation!=='=')return null;
+ const [label,key]=attr;
+ const token=api.tex(t(label));
+ const orbit=globalThis.OGFormulaCatalogSource?.orbitScope({era:e.owner.split('|')[0],group:e.owner.split('|')[1]});
+ const target=api.ref(orbit&&['orbitSpeed','revolution'].includes(scope)?'combined|term:specificSpeed':key);
+ const qualifiers=[orbit?api.tex(orbit.label):null,pieces?api.tex(pieces+t('MAIN_SET_PIECES')):null].filter(Boolean);
+ const lhs=token+(qualifiers.length?'_{'+qualifiers.join(',')+'}':'');
+ const rhs=e.rhs,additive=['relic-max-level','relic-options','relic-luck','luck','active','syzygyDuration','overdrive','autoClick','power','black-hole-power','freeze-required-rung'].includes(scope);
+ const op=/^[+-]/.test(rhs)?'':additive?'+':'\\times ';
+ // Parenthesize compound factors to preserve their exact meaning.
+ const condition=rhs.indexOf('\\quad('),body=condition<0?rhs:rhs.slice(0,condition),suffix=condition<0?'':rhs.slice(condition);
+ const factor=op==='\\times '&&/[+-]/.test(body)&&!body.startsWith('(')?'\\left('+body+'\\right)'+suffix:rhs;
+ return {lhs,rhs:factor,op,target};
+}
+function itemInline(api,line,related=[],owner='',explicit=[]){
+ if(typeof line!=='string')return line;
+ const tokens=new Map(explicit.filter(([token,key])=>line.includes(token)&&key!==owner).map(([token,key])=>[token,api.ref(key)]));
+ for(const r of related){
+  const key=OGFormulaModules.canonicalKey(r.ref);
+  if(key===r.ref||key===owner)continue;
+  for(const label of [r.label,...(attributeAliases[r.ref]||[]).map(k=>t(k))]){
+   const token=api.tex(label);
+   if(line.includes(token)&&!tokens.has(token))tokens.set(token,api.ref(key));
+  }
+ }
+ const lhs=line.split('=')[0];
+ for(const [label,key] of Object.values(itemAttributes)){
+  const token=api.tex(t(label));
+  if(key!==owner&&lhs.includes(token)&&!tokens.has(token))tokens.set(token,api.ref(key));
+ }
+ if(!tokens.size)return line;
+ const ordered=[...tokens].sort((a,b)=>b[0].length-a[0].length);
+ return api.semantic(ref=>{
+  let parts=[{text:line}];
+  for(const [token,target] of ordered){
+   parts=parts.flatMap(p=>p.target?[p]:p.text.split(token).flatMap((text,i)=>i?[{text:token,target},{text}]:[{text}]));
+  }
+  return parts.map(p=>p.target?ref(p.text,p.target):p.text).join('');
+ });
+}
+globalThis.OGFormulaNotation=Object.freeze({itemInline,effectAttribute,resourceAmount,effectiveRewardEnergy,ceilingRewardLine,terms,groups,localize,elementLevel:mainElementLevel,elementTex:mainElementTex,prepare});
 })();

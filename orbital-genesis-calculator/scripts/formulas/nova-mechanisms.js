@@ -4,7 +4,9 @@
 const define=(group,factory)=>OGFormulaModules.registerDefinition({key:'combined|'+group,factory});
 const n=(api,key)=>api.tex(t(key));
 const equation=(api,group,label,builders,extra={})=>api.definition('combined|'+group,t(label),()=>[api.equationBlock({title:t(label),lines:builders.map(x=>typeof x==='string'?x:api.semantic(x)),...extra})]);
-define('cap:rate',api=>equation(api,'cap:rate','MAIN_CAP_GROWTH',[ref=>n(api,'MAIN_CAP_GROWTH')+'=1.02\\times'+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))]));
+const novaFlow=api=>n(api,'SN_TIME_FLOW')+'_{'+n(api,'SN_MANUAL_NOVA')+'}';
+define('cap:flow',api=>equation(api,'cap:flow','SN_PROGRESS_TIME_FLOW',[ref=>novaFlow(api)+'=\\frac{'+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))+'}{'+ref(n(api,'BH_F_ACTIVE_FLOW'),api.ref('combined|phase:flow'))+'}']));
+define('cap:rate',api=>equation(api,'cap:rate','MAIN_CAP_GROWTH',[ref=>n(api,'MAIN_CAP_GROWTH')+'=1.02\\times'+ref(novaFlow(api),api.ref('combined|cap:flow'))]));
 define('cap:raw',api=>equation(api,'cap:raw','SN_RAW_CAP_TERM',[ref=>n(api,'SN_RAW_CAP_TERM')+'_{'+n(api,'SN_RECORD_NEW')+'}=\\min(322,'+n(api,'CF_NEXT_GATE')+'+16,'+n(api,'SN_RAW_CAP_TERM')+'_{'+n(api,'SN_RECORD_OLD')+'}+\\frac{'+ref(n(api,'MAIN_CAP_GROWTH'),api.ref('combined|cap:rate'))+'}{60}\\times '+ref(n(api,'MAIN_GAME_STEP'),api.ref('game-step'))+')']));
 define('cap:reserve',api=>equation(api,'cap:reserve','MAIN_CAP_RESERVE',[ref=>n(api,'MAIN_CAP_RESERVE')+'=\\max(0,'+ref(n(api,'SN_RAW_CAP_TERM'),api.ref('combined|cap:raw'))+'-'+ref(n(api,'MAIN_CAP_VALUE'),api.ref('combined|cap:value'))+')']));
 define('cap:value',api=>equation(api,'cap:value','MAIN_CAP_VALUE',[ref=>n(api,'MAIN_CAP_VALUE')+'=\\max(\\begin{cases}50,&'+n(api,'GAME_NORMAL_UNIVERSE')+'\\\\0,&'+n(api,'SIM_PRIMORDIAL_UNIVERSE')+'\\end{cases},\\min(306,'+n(api,'CF_NEXT_GATE')+','+ref(n(api,'SN_RAW_CAP_TERM'),api.ref('combined|cap:raw'))+'))']));
@@ -18,7 +20,7 @@ define('nova-record',api=>{
 });
 define('challenge:initial',api=>equation(api,'challenge:initial','MAIN_CHALLENGE_INITIAL_EXP',SupernovaModel.goals.map((v,i)=>ref=>n(api,'MAIN_CHALLENGE_INITIAL_EXP')+'_{'+ref(n(api,'SN_A'+i),api.ref('III|anomaly:'+i))+'}=10^{'+v+'}')));
 define('challenge:goal',api=>equation(api,'challenge:goal','SN_CHALLENGE_TARGET_ENERGY',[ref=>OGNovaFormulas.challengeGoalLine(ref(n(api,'MAIN_CHALLENGE_INITIAL_EXP'),api.ref('combined|challenge:initial')))]));
-define('cap',api=>api.definition('combined|cap',t('CF_CAP_GROWTH'),()=>['nova-record','cap:raw','cap:value','cap:reserve','cap:inherit','automation:nova','challenge:goal'].flatMap(id=>{
+define('cap',api=>api.definition('combined|cap',t('CF_CAP_GROWTH'),()=>['nova-record','cap:rate','cap:raw','cap:value','cap:reserve','cap:inherit','automation:nova','challenge:goal'].flatMap(id=>{
  const target=api.ref('combined|'+id);return target.get().map(b=>({...b,definitionContext:target}));
 })));
 })();

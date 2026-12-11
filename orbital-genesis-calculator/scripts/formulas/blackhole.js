@@ -16,8 +16,7 @@ function references(i){
  const p=power(),q=spin(),n=total(),r=rad(),M=mass();
  const groups=[
  [block(t('BH_F_G1'),[
-  ['bh-power',p+'=\\begin{cases}1,&'+rule(4)+'\\\\\\max(1,3+'+A(up(0,'POWER'),T('SPINPOWER'),R(1,7,'POWER'),reward(3),tx('MAIN_BH_OTHER_POWER'))+'),&'+tx('OF_OUTSIDE_CHALLENGE')+'\\end{cases}'],
-  ['bh-phase-flow',O().flowBlackhole()+'=\\begin{cases}'+p+',&'+tx('BH_UI_ACTIVE')+'\\\\1,&'+tx('BH_UI_DORMANT')+'\\end{cases}'],
+  ['bh-power',p+'=\\max(1,3+'+A(up(0,'POWER'),T('SPINPOWER'),R(1,7,'POWER'),reward(3),tx('MAIN_BH_OTHER_POWER'))+')'],
   ['bh-active',T('ACTIVE')+'=10+'+A(up(1,'ACTIVE'),R(1,9,'ACTIVE'),tx('LATE_RELIC_32'),tx('LATE_OBJECT_3_4'))],
   ['bh-sleep',T('SLEEP')+'=90\\times '+up(2,'SLEEP')],
   ['bh-mass-growth',frac('d\\log_{10}('+M+')','d'+T('GAME'))+'\\approx '+P(frac('0.00021','\\ln 10'),p,uranium(),R(2,4,'MBONUS'),rule(1,'MBONUS'))],
@@ -31,7 +30,7 @@ function references(i){
   ['bh-extension',T('EXTENSION')+'='+frac(r,'4')],
   ['bh-radiation-gain',T('RADGAIN')+'='+R(2,5,'RADGAIN')],
   ['bh-half-life',T('HALF')+'=120\\times '+R(2,1,'HALF')],
-  ['bh-radiation',frac('d'+r,'d'+T('GAME'))+'\\approx '+P(T('DORMANT'),T('RADGAIN'))+'-'+frac('\\ln 2',T('HALF'))+'\\times '+r]
+  ['bh-radiation',frac('d'+r,'d'+T('GAME'))+'\\approx '+scope(T('RADGAIN'),tx('BH_UI_DORMANT'))+'-'+frac('\\ln 2',T('HALF'))+'\\times '+r]
  ],[t('BH_F_D5'),t('BH_F_D6'),t('BH_F_D7')].join(' '))],
  [block(t('BH_F_CURRENCIES'),[
   ['bh-horizon',T('HORIZON_CAP')+'=\\begin{cases}1.80\\times10^{308},&'+T('HORIZON_LOCKED')+'\\\\\\infty,&'+T('HORIZON_UNLOCKED')+'\\end{cases}'],
@@ -65,7 +64,7 @@ function stageBlock(i){
  return item(stageTitle(i),effects[i],refs[i],t(stageKeys[i])+' · '+t('BH_STAGE_UNLOCK_NOTE',{VALUE:'e'+OGBlackHole.milestones[i]}));
 }
 function trialRecommendation(i){
-  const trial=OGBlackHoleData.trials[i],target=tx('BH_UI_ENERGY_TARGET'),recommended=tx('BH_TRIAL_RECOMMENDED_ENERGY'),peak=scope(tx('MAIN_MAX_ENERGY'),tx('BH_UI_SINGULARITY'));
+  const trial=OGBlackHoleData.trials[i],target=tx('BH_UI_ENERGY_TARGET'),recommended=tx('BH_TRIAL_RECOMMENDED_ENERGY'),peak=scope(tx('MAIN_MAX_ENERGY'),tx('MAIN_BEFORE_RESET'));
   const conditions=[tx('BH_TRIAL_AVAILABLE_CONDITION'),peak+'\\ge '+recommended];
   if(trial.recommendationMass!=null)conditions.push(tx('BH_UI_PEAK_MASS')+'\\ge10^{'+trial.recommendationMass+'}');
   return {title:t('RESET_RECOMMENDED'),mainSectionLabel:t('RESET_RECOMMENDED'),named:true,mainStrict:true,mainAllLines:true,showDescription:false,
@@ -103,9 +102,9 @@ function itemBlocks(key){
  if(key.startsWith('trial:'))return [trialBlock(Number(key.split(':')[1])),trialRecommendation(Number(key.split(':')[1]))];
  const title=t(itemTitles[key]||'BH_F_G1'),p=power();
  const info={
-  phase:[[],['bh-active','bh-sleep','bh-phase-flow'],t('BH_F_D1')],
+  phase:[[],['bh-active','bh-sleep','bh-power'],t('BH_F_D1')],
   'phase-flow':[[],['bh-phase-flow','time-flow','bh-power'],t('BH_F_D1')],
-  power:[[],['bh-power','bh-phase-flow','time-flow'],t('BH_F_D1')],
+  power:[[],['bh-power','time-flow'],t('BH_F_D1')],
   mass:[[],['bh-mass-growth','bh-mass-effect','bh-power'],t('BH_F_D3')],
   'mass-effect':[[],['bh-mass-effect','energy-mass'],t('BH_F_D13')],
   singularity:[[],['bh-dm-gain','bh-horizon'],t('BH_F_D12')],
@@ -119,7 +118,7 @@ function itemBlocks(key){
  if(i>=0){
   const lv=T(['DISK','PHOTON','TIDAL'][i]),symbol=up(i,['POWER','ACTIVE','SLEEP'][i]),v=[lv,'3\\times '+lv,pow('0.85',lv)][i],target=[p,T('ACTIVE'),T('SLEEP')][i];
   if(i===0)return [item(title,[tx('BH_UI_ACCRETION_DISK')+'_{'+tx('BH_F_POWER')+'}='+lv,tx('SN_TERM_COST')+'=2\\times '+pow('4',lv)+'\\;'+T('DM')],[],'',t('BH_F_D2'))];
-  return [item(title,[...effect(symbol,v,target,i===2?'\\times':'+'),tx('SN_TERM_COST')+'='+['2','2','3'][i]+'\\times '+pow(i===0?'4':'3',lv)+'\\;'+T('DM')],[[ 'bh-power','bh-phase-flow'],['bh-active','bh-extension'],['bh-sleep']][i],'',t('BH_F_D2'))];
+  return [item(title,[...effect(symbol,v,target,i===2?'\\times':'+'),tx('SN_TERM_COST')+'='+['2','2','3'][i]+'\\times '+pow(i===0?'4':'3',lv)+'\\;'+T('DM')],[[ 'bh-power'],['bh-active','bh-extension'],['bh-sleep']][i],'',t('BH_F_D2'))];
  }
  const x=info[key];return x?[item(title,x[0],x[1],'',x[2])]:references(1);
 }

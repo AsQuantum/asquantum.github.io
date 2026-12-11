@@ -1,6 +1,7 @@
 /* III economy, unlocks, rewards and lower-layer effect adapter. Pure game rules. */
 globalThis.OGInstallSupernovaProgression=function(){
 'use strict';
+if(!globalThis.OGPurchaseMath&&typeof require==='function')require('./purchase-math.js');
 const W=OGWide;
 const milestones=[40,45,58,78,110,174,206,270,290],gates=[50,82,114,146,178,210,242,274],unlocks=[50,66,98,130,162,194,226,258],goals=[42,61,84,162,127,257,181,210];
 // Milestones are permanent settlement records, not current energy or reserve.
@@ -17,6 +18,12 @@ const challengeGoalExponent=(i,gameAge=0)=>goals[i]==null?null:goals[i]-Math.min
 const nextGate=completed=>gates.find((_,i)=>!completed.includes(i))??306;
 const capAt=(t,flow,start,growth,max=306)=>typeof flow==='number'?Math.min(max,start+t*flow*growth/60):t<=0?Math.min(max,start):Number(W.max(0,W.cmp(W.mul(t,flow,growth,1/60),max-start)>=0?max:W.add(start,W.mul(t,flow,growth,1/60))));
 // Raw progress is independent of the displayed e50 floor and e306 cap.
+// The nova progress clock excludes only the effective active black-hole
+// multiplier. All other time sources (including research and trials) remain.
+const progressTimeFlow=(flow,factors=[])=>{
+ const active=factors.find(([key])=>key==='timeBlackhole')?.[1]??1;
+ return active===1?flow:W.div(flow,active);
+};
 const capRawOf=s=>s.capRaw!=null&&s.capRaw<50&&s.cap===50?s.capRaw:Math.min(322,(s.cap??50)+(s.capReserve??0));
 const novaEnergyLog=peak=>Math.min(W.log(peak),Math.log10(Number.MAX_VALUE));
 const coreFactor=(record,levels={},stars=nodes)=>W.mul((stars.includes(35)?2:1)*(nodes.slice(29,37).every(i=>stars.includes(i))?2:1)*milestoneEffects(record).novaRewardMultiplier,effectOf(levels,'Fe'));
@@ -88,7 +95,12 @@ function buyElements(state,limit=Infinity){
  const refresh=e=>{const l=state.levels[e.k]||0;e.l=l;e.locked=(maxLevel(e.k)!==Infinity&&W.cmp(l,maxLevel(e.k))>=0)||!!elementLock(e.k,state.levels,state.completedChallenges);e.c=e.locked?null:costs[e.k](l)};
  for(const e of entries)refresh(e);
  while(W.cmp(bought,limit)<0){
-  let pick=null;for(const e of entries)if(!e.locked&&(!pick||W.cmp(e.c,pick.c)<0))pick=e;
+  let pick=null,firstPick=null;
+  for(const e of entries)if(!e.locked){
+   if(!pick||W.cmp(e.c,pick.c)<0)pick=e;
+   if(OGPurchaseMath.first(e.l)&&W.cmp(e.c,state.cores)<=0&&(!firstPick||W.cmp(e.c,firstPick.c)<0))firstPick=e;
+  }
+  pick=firstPick||pick;
   if(!pick||W.cmp(state.cores,pick.c)<0)break;
   // Only unbounded, already unlocked geometric streams remain after
   // all affordable finite upgrades and prerequisite first purchases.
@@ -102,7 +114,7 @@ function buyElements(state,limit=Infinity){
    if(!finite){
     const streams=open.filter(e=>maxLevel(e.k)===Infinity);
     if(!streams.length)break;
-    const batch=W.geometricPurchase(state.cores,streams.map(e=>({value:e.c,node:{factor:elementRatio(e.k)},rank:keys.indexOf(e.k),paid:true})));
+    const batch=OGPurchaseMath.precise(state.cores,streams.map(e=>({value:e.c,node:{factor:elementRatio(e.k)},rank:keys.indexOf(e.k),paid:true})));
     if(batch){state.cores=W.floor(batch.energy);for(let i=0;i<streams.length;i++){const n=batch.counts[i];if(W.cmp(n,0)>0){const e=streams[i];state.levels[e.k]=W.intAdd(e.l,n);bought=W.intAdd(bought,n)}}}
     break;
    }
@@ -135,6 +147,6 @@ function initial({capStart=50,fromStart=false,startPreset=null}={}){return {core
  }
  return options;
  };
- globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,capRawOf,novaEnergyLog,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementRequirements,elementLock,synthesize,buyElements,initial,lowerOptions});
+ globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,progressTimeFlow,capRawOf,novaEnergyLog,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementRequirements,elementLock,synthesize,buyElements,initial,lowerOptions});
 };
 globalThis.OGInstallSupernovaProgression();

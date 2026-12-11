@@ -93,7 +93,7 @@ function detail(){
  text('snElementCost',c);const btn=$n('snSynthesize');btn.textContent=t('SN_SYNTHESIZE')+uiSeparator()+name(e);btn.hidden=!!locked||!e.cost||l>=model.maxLevel(e.symbol);btn.disabled=!started||!frame||!!locked||!e.cost||l>=model.maxLevel(e.symbol)||W.cmp(frame.cores,model.costs[e.cost](l))<0;
 }
 
-const novaChart=OGTimelineChart($n('snChart'),$n('snChartLegend'),[['energy','#7ce4e9','STAR_ENERGY'],['gameRate','#ad9cff','OR_GAME_RATE'],['dust','#efc477','STAR_DUST'],['cores','#ffad86','SN_CORES'],['darkMatter','#c8a5fa','OR_DARK_MATTER']]);
+const novaChart=OGTimelineChart($n('snChart'),$n('snChartLegend'),[['energy','#7ce4e9','STAR_ENERGY'],['gameRate','#ad9cff','OR_GAME_RATE'],['dust','#efc477','STAR_DUST'],['cores','#ffad86','SN_CORES'],['darkMatter','#c8a5fa','OR_DARK_MATTER'],['genesis.origin','#f1f1ef','LATE_ORIGIN']]);
 let lastChartDraw=0,novaPlotTimer=0,novaLive=null,novaDebt=0,novaBufferedIV=false;const workspaceVisible=()=>!!globalThis.ogSimulationPanelVisible?.()&&globalThis.ogSimulationMode!=='case';function plot(){if(!result||!workspaceVisible())return;if(performance.now()-lastChartDraw<250&&result.points.length>1){novaChart.update(cursor,result.points[0].time,novaEnd(),result.points);return}lastChartDraw=performance.now();novaChart.draw(result.points,novaEnd(),cursor,(pos,source)=>userNovaSeek(pos,source));}
 const capPosition=x=>Math.max(0,Math.min(100,(x-40)/266*100));
 function paintCap(){
@@ -118,8 +118,8 @@ $n('snFactoryStars').setAttribute('aria-pressed',String(globalThis.ogFactoryStar
 
  }
  function paintOutputs(){if(!frame)return;const outputs=$n('snOutputs'),values=[['STAR_ENERGY',frame.energy],['OR_PEAK_ENERGY',frame.totalPeak??frame.peak],['OR_GAME_RATE',frame.gameRate],['OR_TOTAL_FLOW',frame.flow],['STAR_DUST',frame.dust],['OR_CUM_DUST',frame.totalEarnedDust??frame.earned],['STAR_REWARD',frame.reward],['OR_ROUND',frame.totalCollapses??frame.rounds],['SN_CORES',frame.cores],['SN_EARNED_CORES',frame.earnedCores??0],['SN_CURRENT_REWARD',frame.novaReward],['SN_NOVA_COUNT_LABEL',frame.novaCount],['OR_DARK_MATTER',frame.blackhole?frame.blackhole.dm:0],['BH_TOTAL_DARK',frame.blackhole?frame.blackhole.earned:0],['BH_UI_MASS',frame.blackhole?.born?W.fromLogValue(frame.blackhole.mass):0],['BH_TOTAL_SINGULARITIES',frame.totalSingularities??frame.blackhole?.singularities??0]];
- if(frame.genesis)values.push(['LATE_ORIGIN',frame.genesis.origin,'origin'],['LATE_TOTAL_ORIGIN',frame.genesis.totalOrigin,'origin'],['LATE_GENESIS_COUNT',frame.genesis.totalGenesis,'origin-count'],['LATE_RUNG',frame.genesis.rung],['LATE_REPEAT_A',frame.genesis.repeat[0]],['LATE_REPEAT_B',frame.genesis.repeat[1]]);
- for(const [i,[k,v,resource]] of values.entries()){let d=outputs.children[i];if(!d){d=el('div','',null,outputs);el('span','',null,d);el('b','',null,d)}d.dataset.metric=k;d.firstElementChild.textContent=t(k);d.lastElementChild.textContent=fmt(v);d.lastElementChild.classList.toggle('og-resource-value',!!resource);if(resource)d.lastElementChild.dataset.resource=resource;else delete d.lastElementChild.dataset.resource;d.hidden=v==null||(i<16&&W.cmp(v,0)===0)}
+ if(frame.genesis)values.push(['LATE_ORIGIN',frame.genesis.origin,'origin'],['LATE_TOTAL_ORIGIN',frame.genesis.totalOrigin,'origin'],['LATE_GENESIS_COUNT',frame.genesis.totalGenesis,'origin-count'],['LATE_RUNG',frame.genesis.rung]);
+ for(const [i,[k,v,resource]] of values.entries()){let d=outputs.children[i];if(!d){d=el('div','',null,outputs);el('span','',null,d);el('b','',null,d)}d.dataset.metric=k;d.firstElementChild.textContent=t(k);d.lastElementChild.textContent=fmt(v);d.lastElementChild.classList.toggle('og-resource-value',!!resource);if(resource)d.lastElementChild.dataset.resource=resource;else delete d.lastElementChild.dataset.resource;d.hidden=v==null||v===0||v==="0"||W.cmp(v,0)===0}
  for(let i=values.length;i<outputs.children.length;i++)outputs.children[i].hidden=true;
  }
 function paint(){
@@ -153,7 +153,7 @@ function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAn
  while(novaLive&&performance.now()<deadline){
   // IV can be reset-heavy. Replay authoritative worker frames instead of calculating
   // the same interval twice. A branch invalidates future frames before interaction.
-  if(novaLive.blackhole?.born){
+  if(!purchaseRequests.length&&novaLive.blackhole?.born&&result.elapsed>cursor+baseStep-1e-8){
    if(!novaBufferedIV){novaBufferedIV=true;cancelNovaExtension();extend(true)}
    const target=Math.min(result.elapsed,cursor+novaDebt),next=OGTimeline.sample(result.points,target+1e-9);
    if(next.time>cursor+1e-9){novaDebt=Math.max(0,novaDebt-(next.time-cursor));cursor=next.time;novaLive=next}
@@ -162,25 +162,38 @@ function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAn
    break;
   }
   const step=baseStep,count=Math.floor((novaDebt+1e-9)/step);if(count<1)break;
-  const at=cursor,seconds=Math.min(count,Math.max(1,Math.floor(.25/step)))*step,r=model.simulate({...configuration,resume:novaLive,seconds});
+  const at=cursor,requests=purchaseRequests.slice(),seconds=(requests.length?1:Math.min(count,Math.max(1,Math.floor(.25/step))))*step,r=model.simulate({...configuration,resume:novaLive,seconds,manualPurchases:requests});
+   if(r.elapsed>0&&requests.length){
+    purchaseRequests.splice(0,requests.length);
+    // Cancel forecast only when an actual purchase mutated the state.
+    if(r.events.some(e=>e.requestId!=null)){
+     cancelNovaExtension();novaForecast.cancel();
+     result.points.length=novaPrefixEnd(result.points,at+1e-8);result.events.length=novaPrefixEnd(result.events,at+1e-8);result.elapsed=at;result.limit=false;
+     novaTarget=at+windowSeconds();novaWindowEnd=novaTarget;novaChart.invalidate(at);lastChartDraw=0;
+     for(const e of r.events)if(e.kind==='bhResearch'&&e.tier===2&&e.index>=4&&e.index<=7&&e.requestId!=null){
+      const choices=OGSimulationSettings.nova().researchChoices;choices[e.index<6?0:1]=e.index;safeStorage.setItem('og-bh-research-choices',JSON.stringify(choices));
+     }
+    }
+   }
   if(r.elapsed<=0)break;const segment=OGTimeline.replaceLiveSegment(result,r,at);novaLive=segment.frame;cursor=segment.end;novaDebt=Math.max(0,novaDebt-r.elapsed);
   if(cursor>=result.elapsed-1e-8){result.elapsed=cursor;result.limit=false;novaRange()}
   if(r.limit){result.limit=true;seek(cursor);pause();return}
  }
- if(novaEnd()-cursor<=windowSeconds()*.2)extend();if(workspaceVisible())novaChart.moveCursor(cursor);if(!lastPaint||now-lastPaint>=OGSimulationSession.UI_REFRESH_MS){seek(cursor);lastPaint=lastPaint?now-(now-lastPaint)%OGSimulationSession.UI_REFRESH_MS:now}raf=requestAnimationFrame(tick)
+ if(!novaExtending&&(novaTarget!==null||novaEnd()-cursor<=windowSeconds()*.2))extend();if(workspaceVisible())novaChart.moveCursor(cursor);if(!lastPaint||now-lastPaint>=OGSimulationSession.UI_REFRESH_MS){seek(cursor);lastPaint=lastPaint?now-(now-lastPaint)%OGSimulationSession.UI_REFRESH_MS:now}raf=requestAnimationFrame(tick)
 }
-function play(){if(primordialEnd!==null)return;if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls?.play();return}if(globalThis.ogOrbitalSession)return;if(novaPending){novaPending.want=!novaPending.want;text('snPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(novaPending.want);globalThis.ogSyncCoreTouch?.();return}if(!result||novaAutomationDirty)run();if(playing)return pause();if(!result)return;if(cursor>=result.elapsed&&!extend())return;globalThis.ogSimulationOwner='supernova';globalThis.ogNovaPlaying=true;started=true;seek(cursor);novaLive=frame;novaDebt=0;novaBufferedIV=!!frame?.blackhole?.born;playing=true;globalThis.ogUpdateSimulationLocks?.();last=0;lastPaint=0;text('snPlay',t('OR_PAUSE'));globalThis.ogSyncLowerPlayback?.(true);raf=requestAnimationFrame(tick)}
+function play(){if(primordialEnd!==null)return;if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls?.play();return}if(globalThis.ogOrbitalSession)return;if(novaPending){novaPending.want=!novaPending.want;text('snPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(novaPending.want);globalThis.ogSyncCoreTouch?.();return}if(!result||novaAutomationDirty)run();if(playing)return pause();if(!result)return;if(cursor>=result.elapsed&&!extend())return;globalThis.ogSimulationOwner='supernova';globalThis.ogNovaPlaying=true;started=true;seek(cursor);novaLive=frame;cursor=novaLive.time;novaDebt=0;novaBufferedIV=!!frame?.blackhole?.born;playing=true;globalThis.ogUpdateSimulationLocks?.();last=0;lastPaint=0;text('snPlay',t('OR_PAUSE'));globalThis.ogSyncLowerPlayback?.(true);raf=requestAnimationFrame(tick)}
 const read=OGSimulationSettings.number,windowSeconds=OGSimulationSettings.windowSeconds,opts=OGSimulationSettings.nova;
 function events(){}
 function sync(){ $n('snTimeline').min=Math.round((result.points[0]?.time||0)*1000);$n('snTimeline').max=Math.round(result.elapsed*1000);events();seek(Math.min(cursor,result.elapsed))}
-let novaAutomationDirty=false,primordialEnd=null;
-function run(keep=false){primordialEnd=null;novaBufferedIV=false;if(!globalThis.ogOrbitalSession)novaAutomationDirty=false;if(globalThis.ogOrbitalSession){if(result&&!started&&result.elapsed>0){seek(0);extend();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;result=model.simulate({...opts(),seconds:0});cursor=0;lastChartDraw=0;sync();extend();return}if(keep&&started&&frame){branch();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;pause();result=model.simulate({...opts(),seconds:0});cursor=0;sync();extend()}
+let novaAutomationDirty=false,primordialEnd=null,lastCoreTick=-Infinity;
+ const purchaseRequests=[];let purchaseSequence=0;
+function run(keep=false){if(!keep)purchaseRequests.length=0;lastCoreTick=-Infinity;primordialEnd=null;novaBufferedIV=false;if(!globalThis.ogOrbitalSession)novaAutomationDirty=false;if(globalThis.ogOrbitalSession){if(result&&!started&&result.elapsed>0){seek(0);extend();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;result=model.simulate({...opts(),seconds:0});cursor=0;lastChartDraw=0;sync();extend();return}if(keep&&started&&frame){branch();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;pause();result=model.simulate({...opts(),seconds:0});cursor=0;sync();extend()}
 function append(res,at,prefix,oldEvents){result={...res,points:[...prefix,...res.points.map(f=>({...f,time:at+f.time}))],events:[...oldEvents,...res.events.map(e=>({...e,time:at+e.time}))],elapsed:at+res.elapsed};sync()}
 function appendFuture(r,at){
  if(!OGTimeline.appendForecast(result,r,at,cursor))return false;
  if(novaSeekTarget!==null&&(result.elapsed>=novaSeekTarget-.001||result.limit)){const target=novaSeekTarget;novaSeekTarget=null;seek(target)}novaRange();if(!playing&&workspaceVisible()){requestAnimationFrame(()=>plot());clearTimeout(novaPlotTimer);novaPlotTimer=setTimeout(()=>{lastChartDraw=0;plot()},300)}return true
 }
-function userNovaSeek(pos,source){if(globalThis.ogOrbitalSession)return;
+function userNovaSeek(pos,source){if(globalThis.ogOrbitalSession)return;purchaseRequests.length=0;lastCoreTick=-Infinity;
  const wasTerminal=primordialEnd!==null;if(primordialEnd!==null){if(pos>=primordialEnd-1e-9)return;primordialEnd=null;result.limit=false;result.events=result.events.filter(e=>e.kind!=='primordialGenesis');source=null;novaWindowEnd=null;}
 if(novaAutomationDirty){run();source=null;}if(novaPending)novaPending.want=false;pause(true);let restored=false;if(pos>result.elapsed&&source?.at(-1)?.time>=pos){cancelNovaExtension();result.points=source.slice();result.elapsed=result.points.at(-1).time;restored=true}if(pos>0)globalThis.ogSimulationOwner='supernova';if(pos>result.elapsed+.001){novaSeekTarget=pos;extend();return}novaSeekTarget=null;seek(pos);extend(restored||wasTerminal)}
 function novaEnd(){return Math.max(result?.elapsed||0,novaWindowEnd??0)}
@@ -189,9 +202,45 @@ function continueForecastRange(){novaRange();lastChartDraw=0;plot()}
 function extend(force=false){if(!result||primordialEnd!==null)return false;if(novaExtending)return true;const window=windowSeconds();if(novaTarget===null){if(!force&&(result.limit||novaEnd()-cursor>window*.2))return false;if(!force&&novaBufferedIV&&playing&&novaLive?.blackhole?.born&&result.elapsed>cursor+1e-8){novaTarget=Math.max(result.elapsed,cursor+window);novaWindowEnd=novaTarget;continueForecastRange()}else{const state=playing&&novaLive?novaLive:started?result.points[Math.max(0,novaPrefixEnd(result.points,cursor+1e-8)-1)]:result.points[0];result.points.length=novaPrefixEnd(result.points,cursor);result.points.push({...state,time:cursor});result.events.length=novaPrefixEnd(result.events,cursor+1e-8);result.elapsed=cursor;result.limit=false;novaTarget=cursor+window;novaWindowEnd=novaTarget;novaChart.invalidate(cursor);continueForecastRange()}}const at=result.elapsed,state=result.points.at(-1),seconds=Math.min(novaTarget-at,state.blackhole?.born?Math.max(2,Math.min(6,speed*.1)):Math.max(8,Math.min(30,speed*.5)));if(seconds<OrbitalModel.dt/Math.max(.01,opts().timeFlow)-1e-8){novaTarget=null;novaRange();return false;}horizon=at+seconds;const options={...opts(),resume:state,seconds};const generation=++novaGeneration;const finish=r=>{if(generation!==novaGeneration)return false;novaExtending=false;const ok=appendFuture(r,at);if((ok||cursor>=at+r.elapsed-1e-8&&r.elapsed>0)&&!result.limit&&result.elapsed<novaTarget-1e-8)setTimeout(()=>{if(generation===novaGeneration)extend()},0);else {novaTarget=null;if(result.limit)novaWindowEnd=result.elapsed;novaRange();}return ok};const localSlice=()=>{const began=performance.now(),slice=Math.min(seconds,novaForecastSlice),r=model.simulate({...options,seconds:slice});novaForecastSlice=Math.max(.1,Math.min(12,slice*2/Math.max(.25,performance.now()-began)));finish(r)};novaExtending=true;if(globalThis.ogOrbitalSession&&at===0){setTimeout(()=>{if(generation===novaGeneration&&novaExtending&&result)localSlice()},0);return true}if(novaExtension.submit(options,finish,()=>{if(generation===novaGeneration){setTimeout(()=>{if(generation===novaGeneration)localSlice()},0)}}))return true;setTimeout(()=>{if(generation===novaGeneration&&novaExtending&&result)localSlice()},0);return true}
 const novaForecast=OGForecastRunner('nova');let novaPending=null;const novaExtension=OGForecastRunner('nova');let novaExtending=false,novaGeneration=0,novaForecastSlice=2,novaTarget=null,novaWindowEnd=null;let novaSeekTarget=null;function cancelNovaExtension(){novaSeekTarget=null;novaTarget=null;novaWindowEnd=null;novaGeneration++;novaExtension.cancel();novaExtending=false}
 const novaPrefixEnd=OGTimeline.prefixEnd;
+// A touch is a mutation of the current settled simulation tick, not a playback
+// command. Preserve simulation debt and let playback fill a missing IV buffer.
+function coreTouch(){
+ if(!playing||!novaLive||!result||globalThis.ogOrbitalSession||primordialEnd!==null)return null;
+ const config=opts(),tick=Math.round(cursor*Math.max(.01,config.timeFlow)/OrbitalModel.dt);
+ if(tick-lastCoreTick<2)return null;
+ const at=cursor,snap=model.simulate({...config,resume:novaLive,manual:{kind:'lower',action:'touch'},seconds:0});
+ const event=snap.events.find(e=>e.kind==='lower'&&e.action==='touch');
+ if(!event)return null;
+ lastCoreTick=tick;
+ const next=snap.points.at(-1);
+ // At an energy cap or below wide-number precision a touch can be a no-op.
+ // An overdrive-only change still affects future production.
+ const energyChanged=W.cmp(next.energy,novaLive.energy)!==0;
+ const chargeChanged=(next.overdriveCharge??0)!==(novaLive.overdriveCharge??0);
+ const peakChanged=W.cmp(next.peak,novaLive.peak)!==0||W.cmp(next.totalPeak??0,novaLive.totalPeak??0)!==0;
+ if(!energyChanged&&!chargeChanged&&!peakChanged&&snap.events.length===1)return null;
+ const gain=W.cmp(next.energy,novaLive.energy)>0?W.sub(next.energy,novaLive.energy):0;
+ cancelNovaExtension();novaForecast.cancel();
+ result.points.length=novaPrefixEnd(result.points,at);
+ result.points.push({...next,time:at});
+ result.events=result.events.filter(e=>e.time<=at);
+ for(const e of snap.events)result.events.push({...e,time:at+e.time});
+ result.elapsed=at;result.limit=false;novaLive=result.points.at(-1);
+ novaTarget=at+windowSeconds();novaWindowEnd=novaTarget;novaAutomationDirty=false;
+ novaChart.invalidate(at);lastChartDraw=0;lastPaint=0;
+ // Do not synchronously redraw the chart or restart RAF for every click.
+ return gain;
+}
+function isPurchase(q){return !!q&&(['element','bhUpgrade','bhResearch','originRepeat'].includes(q.kind)||q.kind==='lower'&&['orbit','allOrbits','upgrade','well','wellMax','star'].includes(q.action))}
+function schedulePurchase(q){
+ const key=JSON.stringify([q.kind,q.action??null,q.index??null,q.symbol??null,q.tier??null]);
+ if(!purchaseRequests.some(r=>r.purchaseKey===key))purchaseRequests.push({...q,purchaseKey:key,requestId:++purchaseSequence});
+ return true;
+}
 function branch(manual=null){if(globalThis.ogSimulationMode==='case'||globalThis.ogOrbitalSession||!frame||!result||manual&&!started)return;
  if(primordialEnd!==null)return;
- if(manual?.kind==='genesis'&&OGSimulationSettings.earlyUniverse()){
+ if(isPurchase(manual))return schedulePurchase(manual);
+  if(manual?.kind==='genesis'&&OGSimulationSettings.earlyUniverse()){
   if(!model.primordialGenesis(frame).ready)return;
   // A terminal action keeps the current snapshot intact and discards all future forecasts.
   const at=cursor;primordialEnd=at;cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true);
@@ -234,7 +283,7 @@ const speedSelect=$n('snSpeeds'),savedSpeed=safeStorage.getItem('og-snSpeeds');
 if([...speedSelect.options].some(o=>o.value===savedSpeed))speedSelect.value=savedSpeed;
 speed=Number(speedSelect.value);globalThis.syncStyledSelect?.(speedSelect);
 speedSelect.addEventListener('change',()=>safeStorage.setItem('og-snSpeeds',speedSelect.value));
-globalThis.ogNovaControls={play,pause:()=>{if(novaPending)novaPending.want=false;pause()},seek:userNovaSeek,branch:manual=>branch(manual),refreshAutomation:refreshNovaAutomation,invalidateAutomation:()=>{if(primordialEnd===null)novaAutomationDirty=true;},reset:()=>{globalThis.ogOrbitalSession=false;globalThis.ogSimulationOwner='supernova';globalThis.ogResetLower?.();run();globalThis.ogUpdateSimulationLocks?.()},suspend:()=>{cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true)},ensure:()=>{if(!result)run();else{seek(cursor);if(!playing)extend()}},refreshView:()=>{lastChartDraw=0;if(result)seek(cursor)},previewCase:f=>{if(globalThis.ogSimulationMode!=='case'||!f||$n('view-supernova').hidden)return;started=false;frame=f;if(!$n('view-supernova').hidden)paint()},speed:v=>{speed=Number(v);$n('snSpeeds').value=String(v);globalThis.syncStyledSelect?.($n('snSpeeds'));safeStorage.setItem('og-snSpeeds',v)},window:v=>{$n('snMinutes').value=String(v);safeStorage.setItem('og-snMinutes',v);if(result){cancelNovaExtension();extend(true)}},getFrame:()=>frame,getFrames:()=>result?.points||[],getState:()=>({primordialCompleted:primordialEnd!==null,pending:!!novaPending?.want,cursor,duration:novaEnd(),computedEnd:result?.elapsed||0,speed,flow:OGSimulationSettings.common().timeFlow,minutes:$n('snMinutes').value,playing:novaPending?.want??playing,started})};
+globalThis.ogNovaControls={play,pause:()=>{if(novaPending)novaPending.want=false;pause()},seek:userNovaSeek,branch:manual=>branch(manual),coreTouch,refreshAutomation:refreshNovaAutomation,invalidateAutomation:()=>{if(primordialEnd===null)novaAutomationDirty=true;},reset:()=>{globalThis.ogOrbitalSession=false;globalThis.ogSimulationOwner='supernova';globalThis.ogResetLower?.();run();globalThis.ogUpdateSimulationLocks?.()},suspend:()=>{purchaseRequests.length=0;cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true)},ensure:()=>{if(!result)run();else{seek(cursor);if(!playing)extend()}},refreshView:()=>{lastChartDraw=0;if(result)seek(cursor)},previewCase:f=>{if(globalThis.ogSimulationMode!=='case'||!f||$n('view-supernova').hidden)return;started=false;frame=f;if(!$n('view-supernova').hidden)paint()},speed:v=>{speed=Number(v);$n('snSpeeds').value=String(v);globalThis.syncStyledSelect?.($n('snSpeeds'));safeStorage.setItem('og-snSpeeds',v)},window:v=>{$n('snMinutes').value=String(v);safeStorage.setItem('og-snMinutes',v);if(result){cancelNovaExtension();extend(true)}},getFrame:()=>frame,getFrames:()=>result?.points||[],getState:()=>({pendingPurchases:purchaseRequests.length,primordialCompleted:primordialEnd!==null,pending:!!novaPending?.want,cursor,duration:novaEnd(),computedEnd:result?.elapsed||0,speed,flow:OGSimulationSettings.common().timeFlow,minutes:$n('snMinutes').value,playing:novaPending?.want??playing,started})};
 
 
 function refreshNovaAutomation(){if(primordialEnd!==null)return;if(globalThis.ogOrbitalSession){novaAutomationDirty=true;if(frame&&!$n('view-supernova').hidden)paint();return}novaAutomationDirty=false;if(cursor>0||started)branch();else run()}

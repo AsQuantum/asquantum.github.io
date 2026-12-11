@@ -64,9 +64,9 @@ define('mechanism:collapse',api=>{
  return api.definition(combined('mechanism:collapse'),title,()=>[api.equationBlock({title,lines:[n('STAR_ENERGY')+'_{'+n('OR_COLLAPSE_ACTION')+'}\\ge10^{12}']})]);
 });
 directory('vacuum-energy',['X|mechanic:energy']);
-directory('orbit-mechanism',['combined|term:frequency','combined|term:tier','orbit-price']);
+directory('orbit-mechanism',['combined|term:frequency','combined|term:tier','orbit-price'],['combined|orbit:rates']);
 directory('collapse-mechanism',['mechanism:collapse','automation:collapse'].map(combined));
-directory('relic-mechanism',['VI|nature:9'],['relic-max-level','relic-speed','relic-options','relic-luck'].map(id=>combined('collection:'+id)));
+directory('relic-mechanism',['VI|nature:9'],['relic-max-level','relic-speed','relic-options','relic-luck'].map(id=>combined('collection:'+id)).concat(combined('relic:general')));
 directory('observation-mechanism',[],['observation','rare-observation'].map(id=>combined('collection:'+id)));
 directory('genesis-mechanism',['automation:genesis','requirement','mass:initial','genesis:initial-energy','nova-record','cap:inherit','dark:inherit'].map(combined).concat('V|genesis:bonus'));
 directory('multiverse-mechanism',['dist:slots','dist:origin','dist:shards','dist:sum','constant:power','requirement:polish'].map(combined),[combined('dist:reward')]);
@@ -77,7 +77,7 @@ define('void-mechanism',api=>{
  const section=(label,id)=>{const target=api.ref(combined(id));return target.get().map((block,i)=>({...block,definitionContext:target,mainSectionLabel:i===0?t(label):undefined}));};
  return api.definition(combined('void-mechanism'),title,()=>[
   ...section('BH_F_G1','mass'),
-  {...api.references(t('MAIN_BLACKHOLE_MECHANISM'),['clock:flow','phase:active','phase:dormant','term:power','phase:flow'].map(id=>api.ref(combined(id)))),mainSectionLabel:t('MAIN_BLACKHOLE_MECHANISM')},
+  {...api.references(t('MAIN_BLACKHOLE_MECHANISM'),['clock:flow','phase:active','phase:dormant','term:power','horizon'].map(id=>api.ref(combined(id)))),mainSectionLabel:t('MAIN_BLACKHOLE_MECHANISM')},
   ...section('BH_F_SPIN','spin'),...section('BH_UI_RADIATION','mechanism:radiation'),
   ...['singularity','feed','burst'].flatMap(id=>{const target=api.ref(combined('automation:'+id));return target.get().map(block=>({...block,definitionContext:target}));})
  ]);
@@ -95,7 +95,13 @@ for(const [id,[era,category]] of Object.entries(mainCatalogs)){
     if(!sections.has(key))sections.set(key,[]);
     const target=api.resolveItem(era,item.id);if(target)sections.get(key).push(target);
    }
-   return [...sections].map(([key,targets])=>api.equationBlock({title:t(key),sectionLabel:sections.size>1?t(key):undefined,mainCatalogGrid:['catalog:III:anomalies','catalog:IV:trials','catalog:VI:catalog','catalog:VI:probe','catalog:VII:laws'].includes(id),mainReferences:targets}));
+   const probability=id==='catalog:VI:nature'?[api.equationBlock({title:t('LATE_NATURE_PROBABILITY'),lines:[
+     'P_{'+api.tex(t('LATE_NATURE_NORMAL'))+'}=86\\%,\\quad P_{'+api.tex(t('LATE_NATURE_RARE'))+'}=14\\%',
+     'p_{'+api.tex(t('LATE_NATURE_NORMAL'))+',i}=\\frac{86\\%}{7}\\approx12.29\\%',
+     'p_{'+api.tex(t('LATE_NATURE_RARE'))+',i}=\\frac{14\\%}{3}\\approx4.67\\%',
+     'P_{'+api.tex(t('LATE_NATURE_RARE'))+',\\mathrm{total}}=\\frac{0.14}{1-0.86^{10}}\\approx17.98\\%'
+    ],description:t('LATE_NATURE_PITY'),showDescription:true})]:[];
+    return [...probability,...[...sections].map(([key,targets])=>api.equationBlock({title:t(key),sectionLabel:sections.size>1?t(key):undefined,mainCatalogGrid:['catalog:III:anomalies','catalog:IV:trials','catalog:VI:catalog','catalog:VI:probe','catalog:VII:laws'].includes(id),mainReferences:targets}))];
   });
  });
 }

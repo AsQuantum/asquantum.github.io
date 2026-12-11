@@ -388,3 +388,8 @@ html[lang="en"] .og-board-caption .og-caption-en{display:none}
 
 /* Game automation categories are independent from initial/factory automation. */
 .og-game-auto-tabs{margin:8px 0 4px}.og-game-auto-tabs button{flex:1;min-width:0}
+/* Manual core gain feedback */
+.og-core-touch{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.og-core-readout .og-energy>.og-core-gain{position:absolute;left:var(--gain-x);top:var(--gain-y);z-index:12;pointer-events:none;white-space:nowrap;font-size:clamp(13px,2vw,18px);font-weight:700;color:#80f1dc;text-shadow:0 1px 5px #102a35,0 0 8px #53d9ce55;max-width:90%;overflow:hidden;text-overflow:ellipsis;animation:og-core-gain-rise .72s ease-out forwards}
+@keyframes og-core-gain-rise{0%{opacity:1;transform:translate(-85%,0) scale(.92)}18%{transform:translate(-85%,-9px) scale(1.05)}100%{opacity:0;transform:translate(calc(-85% + var(--gain-drift)), -52px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.og-core-readout .og-energy>.og-core-gain{animation:og-core-gain-fade .5s linear forwards}@keyframes og-core-gain-fade{from{opacity:1;transform:translate(-85%,-10px)}to{opacity:0;transform:translate(-85%,-10px)}}}

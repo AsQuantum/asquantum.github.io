@@ -83,7 +83,7 @@ function references(){
  const flame=OGOrbitalFormulas.starEffects(35)[0].symbol;
  const phoenix=OGOrbitalFormulas.constellationFactor('Phoenix','OF_NOVA_CORES');
  const rows=[
-  ['nova-reward',OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('cores','SN_MANUAL_NOVA'),h:OGFormulaNotation.effectiveRewardEnergy(tx('SN_MANUAL_NOVA')),coefficient:'0.1',cap:exp,multiplier:factor,exponent:'0.15',threshold:40})],
+  ['nova-reward',OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('cores','SN_MANUAL_NOVA'),h:OGFormulaNotation.effectiveRewardEnergy(),coefficient:'\\frac{1}{10}',cap:exp,multiplier:factor,exponent:'0.15',threshold:40})],
   ['nova-reward-factor',factor+'='+rewardEffect()+'\\times '+flame+'\\times '+phoenix+'\\times 2^{\\text{'+t('SN_MILESTONE_PREFIX')+'174}}\\times3^{\\text{'+t('SN_MILESTONE_PREFIX')+'270}}\\times2^{\\text{'+t('SN_MILESTONE_PREFIX')+'290}}\\times '+tx('BH_R1_2')+'_{'+tx('BH_F_NOVAGAIN')+'}'],
   ['nova-record',record+'_{\\text{'+t('SN_RECORD_NEW')+'}}=\\max('+record+'_{\\text{'+t('SN_RECORD_OLD')+'}},\\min(\\log_{10}'+tx('OR_FORMULA_TERMS_18')+'_{'+tx('SN_MANUAL_NOVA')+'}'+','+exp+'))'],
   ['nova-start-dust',tx('SN_RESET_DUST_AFTER')+'=\\max\\left(\\lfloor 0.01\\times '+tx('SN_RESET_DUST_BEFORE')+'\\rfloor,\\begin{cases}0,&'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'=0\\\\10^{2'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'},&'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'>0\\end{cases}\\right)'],
