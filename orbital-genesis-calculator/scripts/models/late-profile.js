@@ -41,7 +41,7 @@ function syzygyMultiplier(L=12){return 10*OGRelicEffects.multiplier('syzygy',L)*
 // solver. Captured from the previous 40-tick asymptotic normal reference.
 // An explicit previousMassLog overrides this estimate; keep it out of
 // all production and reward expressions.
-const estimatedMassEnergyRatio=5.0069479454039625;
+const estimatedMassEnergyRatio=3.7830374678203467;
 function profile(L=12){
  const a=permanentSources(L),relic=k=>OGRelicEffects.multiplier(k,L),set=OGRelicEffects.setMultiplier;
  return {L,displaySources:a,allLog:OP.permanentLog(a.all),energyLog:sum(a.energy),speed:10**sum(a.speed),

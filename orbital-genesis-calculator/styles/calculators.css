@@ -755,3 +755,8 @@ body>.og-mode-menu-popup .og-mode-menu-item[aria-selected="true"]{color:#a8f3df!
 .da-compact .da-formula-details th:last-child{width:22%}
 .da-compact .da-formula-details td{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:650px){.da-compact .da-named-equation,.da-compact .da-derivation-line,.da-compact .da-math{font-size:15px}}
+
+.da-inspector .og-formula-link{cursor:pointer;white-space:nowrap}
+.da-inspector .da-formula-details{border:1px solid var(--line);border-radius:7px;padding:10px 14px;min-width:0}
+.da-inspector .da-formula-details summary{cursor:pointer}
+.da-inspector .da-named-equation{max-width:100%;overflow-x:auto;padding:5px 0}

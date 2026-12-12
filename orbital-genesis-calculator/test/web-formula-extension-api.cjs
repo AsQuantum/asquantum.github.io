@@ -21,7 +21,8 @@ await ev("("+(function(){
  ])});
 }).toString()+")()");
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=formula]').click();document.querySelector('#language').value='zh';document.querySelector('#language').dispatchEvent(new Event('change'));document.querySelector('[data-main-root=void-mechanism]').click()");
-assert.equal(await ev("document.querySelectorAll('#ogFullFormula [data-main-root]').length"),49);
+// The directory can grow independently of the extension fixture.
+assert.deepEqual(await ev("[...document.querySelectorAll('#ogFullFormula [data-main-root]')].map(x=>x.dataset.mainRoot).sort()"),await ev("[...OGFormulaDirectories.mainRootIds].sort()"));
 assert(await ev("!!document.querySelector('#ogFullFormula [data-formula-target-key=\"combined|fixture:power\"]')"));
 await ev("document.querySelector('#ogFullFormula [data-formula-target-key=\"combined|fixture:power\"]').click()");
 assert(await ev("(()=>{const b=document.querySelector('[data-tree-key=\"combined|fixture:power\"]');return b.querySelector('.og-named-equation')&&b.querySelector('.og-equation-sheet')&&b.querySelector('[data-source-group=\"fixture:item\"]')})()"));

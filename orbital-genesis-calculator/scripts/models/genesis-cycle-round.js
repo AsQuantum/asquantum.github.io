@@ -148,7 +148,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
   if(c.input.ledgerDetail)segmentProductionTime+=dt;
   const passive=.01+.02*c.L+.30+(record>=110?.01:0)+(record>=206?.1:0);
   if(peak>=12){
-   const rewardDust=c.dustRewardLog+log(Math.max(1,record-39)/61)+.12*(peak-12);
+   const rewardDust=W.log(OGOrbitalRules.dustReward(W.fromLogValue(peak),cap,W.fromLogValue(c.dustRewardLog+log(Math.max(1,record-39)/61))));
    const gainDust=rewardDust+log(passive*dt);
    dust=add(dust,gainDust);earned=add(earned,gainDust);
    if(c.input.ledgerDetail)segmentDustGain=add(segmentDustGain,gainDust);
@@ -179,22 +179,23 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
  if(probeTicks===null&&(peak<target||m<c.massFloor))throw Error('causal tick limit');
  return {...snap(),time:ticks*c.step,target,events,ledger:ledger(),tangent:c.input.tangentDetail?tangent:undefined,rows:trace?rows:undefined};
 }
-// Mass-limited asymptote including the passive-dust feedback. Freeze only
-// weak logarithmic modifiers near the target. The recurrence itself is
-// authoritative for this reduced model, especially near startup.
+// Mass-limited diagnostic asymptote. Stardust is capped and contributes
+// only a subleading term. Estimate its balance from the capped reward at
+// the endpoint over the approximate climb duration; the numerical
+// recurrence remains authoritative for this reduced model.
 function threshold(n,D,c,m0=0,{record=c.recordStart,core=c.coreStart}={}){
  const s=R.state(D,c),e=R.target(n,D,c),z=s.z,dt=s.dt;
- const a=s.a,alpha=s.alpha+z*c.dustExp*.12;
+ const a=s.a,alpha=s.alpha;
  const beta=s.beta,w=beta*s.v/(1-alpha);
  if(!(w>0))throw Error('non-subcritical energy feedback');
  const logex=x=>x>16?x:Math.log(Math.expm1(ln*x))/ln;
  const well=Math.max(0,Math.floor((e-3)/log(7))+1),speed=log(OGOrbitalRules.wellFromCoefficient(well,c.wellPerLevel));
  const p=s.price.map((r,i)=>Math.max(1,(e-s.base[i])/r));
  const passive=.01+.02*c.L+.30+(record>=110?.01:0)+(record>=206?.1:0);
- const dustConstant=c.dustRewardLog+log(Math.max(1,record-39)/61)-.12*12+log(passive*dt)-Math.log(-Math.expm1(-.12*w*ln))/ln;
- const dustAt=dustConstant+.12*e;
+ const rewardDust=W.log(OGOrbitalRules.dustReward(W.fromLogValue(e),c.capMax,W.fromLogValue(c.dustRewardLog+log(Math.max(1,record-39)/61))));
+ const dustAt=add(c.initialDustLog,rewardDust+log(passive*dt*Math.max(1,e/w)));
  const decay=c.sources.energySources.dust+c.sources.energySources.cores+c.sources.energySources.nickel+c.sources.energySources.star19;
- const other=-decay+2*log(1+add(0,dustAt))+c.dustExp*dustConstant+c.coreExp*add(0,core)+.5*c.Ni*log(Math.max(1,record-39))
+ const other=-decay+2*log(1+add(0,dustAt))+c.dustExp*add(0,dustAt)+c.coreExp*add(0,core)+.5*c.Ni*log(Math.max(1,record-39))
   +log(OGOrbitalRules.purchaseEnergy(p.reduce((a,b)=>a+b,0)))+log(OGOrbitalRules.wellEnergy(well))+log(1+e);
  let B=log(p[7]),ss=0;
  for(let i=7;i>=1;i--){ss+=a[i]*w;B+=s.ci[i]+speed-logex(ss)}

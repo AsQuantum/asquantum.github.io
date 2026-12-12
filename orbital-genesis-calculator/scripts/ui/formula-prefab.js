@@ -468,14 +468,50 @@ function showReference(ref){
 
 // Public navigation operates on indexed keys, not translated names.
 function byKey(key){return mainFormulaIndex().records.get(modules.canonicalKey(key))?.target??null;}
-function jumpFormula(key,{host='pocket'}={}){
+// Resolve the owning directory using the existing formula dependency graph.
+ // Prefer an inline mechanism definition over an incidental cross-era reference.
+ function pocketDirectory(target){
+  const records=mainFormulaIndex().records;
+  const rootKeys=mainRootIds.map(id=>'combined|'+id);
+  if(rootKeys.includes(target.key))return target.key.slice(9);
+  const candidates=[];
+  for(const key of rootKeys){
+   const root=records.get(key);if(!root)continue;
+   const rid=key.slice(9),owner=rootOwner(rid);
+   const refs=root.references.get(target.key);
+   if(refs?.has('mechanism')){
+    candidates.push({rid,rank:0,distance:1,era:owner===target.era?0:1});continue;
+   }
+   const pending=[{key,depth:0}],seen=new Set([key]);
+   for(let i=0;i<pending.length;i++){
+    const item=pending[i],rec=records.get(item.key);
+    if(!rec)continue;
+    if(item.key===target.key){
+     candidates.push({rid,rank:1,distance:item.depth,era:owner===target.era?0:1});break;
+    }
+    for(const [next,kinds] of rec.references){
+     if(seen.has(next)||![...kinds].some(k=>k!=='legacy-candidate'))continue;
+     // Do not follow another directory merely because it is referenced.
+     if(rootKeys.includes(next)&&next!==target.key)continue;
+     seen.add(next);pending.push({key:next,depth:item.depth+1});
+    }
+   }
+  }
+  candidates.sort((a,b)=>a.rank-b.rank||a.era-b.era||a.distance-b.distance);
+  return candidates[0]?.rid??null;
+ }
+ function jumpFormula(key,{host='pocket'}={}){
  const target=byKey(key);if(!target)return false;
  if(host==='main'){
   document.querySelector('[data-view-target=simulation]')?.click();setFullMode('formula');
   clearMainSearchPanel();mainSearchTarget=target;mainSearchInput.value='';renderMainSearch();renderMain();return true;
  }
  if(host!=='pocket')throw new RangeError('Unknown formula host: '+host);
- pocketSearchTarget=target;show();setMode('formula');update(true);body.scrollTop=0;persist();return true;
+ const root=pocketDirectory(target),owner=root&&rootOwner(root);
+  if(owner){page=owner;id=root;lastGroups[page]=root;}
+  pocketSearchTarget=target.key==='combined|'+root?null:target;
+  search.value='';searchResults.hidden=true;searchResults.replaceChildren();
+  show();setMode('formula');update(true);body.scrollTop=0;persist();return true;
 }
 function locateByKey(key){const target=byKey(key);return !!target&&canMainLocate(target)&&locateFormulaTarget(target);}
 globalThis.OGFormulaNavigation=Object.freeze({jump:jumpFormula,locate:locateByKey,resolve:byKey,list:()=>[...mainFormulaIndex().records.values()].map(r=>({key:r.key,title:r.title,era:r.era,group:r.group,root:r.root}))});

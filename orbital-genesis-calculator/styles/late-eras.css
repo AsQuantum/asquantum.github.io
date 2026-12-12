@@ -793,3 +793,5 @@
 .high-rung-prediction-heading td{border-top:1px dashed #79d5ef;color:#79d5ef;font-size:12px;white-space:normal;text-align:left!important}
 .high-rung-prediction-row{opacity:.72}
 .high-rung-prediction-row td{background:rgba(121,213,239,.035)}
+
+.late-dist-power-source{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:3px}

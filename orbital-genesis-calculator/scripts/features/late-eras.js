@@ -212,6 +212,7 @@ tabs(multi,[
   const footer=node('div','late-panel-footer late-dist-summary',p);
   const totals=node('div','late-dist-summary-grid',footer);
   const head=node('div','late-dist-summary-caption',totals);
+  const selectedCount=node('span','',head),powerSource=node('small','late-dist-power-source',head);
   const cells=[];
   function summaryMetric(k){const cell=node('div','late-dist-summary-metric',totals);label(cell,k,'span');const value=node('strong','',cell);cells.push(value);return value}
   summaryMetric('DA_FIRST_SHORT');summaryMetric('DA_SAME_SHORT');summaryMetric('LATE_ORIGIN_BONUS');summaryMetric('LATE_SHARD_BONUS');
@@ -237,7 +238,9 @@ tabs(multi,[
   function renderSummary(){
    const p=summaryPower();summaryPowerKey=JSON.stringify(p);totals.dataset.powerSource=p.source;totals.dataset.power=String(p.value??'');
    const r=S.rewardMultipliers(levels),active=levels.flatMap((lv,i)=>lv>0?[i]:[]);
-   head.textContent=active.length?t('LATE_DIST_SELECTED_COUNT',{COUNT:active.length}):t('LATE_DIST_NO_DISTORTION');
+   selectedCount.textContent=active.length?t('LATE_DIST_SELECTED_COUNT',{COUNT:active.length}):t('LATE_DIST_NO_DISTORTION');
+   powerSource.textContent=t(p.source==='simulation'?'DA_POWER_SIMULATION':'DA_POWER_INPUT')+' ('+(p.value==null?'—':Number(p.value.toPrecision(5)))+')';
+   powerSource.title=t('DA_MODEL_SCOPE');
    const [first,same]=timeDisplay(levels,p.value);cells[0].title=cells[1].title=t('DA_LEGACY_WARNING')+' · '+t(p.source==='simulation'?'DA_POWER_SIMULATION':'DA_POWER_INPUT')+': '+(p.value??'—');cells[0].textContent=first;cells[1].textContent=same;cells[2].textContent=multiplier(r.origin);cells[3].textContent=multiplier(r.shards);
    removalRows.forEach(({title,values},j)=>{
     const i=active[j],preview=i===undefined?null:S.removalPreview(levels,i);

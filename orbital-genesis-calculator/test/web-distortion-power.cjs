@@ -16,6 +16,45 @@ assert.deepEqual(result.map(x=>x.power),[100,101,141,141,80]);
 assert.deepEqual(result.map(x=>x.lower),['100','100','100','80','80']);
 assert.notEqual(result[1].first,result[2].first);
 assert.equal(result[2].first,result[3].first);
+const inspector=await ev(`(()=>{
+ const host=document.querySelector('#distortionAnalytic'),draft=OGDistortionDraft,saved=draft.snapshot(),results=[];
+ const capture=mode=>{
+  const panel=host.querySelector('[data-da-inspector]');
+  const links=[...panel.querySelectorAll('[data-da-ref]')],keys=[...new Set(links.map(x=>x.dataset.daRef))];
+  return {mode,visible:!panel.hidden,rows:panel.querySelectorAll('.da-named-equation').length,links:links.length,keys,values:links.map(x=>x.textContent),bad:panel.querySelectorAll('.katex-error').length,invalid:/NaN|undefined/.test(panel.textContent),inRow:!!panel.closest('.da-inspect-row')};
+ };
+ for(const mode of ['single','pair','quad']){
+  host.querySelector('[data-da-tab="'+mode+'"]').click();
+  host.querySelector('[data-da-pane="'+mode+'"] [data-da-plan]').click();
+  results.push(capture(mode));
+ }
+ host.querySelector('[data-da-tab="custom"]').click();
+ draft.update({levels:[4,0,0,0,4,4,0,4],power:100});
+ results.push(capture('custom'));
+ const keys=[...new Set(results.flatMap(x=>x.keys))];
+ const unresolved=keys.filter(key=>!OGFormulaNavigation.resolve(key));
+ const jumps=[];
+ for(const key of keys){
+  const ref=[...host.querySelectorAll('[data-da-inspector] [data-da-ref]')].find(x=>x.dataset.daRef===key);
+  if(!ref)continue;
+  if(!ref.getBoundingClientRect().height)ref.closest('details')?.setAttribute('open','');
+  ref.click();
+  const popup=document.querySelector('#ogFormulaPopup');
+  jumps.push({key,target:popup.querySelector('[data-pocket-formula]')?.dataset.pocketFormula,page:popup.querySelector('[data-formula-page].active')?.dataset.formulaPage});
+ }
+ const req=jumps.find(x=>x.key==='combined|requirement');
+ const correctRequirement=req?.page==='V'&&req?.target==='combined|requirement';
+ const activeLabel=host.querySelector('[data-da-inspector] [data-da-ref="combined|requirement"]').textContent;
+ OGFormulaPrefab.close();
+ draft.update(saved);
+ return {results,unresolved,jumps,correctRequirement,activeLabel};
+})()`);
+for(const x of inspector.results){assert(x.visible&&x.rows>10&&x.links>15);assert.equal(x.bad,0);assert(!x.invalid);assert.equal(x.inRow,x.mode!=='custom');assert(x.values.some(v=>v.includes('(100)'))||x.values.some(v=>v.includes('(80)')));}
+assert.deepEqual(inspector.unresolved,[]);
+assert(inspector.correctRequirement,JSON.stringify(inspector.jumps));
+for(const j of inspector.jumps)assert.equal(j.target,await ev("OGFormulaNavigation.resolve("+JSON.stringify(j.key)+").key"));
+assert(inspector.activeLabel.includes("(1.11)"));
+console.log('PASS single/pair/quad/custom semantic formula dependencies',JSON.stringify(inspector.results.map(({mode,rows,links,keys})=>({mode,rows,links,keys}))));
 assert.deepEqual(errors,[]);
 console.log('PASS independent and live power sources, no double penalty, fallback',JSON.stringify(result));
 }finally{ws?.close();chrome.kill();await wait(300);try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}})().catch(e=>{console.error(e);process.exitCode=1});
