@@ -40,7 +40,7 @@ globalThis.OGTimelineChart=function(root,legend,series){
  requestAnimationFrame(sampleFrame);
  update(at);
  const drag=e=>{const r=root.querySelector('svg')?.getBoundingClientRect();if(!r?.width||!dragDomain||dragX===e.clientX)return;dragX=e.clientX;const [from,to]=dragDomain;config[3](from+Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*1000-60)/900))*(to-from),dragSource)};
- root.onpointerdown=e=>{if(e.button!==0)return;dragDomain=[start,span];dragSource=latestSource?.slice();dragX=null;root.setPointerCapture(e.pointerId);drag(e)};
+ root.onpointerdown=e=>{if(e.button!==0)return;dragDomain=[start,span];dragSource=latestSource;dragX=null;root.setPointerCapture(e.pointerId);drag(e)};
  root.onpointermove=e=>{if(root.hasPointerCapture(e.pointerId))drag(e)};
  root.onpointerup=e=>{if(root.hasPointerCapture(e.pointerId)){drag(e);root.releasePointerCapture(e.pointerId)}dragDomain=null;dragX=null;dragSource=null};
  root.onpointercancel=e=>{if(root.hasPointerCapture(e.pointerId))root.releasePointerCapture(e.pointerId);dragDomain=null;dragX=null;dragSource=null};

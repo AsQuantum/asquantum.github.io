@@ -94,7 +94,7 @@ function detail(){
 }
 
 const novaChart=OGTimelineChart($n('snChart'),$n('snChartLegend'),[['energy','#7ce4e9','STAR_ENERGY'],['gameRate','#ad9cff','OR_GAME_RATE'],['dust','#efc477','STAR_DUST'],['cores','#ffad86','SN_CORES'],['darkMatter','#c8a5fa','OR_DARK_MATTER'],['genesis.origin','#f1f1ef','LATE_ORIGIN']]);
-let lastChartDraw=0,novaPlotTimer=0,novaLive=null,novaDebt=0,novaBufferedIV=false;const workspaceVisible=()=>!!globalThis.ogSimulationPanelVisible?.()&&globalThis.ogSimulationMode!=='case';function plot(){if(!result||!workspaceVisible())return;if(performance.now()-lastChartDraw<250&&result.points.length>1){novaChart.update(cursor,result.points[0].time,novaEnd(),result.points);return}lastChartDraw=performance.now();novaChart.draw(result.points,novaEnd(),cursor,pos=>userNovaSeek(pos));}
+let lastChartDraw=0,novaPlotTimer=0,novaLive=null,novaDebt=0;const workspaceVisible=()=>!!globalThis.ogSimulationPanelVisible?.()&&globalThis.ogSimulationMode!=='case';function plot(){if(!result||!workspaceVisible())return;if(performance.now()-lastChartDraw<250&&result.points.length>1){novaChart.update(cursor,result.points[0].time,novaEnd(),result.points);return}lastChartDraw=performance.now();novaChart.draw(result.points,novaEnd(),cursor,pos=>userNovaSeek(pos));}
 const capPosition=x=>Math.max(0,Math.min(100,(x-40)/266*100));
 function paintCap(){
  text('snBarRecord',frame.record?'e'+frame.record.toFixed(2):'—');$n('snReadyBar').style.width=capPosition(frame.cap)+'%';
@@ -151,13 +151,12 @@ function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAn
  const deadline=performance.now()+Math.min(10,Math.max(4,delta*1000*.65));
  const configuration=opts(),baseStep=OrbitalModel.dt/Math.max(.01,configuration.timeFlow);
  while(novaLive&&performance.now()<deadline){
-  // IV can be reset-heavy. Replay authoritative worker frames instead of calculating
-  // the same interval twice. A branch invalidates future frames before interaction.
-  if(!scheduledRequests.length&&novaLive.blackhole?.born&&result.elapsed>cursor+baseStep-1e-8){
-   if(!novaBufferedIV){novaBufferedIV=true;cancelNovaExtension();extend(true)}
+  if(result.limit&&cursor>=result.elapsed-1e-8){if(result.halt==='primordialGenesis')primordialEnd=result.elapsed;seek(cursor);pause();return}
+  // Replay authoritative settled frames at every stage, without recalculation.
+  if(!scheduledRequests.length&&result.elapsed>cursor+baseStep-1e-8){
    const target=Math.min(result.elapsed,cursor+novaDebt),next=OGTimeline.sample(result.points,target+1e-9);
    if(next.time>cursor+1e-9){novaDebt=Math.max(0,novaDebt-(next.time-cursor));cursor=next.time;novaLive=next}
-   if(result.limit&&cursor>=result.elapsed-1e-8){seek(cursor);pause();return}
+   if(result.limit&&cursor>=result.elapsed-1e-8){if(result.halt==='primordialGenesis')primordialEnd=result.elapsed;seek(cursor);pause();return}
    if(!novaExtending&&result.elapsed-cursor<=windowSeconds()*.2)extend();
    break;
   }
@@ -168,20 +167,25 @@ function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAn
     // Cancel forecast only when an actual scheduled command mutated the state.
     if(r.events.some(e=>e.requestId!=null)){
      cancelNovaExtension();novaForecast.cancel();
-     result.points.length=novaPrefixEnd(result.points,at+1e-8);result.events.length=novaPrefixEnd(result.events,at+1e-8);result.elapsed=at;result.limit=false;
+     result.points.length=novaPrefixEnd(result.points,at+1e-8);result.events.length=novaPrefixEnd(result.events,at+1e-8);result.elapsed=at;result.limit=false;result.halt=null;
      novaTarget=at+windowSeconds();novaWindowEnd=novaTarget;novaChart.invalidate(at);lastChartDraw=0;
      for(const e of r.events)if(e.kind==='bhResearch'&&e.tier===2&&e.index>=4&&e.index<=7&&e.requestId!=null){
       const choices=OGSimulationSettings.nova().researchChoices;choices[e.index<6?0:1]=e.index;safeStorage.setItem('og-bh-research-choices',JSON.stringify(choices));
      }
     }
    }
-  if(r.elapsed<=0)break;const segment=OGTimeline.replaceLiveSegment(result,r,at);novaLive=segment.frame;cursor=segment.end;novaDebt=Math.max(0,novaDebt-r.elapsed);
+  if(r.elapsed<=0)break;
+   if(requests.length&&!r.events.some(e=>e.requestId!=null)&&result.elapsed>=at+r.elapsed-1e-8){
+    const cached=OGTimeline.sample(result.points,at+r.elapsed+1e-9);
+    if(cached.time>at+1e-9){cursor=cached.time;novaLive=cached;novaDebt=Math.max(0,novaDebt-(cursor-at));continue;}
+   }
+   const segment=OGTimeline.replaceLiveSegment(result,r,at);novaLive=segment.frame;cursor=segment.end;novaDebt=Math.max(0,novaDebt-r.elapsed);
   if(r.halt==='primordialGenesis'){
     // Terminal Genesis is now a settled manual command, not a UI branch.
     primordialEnd=cursor;cancelNovaExtension();novaForecast.cancel();novaPending=null;pause(true);
     result.points.length=novaPrefixEnd(result.points,cursor);result.points.push({...novaLive,time:cursor});
     result.events=result.events.filter(e=>e.time<=cursor+1e-9);
-    result.elapsed=cursor;result.limit=true;novaWindowEnd=cursor;lastChartDraw=0;
+    result.elapsed=cursor;result.limit=true;result.halt='primordialGenesis';novaWindowEnd=cursor;lastChartDraw=0;
     novaChart.invalidate(cursor);sync();novaRange();return;
    }
    if(cursor>=result.elapsed-1e-8){result.elapsed=cursor;result.limit=false;novaRange()}
@@ -189,56 +193,44 @@ function tick(now){if(!playing)return;if(document.hidden){last=now;raf=requestAn
  }
  if(!novaExtending&&(novaTarget!==null||novaEnd()-cursor<=windowSeconds()*.2))extend();if(workspaceVisible())novaChart.moveCursor(cursor);if(!lastPaint||now-lastPaint>=OGSimulationSession.UI_REFRESH_MS){seek(cursor);lastPaint=lastPaint?now-(now-lastPaint)%OGSimulationSession.UI_REFRESH_MS:now}raf=requestAnimationFrame(tick)
 }
-function play(){if(primordialEnd!==null)return;if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls?.play();return}if(globalThis.ogOrbitalSession)return;if(novaPending){novaPending.want=!novaPending.want;text('snPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(novaPending.want);globalThis.ogSyncCoreTouch?.();return}if(!result||novaAutomationDirty)run();if(playing)return pause();if(!result)return;if(cursor>=result.elapsed&&!extend())return;globalThis.ogSimulationOwner='supernova';globalThis.ogNovaPlaying=true;started=true;seek(cursor);novaLive=frame;cursor=novaLive.time;novaDebt=0;novaBufferedIV=!!frame?.blackhole?.born;playing=true;globalThis.ogUpdateSimulationLocks?.();last=0;lastPaint=0;text('snPlay',t('OR_PAUSE'));globalThis.ogSyncLowerPlayback?.(true);raf=requestAnimationFrame(tick)}
+function play(){if(primordialEnd!==null)return;if(globalThis.ogSimulationMode==='case'){globalThis.ogOrbitalCaseControls?.play();return}if(globalThis.ogOrbitalSession)return;if(novaPending){novaPending.want=!novaPending.want;text('snPlay',t(novaPending.want?'OR_PAUSE':'OR_PLAY'));globalThis.ogSyncLowerPlayback?.(novaPending.want);globalThis.ogSyncCoreTouch?.();return}if(!result||novaAutomationDirty)run();if(playing)return pause();if(!result)return;if(cursor>=result.elapsed&&!extend())return;globalThis.ogSimulationOwner='supernova';globalThis.ogNovaPlaying=true;started=true;seek(cursor);novaLive=frame;cursor=novaLive.time;novaDebt=0;playing=true;globalThis.ogUpdateSimulationLocks?.();last=0;lastPaint=0;text('snPlay',t('OR_PAUSE'));globalThis.ogSyncLowerPlayback?.(true);raf=requestAnimationFrame(tick)}
 const read=OGSimulationSettings.number,windowSeconds=OGSimulationSettings.windowSeconds,opts=OGSimulationSettings.nova;
 function events(){}
 function sync(){ $n('snTimeline').min=Math.round((result.points[0]?.time||0)*1000);$n('snTimeline').max=Math.round(result.elapsed*1000);events();seek(Math.min(cursor,result.elapsed))}
 let novaAutomationDirty=false,primordialEnd=null,lastCoreTick=-Infinity;
  const scheduledRequests=[];let purchaseSequence=0;
-function run(keep=false){if(!keep)scheduledRequests.length=0;lastCoreTick=-Infinity;primordialEnd=null;novaBufferedIV=false;if(!globalThis.ogOrbitalSession)novaAutomationDirty=false;if(globalThis.ogOrbitalSession){if(result&&!started&&result.elapsed>0){seek(0);extend();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;result=model.simulate({...opts(),seconds:0});cursor=0;lastChartDraw=0;sync();extend();return}if(keep&&started&&frame){branch();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;pause();result=model.simulate({...opts(),seconds:0});cursor=0;sync();extend()}
+function run(keep=false){if(!keep)scheduledRequests.length=0;lastCoreTick=-Infinity;primordialEnd=null;if(!globalThis.ogOrbitalSession)novaAutomationDirty=false;if(globalThis.ogOrbitalSession){if(result&&!started&&result.elapsed>0){seek(0);extend();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;result=model.simulate({...opts(),seconds:0});cursor=0;lastChartDraw=0;sync();extend();return}if(keep&&started&&frame){branch();return}cancelNovaExtension();novaForecast.cancel();novaPending=null;started=false;pause();result=model.simulate({...opts(),seconds:0});cursor=0;sync();extend()}
 function append(res,at,prefix,oldEvents){result={...res,points:[...prefix,...res.points.map(f=>({...f,time:at+f.time}))],events:[...oldEvents,...res.events.map(e=>({...e,time:at+e.time}))],elapsed:at+res.elapsed};sync()}
 function appendFuture(r,at){
  if(!OGTimeline.appendForecast(result,r,at,cursor))return false;
- if(novaSeekTarget!==null&&(result.elapsed>=novaSeekTarget-.001||result.limit)){const target=novaSeekTarget;novaSeekTarget=null;seek(OGTimeline.sample(result.points,target+1e-9).time)}novaRange();if(!playing&&workspaceVisible()){requestAnimationFrame(()=>plot());clearTimeout(novaPlotTimer);novaPlotTimer=setTimeout(()=>{lastChartDraw=0;plot()},300)}return true
+ novaRange();if(!playing&&workspaceVisible()){requestAnimationFrame(()=>plot());clearTimeout(novaPlotTimer);novaPlotTimer=setTimeout(()=>{lastChartDraw=0;plot()},300)}return true
 }
-// A backward seek is a new timeline branch, not a replay of the abandoned
-// forecast. A drag may hold an old snapshot array; never restore it after rewinding.
-const abandonedSeekSources=new WeakSet();
-function rewindNova(pos,source){
- if(source)abandonedSeekSources.add(source);
- const state=OGTimeline.sample(result.points,Math.max(result.points[0].time,pos)+1e-9),at=state.time;
- cancelNovaExtension();novaForecast.cancel();novaPending=null;
- result.points=result.points.slice(0,novaPrefixEnd(result.points,at));
- result.points.push(state);
- result.events=result.events.filter(e=>e.time<=at+1e-9);
- result.elapsed=at;result.limit=false;result.halt=null;
- novaLive=state;novaDebt=0;novaBufferedIV=false;lastChartDraw=0;
- novaTarget=at+windowSeconds();novaWindowEnd=novaTarget;
- novaChart.invalidate(at);seek(at);novaRange();extend();
-}
+// Seeking is read-only: keep authoritative history and forecast on the same
+// branch. Only an actual command or configuration mutation invalidates it.
 function userNovaSeek(pos,source){
- if(globalThis.ogOrbitalSession||!result)return;
+ if(globalThis.ogOrbitalSession||!result||!Number.isFinite(pos))return;
  scheduledRequests.length=0;lastCoreTick=-Infinity;
- const wasTerminal=primordialEnd!==null;
- if(wasTerminal){if(pos>=primordialEnd-1e-9)return;primordialEnd=null;result.limit=false;result.events=result.events.filter(e=>e.kind!=='primordialGenesis');source=null;}
  if(novaAutomationDirty){run();source=null;}
  if(novaPending)novaPending.want=false;pause(true);
- if(pos<cursor-1e-9||wasTerminal){
-  globalThis.ogSimulationOwner='supernova';rewindNova(pos,source);return;
+ // Explicit integration fixtures may extend the current prefix, but an old
+ // snapshot cannot replace any already committed frame on the active branch.
+ if(pos>result.elapsed&&source&&source.length>result.points.length&&
+    result.points.every((f,i)=>source[i]===f)&&source.at(-1)?.time>=pos&&!result.limit){
+  cancelNovaExtension();result.points=source.slice();result.elapsed=result.points.at(-1).time;
  }
- let restored=false;
- if(pos>result.elapsed&&source&&!abandonedSeekSources.has(source)&&source.at(-1)?.time>=pos){
-  cancelNovaExtension();result.points=source.slice();result.elapsed=result.points.at(-1).time;restored=true;
- }
- if(pos>0)globalThis.ogSimulationOwner='supernova';
- if(pos>result.elapsed+.001){novaSeekTarget=pos;extend(true);return}
- novaSeekTarget=null;seek(OGTimeline.sample(result.points,pos+1e-9).time);extend(restored);
+ const state=OGTimeline.sample(result.points,Math.max(result.points[0].time,Math.min(pos,result.elapsed))+1e-9);
+ primordialEnd=result.halt==='primordialGenesis'&&state.time>=result.elapsed-1e-9?result.elapsed:null;
+ if(state.time>0)globalThis.ogSimulationOwner='supernova';
+ novaLive=state;novaDebt=0;seek(state.time);extend();
 }
 function novaEnd(){return Math.max(result?.elapsed||0,novaWindowEnd??0)}
 function novaRange(){const e=$n('snTimeline');e.max=Math.round(novaEnd()*1000);e.dataset.computedEnd=Math.round(result.elapsed*1000);e.value=Math.round(cursor*1000);e.style.setProperty('--timeline-progress',(100*(cursor-result.points[0].time)/Math.max(.001,novaEnd()-result.points[0].time))+'%');text('snTimelineLabel',stamp(cursor)+' / '+stamp(novaEnd()));novaChart.update(cursor,result.points[0].time,novaEnd(),result.points)}
 function continueForecastRange(){novaRange();lastChartDraw=0;plot()}
-function extend(force=false){if(!result||primordialEnd!==null)return false;if(novaExtending)return true;const window=windowSeconds();if(novaTarget===null){if(!force&&(result.limit||novaEnd()-cursor>window*.2))return false;if(!force&&novaBufferedIV&&playing&&novaLive?.blackhole?.born&&result.elapsed>cursor+1e-8){novaTarget=Math.max(result.elapsed,cursor+window);novaWindowEnd=novaTarget;continueForecastRange()}else{const state=playing&&novaLive?novaLive:OGTimeline.sample(result.points,cursor+1e-9);cursor=state.time;result.points.length=novaPrefixEnd(result.points,cursor);result.points.push(state);result.events.length=novaPrefixEnd(result.events,cursor+1e-8);result.elapsed=cursor;result.limit=false;novaTarget=cursor+window;novaWindowEnd=novaTarget;novaChart.invalidate(cursor);continueForecastRange()}}const at=result.elapsed,state=result.points.at(-1),seconds=Math.min(novaTarget-at,state.blackhole?.born?Math.max(2,Math.min(6,speed*.1)):Math.max(8,Math.min(30,speed*.5)));if(seconds<OrbitalModel.dt/Math.max(.01,opts().timeFlow)-1e-8){novaTarget=null;novaRange();return false;}horizon=at+seconds;const options={...opts(),resume:state,seconds};const generation=++novaGeneration;const finish=r=>{if(generation!==novaGeneration)return false;novaExtending=false;const ok=appendFuture(r,at);if((ok||cursor>=at+r.elapsed-1e-8&&r.elapsed>0)&&!result.limit&&result.elapsed<novaTarget-1e-8)setTimeout(()=>{if(generation===novaGeneration)extend()},0);else {novaTarget=null;if(result.limit)novaWindowEnd=result.elapsed;novaRange();}return ok};const localSlice=()=>{const began=performance.now(),slice=Math.min(seconds,novaForecastSlice),r=model.simulate({...options,seconds:slice});novaForecastSlice=Math.max(.1,Math.min(12,slice*2/Math.max(.25,performance.now()-began)));finish(r)};novaExtending=true;if(globalThis.ogOrbitalSession&&at===0){setTimeout(()=>{if(generation===novaGeneration&&novaExtending&&result)localSlice()},0);return true}if(novaExtension.submit(options,finish,()=>{if(generation===novaGeneration){setTimeout(()=>{if(generation===novaGeneration)localSlice()},0)}}))return true;setTimeout(()=>{if(generation===novaGeneration&&novaExtending&&result)localSlice()},0);return true}
-const novaForecast=OGForecastRunner('nova');let novaPending=null;const novaExtension=OGForecastRunner('nova');let novaExtending=false,novaGeneration=0,novaForecastSlice=2,novaTarget=null,novaWindowEnd=null;let novaSeekTarget=null;function cancelNovaExtension(){novaSeekTarget=null;novaTarget=null;novaWindowEnd=null;novaGeneration++;novaExtension.cancel();novaExtending=false}
+function extend(force=false){if(!result||primordialEnd!==null)return false;if(novaExtending)return true;const window=windowSeconds();if(result.limit)return false;if(novaTarget===null){
+  if(!force&&novaEnd()-cursor>window*.2)return false;
+  novaTarget=Math.max(result.elapsed,cursor+window);novaWindowEnd=novaTarget;continueForecastRange();
+ }const at=result.elapsed,state=result.points.at(-1),seconds=Math.min(novaTarget-at,state.blackhole?.born?Math.max(2,Math.min(6,speed*.1)):Math.max(8,Math.min(30,speed*.5)));if(seconds<OrbitalModel.dt/Math.max(.01,opts().timeFlow)-1e-8){novaTarget=null;novaRange();return false;}horizon=at+seconds;const options={...opts(),resume:state,seconds};const generation=++novaGeneration;const finish=r=>{if(generation!==novaGeneration)return false;novaExtending=false;const ok=appendFuture(r,at);if((ok||cursor>=at+r.elapsed-1e-8&&r.elapsed>0)&&!result.limit&&result.elapsed<novaTarget-1e-8)setTimeout(()=>{if(generation===novaGeneration)extend()},0);else {novaTarget=null;if(result.limit)novaWindowEnd=result.elapsed;novaRange();}return ok};const localSlice=()=>{const began=performance.now(),slice=Math.min(seconds,novaForecastSlice),r=model.simulate({...options,seconds:slice});novaForecastSlice=Math.max(.1,Math.min(12,slice*2/Math.max(.25,performance.now()-began)));finish(r)};novaExtending=true;if(globalThis.ogOrbitalSession&&at===0){setTimeout(()=>{if(generation===novaGeneration&&novaExtending&&result)localSlice()},0);return true}if(novaExtension.submit(options,finish,()=>{if(generation===novaGeneration){setTimeout(()=>{if(generation===novaGeneration)localSlice()},0)}}))return true;setTimeout(()=>{if(generation===novaGeneration&&novaExtending&&result)localSlice()},0);return true}
+const novaForecast=OGForecastRunner('nova');let novaPending=null;const novaExtension=OGForecastRunner('nova');let novaExtending=false,novaGeneration=0,novaForecastSlice=2,novaTarget=null,novaWindowEnd=null;function cancelNovaExtension(){novaTarget=null;novaWindowEnd=null;novaGeneration++;novaExtension.cancel();novaExtending=false}
 const novaPrefixEnd=OGTimeline.prefixEnd;
 // A touch is a mutation of the current settled simulation tick, not a playback
 // command. Preserve simulation debt and let playback fill a missing IV buffer.
@@ -263,7 +255,7 @@ function coreTouch(){
  result.points.push({...next,time:at});
  result.events=result.events.filter(e=>e.time<=at);
  for(const e of snap.events)result.events.push({...e,time:at+e.time});
- result.elapsed=at;result.limit=false;novaLive=result.points.at(-1);
+ result.elapsed=at;result.limit=false;result.halt=null;novaLive=result.points.at(-1);
  novaTarget=at+windowSeconds();novaWindowEnd=novaTarget;novaAutomationDirty=false;
  novaChart.invalidate(at);lastChartDraw=0;lastPaint=0;
  // Do not synchronously redraw the chart or restart RAF for every click.
@@ -292,7 +284,7 @@ function branch(manual=null){if(globalThis.ogSimulationMode==='case'||globalThis
   safeStorage.setItem('og-bh-research-choices',JSON.stringify(choices));
  }
 
- result.points.length=novaPrefixEnd(result.points,at);result.points.push({...snap.points.at(-1),time:at});result.events=result.events.filter(e=>e.time<=at+1e-9);for(const e of snap.events)result.events.push({...e,time:at+e.time});result.elapsed=at;result.limit=false;novaLive=result.points.at(-1);novaDebt=0;lastChartDraw=0;novaAutomationDirty=false;
+ result.points.length=novaPrefixEnd(result.points,at);result.points.push({...snap.points.at(-1),time:at});result.events=result.events.filter(e=>e.time<=at+1e-9);for(const e of snap.events)result.events.push({...e,time:at+e.time});result.elapsed=at;result.limit=false;result.halt=null;novaLive=result.points.at(-1);novaDebt=0;lastChartDraw=0;novaAutomationDirty=false;
  // Establish the replacement forecast before rendering. extend() with
  // an explicit target does not truncate again or synchronously rebuild
  // the chart; even a slow or failing paint cannot prevent submission.

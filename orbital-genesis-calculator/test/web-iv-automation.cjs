@@ -92,7 +92,7 @@ console.log('IV shared frame refresh and research I UI',refresh);
 // precomputed rolling buffer. Compare the playback cursor AND mass, not UI text alone.
 await ev("OGFormulaPrefab.close();document.querySelector('#simStartPreset').value='primordial';document.querySelector('#simStartPreset').dispatchEvent(new Event('change',{bubbles:true}));ogNovaControls.speed(60);ogNovaControls.window(3)");
 await wait(200);
-const seedAt=await ev("(()=>{const C=ogNovaControls,M=SupernovaModel,B=OGBlackHole;const at=C.getState().computedEnd+10;let f=M.simulate({seconds:0,blackholeEnabled:true,fromStart:true}).points[0];f={...f,time:at,record:274,milestoneRecord:274,cap:50,completedChallenges:[],blackhole:{...B.defaults(),born:true,active:true,remaining:1000,phaseDuration:1000,singularities:1,mass:0,peak:0}};C.seek(at,[{...f,time:0},f]);return at})()");
+const seedAt=await ev("(()=>{const C=ogNovaControls,M=SupernovaModel,B=OGBlackHole;const at=C.getState().computedEnd+10;let f=M.simulate({seconds:0,blackholeEnabled:true,fromStart:true}).points[0];f={...f,time:at,record:274,milestoneRecord:274,cap:50,completedChallenges:[],blackhole:{...B.defaults(),born:true,active:true,remaining:1000,phaseDuration:1000,singularities:1,mass:0,peak:0}};C.seek(at,[...C.getFrames(),f]);return at})()");
 for(let i=0;i<120;i++){if(await ev("ogNovaControls.getState().computedEnd")>=seedAt+125)break;await wait(100)}
 assert.ok(await ev("ogNovaControls.getState().computedEnd")>=seedAt+100,'IV forecast buffer prepared');
 // UI publishes at a shared real-time cadence, independent of playback speed.

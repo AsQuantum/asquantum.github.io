@@ -18,7 +18,6 @@ function appendForecast(result,segment,at,cursor){
  if(!result||(at>cursor+1e-8&&result.elapsed!==at)||at+segment.elapsed<=cursor+1e-8)return false;
  if(segment.limit){result.limit=true;result.halt=segment.halt}
  if(segment.elapsed<=0)return false;
- if(at>cursor+1e-9)result.points[result.points.length-1]={...segment.points[0],time:at};
  for(const f of segment.points.slice(1))if(at+f.time>cursor+1e-8)result.points.push({...f,time:at+f.time});
  for(const e of segment.events)if(at+e.time>cursor+1e-8)result.events.push({...e,time:at+e.time});
  result.elapsed=at+segment.elapsed;return true
