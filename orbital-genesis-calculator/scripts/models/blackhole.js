@@ -11,8 +11,9 @@ const MASS_GROWTH_NATURAL=0.00021, MASS_GROWTH_LOG10=MASS_GROWTH_NATURAL/Math.LN
 const milestones=[1,2,3,20,30,50,65,90], spinStages=[25,50,65,75,90];
  // Original UI: unlocks after reaching the first singularity.
  const singularityAutoUnlocked=s=>!!(s?.born||s?.originAutoSingularity);
- // Origin-tree inheritance unlocks the singularity switch, not other IV automation.
- const voidAutomationUnlocked=(s,gate=0)=>!!s?.born&&(!s.originAutoSingularity||root.OGWide.cmp(s.singularities??0,0)>0)&&root.OGWide.cmp(highestMass(s),gate)>=0;
+ // Accretion automation permission follows the current universe's highest mass.
+ // The local singularity is a physical-phase activation boundary, not a purchase gate.
+ const voidAutomationUnlocked=(s,gate=0)=>!!s?.born&&root.OGWide.cmp(highestMass(s),gate)>=0;
 const defaults=()=>({mass:0,peak:0,energy:0,dm:'0',earned:'0',cores:'0',swallowed:0,feeds:0,singularities:0,levels:[0,0,0],research1:[],research2:[],trials:[],trial:-1,active:false,remaining:90,radiation:0,tau:1,k:MASS_GROWTH_LOG10,massBonus:1,extraPower:0,extraSpin:1,activeBonus:0,halfLife:120,reward:'0'});
 function log(v){if(root.OGWide.layered(v))return root.OGWide.log(v);let s=String(v).trim(),m=s.match(/^(?:(\d+(?:\.\d*)?|\.\d+))?(?:e([+-]?\d+(?:\.\d+)?))?$/i);if(!m||(!m[1]&&!m[2]))return NaN;if(m[1]&&Number(m[1])===0)return -Infinity;return Math.log10(m[1]?Number(m[1]):1)+Number(m[2]||0)}
 function fmt(x){if(x===-Infinity)return '0';if(!Number.isFinite(x))return '—';if(x>=1e7)return 'e'+x.toExponential(2).replace('e+','e');if(x<5&&x>=0)return Number((10**x).toPrecision(8)).toString();let e=Math.floor(x),m=Number((10**(x-e)).toPrecision(4));if(m>=10){m=1;e++}return m+'e'+e}
@@ -155,12 +156,12 @@ function cyclePolicy(state,{challenge,allGatesOpen,goldLevel,initialEnabled,game
  const followCycle=(s=state)=>!!s?.born&&horizonUnlocked(s);
  const firstPending=()=>false; // Legacy first-recovery flag is not a forced pre-horizon reset.
  const firstAvailable=(f,s=state)=>!!s&&!s.born&&allGatesOpen()&&atEnergy(f,s);
- const followPending=(s=state)=>firstPending(s)||followCycle(s)&&(s.novaSinceSingularity||0)===0;
+ const followPending=()=>false; // Linked nova settles within the singularity transaction; never a future eligibility gate.
  const recommended=(f,at=0,s=state)=>{const gain=reward(f,s);return gain!==null&&(!s.born?allGatesOpen():singularityRecommended(s,gain,(s.singularityGameAge||0)+at*timeFlow))};
- const ready=(f,at=0,s=state)=>enabled(s)&&recommended(f,at,s)&&(!s.born||autoCooldownReached((s.singularityGameAge||0)+at*timeFlow))&&!(followPending(s)&&novaEnabled());
+ const ready=(f,at=0,s=state)=>enabled(s)&&recommended(f,at,s)&&(!s.born||autoCooldownReached((s.singularityGameAge||0)+at*timeFlow));
  const waitingFirst=(f,s=state)=>!!s&&!s.born&&challenge()===null&&s.trial<0&&allGatesOpen()&&!(firstAvailable(f,s)&&enabled(s));
- const waitingHorizon=(f,s=state)=>firstAvailable(f,s)&&enabled(s)||!!s?.born&&!horizonUnlocked(s)&&challenge()===null&&s.trial<0&&!followPending(s)&&atEnergy(f,s);
- const waiting=(f,s=state)=>!!s&&challenge()===null&&s.trial<0&&!followPending(s)&&(waitingFirst(f,s)||waitingHorizon(f,s)||!!s.born&&horizonUnlocked(s));
+ const waitingHorizon=(f,s=state)=>firstAvailable(f,s)&&enabled(s)||!!s?.born&&!horizonUnlocked(s)&&challenge()===null&&s.trial<0&&atEnergy(f,s);
+ const waiting=(f,s=state)=>!!s&&challenge()===null&&s.trial<0&&(waitingFirst(f,s)||waitingHorizon(f,s)||!!s.born&&horizonUnlocked(s));
  const climbing=(f,s=state)=>!!s?.born&&horizonUnlocked(s)&&waiting(f,s)&&!enabled(s);
  const snapshot=(f,cores,s=state)=>{if(!s)return undefined;const gain=reward(f,s);return {...s,levels:[...s.levels],research1:[...s.research1],research2:[...s.research2],trials:[...s.trials],researchChoices:{...s.researchChoices},energy:W.logValue(W.max(1,f.energy)),energyPeak:peak(f,s),cores:storeLog(W.logValue(cores)),reward:gain??'0',recommended:recommended(f,0,s)}};
  return Object.freeze({peak,atEnergy,reward,recommended,enabled,followCycle,firstPending,firstAvailable,followPending,ready,waitingFirst,waitingHorizon,waiting,climbing,snapshot});
@@ -224,7 +225,7 @@ function automate(s,a){if(!s.born||!a)return false;let changed=false;const buy=p
   }
  }
  if(buy.research)for(let n=0;n<24;n++){const picks=[],balance=log(s.dm);for(let i=1;i<=2;i++)for(let j=0;j<12;j++)if((i===1||j<4||j>7||s.researchChoices?.[j<6?0:1]===j)&&canResearch(s,i,j,balance))picks.push([i,j,researchCosts[i-1][j]]);picks.sort((a,b)=>a[2]-b[2]);if(!picks.length||!buyResearch(s,...picks[0].slice(0,2)))break;changed=true}
- if(voidAutomationUnlocked(s,0)&&(a.fastBurst?s.radiation>=1:s.radiation>=Math.max(1,a.burstThreshold??s.burstThreshold??30)&&a.burst&&voidAutomationUnlocked(s,3))){if(burst(s))changed=true}return changed}
+ if(!awaitingLocalSingularity(s)&&voidAutomationUnlocked(s,0)&&(a.fastBurst?s.radiation>=1:s.radiation>=Math.max(1,a.burstThreshold??s.burstThreshold??30)&&a.burst&&voidAutomationUnlocked(s,3))){if(burst(s))changed=true}return changed}
 function fastBurstDelay(s,phaseFlow){if(!s.born||awaitingLocalSingularity(s)||s.active||s.radiation>=1)return Infinity;const d=dynamics(s),k=Math.LN2/d.halfLife,eq=d.radiationMultiplier/k;if(eq<=1||phaseFlow<=0)return Infinity;return Math.log1p((1-s.radiation)/(eq-1))/k/phaseFlow}
 function advanceShared(s,seconds,phaseFlow,productionFlow){
  if(!s.born||awaitingLocalSingularity(s)||seconds<=0)return;const W=root.OGWide;let left=seconds,guard=0;const baseProductionFlow=W.div(productionFlow,s.active?spinPower(s).p:1);

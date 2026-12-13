@@ -73,7 +73,7 @@ console.log('PASS direct prerequisites, anomaly priority, retained effects, scal
  for(const kind of ['genesis','freeze']){
   const reset=N.simulate({...options,seconds:0,resume:old,manual:{kind}});
   assert(reset.events.some(e=>e.kind===kind),kind);
-  const start=f(reset),snap={...start,genesis:{...start.genesis,manualGenesisRemaining:0}};
+  const start=f(reset);assert.equal(start.blackhole.radiation,0,kind+' radiation reset');const snap={...start,genesis:{...start.genesis,manualGenesisRemaining:0}};
   assert.equal(start.blackhole.singularities,0);
   assert.equal(start.blackhole.active,false);assert.equal(start.blackhole.remaining,90*.85**start.blackhole.levels[2]);assert.equal(start.blackhole.phaseDuration,start.blackhole.remaining);
   assert(B.awaitingLocalSingularity(start.blackhole));

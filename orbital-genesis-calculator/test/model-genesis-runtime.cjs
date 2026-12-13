@@ -167,16 +167,16 @@ const progress=last(run({seconds:0,resume:partial})).genesis.progress;
 assert(Math.abs(progress-.4)<1e-9);
 console.log('PASS immediate Genesis clock, delayed candidate threshold, latch and peak progress');
 
-// Origin tree permanently unlocks auto singularity, not the other IV switches.
+// Inherited mass independently unlocks the accretion automation; local singularity starts the physical phase.
 const B=OGBlackHole,bh=R.lowerSeed(R.initial(p,cfg),p,null,cfg.researchChoices).blackhole;
 assert(bh.originAutoSingularity);assert.equal(bh.burstThreshold,1);assert.equal(bh.singularities,0);
 assert(B.singularityAutoUnlocked(bh));
-assert.deepEqual(B.purchaseAutomation(bh,{upgrades:true,research:true,initialBuy:true}),{upgrades:false,research:false});
+assert.deepEqual(B.purchaseAutomation(bh,{upgrades:true,research:true,initialBuy:true}),{upgrades:true,research:true});
 bh.mass=bh.peak=100;bh.radiation=1;
 assert(!B.automate(bh,{burst:true,fastBurst:true}));assert.equal(bh.radiation,1);
 const iv=B.cyclePolicy(bh,{challenge:()=>null,allGatesOpen:()=>true,goldLevel:()=>0,initialEnabled:()=>false,gameEnabled:()=>true,novaEnabled:()=>true,timeFlow:1});
 const horizonFrame={energy:Number.MAX_VALUE,peak:Number.MAX_VALUE};assert(iv.recommended(horizonFrame));assert(!iv.ready(horizonFrame));bh.singularityGameAge=1;assert(iv.ready(horizonFrame));
-assert(!B.voidAutomationUnlocked(bh,3));
+assert(B.voidAutomationUnlocked(bh,3));
 B.settleSingularity(bh,'3',0,false);
 assert.equal(bh.singularities,1);assert(B.voidAutomationUnlocked(bh,3));
 assert.deepEqual(B.purchaseAutomation(bh,{upgrades:true,research:true}),{upgrades:true,research:true});
@@ -204,7 +204,7 @@ assert.equal(last(slow).genesis.manualGenesisRemaining,0);
 assert.equal(gen(slow).length,0);
 const best=R.optimizeFreeze({lateProfile:p,power:100,maxRung:65});
 assert(best.complete);assert.equal(best.rows.length,11);assert(best.inheritedMass>0);
-assert.equal(best.best.hourly,Math.max(...best.rows.map(x=>x.hourly)));assert(best.rows.every(x=>Number.isInteger(x.heat)&&x.hourly===3600*x.heat/Math.max(.05,x.time)));
+assert.equal(best.best.hourly,Math.max(...best.rows.map(x=>x.hourly)));assert(best.rows.every(x=>Number.isInteger(x.heat)&&x.hourly===Math.floor(3600*x.heat/Math.max(60,x.time))));
 assert.equal(best.rows.at(-1).rung,65);
 console.log('PASS manual ten-Genesis chain, one-second stop and global finite-range freeze optimum',JSON.stringify(best.best));
 

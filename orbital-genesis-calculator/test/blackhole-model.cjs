@@ -126,6 +126,19 @@ for(const born of [false,true])for(const highest of [0,.999,1,1.999,2])for(const
  assert.equal(state.research1.length>0,expected.research);
 }
 console.log('PASS 80 initial black hole purchase/handoff combinations');
+// The inherited local singularity clock is not an automation permission gate.
+for(const mass of [0,1,2,3,100])for(const initialBuy of [false,true])for(const upgrades of [false,true])for(const research of [false,true]){
+ const x={...M.defaults(),born:true,originAutoSingularity:true,singularities:0,mass,peak:mass,dm:'1000000',active:false,radiation:1},a={initialBuy,upgrades,research};
+ const expected={upgrades:mass>=1?upgrades:initialBuy,research:mass>=2?research:initialBuy};
+ assert.deepEqual(M.purchaseAutomation(x,a),expected);
+ M.automate(x,{...a,burst:true,fastBurst:true});
+ assert.equal(x.levels.some(n=>n>0),expected.upgrades);
+ assert.equal(x.research1.length>0,expected.research);
+ assert.equal(x.radiation,1);assert.equal(x.active,false);
+ assert.equal(M.advance(x,1),0);
+}
+console.log('PASS inherited mass handoff before local singularity; physical phase remains dormant');
+
 
  // The panel and auto-trial scheduler share exactly the same recommendation.
  const trialPrerequisites=[[],[],[0],[1],[2,3]],trialEnergy=[179,202,541,662,961],trialMass=[0,0,26,38,70];

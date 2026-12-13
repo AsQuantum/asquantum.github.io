@@ -2891,7 +2891,7 @@ Object.assign(OG_LOCALES.zh, {"DA_POWER_SIMULATION": "主模拟正常威力", "D
 
 Object.assign(OG_LOCALES.zh, {"DA_VERIFIED_CONDITIONS": "已验证的条件关系", "DA_VERIFIED_CONDITIONS_NOTE": "固定威力、常驻活跃、50阶以上；仅为独立条件倍率，非完整耗时解析解。", "DA_LEGACY_WARNING": "旧耗时估算尚未验证；下方条件公式不代表整体解析解。"});
 
-Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_NATURE": "VIII全解锁（继承质量，宇宙特性）", "HIGH_RUNG_NOTE": "根据模拟预设计算；继承质量由上一轮最低冻结阶实算，宇宙特性模式使用固定随机种子及每跨10阶金色保底（额外金色概率暂设5%）。"});
+Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_NATURE": "VIII全解锁（继承质量，宇宙特性·固定随机）", "HIGH_RUNG_NOTE": "根据模拟预设计算；继承质量由上一轮最低冻结阶实算，宇宙特性模式使用固定随机种子及每跨10阶金色保底（额外金色概率暂设5%）。"});
 
 Object.assign(OG_LOCALES.zh, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "宇宙特质", "LATE_FREEZE_OPTIMAL_NOTE": "先模拟至最低冻结阶并执行大冻结，再逐阶测量；使用当前模拟预设的宇宙特质开关。随机模式为固定种子的一条样本轨迹，不代表期望最优阶。每小时潜热按60秒下限结算。"});
 

@@ -41,7 +41,10 @@ function open(e){
 }
 function enhance(select){
  if(!select?.isConnected||entries.has(select)||select.matches('[data-native-select]'))return;
- const wrap=by('span','og-select-wrap');select.before(wrap);wrap.append(select);select.classList.add('og-select-native');select.tabIndex=-1;
+ // A shared panel already clones the canonical wrapper. Adopt it instead
+ // of nesting a second wrapper; both views use the very same themed select.
+ const existing=select.hasAttribute('data-mirror-id')&&select.parentElement?.matches('.og-select-wrap')?select.parentElement:null;
+ const wrap=existing||by('span','og-select-wrap');if(!existing){select.before(wrap);wrap.append(select)}select.classList.add('og-select-native');select.tabIndex=-1;
  const trigger=by('button','og-select-trigger',wrap);trigger.type='button';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
  const label=by('span','og-select-value',trigger);by('span','og-select-chevron',trigger).setAttribute('aria-hidden','true');
  if(select.matches('.db-title-level, [data-db-level], [data-db-custom-level], [data-freeze-custom-level], .db-level'))wrap.classList.add('og-select-compact');

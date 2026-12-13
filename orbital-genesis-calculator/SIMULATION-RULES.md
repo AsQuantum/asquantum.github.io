@@ -111,3 +111,5 @@ Initial automation settings are independent of game automation. Before each corr
 购买按I轨道/强化/井、II星图、III元素、IV吸积盘/强化/研究、V起源升级处理，同纪元手动请求先FIFO、自动购买后执行；自动起源反复购买仍属于创世内部事务。生产所得可在本tick消费，新加成下一tick进入生产。UI购买请求按物件身份在同一tick内去重，暂停时等待恢复，已开始的tick不会被插入请求；拖动回放、重开、切换会话清除旧请求。余额不足或失去资格时拒绝，不反复重试。成功请求才废弃旧预测，不清空播放时间债务。
 自动化在购买后检查：父层创世目标优先返回V–VII处理；IV奇点优先于III超新星；独立重置之后不得沿用旧峰值。试炼、迸发和异常/坍缩继续使用各自资格规则。重置自身的奖励、继承、自动捕食、元素合成等保持原事务；新规则不把这些拆成虚构的额外tick。已有零时长显式manual接口保留给受控实验及非购买操作（触碰、重置等）；并非所有UI输入都改为队列。旧版自动冻结的零时长恢复规则也暂保留。
 旧500ms段首乘区加速器及150周期诊断不再向正式模型提交或展示可用预测，待按新时序重新验证；先使用严格50ms回退，不宣称高阶加速仍等价。此前录像中e120可作为生产后、购买扣款前能量的候选观察，但UI异步刷新可能产生同样读数。
+
+- 2026-12-13: inherited e100 record immediately enables e40/e45/e78 native automation; initial switches cannot override unlocked native switches. IV purchases use inherited highest mass for e1/e2 handoff; physical phase remains inactive until first local singularity. Primordial IV purchase eligibility begins when IV is born.

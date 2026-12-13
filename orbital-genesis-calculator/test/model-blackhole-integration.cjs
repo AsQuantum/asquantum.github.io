@@ -77,7 +77,7 @@ for(const age of [0,300]){
 const earlyAtGate=run({...earlyBorn,energy:1e242,peak:1e242,novaGameAge:0},{seconds:.05});
 assert.equal(earlyAtGate.events[0]?.kind,'supernova');
 const earlyBreach=f(run({...earlyBorn,blackhole:{...earlyBorn.blackhole,research1:[8]}},{seconds:0}));
-assert.equal(earlyBreach.waitingSingularity,false);assert.equal(earlyBreach.cap,242);
+assert.equal(earlyBreach.waitingSingularity,true);assert.equal(earlyBreach.cap,242);
 const finalUnlocked=f(run({...earlyBorn,completedChallenges:finalChallenges},{seconds:0}));
 assert.equal(finalUnlocked.cap,earlyBorn.cap);assert.equal(finalUnlocked.waitingHorizon,false);
 
@@ -114,13 +114,13 @@ for(const [energy,prePurchaseEnergy,peak,expected] of [[1e290,1e290,Number.MAX_V
  assert.equal(start.novaRecommended,W.log(peak)>=start.cap);
 }
 // Independent nova after a singularity, once its new round reaches its own cap.
-const nextNova=run({...born,cap:50,energy:1e50,peak:1e50,prePurchaseEnergy:1e50},{seconds:.05,automation:on});
+const nextNova=run({...born,cap:50,energy:1e51,peak:1e51,prePurchaseEnergy:1e51},{seconds:.05,automation:on});
 assert.equal(nextNova.events[0]?.kind,'supernova');
 assert.ok(W.cmp(f(nextNova).cores,0)>0);
 const breach={...capped,energy:'1e400',peak:'1e400',blackhole:{...capped.blackhole,research1:[8],energyPeak:400,novaSinceSingularity:1,dm:'100000',earned:'100000',singularityGameAge:0}};
 const wait=run(breach);assert.equal(wait.events.length,0);assert.equal(f(wait).waitingSingularity,true);assert(W.log(f(wait).energy)>B.HORIZON_LOG);assert.ok(f(wait).cap>=breach.cap&&f(wait).cap<breach.cap+.1);
-const after=run({...breach,blackhole:{...breach.blackhole,singularityGameAge:2}},{automation:on});assert.equal(after.events[0].kind,'singularity');assert.equal(after.events.some(e=>e.kind==='supernova'),false);assert.equal(after.events[0].gain,6);assert.equal(f(after).cores,0);assert.equal(f(after).blackhole.dm,'100006');
-const recovery=run({...breach,blackhole:{...breach.blackhole,novaSinceSingularity:0}},{automation:on,seconds:.05});assert.equal(recovery.events[0]?.kind,'supernova');assert.equal(f(recovery).blackhole.novaSinceSingularity,1);
+const after=run({...breach,blackhole:{...breach.blackhole,singularityGameAge:2}},{automation:on});assert.equal(after.events[0].kind,'singularity');assert.equal(after.events.some(e=>e.kind==='supernova'),true);assert.equal(after.events[0].gain,6);assert.equal(after.events.find(e=>e.kind==='supernova').time,after.events[0].time);assert.equal(f(after).blackhole.dm,'100006');
+const recovery=run({...breach,blackhole:{...breach.blackhole,novaSinceSingularity:0}},{automation:on,seconds:.05});assert.equal(recovery.events.some(e=>e.kind==='supernova'||e.kind==='singularity'),false);
 const climb=run({...breach,blackhole:{...breach.blackhole,novaSinceSingularity:1}});assert.equal(climb.events.length,0);assert.equal(f(climb).climbingGenesis,true);
 const singularOnly=run({...breach,blackhole:{...breach.blackhole,singularityGameAge:2}},{automation:on,gameNova:false});assert.equal(singularOnly.events[0].kind,'singularity');assert.equal(singularOnly.events[0].gain,6);
 const trial=run({...born,blackhole:{...born.blackhole,trial:0,trialGameAge:301,trialCooldown:300}},{automation:{...automation,blackhole:{...iv,trials:true}}});assert.equal(f(trial).blackhole.trial,0);assert.ok(!trial.events.some(e=>e.kind==='horizonTrialExit'));
@@ -166,47 +166,39 @@ for(const [seed,kind] of [[{...born,cap:50,energy:1e60,peak:1e60,prePurchaseEner
 }
 console.log('PASS removal of provisional shared automatic cooldown');
 
-// Four-stage policy: after waiting, singularity and a single separately earned nova.
-// The pending recovery overrides singularity priority even if one tick jumps over Max.
-for(const broken of [false,true]){
- const before={...born,cap:306,capReserve:0,energy:broken?'1e10000':Number.MAX_VALUE,prePurchaseEnergy:broken?'1e10000':Number.MAX_VALUE,peak:broken?'1e10000':Number.MAX_VALUE,blackhole:{...born.blackhole,followNovaCycle:true,novaSinceSingularity:1,research1:broken?[8]:[],dm:'1e100',singularityGameAge:1}};
- const blocked=run(before,{seconds:0,automation:on});
- assert.equal(f(blocked).blackhole.recommended,false);
- assert.equal(f(blocked).waitingSingularity,true);
- assert.equal(f(blocked).novaRecommended,true);
- assert.ok(!run(before,{seconds:.05,automation:on}).events.some(e=>e.kind==='singularity'||e.kind==='supernova'));
- const s=run({...before,blackhole:{...before.blackhole,singularityGameAge:2}},{seconds:.05,automation:on});
- assert.equal(s.events[0]?.kind,'singularity');assert.equal(f(s).cores,0);assert.equal(f(s).followNovaPending,broken);
+// Horizon breakthrough: singularity owns the linked automatic nova, with
+// no dependency on the count of past novas and no extra production tick.
+for(const broken of [false,true])for(const novaOn of [false,true])for(const previous of [0,1])for(const mode of ['auto','manual']){
  const energy=broken?'1e10000':Number.MAX_VALUE;
- const seed={...f(s),cap:306,energy,prePurchaseEnergy:energy,peak:energy,novaGameAge:.05};
- const expected=N.rewardAt(energy,306,seed.record,seed.levels,seed.starNodes,B.effects(seed.blackhole).novaRewardMultiplier??1);
- const n=run(seed,{seconds:.05,automation:on});
- if(!broken){assert.ok(!n.events.some(e=>e.kind==='supernova'));continue;}
-  assert.equal(n.events[0]?.kind,'supernova');assert.equal(n.events[0]?.settlementEnergy,energy);
- near(W.log(n.events[0].gain),W.log(expected));assert.equal(f(n).blackhole.novaSinceSingularity,1);
- const again={...f(n),energy:1e306,peak:1e306,prePurchaseEnergy:1e306,novaGameAge:300};
- assert.equal(f(run(again,{seconds:0,automation:on})).waitingSingularity,broken);
- assert.equal(run(again,{seconds:.05,automation:on}).events.some(e=>e.kind==='supernova'),!broken);
+ const seed={...born,cap:306,capReserve:0,energy,prePurchaseEnergy:energy,peak:energy,blackhole:{...born.blackhole,novaSinceSingularity:previous,research1:broken?[8]:[],dm:'1e100',singularityGameAge:2}};
+ const settings=mode==='auto'?on:automation;
+ const result=run(seed,{seconds:.05,gameNova:novaOn,automation:settings,...(mode==='manual'?{manualResets:[{kind:'singularity',requestId:71}]}:{})});
+ const resets=result.events.filter(e=>['singularity','supernova'].includes(e.kind));
+ assert.deepEqual(resets.map(e=>e.kind),broken&&novaOn?['singularity','supernova']:['singularity']);
+ assert(resets.every(e=>e.time===.05));
+ assert.equal(f(result).followNovaPending,false);
+ assert.equal(f(result).blackhole.novaSinceSingularity,broken&&novaOn?1:0);
+ assert.equal(Number(f(result).novaCount)-Number(seed.novaCount),broken&&novaOn?1:0);
+ if(broken&&novaOn){
+  near(W.log(resets[1].settlementEnergy),W.log(energy));
+  assert(W.cmp(resets[1].gain,0)>0);
+  assert.equal(resets[1].requestId,undefined);
+ }
 }
-const ratio=W.log(N.rewardAt('1e10000',306))-W.log(N.rewardAt(1e306,306));
-near(10**ratio,1+.1*(Math.log10(Number.MAX_VALUE)-306),1e-7);
-console.log('PASS recovery nova once, pre/post-horizon recommendation split and full high-energy settlement');
-
-// Recovery nova is a new round, not a reserved payout at the horizon or at cap.
-// In a post-breakthrough round, a single production tick may overshoot e306.
 for(const h of [306,1000,4662,10000]){
- const energy=W.pow(10,h), seed={...breach,cap:306,capReserve:0,record:306,milestoneRecord:306,energy,peak:energy,prePurchaseEnergy:energy,blackhole:{...breach.blackhole,energyPeak:h,novaSinceSingularity:0,singularityGameAge:2}};
+ const energy=W.pow(10,h),seed={...breach,cap:306,capReserve:0,record:306,milestoneRecord:306,energy,peak:energy,prePurchaseEnergy:energy,blackhole:{...breach.blackhole,energyPeak:h,novaSinceSingularity:0,singularityGameAge:2}};
  const view=f(run(seed,{seconds:0,automation:on,gameNova:true}));
  const r=run(seed,{seconds:.05,automation:on,gameNova:true});
- const e=r.events.find(e=>['supernova','singularity'].includes(e.kind));
- assert.equal(e?.kind,'supernova');near(W.log(e.gain),W.log(view.novaReward));near(W.log(e.settlementEnergy),h);
- near(W.log(e.gain)-W.log(view.capReward),Math.log10(1+.1*(Math.min(h,Math.log10(Number.MAX_VALUE))-306)));
- const resetAgain=r.events.some(e=>e.kind==='singularity');assert.equal(f(r).blackhole.novaSinceSingularity,resetAgain?0:1);assert.equal(f(r).waitingSingularity,!resetAgain);
- if(resetAgain){assert.equal(r.events.filter(e=>e.kind==='singularity').length,1);assert.ok(f(r).blackhole.energyPeak<B.HORIZON_LOG);}
+ const resets=r.events.filter(e=>['singularity','supernova'].includes(e.kind));
+ if(h<Math.log10(Number.MAX_VALUE)){assert.equal(resets.length,0);continue}
+ assert.deepEqual(resets.map(e=>e.kind),['singularity','supernova']);
+ near(W.log(resets[1].gain),W.log(view.novaReward));
+ near(W.log(resets[1].settlementEnergy),h);
+ assert.equal(resets[0].time,resets[1].time);
  const again=run({...f(r),energy,peak:energy,prePurchaseEnergy:energy},{seconds:.05,automation,gameNova:true});
- if(!resetAgain)assert.ok(!again.events.some(e=>e.kind==='supernova'));
+ assert(!again.events.some(e=>e.kind==='supernova'));
 }
-console.log('PASS recovery nova uses actual high-exponent energy and overcap reward once per cycle');
+console.log('PASS same-tick linked singularity -> nova, manual/automatic, toggle, threshold and previous count');
 
 // Final table: recommendations and automatic singularity are independent pre-breach.
 // After breakthrough, both use exactly the same OR predicate, not AND or ratio-only.
@@ -221,7 +213,7 @@ for(const broken of [false,true])for(const age of [1,2])for(const rich of [false
  assert.equal(view.waitingSingularity,true);
  const r=run(seed,{seconds:.05,automation:settings});
  assert.equal(r.events.some(e=>e.kind==='singularity'),onSwitch&&(!rich||age>=2));
- assert.ok(!r.events.some(e=>e.kind==='supernova'));
+ assert.equal(r.events.some(e=>e.kind==='supernova'),broken&&onSwitch&&(!rich||age>=2));
 }
 // First singularity is independent before horizon breakthrough; no forced III.
 const firstWaitSeed={...atCap,completedChallenges:finalChallenges,cap:306,capReserve:0,prePurchaseEnergy:Number.MAX_VALUE};
@@ -258,7 +250,7 @@ for(const stage of [1,2,3,4])for(const high of [false,true])for(const age of [1,
  assert.equal(view.waitingSingularity,wait,tag);
  assert.equal(view.climbingGenesis,stage===4&&!singularOn,tag);
  assert.equal(B.singularityAutoUnlocked(view.blackhole),stage>=3,tag);
- const r=run(seed,{seconds:.00001,automation:settings,gameNova:novaOn});
+ const r=run(seed,{seconds:.05,automation:settings,gameNova:novaOn});
  const resets=r.events.filter(e=>['singularity','supernova'].includes(e.kind));
  const expect=stage>=3&&high&&singularOn&&(!rich||age>=2)?'singularity':!wait&&novaOn&&recommendNova?'supernova':undefined;
  assert.equal(resets[0]?.kind,expect,tag);
@@ -271,8 +263,8 @@ for(const broken of [false,true])for(const age of [1.95,2])for(const dm of ['10'
  const view=f(run(seed,{seconds:0,automation:on}));
  assert.equal(Number(view.blackhole.reward),3);
  assert.equal(view.blackhole.recommended,dm==='10'||age===2);
- const r=run(seed,{seconds:.00001,automation:on});
- assert.equal(r.events.some(e=>e.kind==='singularity'),dm==='10'||age===2);
+ const r=run(seed,{seconds:.05,automation:on});
+ assert.equal(r.events.some(e=>e.kind==='singularity'),dm==='10'||age+.05>=2-1e-9);
 }
 for(const stage of [1,2,3,4])for(const age of [299.95,300])for(const atRewardCap of [false,true]){
  const energy=atRewardCap?1e200:1e199;
@@ -314,5 +306,5 @@ console.log('PASS lifetime singularity count independent of local IV count');
 console.log("PASS depletion peak criteria and reset isolation");
 
 // Recommendation stays visible during independent 1s IV cooldown. At 1s it executes, and no shared cooldown suppresses III.
-for(const broken of [false,true])for(const age of [0,.9,.95,1,1.05]){const seed={...capped,energy:Number.MAX_VALUE,peak:Number.MAX_VALUE,blackhole:{...capped.blackhole,research1:broken?[8]:[],novaSinceSingularity:1,dm:"1",singularityGameAge:age}};const view=f(run(seed,{seconds:0,automation:on,gameNova:false}));assert.equal(view.blackhole.recommended,true);const r=run(seed,{seconds:.00001,automation:on,gameNova:false});assert.equal(r.events.some(e=>e.kind==="singularity"),age>=1);}
+for(const broken of [false,true])for(const age of [0,.9,.95,1,1.05]){const seed={...capped,energy:Number.MAX_VALUE,peak:Number.MAX_VALUE,blackhole:{...capped.blackhole,research1:broken?[8]:[],novaSinceSingularity:1,dm:"1",singularityGameAge:age}};const view=f(run(seed,{seconds:0,automation:on,gameNova:false}));assert.equal(view.blackhole.recommended,true);const r=run(seed,{seconds:.05,automation:on,gameNova:false});assert.equal(r.events.some(e=>e.kind==="singularity"),age+.05>=1-1e-9);}
 console.log("PASS IV cooldown independent of recommendation and III");

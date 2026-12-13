@@ -43,7 +43,7 @@ function effects(s,p,external){
 }
 function bhSeed(s,p,old=null,preferences=null){
  const d=M.effects(s.distortions),mass=old?.mass??s.seedMassLog,choices=B.normalizeResearchChoices(preferences??old?.researchChoices),research2=[...(old?.research2??[0,1,2,3,8,9,10,11]).filter(i=>i<4||i>7),...Object.values(choices)].sort((a,b)=>a-b);
- const seed={...B.defaults(),...old,born:true,mass,peak:mass,dm:String(W.floor(W.mul(old?.dm??0,.25))),earned:String(W.floor(W.mul(old?.dm??0,.25))),cores:'0',energyPeak:0,singularities:0,swallowed:0,feeds:0,levels:old?.levels?.slice()??[p.initialDisk??0,10,10],research1:old?.research1?.slice()??range(12),research2,researchChoices:choices,trials:old?.trials?.slice()??range(5),trial:-1,active:false,remaining:0,phaseDuration:0,radiation:old?.radiation??0,baseMassBonus:p.massBonus*d.massGrowthMultiplier*(s.nature===2?1.25:1),massBonus:p.massBonus*d.massGrowthMultiplier*(s.nature===2?1.25:1),extraPower:p.power-d.powerReduction,activeBonus:p.activeBonus,massEffectMultiplier:d.massEffectExponent,burstThreshold:1,originAutoSingularity:true,fixedPower:p.fixedPower??null,darkMultiplier:p.darkMultiplier*(s.nature===6?10:1),followNovaCycle:true,novaSinceSingularity:1,firstAutoNovaPending:false,massTickCarry:0,singularityGameAge:0,bestSingularityGameTime:null};
+ const seed={...B.defaults(),...old,born:true,mass,peak:mass,dm:String(W.floor(W.mul(old?.dm??0,.25))),earned:String(W.floor(W.mul(old?.dm??0,.25))),cores:'0',energyPeak:0,singularities:0,swallowed:0,feeds:0,levels:old?.levels?.slice()??[p.initialDisk??0,10,10],research1:old?.research1?.slice()??range(12),research2,researchChoices:choices,trials:old?.trials?.slice()??range(5),trial:-1,active:false,remaining:0,phaseDuration:0,radiation:0,baseMassBonus:p.massBonus*d.massGrowthMultiplier*(s.nature===2?1.25:1),massBonus:p.massBonus*d.massGrowthMultiplier*(s.nature===2?1.25:1),extraPower:p.power-d.powerReduction,activeBonus:p.activeBonus,massEffectMultiplier:d.massEffectExponent,burstThreshold:1,originAutoSingularity:true,fixedPower:p.fixedPower??null,darkMultiplier:p.darkMultiplier*(s.nature===6?10:1),followNovaCycle:true,novaSinceSingularity:1,firstAutoNovaPending:false,massTickCarry:0,singularityGameAge:0,bestSingularityGameTime:null};
  seed.remaining=seed.phaseDuration=B.dynamics(seed).dormant;
  return seed;
 }
@@ -96,7 +96,7 @@ function simulate(options,child){
  // Version 2 credited at readiness; preserve its original credited amount when recorded, otherwise approximate with saved distortion levels.
  if(s.shardAccountingVersion!==3){if(s.shardAccountingVersion===2&&s.roundReadyAge!=null)s.shardCarry=W.max(0,W.sub(s.shardCarry??0,s.shardReadyCredit??M.shardReward(s.roundReadyAge,s.distortions)));s.shardAccountingVersion=3;}
  const auto=options.automation?.genesis??{},draft=M.normalize(options.nextDistortions),base=OGProgression.TICK_SECONDS/(options.timeFlow??1),ticks=Math.floor(Math.max(0,options.seconds??300)/base+1e-10);
- const points=[],events=[],pendingPurchases=[...(options.manualPurchases??[])];let acceleratedCount=0,preferences=B.normalizeResearchChoices(options.researchChoices??prev?.blackhole?.researchChoices),used=0,frame=prev??null,seed=frame?null:lowerSeed(s,p,null,preferences),limit=false,halt='';
+ const points=[],events=[],pendingPurchases=[...(options.manualPurchases??[])],pendingResets=OGProgression.selectManualResets(options.manualResets),resetAttempts=[];let acceleratedCount=0,preferences=B.normalizeResearchChoices(options.researchChoices??prev?.blackhole?.researchChoices),used=0,frame=prev??null,seed=frame?null:lowerSeed(s,p,null,preferences),limit=false,halt='';
  const latchReady=(f,age)=>{if(s.roundReadyAge==null&&ready(f,s,p))s.roundReadyAge=age};
  const put=(f,event)=>{s.peakGenesis=peakGenesis(f,s);latchReady(f,s.roundAge);const next={...view(f,s,p,s.cycleAge,s.roundAge),time:used*base,...(event?{event}:{})};if(options.compact)points.splice(0,points.length,next);else points.push(next)};
  const record=(kind,extra)=>events.push({time:used*base,kind,...extra});
@@ -143,7 +143,7 @@ function simulate(options,child){
   return true;
  }
  function run(count,manual=null){
-  const requests=count>0?pendingPurchases.slice():[];
+  const requests=count>0?pendingPurchases.slice():[],resets=count>0?pendingResets.slice():[];
   let consumed=false;
   const onPurchaseBoundary=(items,t)=>{
    if(consumed)return [];
@@ -152,11 +152,12 @@ function simulate(options,child){
    for(const q of items)if(q.kind==='originRepeat'&&buy(q.index))result.push({kind:'originRepeat',index:q.index??null,requestId:q.requestId});
    return result;
   };
-  const r=child({...options,lateProfile:null,seconds:count*base,resume:frame,initialState:seed,blackholeEnabled:true,blackholeInitial:seed?.blackhole??options.blackholeInitial,fromStart:false,researchChoices:preferences,higherEffects:effects(s,p,options.higherEffects),stopEnergyLog:s.roundReadyAge==null?target(s,p):null,onCycleAnchor:options.onCycleAnchor?(f,t)=>options.onCycleAnchor({...f,genesis:{...s,requirementLog:target(s,p)}},used*base+t):null,manual,manualPurchases:requests,onPurchaseBoundary:requests.length?onPurchaseBoundary:null});
+  const r=child({...options,lateProfile:null,seconds:count*base,resume:frame,initialState:seed,blackholeEnabled:true,blackholeInitial:seed?.blackhole??options.blackholeInitial,fromStart:false,researchChoices:preferences,higherEffects:effects(s,p,options.higherEffects),stopEnergyLog:s.roundReadyAge==null?target(s,p):null,onCycleAnchor:options.onCycleAnchor?(f,t)=>options.onCycleAnchor({...f,genesis:{...s,requirementLog:target(s,p)}},used*base+t):null,manual,manualPurchases:requests,manualResets:resets.filter(q=>!["genesis","freeze"].includes(q.kind)),onPurchaseBoundary:requests.length?onPurchaseBoundary:null});
   const offset=used*base,age=s.cycleAge,round=s.roundAge;
   acceleratedCount+=r.acceleratedCount??0;s.peakGenesis=W.max(s.peakGenesis,r.acceleratedPeak??0);
   for(const [i,f] of r.points.entries()){s.peakGenesis=peakGenesis(f,s);latchReady(f,round+f.time*(options.timeFlow??1));if(options.compact&&i!==r.points.length-1)continue;if(points.length&&f.time===0&&count>0)continue;const next={...view(f,s,p,age+f.time*(options.timeFlow??1),round+f.time*(options.timeFlow??1)),time:offset+f.time};if(options.compact)points.splice(0,points.length,next);else points.push(next)}
   for(const e of r.events)events.push({...e,time:offset+e.time});
+  for(const a of r.resetAttempts??[])resetAttempts.push({...a,time:offset+a.time});
   const n=Math.round(r.elapsed/base);used+=n;s.cycleAge+=n*OGProgression.TICK_SECONDS;s.simulationAge=(s.simulationAge??0)+n*OGProgression.TICK_SECONDS;s.roundAge+=n*OGProgression.TICK_SECONDS;frame=r.points.at(-1);preferences=B.normalizeResearchChoices(frame?.blackhole?.researchChoices??preferences);seed=null;limit=r.limit;halt=r.halt;return n;
  }
  const manual=options.manual,high=manual&&['genesis','freeze','originRepeat','removeDistortion'].includes(manual.kind);
@@ -188,13 +189,24 @@ function simulate(options,child){
   if(auto.freeze&&freezeDue(s,p)&&freeze()){run(0);points.at(-1).event='freeze';halt='';continue}
   if((auto.genesis||manualActive())&&genesis()){run(0);points.at(-1).event=events.at(-1)?.kind;halt='';continue}
   if(s.manualGenesisRemaining>0&&s.roundAge>=1-1e-9){s.manualGenesisRemaining=0;put(frame);}
-  const count=pendingPurchases.length?1:manualActive()&&!auto.genesis?Math.min(ticks-used,Math.max(1,Math.round((1-s.roundAge)/OGProgression.TICK_SECONDS))):ticks-used;
+  const count=pendingPurchases.length||pendingResets.length?1:manualActive()&&!auto.genesis?Math.min(ticks-used,Math.max(1,Math.round((1-s.roundAge)/OGProgression.TICK_SECONDS))):ticks-used;
   const n=run(count);
+  if(n>0&&pendingResets.length){
+   const requests=pendingResets.splice(0);
+   for(const q of requests.filter(q=>['genesis','freeze'].includes(q.kind))){
+    const before=events.length;
+    if(q.kind==='genesis'&&frame&&ready(frame,s,p)){s.manualGenesisRemaining=10;genesis();}
+    else if(q.kind==='freeze')freeze();
+    const success=events.length>before;
+    resetAttempts.push({kind:q.kind,requestId:q.requestId,time:used*base,success});
+    if(success){for(let j=before;j<events.length;j++)events[j].requestId=q.requestId;run(0);points.at(-1).event=events.at(-1)?.kind;halt='';}
+   }
+  }
   if((auto.genesis||manualActive())&&ready(frame,s,p)&&genesis()){run(0);points.at(-1).event=events.at(-1)?.kind;halt='';continue}
   if(s.manualGenesisRemaining>0&&s.roundAge>=1-1e-9){s.manualGenesisRemaining=0;put(frame)}
   if(n<=0&&!(halt==='external'&&s.roundReadyAge!=null)||halt&&halt!=='external')break;
  }
- return {points,events,elapsed:used*base,limit,acceleratedCount,halt:halt==='external'?'':halt};
+ return {points,events,elapsed:used*base,limit,acceleratedCount,halt:halt==='external'?'':halt,resetAttempts};
 }
 // Inherited power is an initial condition, not a fixed-power override.
 // Derive the physical baseline from the actual full-unlock seed. Never

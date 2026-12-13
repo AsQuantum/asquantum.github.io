@@ -56,13 +56,9 @@
 .og-popup-groups[hidden]{display:none!important}
 .og-control-simulation .og-timeline{margin:12px 0!important;padding:10px 0 0!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
 .og-control-simulation .og-metric-details{margin-top:12px}
-.og-control-simulation .og-sim-config>label{min-width:0}
-.og-control-simulation .og-sim-config{gap:10px;margin:10px 0}
-.og-control-simulation .og-sim-config input,.og-control-simulation .og-sim-config select,.og-control-simulation .og-select-trigger{min-height:34px!important}
 .og-control-simulation .og-timeline-top{gap:6px}
 .og-control-simulation .og-timeline-top button{min-height:34px!important;padding:6px 10px!important}
 
-.og-control-simulation .og-sim-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
 .og-control-simulation .og-timeline-top{display:flex;flex-wrap:wrap}
 .og-control-simulation .og-output-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
 .og-control-simulation .og-chart-head{flex-wrap:wrap}
@@ -263,7 +259,3 @@
 
 .late-eternity-panel .late-superheavy-card,.late-rebirth-panel .late-crown-stage{background:var(--surface);border-color:var(--line)}
 .late-eternity-panel .late-element-symbol,.late-rebirth-panel .late-crown-stage-index,.late-rebirth-panel .late-crown-reward{color:var(--late)}
-
-
-[data-shared-panel-view] .og-select-wrap:has([data-native-select]){display:block}
-[data-shared-panel-view] select[data-native-select]{width:100%;min-width:0}

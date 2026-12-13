@@ -10,6 +10,9 @@ for(const [view,minutes,chart,timeline,reset] of [['orbital','snMinutes','snChar
  console.log(view,r,first,await ev("document.elementFromPoint("+point(.85).x+","+point(.85).y+")?.outerHTML.slice(0,200)"));assert(first.cursor>=4950&&first.cursor<=5250);assert(Math.abs(first.end-first.cursor-6000)<10);
  await c('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,...point(.95)});
  await c('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',buttons:0,clickCount:1,...point(.95)});
+ // A drag may seek into a forecast that was invalidated by the preceding
+ // cursor move. Wait for the new branch to settle, never import old frames.
+ for(let i=0;i<200&&!(await ev("Number(document.querySelector('#"+timeline+"').value)>=5550"));i++)await wait(25);
  const final=await ev("({cursor:Number(document.querySelector('#"+timeline+"').value),end:Number(document.querySelector('#"+timeline+"').max)})");
  assert(final.cursor>=5550&&final.cursor<=5850,JSON.stringify(final));assert(final.end>=first.end&&final.end<=11900,JSON.stringify(final));
  console.log(view,first,final);

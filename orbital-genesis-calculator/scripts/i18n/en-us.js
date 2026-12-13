@@ -2891,7 +2891,7 @@ Object.assign(OG_LOCALES.en, {"DA_POWER_SIMULATION": "Normal power from simulati
 
 Object.assign(OG_LOCALES.en, {"DA_VERIFIED_CONDITIONS": "Verified conditional relations", "DA_VERIFIED_CONDITIONS_NOTE": "Fixed power, continuously active, rung 50 or above. These are conditional factors, not a full time solution.", "DA_LEGACY_WARNING": "Legacy time estimates are unverified; conditional equations do not establish total time."});
 
-Object.assign(OG_LOCALES.en, {"SIM_NORMAL_NATURE": "VIII fully unlocked (inherited mass, universe traits)", "HIGH_RUNG_NOTE": "Uses the selected preset; inherited mass is calibrated by simulating the minimum Freeze rung. Trait mode uses a fixed seed, a rare trait at each crossed 10-rung boundary and an assumed 5% extra rare chance."});
+Object.assign(OG_LOCALES.en, {"SIM_NORMAL_NATURE": "VIII fully unlocked (inherited mass, seeded universe traits)", "HIGH_RUNG_NOTE": "Uses the selected preset; inherited mass is calibrated by simulating the minimum Freeze rung. Trait mode uses a fixed seed, a rare trait at each crossed 10-rung boundary and an assumed 5% extra rare chance."});
 
 Object.assign(OG_LOCALES.en, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "Universe trait", "LATE_FREEZE_OPTIMAL_NOTE": "Simulate to the minimum Freeze rung and Freeze, then measure each reached rung. Trait mode follows the selected preset; its seeded trajectory is one sample, not an expected optimum. Hourly heat uses the 60-second minimum."});
 

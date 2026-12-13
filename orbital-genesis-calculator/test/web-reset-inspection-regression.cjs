@@ -19,12 +19,12 @@ for(let i=0;i<rounds;i++){
 }
 await ev("OGFormulaPrefab.openSection('automation')");
 await click('#simAutoInitialTab');
-assert(await ev("document.querySelector('#simAutoInitialTab').getAttribute('aria-selected')==='true'&&!document.querySelector('#simInitialAutoPanel').hidden&&document.querySelector('#simInitialAutoPanel').inert&&!document.querySelector('#simAutoInitialTab').closest('[inert]')"));
+assert(await ev("document.querySelector('#simAutoInitialTab').getAttribute('aria-selected')==='true'&&!document.querySelector('#simInitialAutoPanel').hidden&&[...document.querySelectorAll('#simInitialAutoPanel .og-auto-switch')].every(b=>b.disabled)&&!document.querySelector('#simAutoInitialTab').closest('[inert]')"));
 await click('#simAutoGameTab');
 assert(await ev("!document.querySelector('#simGameAutoPanel').hidden"));
 await ev("OGFormulaPrefab.openSection('simulation');document.querySelector('#orbModeCustom').click();OGFormulaPrefab.openSection('automation')");
 await click('#simAutoInitialTab');
-assert(await ev("!document.querySelector('#simInitialAutoPanel').hidden&&!document.querySelector('#simInitialAutoPanel').inert"));
+assert(await ev("!document.querySelector('#simInitialAutoPanel').hidden&&[...document.querySelectorAll('#simInitialAutoPanel .og-auto-switch')].every(b=>!b.disabled)"));
 await ev("OGFormulaPrefab.close();document.querySelector('[data-view-target=supernova]').click();OGFormulaPrefab.open('III','current')");
 assert(await ev("!document.querySelector('#view-supernova .og-formula-dock,#view-supernova .og-formula-reference,#snElementFormula,#snTimelineEvent')&&document.querySelector('#snNovaAge').closest('.og-reset-timers')"));
 await ev("document.querySelector('[data-symbol=H]').click()");

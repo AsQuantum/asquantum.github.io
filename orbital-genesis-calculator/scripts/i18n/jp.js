@@ -2891,7 +2891,7 @@ Object.assign(OG_LOCALES.ja, {"DA_POWER_SIMULATION": "メインシミュレー�
 
 Object.assign(OG_LOCALES.ja, {"DA_VERIFIED_CONDITIONS": "検証済みの条件式", "DA_VERIFIED_CONDITIONS_NOTE": "威力固定・常時活動期・50段階以上。条件倍率であり、全体の所要時間の解析解ではありません。", "DA_LEGACY_WARNING": "旧所要時間推定は未検証です。条件式は全体の解析解ではありません。"});
 
-Object.assign(OG_LOCALES.ja, {"SIM_NORMAL_NATURE": "VIII全解放（質量継承、宇宙特性）", "HIGH_RUNG_NOTE": "選択したプリセットを使用。継承質量は最低凍結階層まで実測計算。特性モードは固定シード、10階層ごとのレア確定と暫定5%の追加レア率。"});
+Object.assign(OG_LOCALES.ja, {"SIM_NORMAL_NATURE": "VIII全解放（質量継承、宇宙特性・固定乱数）", "HIGH_RUNG_NOTE": "選択したプリセットを使用。継承質量は最低凍結階層まで実測計算。特性モードは固定シード、10階層ごとのレア確定と暫定5%の追加レア率。"});
 
 Object.assign(OG_LOCALES.ja, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "宇宙特性", "LATE_FREEZE_OPTIMAL_NOTE": "最低凍結階層まで計算して凍結し、到達した階層を測定。特性は選択プリセットに従う。固定シードの1軌跡であり、期待最適値ではない。毎時潜熱は60秒下限を使用。"});
 

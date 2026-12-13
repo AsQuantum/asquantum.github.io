@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 function create(source,host,prefix){
- const sourceOf=new WeakMap(),copyOf=new WeakMap();
+ let sourceOf=new WeakMap(),copyOf=new WeakMap();
  let root=null,observer=null,raf=0,drag=null;
  const id=v=>prefix+v;
  const skip=n=>n.nodeType===1&&n.matches('.og-select-trigger');
@@ -14,11 +14,8 @@ function create(source,host,prefix){
    else if(['for','aria-controls','aria-labelledby','aria-describedby','aria-owns','list','form'].includes(name))v=v.split(/\s+/).map(id).join(' ');
    else if(name==='href'||name==='xlink:href'){if(v.startsWith('#'))v='#'+id(v.slice(1))}
    else if(v.includes('url(#'))v=v.replace(/url\(#([^)]+)\)/g,(_,x)=>'url(#'+id(x)+')');
-   if(a.tagName==='SELECT'&&name==='tabindex')continue;
-   if(a.tagName==='SELECT'&&name==='class')v=v.split(/\s+/).filter(x=>x!=='og-select-native').join(' ');
    wanted.set(name,v);
   }
-  if(a.tagName==='SELECT')wanted.set('data-native-select','');
   if(a===source)wanted.set('data-shared-panel-view','');
   for(const {name} of [...b.attributes])if(!wanted.has(name))b.removeAttribute(name);
   for(const [name,v] of wanted)if(b.getAttribute(name)!==v)b.setAttribute(name,v);
@@ -29,17 +26,20 @@ function create(source,host,prefix){
   if(a.nodeType!==1){if(b.nodeValue!==a.nodeValue)b.nodeValue=a.nodeValue;return b}
   syncAttrs(a,b);
   let cursor=b.firstChild;
+  const nextContent=n=>{while(n&&skip(n))n=n.nextSibling;return n};
+  cursor=nextContent(cursor);
   for(const child of a.childNodes){
    if(skip(child))continue;
    const next=syncNode(child);
    if(next!==cursor)b.insertBefore(next,cursor);
-   cursor=next.nextSibling;
+   cursor=nextContent(next.nextSibling);
   }
-  while(cursor){const next=cursor.nextSibling;cursor.remove();cursor=next}
+  while(cursor){const next=nextContent(cursor.nextSibling);cursor.remove();cursor=next}
   if(a.matches('input,select,textarea')){
    if(b.value!==a.value)b.value=a.value;
    if(a.tagName==='INPUT'&&b.checked!==a.checked)b.checked=a.checked;
    if(a.tagName==='INPUT'&&b.indeterminate!==a.indeterminate)b.indeterminate=a.indeterminate;
+   if(a.tagName==='SELECT')globalThis.syncStyledSelect?.(b);
   }
   return b;
  }
@@ -48,6 +48,7 @@ function create(source,host,prefix){
  function mount(){
   if(root){sync();return}
   root=syncNode(source);host.append(root);
+  root.querySelectorAll('select').forEach(select=>globalThis.OGThemeSelect?.enhance(select));
   observer=new MutationObserver(schedule);observer.observe(source,{subtree:true,childList:true,attributes:true,characterData:true});
   document.addEventListener('og:simulation-frame',schedule);document.addEventListener('og:language',schedule);
  }
@@ -55,7 +56,7 @@ function create(source,host,prefix){
   if(!root)return;
   observer.disconnect();observer=null;cancelAnimationFrame(raf);raf=0;
   document.removeEventListener('og:simulation-frame',schedule);document.removeEventListener('og:language',schedule);
-  root.remove();root=null;drag=null;
+  root.remove();root=null;drag=null;sourceOf=new WeakMap();copyOf=new WeakMap();
  }
  function relay(e){
   if(!root?.contains(e.target))return;

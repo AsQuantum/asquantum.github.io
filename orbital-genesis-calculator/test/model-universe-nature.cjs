@@ -45,3 +45,10 @@ console.log('PASS twin single reward and mass retention, consecutive pity, immed
 assert.equal(R.initial(cfg.lateProfile,{natureEnabled:true}).natureRareChance,.14);
 assert(Math.abs(R.NATURE_WEIGHTS.slice(0,7).reduce((a,b)=>a+b,0)-.86)<1e-12);
 assert(Math.abs(R.NATURE_WEIGHTS.slice(7).reduce((a,b)=>a+b,0)-.14)<1e-12);
+
+const original=run({seconds:4}),anchor=original.points.findLast(f=>f.time<=2+1e-9);
+const resumed=run({seconds:4-anchor.time,resume:anchor}),last=original.points.at(-1).genesis,replay=resumed.points.at(-1).genesis;
+assert.equal(last.natureRng,replay.natureRng);
+assert.equal(last.natureOrdinaryStreak,replay.natureOrdinaryStreak);
+assert.deepEqual(last.natureHistory,replay.natureHistory);
+console.log('PASS seeded rewind reproduces universe traits and pity state');

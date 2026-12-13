@@ -186,6 +186,7 @@ function buildRoute(){
 }
 function setFrames(f,position=0,light=false){pause(true);frames=f;duration=f[f.length-1]?.time||0;cursor=Math.min(duration,Math.max(0,position));$('orbTimeline').min=Math.round((frames[0]?.time||0)*1000);$('orbTimeline').max=Math.round(duration*1000);if(!light){mapKey='';drawChart()}seek(cursor)}
 const {paintAutoControl,paintGameAutomation}=createOGAutomationPanel({prefs:automationPrefs,getFrame:()=>frame,onChange:()=>changeAutomation(),planetColors});
+ globalThis.ogRefreshAutomationPanel=()=>{paintAutoControl();paintGameAutomation()};
 const saveLinkedAuto=automationPrefs.save;
 globalThis.ogGameStarState=()=>gameAuto.stars;
 globalThis.ogGenesisAutoState=kind=>!!gameAuto.genesis[kind];

@@ -29,7 +29,7 @@
  $('simAutoGameTab').onclick=()=>automationTab(false);$('simAutoInitialTab').onclick=()=>automationTab(true);automationTab(safeStorage.getItem('og-control-auto-tab')==='initial');
  function mode(next){
   const isCase=next==='case';safeStorage.setItem('og-control-sim-mode',next);if(globalThis.ogSimulationMode===next){if(isCase)globalThis.ogOrbitalCaseControls.refresh();else globalThis.ogNovaControls.ensure();return}
-  globalThis.ogSimulationMode=next;globalThis.OGSimulationSession.select(next);for(const id of ['simGameAutoPanel','simInitialAutoPanel'])$(id).inert=isCase;document.querySelector('.og-unified-automation').classList.toggle('og-case-automation',isCase);
+  globalThis.ogSimulationMode=next;globalThis.OGSimulationSession.select(next);document.querySelector('.og-unified-automation').classList.toggle('og-case-automation',isCase);
   $('simModePanel').hidden=isCase;$('simCasePanel').hidden=!isCase;
   $('orbModeCustom').setAttribute('aria-selected',String(!isCase));$('orbModeRoute').setAttribute('aria-selected',String(isCase));
   if(isCase){globalThis.ogNovaControls.suspend();globalThis.ogOrbitalCaseControls.enter();globalThis.ogOrbitalCaseControls.refresh()}
@@ -48,6 +48,13 @@
  });
  globalThis.ogOpenAutomation=()=>{document.querySelector('[data-view-target="simulation"]').click();document.querySelector('#ogFullControlTabs [data-full-section=automation]')?.click();mode('sim');automationTab(false);requestAnimationFrame(()=>document.querySelector('.og-unified-automation').scrollIntoView({block:'start',behavior:'smooth'}))};
  document.addEventListener('og:view',e=>{if(!['orbital','supernova','simulation','blackhole'].includes(e.detail))return;if(globalThis.ogSimulationMode==='case')globalThis.ogOrbitalCaseControls.refresh();else globalThis.ogNovaControls.ensure()});
+ // A restored pocket may be the first consumer on a late-era page.
+ document.addEventListener('og:control-mode',e=>{
+  if(e.detail!=='automation'&&e.detail!=='simulation')return;
+  if(globalThis.ogSimulationMode==='case')globalThis.ogOrbitalCaseControls?.refresh();
+  else if(!OGSimulationSession.frame())globalThis.ogNovaControls?.ensure();
+  if(e.detail==='automation')globalThis.ogRefreshAutomationPanel?.();
+ });
  document.addEventListener('DOMContentLoaded',()=>{if(safeStorage.getItem('og-control-sim-mode')==='case')mode('case')});
  document.addEventListener('og:language',()=>{globalThis.syncStyledSelect?.(preset);globalThis.syncStyledSelect?.($('simCaseSelect'))});
 })();

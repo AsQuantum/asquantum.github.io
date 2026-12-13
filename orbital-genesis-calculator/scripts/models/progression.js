@@ -21,11 +21,29 @@ function childDriver(simulate,options){
  });
 }
 // A command is dispatched by its owning layer, not by UI or forecast worker.
+function isManualReset(q){
+ return !!q&&(['supernova','singularity','genesis','freeze','bhBurst'].includes(q.kind)||q.kind==='lower'&&q.action==='collapse');
+}
+// All layers share a single manual big-reset slot per game tick.
+function isBigReset(q){return isManualReset(q)&&q.kind!=='bhBurst';}
+function selectManualResets(requests){
+ let bigResetSeen=false;
+ return uniquePurchases(requests).filter(q=>{
+  if(!isManualReset(q))return false;
+  if(!isBigReset(q))return true;
+  if(bigResetSeen)return false;
+  bigResetSeen=true;return true;
+ });
+}
+function commandKey(q){
+ if(isManualReset(q))return JSON.stringify([q.kind,q.kind==='lower'?q.action:null,null,null,null]);
+ return JSON.stringify([q.kind,q.action??null,q.index??null,q.symbol??null,q.tier??null]);
+}
 function uniquePurchases(requests){
  const seen=new Set();
  return (Array.isArray(requests)?requests:[]).filter(q=>{
   if(!q||typeof q.kind!=='string')return false;
-  const key=JSON.stringify([q.kind,q.action??null,q.index??null,q.symbol??null,q.tier??null]);
+  const key=commandKey(q);
   if(seen.has(key))return false;
   seen.add(key);return true;
  });
@@ -47,6 +65,6 @@ function handleForecast({data},post){
  try{post({result:forecast(data.kind,data.options)})}
  catch(e){post({error:String(e)})}
 }
-globalThis.OGProgression=Object.freeze({TICK_SECONDS,LEGACY_CYCLE_ENABLED,purchase,childDriver,dispatch,uniquePurchases,registerForecast,forecast,handleForecast});
+globalThis.OGProgression=Object.freeze({TICK_SECONDS,LEGACY_CYCLE_ENABLED,purchase,childDriver,dispatch,uniquePurchases,isManualReset,isBigReset,selectManualResets,commandKey,registerForecast,forecast,handleForecast});
 };
 globalThis.OGInstallProgression();
