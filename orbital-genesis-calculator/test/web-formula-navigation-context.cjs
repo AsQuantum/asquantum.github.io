@@ -39,7 +39,7 @@ for(const locale of ['zh','en','ja']){
     for(const root of ['#ogFullFormula [data-root-formula]','#ogFormulaPopup [data-pocket-formula]']){
      const structure=await ev("(()=>{const r=document.querySelector("+JSON.stringify(root)+"),headings=[...r.querySelectorAll(':scope > .og-main-formula-subheading')];const group=headings[1],eq=group?.nextElementSibling;return {headings:headings.map(e=>e.textContent),refs:[...eq.querySelectorAll('.katex-html .og-formula-link')].map(e=>e.textContent.replace(/\\s/g,'')),last:r.lastElementChild?.querySelector('.og-named-equation')?.dataset.tex}})()");
      assert.deepEqual(structure.headings,await ev("['BH_F_G1','MAIN_BLACKHOLE_MECHANISM','BH_F_SPIN','BH_UI_RADIATION','SIM_AUTO_BH_SINGULARITY','SIM_AUTO_BH_FEED','SIM_AUTO_BH_BURST'].map(k=>t(k))"));
-     assert.deepEqual(structure.refs,await ev("['SN_TIME_FLOW','BH_F_ACTIVE','BH_F_SLEEP','BH_F_POWER'].map(k=>t(k).replace(/\\s/g,''))"));
+     assert.deepEqual(structure.refs,await ev("['SN_TIME_FLOW','BH_F_ACTIVE','BH_F_SLEEP','BH_F_POWER','BH_F_HORIZON_CAP'].map(k=>t(k).replace(/\\s/g,''))"));
      for(const [kind,label,groups] of [['active','BH_F_ACTIVE',['item:photon','research:1:9','relic:32','object:3:4']],['dormant','BH_F_SLEEP',['item:tidal']]]){
       const toggle="(()=>{const r=document.querySelector("+JSON.stringify(root)+"),e=[...r.querySelectorAll('.og-formula-link')].find(x=>x.textContent.replace(/\\s/g,'')===t("+JSON.stringify(label)+").replace(/\\s/g,''));if(!e)return false;e.click();return true})()";
       assert(await ev(toggle),locale+' '+root+' '+kind+' expandable');
@@ -99,7 +99,7 @@ await c('Page.reload');await wait(1500);
 assert.equal(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula"),'combined|catalog:VI:distortions');
 
 // Real pointer clicks on the GAME shortcuts (not the formula catalogue).
-const gamePages=[['orbital','I & II'],['supernova','III'],['blackhole','IV'],['genesis','V'],['multiverse','VI'],['freeze','VII & VIII & IX'],['false-vacuum','X']];
+const gamePages=[['orbital','I & II'],['supernova','III'],['blackhole','IV'],['genesis','V'],['multiverse','VI'],['freeze','VII & VIII & IX'],['false-vacuum','X'],['cosmic-web','XI']];
 for(const width of [1440,400]){
  await c('Emulation.setDeviceMetricsOverride',{width,height:850,deviceScaleFactor:1,mobile:width===400});await wait(180);
  assert.deepEqual(await ev("[...document.querySelectorAll('#ogFormulaPopup [data-quick-view]')].map(e=>[e.dataset.quickView,e.textContent])"),gamePages);
@@ -110,7 +110,7 @@ for(const width of [1440,400]){
   assert(await ev("!document.querySelector('[data-view="+view+"]').hidden&&document.querySelector('#ogFormulaPopup [data-quick-view="+view+"]').classList.contains('active')&&document.querySelector('#ogFormulaPopup').hidden==="+(width===400)),width+':'+view);
  }
 }
-console.log('PASS all seven game shortcuts with real pointer clicks on desktop and mobile');
+console.log('PASS all eight game shortcuts with real pointer clicks on desktop and mobile');
 await c('Emulation.setDeviceMetricsOverride',{width:400,height:850,deviceScaleFactor:1,mobile:true});await wait(200);
 assert(await ev("document.documentElement.scrollWidth<=innerWidth+1"));
 assert.deepEqual(errors,[]);console.log('PASS 48 shared roots x 3 locales, current, persistence and mobile');

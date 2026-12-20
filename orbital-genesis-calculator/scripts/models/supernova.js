@@ -238,6 +238,8 @@ function simulate({seconds=300,timeFlow,capStart=50,growth=1.02,achievements=0,a
    // Record the parent boundary from the produced state before a manual
    // reset clears the lower peak. A forecast stop is not a failed command.
    const parentReached=stoppedByParent(settled);
+    const deferParent=parentReached&&energyStop(settled)&&!stopCondition;
+    const finishParent=()=>{if(deferParent){halt="external";return true}return false};
   // Manual requests are consumed exactly once per completed tick, even on failure.
   const manualExecuted=new Set();
   for(const q of resets){
@@ -260,24 +262,25 @@ function simulate({seconds=300,timeFlow,capStart=50,growth=1.02,achievements=0,a
    }
   }
   if(manualExecuted.has('genesis')){limit=true;halt='primordialGenesis';break}
-  // Preserve the existing parent-before-automatic priority. The parent
+  // Genesis energy boundaries defer until lower automation settles. The parent
   // observes both the produced and post-manual snapshots at this tick.
-  if(parentReached){halt='external';break}
-  if(!manualExecuted.has('singularity')&&autoSingularity()){points.push({...enrich({...lower,time:0},time),event:'singularity'});continue}
-  if(bh?.born&&bh.trial>=0&&W.log(lower.peak)>=trialGoals[bh.trial]){leaveTrial(true);points.push({...enrich({...lower,time:0},time),event:'horizonTrial'});continue}
+  if(parentReached&&!deferParent){halt='external';break}
+  if(!manualExecuted.has('singularity')&&autoSingularity()){points.push({...enrich({...lower,time:0},time),event:'singularity'});if(finishParent())break;continue}
+  if(bh?.born&&bh.trial>=0&&W.log(lower.peak)>=trialGoals[bh.trial]){leaveTrial(true);points.push({...enrich({...lower,time:0},time),event:'horizonTrial'});if(finishParent())break;continue}
   if(bh?.born&&BH.automate(bh,{...ivAuto,upgrades:false,research:false,initialBuy:false,...(manualExecuted.has("bhBurst")?{burst:false,fastBurst:false}:{})})){event('bhAutomation');points.push({...enrich({...lower,time:0},time),event:'bhAutomation'})}
    if(r.stopped||!W.finite(r.peak)){limit=true;halt='numeric';break}
-  if(goal!==null&&W.log(lower.peak)>=goalAt(time)){completeChallenge();points.push({...enrich({...lower,time:0},time),event:'challenge'});continue}
-  if(!manualExecuted.has("supernova")&&autoNovaReady(lower)){if(autoSettleNova()){points.push({...enrich({...lower,time:0},time),event:'supernova'});continue}}
-  if(autoTrial()){points.push({...enrich({...lower,time:0},time),event:'horizonTrialStart'});continue}
+  if(goal!==null&&W.log(lower.peak)>=goalAt(time)){completeChallenge();points.push({...enrich({...lower,time:0},time),event:'challenge'});if(finishParent())break;continue}
+  if(!manualExecuted.has("supernova")&&autoNovaReady(lower)){if(autoSettleNova()){points.push({...enrich({...lower,time:0},time),event:'supernova'});if(finishParent())break;continue}}
+  if(autoTrial()){points.push({...enrich({...lower,time:0},time),event:'horizonTrialStart'});if(finishParent())break;continue}
    if(starsBought){points.push({...enrich({...lower,time:0},time),event:'star'})}
-   if(!route&&!firstNovaPending()&&autoChallenges&&autoChallengeReady(i)){enter(i);points.push({...enrich({...lower,time:0},time),event:'challengeStart'});continue;}
-  if(route&&routeReady(lower)){const stage=routeStage(),peak=lower.peak,gain=collapse();const purchased=purchaseRouteStars(stage);event('collapseBuy',{gain,purchased,collapseRound:state.rounds,peak});points.push({...enrich({...lower,time:0},time),event:'collapseBuy',gain,purchased,collapseRound:state.rounds});if(state.starNodes.length===nodes.length){halt='complete';break}continue;}
+   if(!route&&!firstNovaPending()&&autoChallenges&&autoChallengeReady(i)){enter(i);points.push({...enrich({...lower,time:0},time),event:'challengeStart'});if(finishParent())break;continue;}
+  if(route&&routeReady(lower)){const stage=routeStage(),peak=lower.peak,gain=collapse();const purchased=purchaseRouteStars(stage);event('collapseBuy',{gain,purchased,collapseRound:state.rounds,peak});points.push({...enrich({...lower,time:0},time),event:'collapseBuy',gain,purchased,collapseRound:state.rounds});if(state.starNodes.length===nodes.length){halt='complete';break}if(finishParent())break;continue;}
    if(!manualExecuted.has("collapse")&&!route&&collapseEnabled()&&state.challenge===null&&!(bh?.trial>=0)&&!waiting&&W.cmp(lower.reward,0)>0&&lower.recommended){
-   if(waitForNova(lower)||waitForSingularity(lower)){waiting=true;event('wait');points.push({...enrich({...lower,time:0},time),event:'wait'});continue}
+   if(waitForNova(lower)||waitForSingularity(lower)){waiting=true;event('wait');points.push({...enrich({...lower,time:0},time),event:'wait'});if(finishParent())break;continue}
    collapse();points.push({...enrich({...lower,time:0},time),event:'collapse'});continue;
   }
-  if(r.elapsed<=0||time>=seconds-1e-8)break;
+  if(finishParent())break;
+   if(r.elapsed<=0||time>=seconds-1e-8)break;
 
   // Every era uses the same base tick; no parent-factor segment hold.
   if(r.elapsed>0)continue;

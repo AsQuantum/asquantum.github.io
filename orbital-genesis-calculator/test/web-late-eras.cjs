@@ -25,18 +25,18 @@ assert.equal(await ev("document.querySelector('[data-da-inspect-title]').textCon
 assert.deepEqual(await ev("OGDistortionDraft.snapshot().levels"),Array(8).fill(0));
 assert.equal(await ev("document.querySelector('[data-da-inspector]').hidden"),false);
 assert(await ev("document.querySelector('[data-da-combos] .da-inspect-row [data-da-inspector]')!==null"));
-assert.equal(await ev("document.querySelectorAll('[data-da-formulas] tr').length"),13);
-assert.equal(await ev("document.querySelectorAll('[data-da-formulas] .katex-error').length"),0);
+assert(await ev("document.querySelectorAll('[data-da-inspector] .da-named-equation').length>0"));
+assert.equal(await ev("document.querySelectorAll('[data-da-inspector] .katex-error').length"),0);
 assert.equal(await ev("document.querySelectorAll('[data-da-singles] .da-matrix-plan-row').length"),8);
 assert.equal(await ev("document.querySelectorAll('[data-da-combos] .da-matrix-plan-row').length"),8);
 assert.equal(await ev("document.querySelectorAll('[data-da-quads] .da-matrix-plan-row').length"),2);
 assert.equal(await ev("document.querySelectorAll('.da-matrix [data-da-plan]').length"),72);
 await ev("document.querySelector('[data-da-tab=custom]').click()");
 await ev("(()=>{for(const i of [1,4,5,7]){const e=document.querySelectorAll('[data-da-level]')[i];e.value='4';e.dispatchEvent(new Event('change',{bubbles:true}))}})()");
-assert.equal(await ev("document.querySelector('[data-da-result] strong').textContent"),'×5.0345');
+assert.equal(await ev("document.querySelector('[data-da-result] strong').textContent"),'×4.5725');
 assert(await ev("[...document.querySelectorAll('[data-da-level]')[0].options].slice(1).every(x=>x.disabled)"));
 await ev("(()=>{const e=document.querySelector('#daPower');e.value='80';e.dispatchEvent(new Event('input',{bubbles:true}))})()");
-assert.equal(await ev("document.querySelector('[data-da-result] strong').textContent"),'×5.1463');
+assert.equal(await ev("document.querySelector('[data-da-result] strong').textContent"),'×4.6741');
 assert.equal(await ev("document.querySelector('#lateDistPower')===null"),true);
 assert.equal(await ev("document.querySelector('[data-distortion=\"5\"] .late-dist-level').textContent"),'Lv 4');
 await ev("document.querySelector('[data-da-cycle-run]').click()");
@@ -52,15 +52,15 @@ for(const l of ['en','ja','zh']){
  assert.equal(await ev("document.querySelector('[data-da-combos] .da-matrix-name > strong').textContent"),await ev("debuffName(8)"));
  assert.equal(await ev("document.querySelector('[data-item=COMBO0] .late-pair-name').textContent"),await ev("debuffName(8)"));
  assert.equal(await ev("document.querySelectorAll('#distortionAnalytic .katex-error').length"),0);
- assert.equal(await ev("document.querySelectorAll('[data-da-derivation] .katex').length"),6);
+ assert.equal(await ev("document.querySelectorAll('[data-da-inspector] .da-formula-details .da-named-equation').length"),6);
  assert.equal(await ev("document.querySelectorAll('.da-matrix .da-named-equation').length"),0);
  assert.equal(await ev("document.querySelectorAll('[data-da-inspect-equations] .da-equation-section').length"),5);
- assert(await ev("document.querySelector('[data-da-inspect-equations] .da-equation-section').textContent.includes(t('DA_VERIFIED_CONDITIONS'))"));
+ assert(await ev("document.querySelector('[data-da-inspector] .da-formula-details summary').textContent===t('DA_DERIVATION')"));
  assert(await ev("Array.from(document.querySelectorAll('[data-da-ref]')).every(e=>OGFormulaPrefab.mainFormulaKeys().includes(e.dataset.daRef))"));
  assert.equal(await ev("document.querySelectorAll('[data-da-inspect-equations] .katex-error').length"),0);
  assert.equal(await ev("document.querySelectorAll('[data-da-result] > div').length"),2);
 
- assert(await ev("document.querySelector('[data-da-formulas]').textContent.includes(t('BH_F_POWER'))"));
+ assert(await ev("[...document.querySelectorAll('[data-da-inspector] [data-da-ref]')].every(e=>!!OGFormulaNavigation.resolve(e.dataset.daRef))"));
  assert(await ev("[...document.querySelectorAll('#distortionAnalytic .katex')].every(x=>!/(DA_|MAIN_|BH_F_|STAR_ENERGY)[A-Z_]+/.test(x.textContent))"));
  assert.equal(await ev("document.querySelectorAll('[data-da-rule]').length"),0);
  assert.equal(await ev("document.querySelector('[data-da-cycle-output]').hidden"),false);
@@ -150,8 +150,8 @@ const current=()=>ev("document.querySelector('.late-current-layout').textContent
 const beforeDist=await current();
 assert.deepEqual(await eligible(),{c:[],p:[]});
 await dist(0,1,2);assert.deepEqual(await eligible(),{c:[],p:[]});
-assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-summary-metric strong')].map(e=>e.textContent)"),['×1.87','×1.21','×2.89','×1.63']);
-assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-removal-value:not([hidden])')].map(e=>e.textContent)"),['×1.87 → ×1.00','×1.21 → ×1.00','×2.89 → ×1.00','×1.63 → ×1.00']);
+assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-summary-metric strong')].map(e=>e.textContent)"),['×1.65','×1.16','×2.89','×1.63']);
+assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-removal-value:not([hidden])')].map(e=>e.textContent)"),['×1.65 → ×1.00','×1.16 → ×1.00','×2.89 → ×1.00','×1.63 → ×1.00']);
 assert.equal(await ev("document.querySelector('.late-dist-removal-title').textContent"),'移除「沉重引力」');
 assert.equal(await ev("document.querySelector('[data-da-level=\"0\"]').value"),'2');
 

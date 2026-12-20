@@ -7,13 +7,13 @@ await ev("document.querySelector('[data-view-target=simulation]').click();docume
 
 for(const loc of ['zh','en','ja']){
  await ev("document.querySelector('#language').value='"+loc+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
- assert.equal(await ev("document.querySelectorAll('#ogFullFormula [data-main-root]').length"),49);
+ assert.equal(await ev("document.querySelectorAll('#ogFullFormula [data-main-root]').length"),50);
  assert(await ev("['mass','requirement','term:total'].every(id=>![...document.querySelectorAll('#ogFullFormula [data-main-root]')].some(x=>x.dataset.mainRoot===id))"));
  await ev("document.querySelector('[data-main-root=\"catalog:VI:catalog\"]').click()");
  assert.equal(await ev("document.querySelectorAll('#ogFullFormula .og-catalog-grid').length"),5);
  assert.equal(await ev("document.querySelectorAll('#ogFullFormula .og-catalog-grid [data-formula-target-key]').length"),45);
  await ev("document.querySelector('#ogFullFormula [data-formula-target-key=\"VI|object:0:0\"]').click()");
- assert(await ev("document.querySelector('[data-tree-key=\"VI|object:0:0\"] .og-named-equation').dataset.tex.includes(t('LATE_RELIC_EFFECT_nova'))"));
+ assert(await ev("document.querySelector('[data-tree-key=\"VI|object:0:0\"] .og-named-equation').dataset.tex.includes(t('MAIN_CORES'))"));
  await ev("document.querySelector('[data-main-root=\"catalog:VII:laws\"]').click()");
  assert.equal(await ev("document.querySelectorAll('#ogFullFormula .og-catalog-grid [data-formula-target-key]').length"),12);
  await ev("document.querySelector('#ogFullFormula [data-formula-target-key=\"VII|law:4\"]').click()");
@@ -97,7 +97,7 @@ for(const loc of ['zh','en','ja']){
    assert(await ev("(()=>{const b=document.querySelector('[data-tree-key=\"IV|item:trial:"+i+"\"]');const lines=[...b.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex);return lines.some(x=>x.includes(t('BH_TRIAL_RECOMMENDED_ENERGY'))&&x.includes('"+energy+"'))&&("+mass+"===null||lines.some(x=>x.includes(t('BH_UI_PEAK_MASS'))&&x.includes('"+mass+"')))&&!b.querySelector('.katex-error')})()"));
   }
  const report=await ev("OGFormulaPrefab.mainFormulaAudit()");
- assert.equal(report.directoryRoots,49);assert.deepEqual(report.errors,[]);assert.deepEqual(report.unresolved,[]);
+ assert.equal(report.directoryRoots,50);assert.deepEqual(report.errors,[]);assert.deepEqual(report.unresolved,[]);
  console.log(loc,report.definitions,report.stableEffects);
 }
 assert.deepEqual(errors,[]);console.log('PASS grouped catalogues, named law effects, all probe ranks/destinations, three locales and pocket');

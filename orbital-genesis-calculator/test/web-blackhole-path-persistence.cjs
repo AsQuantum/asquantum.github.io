@@ -11,10 +11,11 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=requi
  assert.equal(await ev("localStorage.getItem('og-bh-research-choices')"),null);
  assert.deepEqual(await ev("ogNovaControls.getFrame().blackhole.researchChoices"),{});
  assert(await ev("ogNovaControls.getFrame().blackhole.research2.every(i=>i<4||i>7)"));
+ const settle=async()=>{assert.equal(await ev('ogNovaControls.getState().pendingPurchases'),1);await ev('ogNovaControls.play()');for(let i=0;i<100&&await ev('ogNovaControls.getState().pendingPurchases')>0;i++)await wait(50);await ev('ogNovaControls.pause()');assert.equal(await ev('ogNovaControls.getState().pendingPurchases'),0)};
  await fund();await ev("document.querySelector('[data-bh-node=\"2:5\"]').click();document.querySelector('[data-bh-action=\"buy:2:5\"]').click()");
- assert.deepEqual(await ev("JSON.parse(localStorage.getItem('og-bh-research-choices'))"),{0:5});
+ await settle();assert.deepEqual(await ev("JSON.parse(localStorage.getItem('og-bh-research-choices'))"),{0:5});
  await fund();await ev("document.querySelector('[data-bh-node=\"2:7\"]').click();document.querySelector('[data-bh-action=\"buy:2:7\"]').click()");
- assert.deepEqual(await ev("JSON.parse(localStorage.getItem('og-bh-research-choices'))"),{0:5,1:7});
+ await settle();assert.deepEqual(await ev("JSON.parse(localStorage.getItem('og-bh-research-choices'))"),{0:5,1:7});
  assert.equal(await ev("document.querySelectorAll('.bh-trial-threshold').length"),5);
  assert(await ev("[...document.querySelectorAll('.bh-trial-threshold')].every(e=>!e.hidden&&e.getClientRects().length>0)"));
  await c('Page.reload');await wait(1500);

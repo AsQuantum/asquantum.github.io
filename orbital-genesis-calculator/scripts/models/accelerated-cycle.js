@@ -708,7 +708,7 @@ const dt=.05,eps=1e-9;
 const gridCeil=x=>Math.ceil((x-eps)/dt),gridFloor=x=>Math.floor((x+eps)/dt);
 function parameters(s){
  const B=OGBlackHole,d=B.derive(s);
- if(s.trial>=0||s.burstThreshold!==1||!B.voidAutomationUnlocked(s,3)||!s.active||Math.abs(s.radiation)>1e-9||d.stage!==8)return null;
+ if(s.trial>=0||s.burstThreshold!==1||!B.radiationAutoUnlocked(s)||!s.active||Math.abs(s.radiation)>1e-9||d.stage!==8)return null;
  const k=Math.LN2/d.halfLife,eq=d.radiationMultiplier/k;
  if(eq<=1)return null;
  return {A:d.active,k,eq,thresholdTime:Math.log1p(1/(eq-1))/k};

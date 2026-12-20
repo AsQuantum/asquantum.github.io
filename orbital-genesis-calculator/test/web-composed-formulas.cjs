@@ -28,8 +28,8 @@ assert(await ev("document.querySelector('[data-genesis-auto-key=repeat]').getAtt
 await ev("document.querySelector('#simAutoGenesisTab').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
 assert(await ev("!document.querySelector('#simAutoBasicPanel').hidden"));
 await ev("document.querySelector('[data-view-target=freeze]').click()");
-const freezePreview=await ev("(()=>{const S=OGSimulationSession,old=S.mode(),frame={...(S.frame()||{}),genesis:{rung:57,requirementConfig:OGGenesisBonuses.fullRequirement},freeze:{config:OGGenesisBonuses.fullFreeze}};S.register('freeze-preview-test',{getState:()=>({started:true,cursor:1}),getFrame:()=>frame,play(){},pause(){},reset(){},seek(){}});S.select('freeze-preview-test');S.publish();const v={heat:document.querySelector('.late-heat-number').textContent,req:document.querySelector('.late-freeze-requirement b').textContent,expected:OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(57,OGGenesisBonuses.fullRequirement))+' → '+OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(0,OGGenesisBonuses.fullRequirement))};S.select(old);S.publish();return v})()");
-assert.equal(freezePreview.req,freezePreview.expected);assert.equal(freezePreview.heat,'+47');
+const freezePreview=await ev("(()=>{const S=OGSimulationSession,old=S.mode(),frame={...(S.frame()||{}),genesis:{rung:57,requirementConfig:OGGenesisBonuses.fullRequirement},freeze:{config:OGGenesisBonuses.fullFreeze}};S.register('freeze-preview-test',{getState:()=>({started:true,cursor:1}),getFrame:()=>frame,play(){},pause(){},reset(){},seek(){}});S.select('freeze-preview-test');S.publish();const v={heat:document.querySelector('.late-heat-number').textContent,req:document.querySelector('.late-freeze-requirement b').textContent,perRung:document.querySelector('#lateVII .late-freeze-main .late-inline-stats .late-status:last-child strong').textContent,expected:OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(57,OGGenesisBonuses.fullRequirement))+' → '+OGGenesisBonuses.formatRequirement(OGGenesisBonuses.requirementLog(0,OGGenesisBonuses.fullRequirement))};S.select(old);S.publish();return v})()");
+assert.equal(freezePreview.req,freezePreview.expected);assert.equal(freezePreview.heat,'+47');assert.equal(freezePreview.perRung,'15.97');
 // Simulation formatting must not round a symbolic equation or formula constant.
 const exactHeat=await ev("(()=>{const a=OGGenesisBonuses.heatMultiplier(OGGenesisBonuses.fullFreeze);return [a,OGWide.formatSimulationValue(a,lang)]})()");assert(Math.abs(exactHeat[0]-15.972)<1e-10);assert.equal(exactHeat[1],'15.97');
 const formulaSources=require('node:fs').readdirSync(require('node:path').join(__dirname,'../scripts/formulas')).filter(f=>f.endsWith('.js'));for(const file of formulaSources){assert(!/formatSimulationValue|OGWide\.formatLog/.test(require('node:fs').readFileSync(require('node:path').join(__dirname,'../scripts/formulas',file),'utf8')),file)}
@@ -44,7 +44,7 @@ assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-main .la
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-status-text').length"),1);
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-hourly-text').length"),1);
 assert.equal(await ev("document.querySelectorAll('#lateVII .late-freeze-panel .late-tab-pane:last-child .late-action').length"),0);
-assert.equal(await ev("document.querySelector('#lateVII .late-freeze-main .late-inline-stats .late-status:last-child strong').textContent"),'15.97');
+assert.equal(await ev("document.querySelector('#lateVII .late-freeze-main .late-inline-stats .late-status:last-child strong').textContent"),'1');
 assert(await ev("document.querySelector('.late-freeze-requirement b').textContent.includes(' → ')"));
 
 assert.deepEqual(await ev("[...document.querySelectorAll('.late-crown-stage h3')].map(e=>e.textContent)"),await ev("[0,1,2].map(i=>t('LATE_CROWN_STAGE_'+i))"));

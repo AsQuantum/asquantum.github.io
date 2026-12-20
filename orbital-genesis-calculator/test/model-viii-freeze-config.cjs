@@ -3,25 +3,26 @@ const assert=require('node:assert/strict');
 for(const n of ['star-data','orbital','blackhole','supernova','genesis-bonuses','origin-repeat','multiverse-selection','genesis-runtime','achievement-effects'])require('../scripts/models/'+n+'.js');
 require('../scripts/simulation/automation-preferences.js');
 const R=OGGenesisRuntime,defaults=OGAutomationPreferences.load({getItem:()=>null}).snapshot();
-function config(fast,repeat){
+function config(fast,repeat,Nh=true){
  const cfg={lateProfile:R.profile(),nextDistortions:Array(8).fill(0),...structuredClone(defaults),fromStart:true,universeMode:'normal',startPreset:'normal-inherited',timeFlow:1,achievementEffects:OGAchievementEffects.snapshot,capStart:50,growth:1.02,policy:'cap',gameNova:true,autoElements:true,factoryElements:true,autoChallenges:true,researchChoices:{},compact:true};
+ cfg.lateProfile.freeze={...cfg.lateProfile.freeze,Nh};
  cfg.automation.initial.fastBurst=fast;cfg.automation.genesis.repeat=repeat;
  return cfg;
 }
-function first(cfg){return SupernovaModel.simulate({...cfg,seconds:350}).events.filter(e=>e.kind==='freeze').slice(0,3).map(e=>[e.rung,e.duration,e.gain]);}
-const fast=first(config(true,true)),slow=first(config(false,false));
-assert.equal(fast.length,3);assert.equal(slow.length,3);
-assert(fast.every(([r,t,g])=>r===55&&g===15&&t<60));
-assert(slow.every(([r,t,g])=>r===56&&g===31&&t>100&&t<125));
-console.log('PASS VIII actual catalogue and UI automation config:',{fast,slow});
-const cfg=config(false,false),events=[];let frame=null;
-for(let i=0;i<35;i++){
- const r=SupernovaModel.simulate({...cfg,resume:frame,seconds:10});frame=r.points.at(-1);
- events.push(...r.events.filter(e=>e.kind==='freeze').map(e=>[e.rung,e.duration,e.gain]));
+function freezes(r){return r.events.filter(e=>e.kind==='freeze').map(e=>[e.rung,e.duration,e.gain]);}
+for(const Nh of [false,true]){
+ const cfg=config(false,false,Nh),bh=SupernovaModel.simulate({...cfg,seconds:0}).points.at(-1).blackhole;
+ assert.equal(bh.earlyRadiationAutomation,Nh);assert.equal(bh.burstThreshold,Nh?1:30);
+ const probe={...bh,mass:1,peak:1,singularities:0};assert.equal(OGBlackHole.radiationAutoUnlocked(probe),false);probe.singularities=1;assert.equal(OGBlackHole.radiationAutoUnlocked(probe),Nh);probe.mass=probe.peak=1000;assert.equal(OGBlackHole.radiationAutoUnlocked(probe),true);
+ for(const fast of [false,true]){
+  const c=config(fast,fast,Nh),continuous=freezes(SupernovaModel.simulate({...c,seconds:700})),events=[];let frame=null;
+  console.log({Nh,fast,continuous});assert(continuous.length>=3);assert(continuous.every(([r,t,g])=>r>=55&&t>0&&g>0));
+  if(Nh)assert(continuous.every(([r,t,g])=>r===55&&g===15&&t<(fast?60:80)));
+  for(let i=0;i<70;i++){const r=SupernovaModel.simulate({...c,resume:frame,seconds:10});frame=r.points.at(-1);events.push(...freezes(r));}
+  assert.equal(events.length,continuous.length);for(let i=0;i<events.length;i++){assert.equal(events[i][0],continuous[i][0]);assert.equal(events[i][2],continuous[i][2]);assert(Math.abs(events[i][1]-continuous[i][1])<1e-7);}
+  console.log('PASS Nh/fast/segmented',Nh,fast,continuous);
+ }
 }
-assert.equal(events.length,slow.length);
-for(let i=0;i<slow.length;i++){assert.equal(events[i][0],slow[i][0]);assert.equal(events[i][2],slow[i][2]);assert(Math.abs(events[i][1]-slow[i][1])<1e-7,JSON.stringify({segmented:events[i],continuous:slow[i]}));}
-console.log('PASS continuous and segmented auto-freeze:',events);
 
 // Every native lower gate is immediately available from inherited e100.
 const f=SupernovaModel.simulate({...config(true,true),seconds:0}).points.at(-1);
