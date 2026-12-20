@@ -15,7 +15,7 @@
 .ach-search{flex:1;min-width:100px;max-width:100%;font-size:12px}
 .ach-pager{justify-content:flex-end;font-size:12px;color:var(--muted)}
 .ach-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.ach-grid .ach-card{display:grid;gap:4px;text-align:left;min-height:72px;min-width:0;align-content:start;color:var(--ach-tier);background:color-mix(in srgb,var(--ach-tier) 8%,var(--surface2));border-color:color-mix(in srgb,var(--ach-tier) 25%,var(--line));overflow-wrap:anywhere}
+.ach-grid .ach-card{display:grid;gap:4px;text-align:left;min-height:72px;min-width:0;align-content:start;color:var(--ach-tier);background:color-mix(in srgb,var(--ach-tier) 22%,var(--surface2));border-color:color-mix(in srgb,var(--ach-tier) 40%,var(--line));overflow-wrap:anywhere}
 .ach-card-meta{font-size:10px;color:var(--ach-tier);letter-spacing:.04em}
 .ach-name{font-size:12px;font-weight:550;color:#d0d0dc;line-height:1.35}
 .ach-done{color:var(--accent)!important;font-size:11px;font-weight:550}
@@ -44,7 +44,7 @@
 
 .ach-title-glyph{font-size:28px;line-height:1;text-align:center;color:var(--ach-tier)}.ach-source-name{font-size:12px;font-weight:550;color:var(--text)}.ach-controls [data-ach-category]{min-width:76px}.ach-controls [data-ach-category=title]{--ach-tier:#c7a0e9}.ach-controls [data-ach-category=memento]{--ach-tier:#c7a0e9}
 
-.ach-grid .ach-title-card{--title-color:#c7a0e9;background:color-mix(in srgb,var(--title-color) 15%,var(--surface2));border-color:color-mix(in srgb,var(--title-color) 38%,var(--line));color:var(--title-color)}.ach-grid .ach-title-card .ach-title-glyph,.ach-grid .ach-title-card .ach-card-meta{color:var(--title-color)}.ach-grid .ach-title-card[data-title-style=silver]{--title-color:#c7d5e0}.ach-grid .ach-title-card[data-title-style=gold]{--title-color:#e8ce75}.ach-grid .ach-title-card[data-title-style=orange]{--title-color:#ef9a72}.ach-grid .ach-title-card[data-title-style=pink]{--title-color:#e49acb}.ach-grid .ach-title-card[data-title-style=purple]{--title-color:#c078e5}.ach-title-clock{display:block;width:24px;height:24px;border:2px solid currentColor;border-radius:50%;position:relative;margin:auto}.ach-title-clock::before{content:"";position:absolute;left:50%;top:18%;width:30%;height:35%;border-left:2px solid currentColor;border-bottom:2px solid currentColor}
+.ach-grid .ach-title-card{--title-color:#c7a0e9;background:color-mix(in srgb,var(--title-color) 32%,var(--surface2));border-color:color-mix(in srgb,var(--title-color) 52%,var(--line));color:var(--title-color)}.ach-grid .ach-title-card .ach-title-glyph,.ach-grid .ach-title-card .ach-card-meta{color:var(--title-color)}.ach-grid .ach-title-card[data-title-style=silver]{--title-color:#c7d5e0}.ach-grid .ach-title-card[data-title-style=gold]{--title-color:#e8ce75}.ach-grid .ach-title-card[data-title-style=orange]{--title-color:#ef9a72}.ach-grid .ach-title-card[data-title-style=pink]{--title-color:#e49acb}.ach-grid .ach-title-card[data-title-style=purple]{--title-color:#c078e5}.ach-title-clock{display:block;width:24px;height:24px;border:2px solid currentColor;border-radius:50%;position:relative;margin:auto}.ach-title-clock::before{content:"";position:absolute;left:50%;top:18%;width:30%;height:35%;border-left:2px solid currentColor;border-bottom:2px solid currentColor}
 
 
 .ach-summary{display:grid;grid-template-columns:minmax(90px,1.25fr) minmax(0,5fr) minmax(138px,1.6fr);gap:6px;align-items:stretch}

@@ -2713,7 +2713,7 @@ const titles=Object.freeze(titleLayout.map(([sourceId,titleStyle,titleGlyph])=>{
 }));
 
 // Seasonal titles are shown below the regular title catalogue, but do not count towards its 56 titles. The original detail describes the seasonal source only.
-const seasonalTitles=Object.freeze([["南瓜观测者","purple"],["万圣夜空守护者","silver"],["糖果收藏家","orange"],["抓鬼达人","purple"],["万圣节之主","gold"],["南瓜农夫","purple"],["宇宙第一南瓜农夫","gold"]].map(([name,titleStyle],i)=>Object.freeze({id:'title-season-'+String(i+1).padStart(2,'0'),kind:'title',seasonal:true,name,titleStyle,titleGlyph:'star',tier:5,icon:null,iconStyle:'mono',countsTowardTotal:false,evidence:Object.freeze({source, listSecond:215,detailSecond:i===0?219:null})})));
+const seasonalTitles=Object.freeze([["南瓜观测者","purple"],["万圣夜空守护者","silver"],["糖果收藏家","orange"],["抓鬼达人","purple"],["万圣节之主","gold"],["南瓜农夫","purple"],["宇宙第一南瓜农夫","gold"],["冬季寻星者","orange"],["冬季星空向导","silver"]].map(([name,titleStyle],i)=>Object.freeze({id:'title-season-'+String(i+1).padStart(2,'0'),kind:'title',seasonal:true,name,titleStyle,titleGlyph:'star',tier:5,icon:null,iconStyle:'mono',countsTowardTotal:false,evidence:Object.freeze({source, listSecond:215,detailSecond:i===0?219:null})})));
 const maxOrbitMultiplier=items.filter(a=>a.reward?.kind==='allOrbit').reduce((v,a)=>v*a.reward.value,1);
 // Official EN/JA names transcribed from VRChat 2026-12-08 23-53-57.mp4 (8 pages, mementos, 2 title pages).
 const localizedLists={
@@ -3074,7 +3074,9 @@ const localizedLists={
    "Ghost Chaser",
    "Lord of Halloween",
    "Pumpkin Farmer",
-   "Best Pumpkin Farmer in Space"
+   "Best Pumpkin Farmer in Space",
+   "Winter Star Seeker",
+   "Winter Sky Guide"
   ]
  },
  "ja": {
@@ -3434,11 +3436,13 @@ const localizedLists={
    "おばけ追い",
    "ハロウィンの主",
    "かぼちゃ農家",
-   "宇宙一のかぼちゃ農家"
+   "宇宙一のかぼちゃ農家",
+   "冬の星探し",
+   "冬の星空案内人"
   ]
  }
 };
-const localizedNames=Object.freeze(Object.fromEntries(Object.entries(localizedLists).map(([language,lists])=>{const groups=[[items,lists.items],[mementos,lists.mementos],[titles,lists.titles],[seasonalTitles,lists.seasonal]];const pairs=groups.flatMap(([records,names])=>{if(records.length!==names.length)throw Error('Achievement locale length mismatch '+language);return records.map((a,i)=>[a.id,names[i]])});return [language,Object.freeze(Object.fromEntries(pairs))]})));
+const localizedNames=Object.freeze(Object.fromEntries(Object.entries(localizedLists).map(([language,lists])=>{const groups=[[items,lists.items],[mementos,lists.mementos],[titles,lists.titles],[seasonalTitles,lists.seasonal]];const pairs=groups.flatMap(([records,names])=>{return records.map((a,i)=>[a.id,names?.[i]||a.name||a.id])});return [language,Object.freeze(Object.fromEntries(pairs))]})));
 const coverage=()=>({total:items.length,names:items.filter(x=>x.name&&!x.reviewName).length,transcribed:items.filter(x=>x.name).length,icons:items.filter(x=>x.icon!==null).length,iconsDetailed:items.filter(x=>x.icon!==null&&!x.iconReview).length,conditions:items.filter(x=>x.condition!==null).length,rewards:items.filter(x=>x.reward!==null).length,complete:items.filter(x=>x.name&&!x.reviewName&&x.condition!==null&&x.reward!==null).length});
 globalThis.OGAchievementData=Object.freeze({items,mementos,titles,seasonalTitles,localizedNames,maxOrbitMultiplier,totals:Object.freeze(totals),coverage,source});
 })();

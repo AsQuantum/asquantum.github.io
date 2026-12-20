@@ -2,7 +2,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=requi
 for(const [code,element] of [['en','Hydrogen'],['zh','氢'],['ja','水素']]) {
  await ev("document.querySelector('#language').value="+JSON.stringify(code)+";document.querySelector('#language').dispatchEvent(new Event('change'));document.querySelector('[data-view-target=orbital]').click()");
  const loc=await ev("({lang,htmlLang:document.documentElement.lang,group:localeList('OR_FORMULA_TERMS',38).length,missing:t('ELEMENT_H_NAME'),label:document.querySelector('#orbFactoryBuyLabel').textContent})");
- assert(await ev("document.querySelector('#gameVersionBadge').textContent.endsWith('v6.1.0')"));
+ assert(await ev("document.querySelector('#gameVersionBadge').textContent.endsWith('v6.2.2')"));
 
   const headings=await ev("(()=>{const views=['orbital','supernova','blackhole','genesis','multiverse','freeze','false-vacuum'],out=[];for(const v of views){document.querySelector('.app-nav [data-view-target='+v+']').click();for(const e of document.querySelectorAll('#view-'+v+' .view-heading')){const h=e.querySelector('h1,h2');out.push({index:e.querySelector('.view-index')?.textContent,title:h?.textContent,font:getComputedStyle(h).fontSize,visible:h?.getClientRects().length>0,inside:!!e.closest('.late-panel,.og-panel,.card')})}}return out})()");
   assert.deepEqual(headings.map(x=>x.index),['I','II','III','IV','V','VI','VII','VIII','IX','X'].map(x=>x+' / ORBITAL GENESIS'));
