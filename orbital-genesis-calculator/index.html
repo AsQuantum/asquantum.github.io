@@ -1,23 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbital Genesis Calculator</title>
+<style>
+html{background:#080710}#ogBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(ellipse 76% 540px at 85% -125px,#211b36,transparent),radial-gradient(ellipse 58% 420px at 12% -160px,#161124,transparent),#080710;color:#ede8f8;font:14px system-ui,sans-serif;transition:opacity .4s}#ogBoot.boot-finished{opacity:0;pointer-events:none}#ogBoot[hidden]{display:none}#ogBoot .boot-inner{width:min(280px,80vw);text-align:center}#ogBoot .boot-orbit{position:relative;width:66px;height:66px;margin:0 auto 22px}#ogBoot .boot-ring{position:absolute;inset:0;border:1px solid #685582;border-radius:50%;animation:ogBootSpin 5s linear infinite}#ogBoot .boot-ring:after{content:'';position:absolute;top:3px;left:16px;width:7px;height:7px;background:#bba4ef;border-radius:50%;box-shadow:0 0 12px #a78bfa}#ogBoot .boot-ring:nth-child(2){inset:10px;animation-direction:reverse;animation-duration:3s}#ogBoot .boot-core{position:absolute;inset:25px;border-radius:50%;background:#d7c6ff;box-shadow:0 0 18px #9a76ef}#ogBoot .boot-brand{letter-spacing:3px;font-weight:700}#ogBoot small{display:block;letter-spacing:5px;color:#a59ab9;margin-top:5px}#ogBoot progress{display:block;width:100%;height:4px;margin:25px 0 10px;appearance:none;border:0;background:#292139;border-radius:5px;overflow:hidden}#ogBoot progress::-webkit-progress-bar{background:#292139}#ogBoot progress::-webkit-progress-value{background:linear-gradient(90deg,#675095,#c4a9ff)}#ogBoot .boot-status{display:flex;justify-content:space-between;color:#b3a8c9;font-size:12px}#ogBoot button{margin-top:15px;color:#ede8f8;background:#292139;border:1px solid #685582;border-radius:6px;padding:6px 12px}@keyframes ogBootSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#ogBoot,#ogBoot *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(()=>{let done=0,failed=false,ready=false;const messages={zh:['加载资源…','初始化计算器…','加载失败，请重试','重试'],ja:['読み込み中…','初期化中…','読み込みに失敗しました','再試行'],en:['Loading resources…','Initializing calculator…','Loading failed. Please retry.','Retry']};let lang=navigator.language.slice(0,2);try{lang=localStorage.getItem('og-lang')||lang}catch{}const msg=messages[lang]||messages.en;
+const assets=()=>[...document.querySelectorAll('script[defer][src],link[rel=stylesheet]')];
+function update(){const el=document.getElementById('ogBoot');if(!el)return;const total=assets().length+1,p=Math.min(99,Math.floor(done/total*100));el.querySelector('progress').value=p;el.querySelector('.boot-percent').textContent=p+'%';el.querySelector('.boot-message').textContent=failed?msg[2]:done>=total-1?msg[1]:msg[0];const retry=el.querySelector('button');retry.hidden=!failed;retry.textContent=msg[3];}
+function error(e){if(e.target?.matches?.('script[defer][src],link[rel=stylesheet]')){failed=true;console.error('[OG boot]',e.target?.src||e.target?.href||e.message,e.error);update()}}
+window.addEventListener('error',error,true);document.addEventListener('load',e=>{if(e.target?.matches?.('script[defer][src],link[rel=stylesheet]')){done++;update()}},true);
+document.addEventListener('DOMContentLoaded',update,{once:true});window.OGBoot={update,finish(){if(failed)return;ready=true;const el=document.getElementById('ogBoot');if(el){el.querySelector('progress').value=100;el.querySelector('.boot-percent').textContent='100%';el.querySelector(".boot-message").textContent=lang==="zh"?"加载完成":lang==="ja"?"読み込み完了":"Ready";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add("boot-finished");setTimeout(()=>{el.hidden=true},matchMedia("(prefers-reduced-motion: reduce)").matches?0:400)}));}clearTimeout(timer);window.removeEventListener('error',error,true)}};
+const timer=setTimeout(()=>{if(!ready){failed=true;console.error('[OG boot]',e.target?.src||e.target?.href||e.message,e.error);update()}},45000);
+})();
+</script>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
-<link rel="stylesheet" href="styles/base.css">
-<link rel="stylesheet" href="styles/calculators.css">
-<link rel="stylesheet" href="styles/app.css">
-<link rel="stylesheet" href="styles/orbital.css">
-<link rel="stylesheet" href="styles/math.css">
-<link rel="stylesheet" href="styles/supernova.css">
-<link rel="stylesheet" href="styles/theme-experiment.css">
-<link rel="stylesheet" href="styles/blackhole.css">
-<link rel="stylesheet" href="styles/control-workspace.css">
-<link rel="stylesheet" href="styles/formula-tree.css">
-<link rel="stylesheet" href="styles/resource-strip.css">
-<link rel="stylesheet" href="styles/late-eras.css">
-<link rel="stylesheet" href="styles/era-cards.css">
-<link rel="stylesheet" href="styles/prestige.css">
-<link rel="stylesheet" href="styles/catalog.css">
-<link rel="stylesheet" href="styles/achievements.css">
-</head><body><header class="app-header"><div class="app-header-inner"><div class="brand"><span class="brand-icon">◉</span><span>ORBITAL GENESIS<small>CALCULATOR</small></span></div><div class="app-header-actions"><span class="pill" id="gameVersionBadge"></span><button id="resetData" class="reset-data-btn" type="button"><span id="resetDataFill"></span><span id="resetDataText"></span></button><select id="language" aria-label="Language" data-i-aria="A11Y_LANGUAGE"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option></select></div><details class="og-nav-menu" id="ogNavMenu"><summary id="ogNavLabel" data-i="NAV_ORBIT_COMBINED"></summary><nav class="app-nav" aria-label="Calculator sections" data-i-aria="A11Y_SECTIONS"><button type="button" data-view-target="simulation" data-i="CONTROL_PANEL"></button><button type="button" data-view-target="achievements" data-i="NAV_ACHIEVEMENTS"></button><button type="button" data-view-target="orbital" data-i="NAV_ORBIT_COMBINED"></button><button type="button" data-view-target="supernova" data-i="NAV_SUPERNOVA"></button><button type="button" data-view-target="blackhole" data-i="NAV_BLACKHOLE"></button><button type="button" data-view-target="genesis" data-i="NAV_GENESIS"></button><button type="button" data-view-target="multiverse" data-i="NAV_MULTIVERSE"></button><button type="button" data-view-target="freeze" data-i="NAV_FREEZE_GROUP"></button><button type="button" data-view-target="false-vacuum" data-i="NAV_FALSE_VACUUM"></button><button type="button" data-view-target="cosmic-web" data-i="NAV_COSMIC_WEB"></button></nav></details><div hidden class="og-internal-nav"><button type="button" data-view-target="orbital" data-orbital-section="orbit" data-i="NAV_ORBIT_I"></button><button type="button" data-view-target="orbital" data-orbital-section="map" data-i="NAV_STAR_II"></button></div></div></header><main class="wrap app-shell"><section class="app-view" id="view-navigation" data-view="navigation" hidden><div class="view-heading"><div><span class="view-index">ORBITAL GENESIS</span><h1 data-i="CONTROL_NAV"></h1></div></div><div id="ogMobileNavHost"></div></section><section class="app-view simulation-workbench" id="view-simulation" data-view="simulation" hidden>
+<link rel="stylesheet" href="styles/production-2034312ebe9677d7.css">
+</head><body><div id="ogBoot" role="status"><div class="boot-inner"><div class="boot-orbit" aria-hidden="true"><div class="boot-ring"></div><div class="boot-ring"></div><div class="boot-core"></div></div><div class="boot-brand">ORBITAL GENESIS</div><small>CALCULATOR</small><progress max="100" value="0" aria-label="Loading"></progress><div class="boot-status"><span class="boot-message">Loading resources…</span><span class="boot-percent">0%</span></div><button hidden onclick="location.reload()">Retry</button></div></div><noscript><style>#ogBoot{display:none}</style></noscript><header class="app-header"><div class="app-header-inner"><div class="brand"><span class="brand-icon">◉</span><span>ORBITAL GENESIS<small>CALCULATOR</small></span></div><div class="app-header-actions"><span class="pill" id="gameVersionBadge"></span><button id="resetData" class="reset-data-btn" type="button"><span id="resetDataFill"></span><span id="resetDataText"></span></button><select id="language" aria-label="Language" data-i-aria="A11Y_LANGUAGE"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option></select></div><details class="og-nav-menu" id="ogNavMenu"><summary id="ogNavLabel" data-i="NAV_ORBIT_COMBINED"></summary><nav class="app-nav" aria-label="Calculator sections" data-i-aria="A11Y_SECTIONS"><button type="button" data-view-target="simulation" data-i="CONTROL_PANEL"></button><button type="button" data-view-target="achievements" data-i="NAV_ACHIEVEMENTS"></button><button type="button" data-view-target="orbital" data-i="NAV_ORBIT_COMBINED"></button><button type="button" data-view-target="supernova" data-i="NAV_SUPERNOVA"></button><button type="button" data-view-target="blackhole" data-i="NAV_BLACKHOLE"></button><button type="button" data-view-target="genesis" data-i="NAV_GENESIS"></button><button type="button" data-view-target="multiverse" data-i="NAV_MULTIVERSE"></button><button type="button" data-view-target="freeze" data-i="NAV_FREEZE_GROUP"></button><button type="button" data-view-target="false-vacuum" data-i="NAV_FALSE_VACUUM"></button><button type="button" data-view-target="cosmic-web" data-i="NAV_COSMIC_WEB"></button></nav></details><div hidden class="og-internal-nav"><button type="button" data-view-target="orbital" data-orbital-section="orbit" data-i="NAV_ORBIT_I"></button><button type="button" data-view-target="orbital" data-orbital-section="map" data-i="NAV_STAR_II"></button></div></div></header><main class="wrap app-shell"><section class="app-view" id="view-navigation" data-view="navigation" hidden><div class="view-heading"><div><span class="view-index">ORBITAL GENESIS</span><h1 data-i="CONTROL_NAV"></h1></div></div><div id="ogMobileNavHost"></div></section><section class="app-view simulation-workbench" id="view-simulation" data-view="simulation" hidden>
 <div class="view-heading og-workspace-heading"><div><span class="view-index">CONTROL PANEL / ORBITAL GENESIS</span><h1 data-i="CONTROL_PANEL"></h1></div></div>
 <nav class="og-control-sections og-full-control-tabs" id="ogFullControlTabs" role="tablist"><button type="button" role="tab" data-full-section="automation" data-i="CONTROL_AUTO" aria-selected="false"></button><button type="button" role="tab" data-full-section="simulation" data-i="CONTROL_SIM" aria-selected="true"></button><button type="button" role="tab" data-full-section="formula" data-i="CONTROL_FORMULAS" aria-selected="false"></button></nav>
 <div class="og-full-sim-controls"><div id="ogFullAuto" role="tabpanel" hidden><section class="og-panel og-unified-automation"><div class="og-panel-title"><span class="og-kicker">01</span><h2 data-i="OR_AUTOMATION"></h2></div>
@@ -185,114 +183,5 @@
 <template id="ogFormulaTemplate-era"><section class="og-equation-era"><h4 class="og-equation-era-title"></h4></section></template>
 <template id="ogFormulaTemplate-source"><div class="og-equation-row"><div class="og-equation-source"></div></div></template>
 <template id="ogFormulaTemplate-references"><div class="og-tree-references"><div class="og-tree-reference-buttons"></div><div class="og-tree-reference-children"></div></div></template>
-<script defer src="scripts/core.js"></script>
-<script defer src="scripts/i18n/en-us.js"></script>
-<script defer src="scripts/i18n/zh-cn.js"></script>
-<script defer src="scripts/i18n/jp.js"></script>
-<script defer src="scripts/ui/localization-values.js"></script>
-<script defer src="scripts/ui/localization.js"></script>
-
-<script defer src="scripts/ui/reset-timers.js"></script>
-<script defer src="scripts/ui/prestige-action.js"></script>
-
-<script defer src="scripts/ui/localization-help.js"></script>
-<script defer src="scripts/app.js"></script>
-<script defer src="scripts/ui/navigation.js"></script>
-<script defer src="scripts/features/achievement-data.js"></script>
-<script defer src="scripts/ui/catalog-view.js"></script>
-<script defer src="scripts/features/achievements.js"></script>
-<script defer src="vendor/katex/katex.min.js"></script>
-<script defer src="scripts/ui/math.js"></script>
-
-<script defer src="scripts/formulas/formula-schema.js"></script>
-<script defer src="scripts/formulas/formula-notation.js"></script>
-<script defer src="scripts/ui/orbital-formulas.js"></script>
-<script defer src="scripts/formulas/module-registry.js"></script>
-<script defer src="scripts/formulas/achievements.js"></script>
-<script defer src="scripts/formulas/void-mechanisms.js"></script>
-<script defer src="scripts/formulas/observation-mechanisms.js"></script>
-<script defer src="scripts/formulas/freeze-mechanisms.js"></script>
-<script defer src="scripts/features/false-vacuum-data.js"></script>
-<script defer src="scripts/features/cosmic-web-data.js"></script>
-<script defer src="scripts/formulas/vacuum-mechanisms.js"></script>
-<script defer src="scripts/formulas/genesis-mechanisms.js"></script>
-<script defer src="scripts/formulas/nova-mechanisms.js"></script>
-<script defer src="scripts/formulas/automation-mechanisms.js"></script>
-<script defer src="scripts/formulas/catalog-source.js"></script>
-<script defer src="scripts/formulas/production-mechanisms.js"></script>
-<script defer src="scripts/formulas/resource-mechanisms.js"></script>
-<script defer src="scripts/formulas/orbit-mechanisms.js"></script>
-<script defer src="scripts/formulas/orbit-chain.js"></script>
-<script defer src="scripts/formulas/formula-directories.js"></script>
-<script defer src="scripts/formulas/formula-effects.js"></script>
-<script defer src="scripts/formulas/reference-aliases.js"></script>
-<script defer src="scripts/formulas/main-definitions.js"></script>
-<script defer src="scripts/formulas/formula-index.js"></script>
-<script defer src="scripts/ui/shared-panel-view.js"></script>
-<script defer src="scripts/formulas/formula-layout.js"></script>
-<script defer src="scripts/ui/formula-renderer.js"></script>
-<script defer src="scripts/ui/formula-prefab.js"></script>
-<script defer src="scripts/models/universe-constants.js"></script>
-<script defer src="scripts/ui/distortion-display.js"></script>
-
-<script defer src="scripts/models/star-data.js"></script>
-<script defer src="scripts/models/orbital-data.js"></script>
-<script defer src="scripts/models/progression.js"></script>
-<script defer src="vendor/decimal/install.js"></script>
-<script defer src="vendor/break-eternity/install.js"></script>
-<script defer src="scripts/models/wide.js"></script>
-<script defer src="scripts/models/purchase-math.js"></script>
-<script defer src="scripts/models/orbit-production.js"></script>
-<script defer src="scripts/models/achievement-effects.js"></script>
-<script defer src="scripts/models/orbital-rules.js"></script>
-<script defer src="scripts/models/orbital.js"></script>
-<script defer src="scripts/models/supernova-data.js"></script>
-<script defer src="scripts/models/supernova-progression.js"></script>
-<script defer src="scripts/models/blackhole-data.js"></script>
-<script defer src="scripts/models/blackhole.js"></script>
-<script defer src="scripts/models/supernova.js"></script>
-<script defer src="scripts/models/best-route.js"></script>
-<script defer src="scripts/ui/select.js"></script>
-<script defer src="scripts/ui/forecast-runner.js"></script>
-<script defer src="scripts/ui/simulation-chart.js"></script>
-<script defer src="scripts/formulas/orbital.js"></script>
-<script defer src="scripts/simulation/timeline.js"></script>
-<script defer src="scripts/simulation/session.js"></script>
-<script defer src="scripts/models/primordial-veteran.js"></script>
-<script defer src="scripts/simulation/settings.js"></script>
-<script defer src="scripts/simulation/automation-preferences.js"></script>
-<script defer src="scripts/ui/automation-panel.js"></script>
-<script defer src="scripts/features/orbital.js"></script>
-<script defer src="scripts/formulas/supernova.js"></script>
-<script defer src="scripts/features/supernova.js"></script>
-<script defer src="scripts/features/simulation.js"></script>
-<script defer src="scripts/ui/control-workspace.js"></script>
-<script defer src="scripts/formulas/blackhole.js"></script>
-<script defer src="scripts/ui/blackhole-navigation.js"></script>
-<script defer src="scripts/ui/blackhole-panels.js"></script><script defer src="scripts/features/blackhole.js"></script>
-<script defer src="scripts/features/late-era-data.js"></script>
-<script defer src="scripts/models/relic-effects.js"></script>
-<script defer src="scripts/models/multiverse-selection.js"></script>
-<script defer src="scripts/models/genesis-bonuses.js"></script>
-<script defer src="scripts/models/distortion-analytic.js"></script>
-<script defer src="scripts/features/distortion-analytic.js"></script>
-<script defer src="scripts/models/origin-repeat.js"></script>
-<script defer src="scripts/models/late-profile.js"></script>
-<script defer src="scripts/models/genesis-cycle-effects.js"></script>
-<script defer src="scripts/models/orbit-chain-integral.js"></script>
-<script defer src="scripts/models/genesis-cycle-round.js"></script>
-<script defer src="scripts/models/genesis-cycle-series.js"></script>
-<script defer src="scripts/models/accelerated-cycle.js"></script>
-<script defer src="scripts/models/genesis-runtime.js"></script>
-<script defer src="scripts/formulas/genesis.js"></script>
-<script defer src="scripts/formulas/composition.js"></script>
-<script defer src="scripts/formulas/effect-items.js"></script>
-<script defer src="scripts/formulas/catalog-items.js"></script>
-<script defer src="scripts/features/high-rung-calculator.js"></script>
-<script defer src="scripts/features/late-eras.js"></script>
-<script defer src="scripts/features/false-vacuum.js"></script>
-<script defer src="scripts/features/cosmic-web.js"></script>
-<script defer src="scripts/start.js"></script>
-<script defer src="scripts/ui/reset-data.js"></script>
-
-</body></html>
+<script defer src="scripts/core.js"></script><script defer src="scripts/production-1-a7b7eda977b2c611.js"></script><script defer src="vendor/katex/katex.min.js"></script><script defer src="scripts/production-2-53fb17f373e03b23.js"></script><script defer src="scripts/production-3-c0a396e7b532e813.js"></script><script defer src="vendor/decimal/install.js"></script><script defer src="vendor/break-eternity/install.js"></script><script defer src="scripts/production-4-cf817cbf15d2c747.js"></script><script defer src="scripts/production-5-a3368cd869b8bf86.js"></script><script defer src="scripts/production-6-c9379c3a1e640434.js"></script>
+<script>document.addEventListener("DOMContentLoaded",()=>window.OGBoot?.finish(),{once:true})</script></body></html>

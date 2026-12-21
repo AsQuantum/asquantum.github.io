@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const researchValues=Object.freeze({
-  nucleation1:'5',nucleation2:'10',nucleation3:'15',
+  nucleation1:'0.5',nucleation2:'1',nucleation3:'1.5',
   wall1:'1.25',wall2:'1.25^2',wall3:'1.25^3',
   reserve:'2',memory:'30',voice:'8',collision:'1.25'
  });
@@ -39,7 +39,7 @@ function mechanicDefinition(id,api){
     ])
    ]],
   base:['FV_BASE_RULES',()=>[
-   section('FV_GENERATION_INTERVAL',[ref=>n('FV_GENERATION_INTERVAL')+'=45-'+ref(n('FV_GENERATION_REDUCTION'),mechanic('generation-reduction'))]),
+   section('FV_GENERATION_INTERVAL',[ref=>n('FV_GENERATION_INTERVAL')+'=3-'+ref(n('FV_GENERATION_REDUCTION'),mechanic('generation-reduction'))]),
    section('FV_SLOT_COUNT',[ref=>n('FV_SLOT_COUNT')+'=2+'+reference(ref,'reserve','FV_SLOT_COUNT')]),
    section('FV_DURATION',[ref=>n('FV_DURATION')+'=30+'+reference(ref,'memory','FV_DURATION')+'\\quad(\\mathrm{min})']),
    section('FV_WARNING_DURATION',[ref=>n('FV_WARNING_DURATION')+'=12+'+reference(ref,'voice','FV_WARNING_DURATION')+'\\quad(\\mathrm{s})']),

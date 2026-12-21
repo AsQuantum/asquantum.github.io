@@ -7,7 +7,7 @@
  --button-bg:#191628; --button-border:#5a536f;
 }
 html{scrollbar-color:#554d6b var(--bg)}
-body{background:radial-gradient(ellipse 76% 540px at 85% -125px,#211b36 0%,transparent 100%),radial-gradient(ellipse 58% 420px at 12% -160px,#161124 0%,transparent 100%),var(--bg)!important}
+html{min-height:100%;background:radial-gradient(ellipse 76% 540px at 85% -125px,#211b36 0%,transparent 100%),radial-gradient(ellipse 58% 420px at 12% -160px,#161124 0%,transparent 100%),var(--bg);background-repeat:no-repeat;background-attachment:fixed}body{min-height:100vh;background:transparent}
 .app-header{background:#080712f5;border-color:var(--line)}
 .card,.og-panel,.sn-layout>.sn-panel,.og-production-board .og-mechanic-panel{background:var(--surface)!important;border-color:var(--line)!important}
 .og-production-board.og-panel{background:transparent!important;border:0!important}
