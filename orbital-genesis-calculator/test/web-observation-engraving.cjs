@@ -11,6 +11,9 @@ for(const [code,values] of Object.entries(expected)){
  assert.deepEqual(await ev("[1934,90061,0,59.999,1500,3605].map(v=>OGTime.countdown(v))"),values.countdown);
  assert.deepEqual(await ev("[600,180,14400,93600].map(v=>OGTime.duration(v))"),values.duration);
  assert.deepEqual(await ev("[15900,93600,14405,0].map(v=>OGTime.duration(v))"),values.elapsed);
+ const year={zh:['1年','1年2天4时25分','1年0天0时0分0秒'],en:['1yr','1yr 2d 4h 25m','1yr 0d 0h 0m 0s'],ja:['1年','1年2日4時25分','1年0日0時0分0秒'],ko:['1년','1년 2일 4시간 25분','1년 0일 0시간 0분 0초']}[code];
+ assert.deepEqual(await ev("[OGTime.duration(31536000),OGTime.duration(31536000+2*86400+15900),OGTime.countdown(31536000)]"),year);
+ assert.equal(await ev("OGTime.playback(86400)"),'1'+await ev("t('HIGH_RUNG_DAY')")+' 00:00:00.000');
  assert.equal(await ev("OGTime.duration(null)"),'—');
  assert.equal(await ev("OGTime.playback(67.89)"),'01:07.890');
 }
