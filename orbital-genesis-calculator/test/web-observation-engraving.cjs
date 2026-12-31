@@ -1,13 +1,34 @@
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=require('path'),{pathToFileURL}=require('url'),assert=require('assert/strict');const wait=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{const profile=fs.mkdtempSync(p.join(os.tmpdir(),'og-test-'));const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=19647','--user-data-dir='+profile,'--window-size=1440,1000','about:blank'],{stdio:'ignore',windowsHide:true});let ws;try{let a;for(let i=0;i<50;i++){try{a=await(await fetch('http://127.0.0.1:19647/json/list')).json();break}catch{await wait(200)}}ws=new WebSocket(a.find(x=>x.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0,pending=new Map(),errors=[];ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.id){pending.get(m.id)(m.result);pending.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails)};const c=(method,params={})=>new Promise(r=>{pending.set(++id,r);ws.send(JSON.stringify({id,method,params}))});const ev=async(expression)=>{let r=await c('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};await c('Runtime.enable');await c('Page.enable');await c('Page.navigate',{url:pathToFileURL(p.resolve('index.html')).href});await wait(1500);
 
+const expected={
+ zh:{countdown:['32分14秒','1天1时1分1秒','0秒','1分0秒','25分0秒','1时0分5秒'],duration:['10分钟','3分钟','4小时','1天2时'],elapsed:['4时25分','1天2时','4时5秒','0秒']},
+ en:{countdown:['32m 14s','1d 1h 1m 1s','0s','1m 0s','25m 0s','1h 0m 5s'],duration:['10min','3min','4h','1d 2h'],elapsed:['4h 25m','1d 2h','4h 5s','0sec']},
+ ja:{countdown:['32分14秒','1日1時1分1秒','0秒','1分0秒','25分0秒','1時0分5秒'],duration:['10分','3分','4時間','1日2時'],elapsed:['4時25分','1日2時','4時5秒','0秒']},
+ ko:{countdown:['32분 14초','1일 1시간 1분 1초','0초','1분 0초','25분 0초','1시간 0분 5초'],duration:['10분','3분','4시간','1일 2시간'],elapsed:['4시간 25분','1일 2시간','4시간 5초','0초']}
+};
+for(const [code,values] of Object.entries(expected)){
+ await ev("setLanguage("+JSON.stringify(code)+")");
+ assert.deepEqual(await ev("[1934,90061,0,59.999,1500,3605].map(v=>OGTime.countdown(v))"),values.countdown);
+ assert.deepEqual(await ev("[600,180,14400,93600].map(v=>OGTime.duration(v))"),values.duration);
+ assert.deepEqual(await ev("[15900,93600,14405,0].map(v=>OGTime.duration(v))"),values.elapsed);
+ assert.equal(await ev("OGTime.duration(null)"),'—');
+ assert.equal(await ev("OGTime.playback(67.89)"),'01:07.890');
+}
+await c('Emulation.setTimezoneOverride',{timezoneId:'Asia/Shanghai'});
+assert.equal(await ev("OGTime.localDateTime(Date.UTC(2026,11,31,18,30,45))"),'2027-01-01 02:30:45');
+await c('Emulation.setTimezoneOverride',{timezoneId:'America/Los_Angeles'});
+assert.equal(await ev("OGTime.localDateTime(Date.UTC(2026,11,31,18,30,45))"),'2026-12-31 10:30:45');
+await c('Emulation.setTimezoneOverride',{timezoneId:'Asia/Shanghai'});
+await ev("setLanguage('en')");
 await ev("document.querySelector('[data-view-target=multiverse]').click()");await wait(200);
 const state=await ev("(()=>{const s=document.querySelector('.late-observatory-side');return {forecast:s.querySelector('.late-transient-schedule')?.textContent,detail:!!s.querySelector('.late-object-detail'),above:!!document.querySelector('.late-observatory-panel > .late-transient-schedule')}})()");
-assert(state.detail&&state.forecast&&!state.above);assert(!state.forecast.includes('NaN'));assert(/\d+(h|\u65f6|\u6642)\s*\d+(m|\u5206)\s*\d+(s|\u79d2)/.test(state.forecast));
+assert(state.detail&&state.forecast&&!state.above);assert(!state.forecast.includes('NaN'));assert(await ev("document.querySelector('.late-transient-schedule').textContent.includes(OGTime.duration(OGSourceObservation.data.transients.boostSec))"));
 assert(await ev("!document.querySelector('.late-transient-forecast').open"));
 assert(await ev("(()=>{const e=[...document.querySelectorAll('.late-transient-schedule .late-status')].find(x=>x.firstElementChild.dataset.i==='SOURCE_TRANSIENT_BOOST_DURATION');return e&&e.querySelector('strong').textContent.includes('10')})()"));
 await ev("document.querySelector('.late-transient-forecast summary').click()");await wait(100);
 assert(await ev("(()=>{const list=document.querySelectorAll('.late-transient-entry');return list.length===OGSourceObservation.transientSchedule(Date.now(),49).upcoming.filter(e=>e.start<Date.now()+86400000).length&&list.length>0})()"));
 assert(await ev("(()=>{const now=Date.now(),rows=[...document.querySelectorAll('.late-transient-entry strong')],events=OGSourceObservation.transientSchedule(now,49).upcoming.filter(e=>e.start<now+86400000);return rows.every((el,i)=>el.textContent===t(events[i].nameKey)+' ×'+events[i].boost.toFixed(1))})()"));
+assert(await ev("(()=>{const list=[...document.querySelectorAll('.late-transient-entry small')],now=Date.now(),events=OGSourceObservation.transientSchedule(now,49).upcoming.filter(e=>e.start<now+86400000);return list.length===events.length&&list.every((el,i)=>el.textContent===OGTime.localDateTime(events[i].start)&&el.title==='Asia/Shanghai')})()"));
 await ev("document.querySelectorAll('#late-observatory > .late-tabs button')[1].click();document.querySelector('[data-probe-index=\"7\"]').click()");
 assert(await ev("(()=>{const s=document.querySelector('.late-observatory-side .late-object-detail');return s.textContent.includes(t('LATE_PROBE_7'))&&!document.querySelector('.late-probe-selected')})()"));
 await ev("document.querySelectorAll('#late-observatory > .late-tabs button')[0].click()");

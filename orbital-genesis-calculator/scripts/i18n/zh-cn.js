@@ -1239,7 +1239,7 @@ OG_LOCALES.zh = {
   "SN_CHALLENGE_TARGET_ENERGY": "挑战目标能量",
   "SN_CHALLENGE_ELAPSED_REAL": "挑战已持续现实秒",
   "SN_CHALLENGE_CLOCK_NOTE": "坚持计时使用原初宇宙时间流速；星图和氩的时间倍率不参与（四重奏、热寂实测）。更高层乘区仍待验证。",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "坚持：{SECONDS} 秒后目标开始降低",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "坚持：{TIME}后目标开始降低",
   "SN_CHALLENGE_RELIEF_MAX": "坚持：目标 −{ORDERS} 个数量级（已达减免上限）",
   "SN_CHALLENGE_RELIEF_REDUCED": "坚持：目标 −{ORDERS} 个数量级（每分钟 −{RATE}）",
   "SN_ANOMALY_GOAL": "目标：{ENERGY}",

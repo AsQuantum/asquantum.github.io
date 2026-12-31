@@ -11,7 +11,7 @@ let selected=new Set(),previous=new Set(),focused=null,orbitId=null,upgradeId=0,
 const chartSeries=[['energy','#7ce4e9','STAR_ENERGY'],['gameRate','#ad9cff','OR_GAME_RATE'],['dust','#efc477','STAR_DUST']],visibleSeries=new Set(chartSeries.map(x=>x[0]));
 const planetColors=['#7ee9ef,#359dac','#e1eaff,#859cbe','#7be7cb,#37a88c','#f6d36c,#c3923e','#ffb87f,#bc7046','#f5a1c9,#a65e91','#c2aaff,#725bb9','#a8d5ff,#4c75ac'],upgradeIcons=['✦','≈','↻','♨','⊕','◷','Ⅲ','⌁','≋','◈'];
 const fmt=n=>W.formatSimulationValue(n,lang);
-const timeText=s=>{s=Math.max(0,Number(s)||0);const ms=Math.round(s*1000);return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')};
+const timeText=OGTime.playback;
 const nodesFromMask=m=>all.filter(i=>Math.floor(m/2**i)%2===1);
 
 

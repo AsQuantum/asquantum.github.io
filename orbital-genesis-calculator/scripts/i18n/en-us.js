@@ -1239,7 +1239,7 @@ OG_LOCALES.en = {
   "SN_CHALLENGE_TARGET_ENERGY": "Challenge goal energy",
   "SN_CHALLENGE_ELAPSED_REAL": "Elapsed real seconds in challenge",
   "SN_CHALLENGE_CLOCK_NOTE": "The endurance clock uses primordial universe time flow, excluding star-map and argon multipliers (verified in Fourfold and Heat Death). Higher-layer effects remain unverified.",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "Endurance: goal starts decreasing in {SECONDS}s",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "Endurance: goal starts decreasing in {TIME}",
   "SN_CHALLENGE_RELIEF_MAX": "Endurance: goal −{ORDERS} orders of magnitude (maximum relief)",
   "SN_CHALLENGE_RELIEF_REDUCED": "Endurance: goal −{ORDERS} orders of magnitude (−{RATE}/min)",
   "SN_ANOMALY_GOAL": "Goal: {ENERGY}",

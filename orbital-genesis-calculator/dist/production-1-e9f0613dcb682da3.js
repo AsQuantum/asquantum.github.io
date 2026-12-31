@@ -1239,7 +1239,7 @@ OG_LOCALES.en = {
   "SN_CHALLENGE_TARGET_ENERGY": "Challenge goal energy",
   "SN_CHALLENGE_ELAPSED_REAL": "Elapsed real seconds in challenge",
   "SN_CHALLENGE_CLOCK_NOTE": "The endurance clock uses primordial universe time flow, excluding star-map and argon multipliers (verified in Fourfold and Heat Death). Higher-layer effects remain unverified.",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "Endurance: goal starts decreasing in {SECONDS}s",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "Endurance: goal starts decreasing in {TIME}",
   "SN_CHALLENGE_RELIEF_MAX": "Endurance: goal −{ORDERS} orders of magnitude (maximum relief)",
   "SN_CHALLENGE_RELIEF_REDUCED": "Endurance: goal −{ORDERS} orders of magnitude (−{RATE}/min)",
   "SN_ANOMALY_GOAL": "Goal: {ENERGY}",
@@ -4301,7 +4301,7 @@ OG_LOCALES.zh = {
   "SN_CHALLENGE_TARGET_ENERGY": "挑战目标能量",
   "SN_CHALLENGE_ELAPSED_REAL": "挑战已持续现实秒",
   "SN_CHALLENGE_CLOCK_NOTE": "坚持计时使用原初宇宙时间流速；星图和氩的时间倍率不参与（四重奏、热寂实测）。更高层乘区仍待验证。",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "坚持：{SECONDS} 秒后目标开始降低",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "坚持：{TIME}后目标开始降低",
   "SN_CHALLENGE_RELIEF_MAX": "坚持：目标 −{ORDERS} 个数量级（已达减免上限）",
   "SN_CHALLENGE_RELIEF_REDUCED": "坚持：目标 −{ORDERS} 个数量级（每分钟 −{RATE}）",
   "SN_ANOMALY_GOAL": "目标：{ENERGY}",
@@ -7363,7 +7363,7 @@ OG_LOCALES.ja = {
   "SN_CHALLENGE_TARGET_ENERGY": "挑戦目標エネルギー",
   "SN_CHALLENGE_ELAPSED_REAL": "挑戦経過実秒",
   "SN_CHALLENGE_CLOCK_NOTE": "耐久時計は原初宇宙の時間流速を使用し、星図とアルゴンの時間倍率を含まない（四重奏・熱寂で実測）。上位層の影響は未検証。",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "耐久：あと{SECONDS}秒で目標が低下",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "耐久：あと{TIME}で目標が低下",
   "SN_CHALLENGE_RELIEF_MAX": "耐久：目標 −{ORDERS}桁（緩和上限）",
   "SN_CHALLENGE_RELIEF_REDUCED": "耐久：目標 −{ORDERS}桁（毎分 −{RATE}）",
   "SN_ANOMALY_GOAL": "目標：{ENERGY}",
@@ -11746,7 +11746,7 @@ Object.assign(OG_LOCALES.ko,{
   "SN_CHALLENGE_TARGET_ENERGY": "도전 목표 에너지",
   "SN_CHALLENGE_ELAPSED_REAL": "도전 실제 경과 초",
   "SN_CHALLENGE_CLOCK_NOTE": "인내 시간은 원초의 우주 시간 흐름을 사용하며 성도 및 아르곤 배율을 제외합니다(사중주와 열적 죽음에서 확인). 상위 단계 효과는 미확인 상태입니다.",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "인내: {SECONDS}초 후 목표 감소 시작",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "인내: {TIME} 후 목표 감소 시작",
   "SN_CHALLENGE_RELIEF_MAX": "인내: 목표 −{ORDERS}자릿수 (최대 완화)",
   "SN_ANOMALY_GOAL": "목표: {ENERGY}",
   "SN_CHALLENGE_PARAMETER": "도전",
@@ -13402,9 +13402,51 @@ function translate(){
 }
 
 ;
+/* Shared display of durations, local calendar times and simulation playback. */
+(function(){
+ 'use strict';
+ const units=[[86400,'HIGH_RUNG_DAY','HIGH_RUNG_DAY'],[3600,'HIGH_RUNG_HOUR','SOURCE_TRANSIENT_HOUR'],[60,'minutes','SOURCE_TRANSIENT_MINUTE'],[1,'seconds','SOURCE_TRANSIENT_SECOND']];
+ const pad=n=>String(n).padStart(2,'0');
+ /** Durations omit zero components; countdowns keep every component after the first non-zero unit. */
+ function formatSpan(seconds,countdown=false){
+  if(seconds==null||!Number.isFinite(Number(seconds)))return '—';
+  const n=Math.max(0,Number(seconds));
+  // Extreme forecasts have no meaningful sub-day precision.
+  if(n/86400>=1e9)return (n/86400).toExponential(2)+t(units[0][1]);
+  let ticks=countdown?Math.ceil(n):Math.round(n),parts=[];
+  for(const [size,durationKey,countdownKey] of units){
+   const value=Math.floor(ticks/size);
+   ticks%=size;
+   if(value||size===1&&!parts.length||countdown&&(parts.length||size===1))parts.push({value,durationKey,countdownKey});
+  }
+  return parts.map(({value,durationKey,countdownKey})=>String(value)+t(!countdown&&parts.length===1?durationKey:countdownKey)).join(lang==='zh'||lang==='ja'?'':' ');
+ }
+ /** Format any duration or accumulated time: full unit for a single component, short units for multiple components. */
+ function duration(seconds){return formatSpan(seconds)}
+ /** Format remaining time, preserving the seconds field even when it is zero. */
+ function countdown(seconds){return formatSpan(seconds,true)}
+ /** Calendar dates use the browser's local timezone, with a stable year-first order. */
+ function localDateTime(value,{dateOnly=false}={}){
+  if(value==null)return '—';
+  const d=new Date(value);
+  if(!Number.isFinite(d.getTime()))return '—';
+  const date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  return dateOnly?date:date+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+ }
+ /** Compact millisecond stopwatch for the simulation timeline and its chart axes. */
+ function playback(seconds){
+  const ms=Math.round(Math.max(0,Number(seconds)||0)*1000);
+  const days=Math.floor(ms/86400000),hours=Math.floor(ms/3600000)%24,mins=Math.floor(ms/60000)%60;
+  return (days?days+t(units[0][1])+' ':'')+(days||hours?pad(hours)+':':'')+pad(mins)+':'+pad(Math.floor(ms/1000)%60)+'.'+String(ms%1000).padStart(3,'0');
+ }
+ const timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+ globalThis.OGTime=Object.freeze({duration,countdown,localDateTime,playback,timeZone});
+})();
+
+;
 /* Reset-cycle statistics are game-clock values, not playback cursor times. */
 (function(){
-const format=v=>{if(v==null||!Number.isFinite(Number(v)))return '—';const n=Math.max(0,Number(v)),sec=t('OR_S');if(n<60)return n.toFixed(1)+' '+sec;const m=Math.floor(n/60),h=Math.floor(m/60);return (h?h+' '+t('RESET_TIME_HOUR')+' ':'')+(m%60)+' '+t('RESET_TIME_MINUTE')+(h?'':' '+Math.floor(n%60)+' '+sec)};
+const format=v=>OGTime.duration(v);
 function paint(prefix,age,best){for(const [suffix,value] of [['Age',age],['Best',best]]){const e=document.getElementById(prefix+suffix);if(e)e.textContent=format(value)}}
 function markup(age,best){return '<div class="og-reset-timers"><span>'+t('SN_NOVA_AGE')+' <b>'+format(age)+'</b></span><span>'+t('SN_NOVA_BEST')+' <b>'+format(best)+'</b></span></div>'}
 globalThis.OGResetTimers=Object.freeze({format,paint,markup});

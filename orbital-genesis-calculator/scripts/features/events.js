@@ -32,7 +32,7 @@ function renderSky(){
  if(skyPage!=='WIN')btn(santaStatus,'EV_PAGE_WIN',()=>{setSkyPage('WIN');render()},'cw-link');
  const updateSanta=()=>{
   const x=santaSchedule();chart.santa(x?D.winterBoard.santa.routes[x.route]:null,x);
-  const time=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const time=OGTime.localDateTime;
   let status=t('EV_SANTA_OFFSEASON');
   if(x)status=x.active?fill('EV_SANTA_NEAR',t('EV_SANTA_ROUTE_'+(x.route*3+x.near)))+' · '+fill('EV_SANTA_ACTIVE',time(x.end)):t('EV_SANTA')+' · '+t('EV_TIMER_NEXT')+' '+time(x.next);
   if(santaText.textContent!==status)santaText.textContent=status;
@@ -115,19 +115,19 @@ function renderSanta(){
  const live=el('div','late-detail',santa);live.dataset.santaSchedule='';
  const routes=[[0,1,2],[3,4,5],[6,7,8],[9,10,11]];
  const routeName=r=>routes[r].map(i=>t('EV_SANTA_ROUTE_'+i)).join(' → ');
- const update=()=>{live.replaceChildren();const x=santaSchedule();if(!x){label(live,'EV_SANTA_OFFSEASON','p');return}const local=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});if(x.active){el('p','',live,fill('EV_SANTA_ACTIVE',local(x.end)));el('p','',live,fill('EV_SANTA_NEAR',t('EV_SANTA_ROUTE_'+routes[x.route][x.near])));row(live,'EV_SLEIGH_ROUTE',routeName(x.route))}row(live,'EV_TIMER_NEXT',local(x.next))};
+ const update=()=>{live.replaceChildren();const x=santaSchedule();if(!x){label(live,'EV_SANTA_OFFSEASON','p');return}const local=OGTime.localDateTime;if(x.active){el('p','',live,fill('EV_SANTA_ACTIVE',local(x.end)));el('p','',live,fill('EV_SANTA_NEAR',t('EV_SANTA_ROUTE_'+routes[x.route][x.near])));row(live,'EV_SLEIGH_ROUTE',routeName(x.route))}row(live,'EV_TIMER_NEXT',local(x.next))};
  update();santaTimer=setInterval(update,1000);
  row(santa,'EV_TITLE_REWARD',S.titleAt+' · '+t('EV_TITLE_SANTA'));row(santa,'EV_TITLE_REWARD',S.keepAt+' · '+t('EV_SANTA_MODEL'));
  label(calendar,'EV_CAL','h3');el('p','',calendar,fill('EV_CAL_RULE','1/3'));row(calendar,'EV_CAL_KEEP',t('EV_CAL'));label(calendar,'EV_CAL_REWARD','p');
  const grid=el('div','cw-link-grid ev-calendar-grid',calendar);
- const date=i=>{const d=new Date(Date.UTC(2026,C.fromM-1,C.fromD+i));return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+ const date=i=>OGTime.localDateTime(new Date(2026,C.fromM-1,C.fromD+i),{dateOnly:true});
  C.kind.forEach((kind,i)=>{const b=btn(grid,'EV_CAL_PIC_'+i,()=>{calendarDay=i;render()},'cw-link');delete b.dataset.i;b.replaceChildren();el('small','',b,date(i));label(b,'EV_CAL_PIC_'+i,'b');const n=C.n[i];el('span','',b,fill('EV_CAL_REQ_'+kind,kind===5?t('EV_AREA_'+n):kind===6?n/(L.top*L.ids.length)*100:n));b.dataset.calendarDay=i;b.setAttribute('aria-pressed',String(i===calendarDay))});
 }
 
 function renderHalloween(){
  const H=D.halloween,format=(k,...args)=>t(k).replace(/\{(\d+)\}/g,(_,i)=>args[i]??'');
  const textRow=(p,name,value)=>{const r=el('div','cw-data-row',p);el('span','',r,name);el('strong','',r,value);return r};
- const candy=n=>'🍬'+fmt(n),date=(i)=>{const d=new Date(2026,H.fromM-1,H.fromD+i);return new Intl.DateTimeFormat({zh:'zh-CN',en:'en-GB',ja:'ja-JP',ko:'ko-KR'}[lang]??'en-GB',{month:'numeric',day:'numeric'}).format(d)};
+ const candy=n=>'🍬'+fmt(n),date=i=>OGTime.localDateTime(new Date(2026,H.fromM-1,H.fromD+i),{dateOnly:true});
  if(halloweenTab==='board'){
   // Recovered UI_EventBoard: missions/daily, road, parade/candy shop;
   // the blessing and haunted-universe lines span the full board.

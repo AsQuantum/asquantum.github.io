@@ -2425,7 +2425,7 @@ const node=(tag,attrs,parent)=>{const e=document.createElementNS(ns,tag);for(con
 const log=(f,k)=>{let m=cache.get(f);if(!m)cache.set(f,m={});if(!(k in m))m[k]=W.log(W.add(1,W.max(0,((k==='genesis.origin'?f.genesis?.origin:f[k])??0))));return m[k]};
 globalThis.OGTimelineChart=function(root,legend,series){
  const visible=new Set(series.map(x=>x[0]));let last=null,length=0,drawSpan=0,span=0,start=0,cursor=null,config=null,language=null,drawVersion=0,axisStart=null,axisEnd=null,cursorLabel=null,plotLayer=null,plotStart=0,plotSpan=0,front=null,svg=null,tail=null,frontMax=1,frontSeries=[],latestSource=null,dragDomain=null,dragX=null,dragSource=null,invalidAt=null;
- function time(s){const ms=Math.round(Math.max(0,s)*1000);return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')}
+ const time=OGTime.playback;
  // Smooth cursor movement is cheap and independent of the 150 ms model/HUD
  // publication cadence and the asynchronous curve resampling jobs.
  function moveCursor(at){if(config)config[2]=at;if(cursor){const x=60+Math.max(0,Math.min(1,(at-start)/Math.max(.001,span-start)))*900;cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);if(cursorLabel){cursorLabel.setAttribute('x',Math.max(60,Math.min(960,x)));cursorLabel.setAttribute('text-anchor',x<100?'start':x>920?'end':'middle');const label=time(at);if(cursorLabel.textContent!==label)cursorLabel.textContent=label}}}

@@ -140,7 +140,7 @@ for(const [key,cost] of [['FV_ESTIMATE_DIG_COST',digCost],['FV_ESTIMATE_RESEARCH
 const estimateScroll=el('div','late-history-scroll',estimatePanel),estimateTable=el('table','late-history-table',estimateScroll);estimateTable.dataset.fvEstimate='';
 const estimateHead=el('tr','',el('thead','',estimateTable));for(const key of ['FV_ESTIMATE_POLICY','FV_COMBO_COUNT','FV_ESTIMATE_BUBBLES','FV_ESTIMATE_TIME','FV_ESTIMATE_VE_GAIN','FV_ESTIMATE_VE_REMAIN','FV_CRYSTALS','FV_ASH'])label(estimateHead,key,'th');
 const estimateBody=el('tbody','',estimateTable),estimateTimes=[];
-function formatEstimateTime(seconds){const n=Math.round(seconds);return Math.floor(n/3600)+t('SOURCE_TRANSIENT_HOUR')+' '+Math.floor(n%3600/60)+t('SOURCE_TRANSIENT_MINUTE')+' '+n%60+t('SOURCE_TRANSIENT_SECOND');}
+const formatEstimateTime=OGTime.duration;
 for(const row of estimateData.rows){
  const tr=el('tr','',estimateBody);tr.dataset.fvEstimatePolicy=row.policy;const title=label(tr,'FV_ESTIMATE_'+row.policy,'td');title.style.textAlign='left';
  el('td','',tr,String(Math.round(row.pairs)));el('td','',tr,String(Math.round(row.bubbles)));const time=el('td','',tr,formatEstimateTime(row.seconds));estimateTimes.push([time,row.seconds]);

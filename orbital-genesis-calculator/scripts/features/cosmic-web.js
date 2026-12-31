@@ -75,13 +75,13 @@ function renderDetail(){
 }
 function renderRoute(){
  route.replaceChildren();const data=OGWebImmediateRouteResult,best=data.best,economy=data.economy,base=OGWebRoute.simulateAuto(economy);
- const timeSeconds=n=>Math.floor(n/3600)+t('SOURCE_TRANSIENT_HOUR')+' '+Math.floor(n%3600/60)+t('SOURCE_TRANSIENT_MINUTE')+(n%60?' '+n%60+t('SOURCE_TRANSIENT_SECOND'):'');
+ const timeSeconds=OGTime.duration;
  const time=n=>timeSeconds(n*60);
  const costKinds={vacuum:'FV_ENERGY',crystal:'FV_CRYSTALS',ash:'FV_ASH',heat:'FV_HEAT'};
  const costs=(parent,amount)=>{const box=el('div','cw-route-costs',parent);for(const [k,key] of Object.entries(costKinds))if(amount[k])res(box,k,key,currency(amount[k]));return box};
  const heading=panel(route);label(heading,'CW_ROUTE_FINITE_ASSUMPTIONS','p');label(heading,'CW_ROUTE_AUTO_NOTE','p');
  for(const [key,amount] of [['CW_ROUTE_INITIAL',economy.initial],['CW_ROUTE_TRUE_INCOME',economy.trueVacuum]]){const row=el('div','cw-data-row',heading);label(row,key);costs(row,amount)}
- named(heading,'CW_ROUTE_TRUE_INTERVAL',timeSeconds(economy.trueVacuum.interval));
+ named(heading,'CW_ROUTE_TRUE_INTERVAL',OGTime.duration(economy.trueVacuum.interval));
  const stats=el('div','late-inline-stats',heading);
  for(const [key,value] of [['CW_AUTO_THREADS',time(base.steps)],['CW_ROUTE_BEST',time(best.steps)],['CW_ROUTE_BOUND',time(data.lowerBound.first+data.lowerBound.second)],['CW_ROUTE_TRIALS',data.tested.toLocaleString('en-US')]]){const p=el('div','late-status',stats);label(p,key);el('strong','',p,value)}
  if(data.proven)label(heading,'CW_ROUTE_PROVED','p');

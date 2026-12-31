@@ -1239,7 +1239,7 @@ OG_LOCALES.ja = {
   "SN_CHALLENGE_TARGET_ENERGY": "挑戦目標エネルギー",
   "SN_CHALLENGE_ELAPSED_REAL": "挑戦経過実秒",
   "SN_CHALLENGE_CLOCK_NOTE": "耐久時計は原初宇宙の時間流速を使用し、星図とアルゴンの時間倍率を含まない（四重奏・熱寂で実測）。上位層の影響は未検証。",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "耐久：あと{SECONDS}秒で目標が低下",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "耐久：あと{TIME}で目標が低下",
   "SN_CHALLENGE_RELIEF_MAX": "耐久：目標 −{ORDERS}桁（緩和上限）",
   "SN_CHALLENGE_RELIEF_REDUCED": "耐久：目標 −{ORDERS}桁（毎分 −{RATE}）",
   "SN_ANOMALY_GOAL": "目標：{ENERGY}",

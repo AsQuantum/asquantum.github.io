@@ -10,8 +10,8 @@ const name=e=>t(e.nameKey),fmt=n=>OGWide.formatSimulationValue(n,lang);
 const anomalyUnlock=i=>t('SN_ANOMALY_UNLOCK',{ENERGY:'e'+model.unlocks[i]});
 const anomalyExponent=i=>frame?.challenge===i?(frame.challengeGoalExponent??model.goals[i]):model.goals[i];
 const anomalyGoal=i=>{const exp=anomalyExponent(i);return t('SN_ANOMALY_GOAL',{ENERGY:exp===null?'—':Math.pow(10,exp).toExponential(2).replace('e+','e')})};
-const anomalyRelief=i=>{if(frame?.challenge!==i)return '';const age=frame.challengeGameAge??0,remaining=model.challengeReliefStart-age;return remaining>0?t('SN_CHALLENGE_RELIEF_COUNTDOWN',{SECONDS:Math.ceil(remaining)}):t(model.goals[i]-anomalyExponent(i)>=model.challengeReliefMax?'SN_CHALLENGE_RELIEF_MAX':'SN_CHALLENGE_RELIEF_REDUCED',{ORDERS:(model.goals[i]-anomalyExponent(i)).toFixed(1),RATE:model.challengeReliefPerMinute})};
-const stamp=sec=>{const ms=Math.max(0,Math.round(sec*1000));return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')};
+const anomalyRelief=i=>{if(frame?.challenge!==i)return '';const age=frame.challengeGameAge??0,remaining=model.challengeReliefStart-age;return remaining>0?t('SN_CHALLENGE_RELIEF_COUNTDOWN',{TIME:OGTime.countdown(remaining)}):t(model.goals[i]-anomalyExponent(i)>=model.challengeReliefMax?'SN_CHALLENGE_RELIEF_MAX':'SN_CHALLENGE_RELIEF_REDUCED',{ORDERS:(model.goals[i]-anomalyExponent(i)).toFixed(1),RATE:model.challengeReliefPerMinute})};
+const stamp=OGTime.playback;
 const text=(id,v)=>{$n(id).textContent=v},el=(tag,cls,str,root)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(str!==null&&str!==undefined)e.textContent=str;if(root)root.append(e);return e};
 function paintUnusedCore(){text('snBoost',t('SN_UNUSED_CORE_PANEL',{BOOST:fmt(W.pow(W.add(1,frame?.cores??0),.3))}));}
 const tx=k=>'\\text{'+t(k)+'}',nf=(e,tail='')=>tail?'{\\text{'+name(e)+'}_{\\text{'+tail.trim()+'}}}':'\\text{'+name(e)+'}',levelTail=()=>t("SN_LEVEL_2");

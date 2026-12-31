@@ -119,19 +119,12 @@ function mount(parent,{node,label,note,strip,target,relicRange,power,onChange=()
  };
  for(const k of ['LATE_RUNG','HIGH_RUNG_REQUIREMENT','HIGH_RUNG_DURATION','HIGH_RUNG_TOTAL'])label(head,k,'th');
  const worker=OGForecastRunner('high-rung');let run=null,status='HIGH_RUNG_IDLE',running=false,generation=0;
- let formatLanguage=null,numberFormat=null,timeFormat=null,rowTextCache=new WeakMap();
+ let formatLanguage=null,numberFormat=null,rowTextCache=new WeakMap();
  function refreshFormats(){
   if(formatLanguage===lang)return;
-  formatLanguage=lang;numberFormat=new Intl.NumberFormat(lang);timeFormat=new Intl.NumberFormat(lang,{maximumFractionDigits:2});rowTextCache=new WeakMap();
+  formatLanguage=lang;numberFormat=new Intl.NumberFormat(lang);rowTextCache=new WeakMap();
  }
- const formatTime=v=>{
-  refreshFormats();
-  if(!Number.isFinite(v))return '—';
-  if(v>=31536000*1000)return new Intl.NumberFormat(lang,{notation:'scientific',maximumFractionDigits:2}).format(v/31536000)+t('HIGH_RUNG_YEAR');
-  if(v>=31536000)return timeFormat.format(v/31536000)+t('HIGH_RUNG_YEAR');
-  const whole=Math.floor(v+1e-8),d=Math.floor(whole/86400),h=Math.floor(whole%86400/3600),m=Math.floor(whole%3600/60),s=v<60?Math.round(v*100)/100:whole%60;
-  return [[d,'HIGH_RUNG_DAY'],[h,'HIGH_RUNG_HOUR'],[m,'HIGH_RUNG_MINUTE'],[s,'HIGH_RUNG_SECOND']].filter(([n],i)=>n||i===3).map(([n,k])=>timeFormat.format(n)+t(k)).join(' ');
- };
+ const formatTime=v=>{refreshFormats();return OGTime.duration(v)};
  const formatRequirement=v=>OGGenesisBonuses.formatRequirement(v);
  const valid=()=>Number.isInteger(Number(target.value))&&Number(target.value)>=1&&Number(target.value)<=1000;
  const signature=()=>JSON.stringify([Number(target.value),power(),Number(relicRange.value),OGSimulationSettings.achievement(),document.getElementById('simStartPreset')?.value]);

@@ -2560,7 +2560,7 @@ Object.assign(OG_LOCALES.ko,{
   "SN_CHALLENGE_TARGET_ENERGY": "도전 목표 에너지",
   "SN_CHALLENGE_ELAPSED_REAL": "도전 실제 경과 초",
   "SN_CHALLENGE_CLOCK_NOTE": "인내 시간은 원초의 우주 시간 흐름을 사용하며 성도 및 아르곤 배율을 제외합니다(사중주와 열적 죽음에서 확인). 상위 단계 효과는 미확인 상태입니다.",
-  "SN_CHALLENGE_RELIEF_COUNTDOWN": "인내: {SECONDS}초 후 목표 감소 시작",
+  "SN_CHALLENGE_RELIEF_COUNTDOWN": "인내: {TIME} 후 목표 감소 시작",
   "SN_CHALLENGE_RELIEF_MAX": "인내: 목표 −{ORDERS}자릿수 (최대 완화)",
   "SN_ANOMALY_GOAL": "목표: {ENERGY}",
   "SN_CHALLENGE_PARAMETER": "도전",
