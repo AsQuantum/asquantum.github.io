@@ -59,7 +59,7 @@ const entries=()=>({
  dustExp:[star(20),element('Ca')],
  nova:[star(35),con('STAR_PHOENIX'),research(1,2)],
  lateOutput:[tree('ACCEL',0),...relicsFor('energy'),...setsFor('energy'),constant(1),...[[0,7],[1,4],[2,0],[3,0],[4,2]].map(([c,i])=>object(c,i))],
- lateAllOrbit:[crown(1),({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×(1+'+t('LATE_TOTAL_ORIGIN')+')^2'),effectId:'V|genesis:bonus|all-orbits'}),...[3,6,9,11].map(i=>tree('ACCEL',i)),path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:0',()=>t('LATE_REPEAT_A')),...relicsFor('allOrbit'),...setsFor('allOrbit'),...probes('orbit'),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),law(4),...[1,4,5].map(i=>vacuum(i,'all-orbits'))],
+ lateAllOrbit:[crown(1),({...row(special('V','genesis:bonus','LATE_FORMULA_GENESIS_BONUS'),()=> '×(1+'+t('LATE_TOTAL_ORIGIN')+')^2'),effectId:'V|genesis:bonus|all-orbits'}),...[3,6,9,11].map(i=>tree('ACCEL',i)),path('V','LATE_ORIGIN_TREE','origin-tree:REPEAT:0',()=>t('LATE_REPEAT_A')),...relicsFor('allOrbit'),...setsFor('allOrbit'),...probes('orbit'),constant(0),catalogCategory(1),...[[1,0],[2,3],[4,3]].map(([c,i])=>object(c,i)),law(4),...[1,4,5].map(i=>vacuum(i,'all-orbits')),...rewritesFor('all-orbits')],
  lateRev:[tree('ACCEL',1),...relicsFor('orbitSpeed'),...setsFor('orbitSpeed','allOrbitSpeed'),constant(2),catalogCategory(2),...[[0,2],[2,2],[3,3],[4,1]].map(([c,i])=>object(c,i))],
  lateConj:[tree('ACCEL',8),...relicsFor('syzygy','syzygyCharge','syzygyDuration'),constant(6)],
  lateSpecific:[up(6),star(24),...relicsFor('innerSpeed','outerSpeed'),...[[1,1],[1,5],[1,6],[1,7],[2,4],[2,6]].map(([c,i])=>object(c,i))],
@@ -75,7 +75,7 @@ function factorSections(kind){
  const add=(role,items)=>roles.push(...items.map(item=>({...item,role})));
  if(kind==='energy'){
   add('BASE',[special('I','orbEnergyFormula','OR_ENERGY_S')]);add('CLICK',[path('I','OF_INDEX_MECHANICS','mechanic:overdrive',()=>t('OR_OVERDRIVE'))]);add('WELL',[path('I','OF_INDEX_MECHANICS','mechanic:gravity',()=>t('OR_GRAVITY'))]);add('CONJ',[path('I','OF_INDEX_MECHANICS','mechanic:conjunction',()=>t('OR_SYZYGY'))]);add('CORE',[special('III','snCoreFormula','SN_CORES')]);add('MASS_EFFECT',[research(1,10),trial(1),distortion(4)]);
-  add('ENERGY_ONLY',[...a.output,...a.lateOutput]);add('ALL_ORBIT',[...a.allOrbit,...a.lateAllOrbit]);add('SPECIFIC',[anomaly(1)]);
+  add('ENERGY_ONLY',[...a.output,...a.lateOutput]);add('ALL_ORBIT',[...a.allOrbit,...a.lateAllOrbit]);add('SPECIFIC',[anomaly(1),...relicsFor('orbit')]);
   add('SPEED',[...a.revolution,...a.lateRev]);
   add('TIER',a.tier);add('DUST',a.dustExp);
   add('WELL',a.well);add('CLICK',[...a.overdrive,...a.lateTouch,object(3,5)]);
@@ -202,7 +202,7 @@ function energyTerms(){
  term('dust',[star(20),element('Ca')]),
  term('core',[]),
  term('mass',[research(1,10),row(trial(1),'×0.5','GAME_ACTIVE'),row(distortion(4),'×0.95^'+t('CF_CURRENT_LEVEL'))]),
- term('specific',[row(anomaly(1),'×2 · '+t('GAME_FIRST_FOUR'),'GAME_COMPLETED'),...[[1,1],[1,6],[1,7],[2,6]].map(([c,i])=>object(c,i))]),
+ term('specific',[...relicsFor('orbit'),row(anomaly(1),'×2 · '+t('GAME_FIRST_FOUR'),'GAME_COMPLETED'),...[[1,1],[1,6],[1,7],[2,6]].map(([c,i])=>object(c,i))]),
  term('specificSpeed',[row(up(6),'×1.5 · '+t('GAME_ORBITS_5_8')),row(star(24),'×2 · '+t('GAME_ORBITS_7_8')),...relicsFor('innerSpeed','outerSpeed'),object(1,5),object(2,4)]),
  term('exponents',[row(anomaly(4),'×0.75','GAME_ACTIVE'),row(anomaly(4),'^1.05','GAME_COMPLETED'),row(trial(3),'×0.9','GAME_ACTIVE'),row(distortion(1),'×0.97^'+t('CF_CURRENT_LEVEL'))]),
  term('chain',[])
@@ -250,6 +250,7 @@ function outputSources(id,title){
 }
 const mk=(era,id,key,category,lines,description='',extra={})=>({id,title:t(key),category,get:()=>[{title:t(key),named:true,description:typeof description==='function'?description():description,lines:typeof lines==='function'?lines():lines,refs:[era.toLowerCase()+'-'+id.replaceAll(':','-')],...extra}]});
 function eraGroups(p){
+ if(p==='XI'){const a=OGCosmicWebFormulaEntries.map(([id,key])=>mk('XI','mechanic:'+id,key,'CW_MECHANISM',()=>[]));return [{id:'current',title:t('FORMULA_CURRENT'),get:a[0].get},...a];}
  if(p==='X'){
   const vacua=Array.from({length:6},(_,i)=>({...mk('X','vacuum:'+i,'FV_'+i,'FV_TYPES',()=>[],()=>t('FV_EFFECT_'+i)),locate:['vacuum',i]}));
   const research=OGFalseVacuumData.research.map(r=>({...mk('X','research:'+r.id,'FV_R_'+r.id,'FV_RESEARCH',()=>[],()=>t('FV_R_EFFECT_'+r.id)),locate:['vacuum-research',r.id]}));
@@ -300,6 +301,7 @@ function eraGroups(p){
  if(p==='IX'){
   const overview=mk('IX','crown:overview','LATE_CROWN_STAR','OF_MENU_COMMON',[],t('LATE_CROWN_DESC'));
   const stages=[0,1,2].map(i=>({id:i===2?'crown:stage:2':'crown:reward:'+i,title:t('LATE_CROWN_STAGE_'+i),category:'LATE_CROWN_STAR',get:()=>[{title:t('LATE_CROWN_STAGE_'+i),description:i<2?t('LATE_E_REBIRTH_'+i):'',lines:i===0?[N('CF_ORIGIN_REWARD')+'\\times3']:i===1?[N('LATE_RELIC_EFFECT_allOrbit')+'\\times10^{10}']:[],named:true,refs:[i<2?'ix-crown-'+i:'ix-crown-stage-2']}]}));
+
   return [{id:'current',title:t('FORMULA_CURRENT'),get:overview.get},overview,...stages];
  }
  return [];
@@ -327,9 +329,9 @@ function evaluateEnergy(f){
  const all=evaluateAllOrbit(f),hasRoot=all!==null&&f.sourceStarEnergy!==undefined;
  const factors=f.sourceFactors.filter(([k])=>k!=='heat'&&k!=='challengePower'&&k!=='orbitPower'&&(!hasRoot||!['star','constellation','achievement','lateAllOrbit'].includes(k))).map(([,v])=>v);
  const A=hasRoot?W.mul(...factors,all,f.sourceStarEnergy):W.mul(...factors),h=find('heat',1),p=find('challengePower',1),F=f.sourceSpeed??1,T=f.flow??1;
- const op=find('orbitPower',1),O=f.sourceOrbitBase??1,adjusted=op===1?A:W.mul(W.div(A,O),W.pow(O,op));
+ const op=find('orbitPower',1),adjusted=op===1?A:W.pow(A,op);
  const boost=W.mul(W.mul(W.pow(W.pow(adjusted,h),p),F),f.sourceSparkSpeed??1);
- const rate=W.mul(W.add(W.mul(f.sourceSpark??0,boost),f.sourceBase??0),T);
+ const rate=W.mul(W.max(0,W.sub(W.add(W.mul(f.sourceSpark??0,boost),f.sourceBase??0),f.sourceDrain??0)),T);
  return {A,allOrbitProduction:all,h,p,F,T,boost,rate};
 }
 globalThis.OGCombinedFormulas=Object.freeze({eras,eraGroups,genesisExtra,fullPath,entries,evaluateAllOrbit,evaluateEnergy,factorSections,factorEffect,powerSources,freezeSources,clockSources,massSources,outputSources,energyTerms,energyLine,termName,activeTermIds,veteranRhs,conjunctionActiveLines,conjunctionActiveLine});

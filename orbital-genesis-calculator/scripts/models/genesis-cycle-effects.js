@@ -20,7 +20,7 @@ function fullConfig({P=80,L=12,C=1e11,pulse=35,achievement=1,achievementEffects=
  const c={P,L,C,pulse,achievementEffects:ach,q:.84,flow:1.25*1.2*1.5*Math.sqrt(1+Math.min(1000,C))*1.05**L*1.1*1.25*1.1*(E.elementEffect('Ar',Ar))*flowExtra,
  massBonus:1.25*2*1.1**L*1.1*1.2*(E.elementEffect('U',U))*massExtra,k:.00021/ln,step:.05,
  tier:Rules.tierBase({upgrade:1,star:true,bonus:E.elementEffect('Na',Na),anomaly:true}),Al,wellPerLevel:Rules.wellPerLevel({upgrade:1,star23:true,star26:true,bonus:E.elementEffect('N',Nlevel),anomaly:true}),heat:1.05,initialEnergyLog:Math.max(15,10*L),allLog:all.log,energyLog:sum(Object.values(energySources)),speedLog:sum(Object.values(speedSources)),
- specific:[log(2),log(2)+2,log(2)+5,log(2),0,0,0,3],
+ specific:OGLateProfile.specificOutputLogs(L).map((v,i)=>v+(i<4?log(2):0)),
  specificSpeed:OGLateProfile.specificSpeedLogs(L),
  sources:{allSources,energySources,speedSources},requirement:{...G.fullRequirement,relicLevel:L}};
  c.autoClickLog=add(0,log(.005*3*10*(Cu+2*L))+relic('click',L)+set('click')+log(af('click'))-c.specificSpeed[0]);c.syzygy=syzygy;c.syzygyCharge=45*.75*.8*.7*(E.elementEffect('S',Slevel))*.9**L;c.syzygyDuration=8+4+E.elementEffect('Mg',Mg)+10+5*L+3;c.overdriveLimit=.1+.1+.1+.04*(Li+Klevel)+.2*L+3+.25;c.overdriveDecay=.05*.5*.85**Li;return c;

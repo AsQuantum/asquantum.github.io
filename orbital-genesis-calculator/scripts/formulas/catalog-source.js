@@ -16,7 +16,8 @@ const mainOrbitScopes=Object.freeze({
 });
 function orbitScope(item){
  const key=item.era+'|'+item.group;
- if(Object.hasOwn(mainOrbitScopes,key))return {ids:mainOrbitScopes[key],label:mainOrbitScopes[key].map(orbitName).join(' · ')};
+ const ids=mainOrbitScopes[key]??(key.startsWith('V|relic:')?OGRelicEffects.orbitScope(Number(key.split(':')[1])):null);
+ if(ids)return {ids,label:ids.map(orbitName).join(' · ')};
  return null;
 }
 // Canonical sources choose an explicit effect ID/scope. For older catalogue

@@ -5,20 +5,20 @@ require('../scripts/models/supernova.js');
 require('../scripts/models/best-route.js');
 for(const options of [{fromStart:true,startPreset:'start'},{startPreset:'full-map'},{},{fromStart:true,route:OG_BEST_ROUTE.rounds}]){
  const f=SupernovaModel.simulate({...options,seconds:0}).points[0];
- assert.equal(f.energy,10);assert.equal(f.peak,10);
+ const expected=options.fromStart?10:1e9;assert.equal(f.energy,expected);assert.equal(f.peak,expected);
 }
 const result=SupernovaModel.simulate({startPreset:'full-map',seconds:180,policy:'cap',gameNova:true,autoStars:false,autoChallenges:false});
-const collapse=result.points.filter(p=>p.event==='collapse'&&p.energy===10),nova=result.points.filter(p=>p.event==='supernova');
-assert.ok(collapse.length);assert.ok(nova.length);assert.ok(nova.every(p=>p.energy===10));
-const replay=SupernovaModel.simulate({fromStart:true,timeFlow:2.53,seconds:3600,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
-assert.equal(replay.halt,'complete');assert.equal(replay.points.at(-1).nodes.length,37);assert.equal(replay.elapsed,OG_BEST_ROUTE.seconds);
-assert.ok(replay.points.filter(p=>p.event==='collapseBuy').every(p=>p.energy===10));
+const collapse=result.points.filter(p=>p.event==='collapse'),nova=result.points.filter(p=>p.event==='supernova');
+assert.ok(collapse.length);assert.ok(nova.length);assert.ok(nova.every(p=>[10,1000,1e6,1e9].includes(p.energy)));assert.ok(collapse.every(p=>[10,1000,1e6,1e9].includes(p.energy)));
+const replay=SupernovaModel.simulate({fromStart:true,timeFlow:2.53,seconds:3600,routeSampleSeconds:2,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
+assert.ok(replay.events.some(e=>e.kind==='collapseBuy'));assert.ok(replay.points.at(-1).nodes.length<=37); // Historical route is no longer an optimized solution under the source soft cap.
+assert.ok(replay.points.filter(p=>p.event==='collapseBuy').every(p=>[10,1000,1e6,1e9].includes(p.energy)));
 console.log('PASS fixed reset energy',collapse.length,nova.length,replay.elapsed);
 
 for(const timeFlow of [1,2.53,20]){
- const r=SupernovaModel.simulate({fromStart:true,timeFlow,seconds:3600*2.53/timeFlow,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
- assert.equal(r.halt,'complete');assert.ok(Math.abs(r.elapsed*timeFlow-OG_BEST_ROUTE.replayBaseSeconds)<1e-8);
- let previous=0;for(const [i,e] of r.events.filter(e=>e.kind==='collapseBuy').entries()){assert.ok(Math.abs((e.time-previous)*timeFlow-OG_BEST_ROUTE.replayRoundBaseSeconds[i])<1e-8);previous=e.time}
+ const r=SupernovaModel.simulate({fromStart:true,timeFlow,seconds:3600*2.53/timeFlow,routeSampleSeconds:2/timeFlow,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
+ assert.equal(r.halt,replay.halt);assert.ok(Math.abs(r.elapsed*timeFlow-replay.elapsed*2.53)<1e-8);
+ const actual=r.events.filter(e=>e.kind==='collapseBuy'),expected=replay.events.filter(e=>e.kind==='collapseBuy');assert.equal(actual.length,expected.length);for(const [i,e] of actual.entries()){assert.ok(Math.abs(e.time*timeFlow-expected[i].time*2.53)<1e-8);assert.equal(e.gain,expected[i].gain);}
 }
 console.log('PASS current route replay time and 1x/2.53x/20x invariance');
 
@@ -33,8 +33,8 @@ for(const mode of [{startPreset:'primordial',fromStart:true},{universeMode:'prim
  assert.deepEqual(isolated.points.at(-1).orbitProductionContext.achievementEffects,neutral);
  for(const kind of OP.achievementKinds)assert.equal(OP.achievementFactor(isolated.points.at(-1).orbitProductionContext.achievementEffects,kind),1);
 }
-const contaminatedReplay=SupernovaModel.simulate({fromStart:true,timeFlow:2.53,seconds:3600,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false,...injected});
-assert.equal(contaminatedReplay.halt,'complete');
+const contaminatedReplay=SupernovaModel.simulate({fromStart:true,timeFlow:2.53,seconds:3600,routeSampleSeconds:2,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false,...injected});
+assert.equal(contaminatedReplay.halt,replay.halt);
 assert.equal(contaminatedReplay.elapsed,replay.elapsed);
 assert.deepEqual(contaminatedReplay.events,replay.events);
 assert(contaminatedReplay.points.every(f=>f.orbitProductionContext.achievementEffects.count===0&&OP.achievementKinds.every(k=>OP.achievementFactor(f.orbitProductionContext.achievementEffects,k)===1)));

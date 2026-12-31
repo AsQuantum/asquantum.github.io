@@ -58,10 +58,11 @@ function effectiveRewardEnergy(ref=(value,key)=>value){
  return ref(mainTex(t('CF_REWARD_ENERGY_LOG'))+'_{'+mainTex(t('MAIN_BEFORE_RESET'))+'}','combined|reward:effective-energy');
 }
 function ceilingRewardLine({lhs,h,cap,multiplier,exponent,threshold,coefficient}){
- const capped='\\min('+h+',10^{'+cap+'})';
- const excess='\\log_{10}\\left(\\frac{'+h+'}{'+capped+'}\\right)';
- const bonus='1+'+coefficient+'\\cdot '+excess;
- return lhs+'=\\lfloor'+multiplier+'\\cdot\\left(\\frac{'+capped+'}{10^{'+threshold+'}}\\right)^{'+exponent+'}\\cdot('+bonus+')\\rfloor';
+ // The game computes in log10 space. Avoid repeating min(E,10^cap) inside a ratio.
+ const logEnergy='\\log_{10}\\left('+h+'\\right)';
+ const base='10^{'+exponent+'\\left(\\min('+logEnergy+','+cap+')-'+threshold+'\\right)}';
+ const excess='1+'+coefficient+'\\cdot\\max(0,'+logEnergy+'-'+cap+')';
+ return lhs+'=\\left\\lfloor '+multiplier+'\\cdot '+base+'\\cdot('+excess+')\\right\\rfloor';
 }
 // A bare resource denotes the current wallet; subscripts denote a distinct flow or accumulation.
 function resourceAmount(kind,scope=null){

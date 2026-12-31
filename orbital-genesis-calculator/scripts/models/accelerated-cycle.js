@@ -40,11 +40,11 @@ function solve(anchor,cfg,{goal=anchor.genesis?.requirementLog,higherEffectsReso
  if(H>=goal||!E.atMovingGate(lower.peak,306))return {ok:false,why:'first peak'};
  const multiplier=require('./shared-model-options.cjs').nova(cfg,higher.novaRewardMultiplier??1,B.novaMultiplier(bh));
  nova=E.rewardAt(lower.peak,306,306,state.levels,state.starNodes,multiplier);
- state.cores=W.floor(W.add(state.cores,nova));state.earnedCores=W.floor(W.add(state.earnedCores??0,nova));
+ state.cores=W.add(state.cores,nova);state.earnedCores=W.floor(W.add(state.earnedCores??0,nova));
  bh.novaSinceSingularity++;
  if(auto.feed&&B.voidAutomationUnlocked(bh,1)){
-  const amount=W.from(B.log(B.autoFeedAmount(bh,state.cores))),fed=W.floor(W.cmp(state.cores,amount)<0?state.cores:amount);
-  if(W.cmp(fed,1)>=0){bh.swallowed+=Math.max(0,W.log(fed));bh.feeds++;state.cores=W.sub(state.cores,fed);feed=fed}
+  const amount=W.from(B.log(B.autoFeedAmount(bh,state.cores))),fed=W.cmp(state.cores,amount)<0?state.cores:amount;
+  if(B.captureCores(bh,fed)){state.cores=W.sub(state.cores,fed);feed=fed}
  }
  if(Object.keys(E.costs).some(k=>(state.levels[k]||0)<E.maxLevel(k)&&!E.elementLock(k,state.levels,state.completedChallenges)&&W.cmp(state.cores,W.floor(E.costs[k](state.levels[k]||0)))>=0))return {ok:false,why:'element'};
  state.novaCount++;bh.massBonus=bh.baseMassBonus*(1+.1*(state.levels.U||0));
@@ -62,9 +62,9 @@ function solve(anchor,cfg,{goal=anchor.genesis?.requirementLog,higherEffectsReso
  const gain=B.singularityReward(bh,state.levels.Au||0,Math.max(B.HORIZON_LOG,bh.energyPeak),bh.darkMultiplier??1);
  if(gain===null)return {ok:false,why:'gain'};
  B.settleSingularity(bh,gain,state.cores,true);state.totalSingularities++;
- state.cores=0;state.earnedCores=0;state.dust=W.floor(W.mul(lower.dust,.01));state.earned=state.dust;state.rounds=0;state.bestCollapseGameTime=null;state.bestNovaTime=null;state.bestNovaGameTime=null;
+ state.cores=0;state.dust=W.floor(W.mul(lower.dust,.01));state.earned=state.dust;state.rounds=0;state.bestCollapseGameTime=null;state.bestNovaTime=null;state.bestNovaGameTime=null;
  lower=reset(lower);
- const next={...anchor,...lower,bestNovaTime:null,bestNovaGameTime:null,blackhole:{...bh,energy:W.log(W.max(1,lower.energy)),energyPeak:W.log(W.max(1,lower.peak)),cores:'0'},levels:state.levels,cores:0,earnedCores:0,novaCount:state.novaCount,totalSingularities:state.totalSingularities,record:306,milestoneRecord:306,cap:306,capRaw,capReserve:capRaw-306,genesis:anchor.genesis?{...anchor.genesis}:undefined,starNodes:state.starNodes,starPrevious:state.starNodes,completedChallenges:state.completedChallenges};
+ const next={...anchor,...lower,bestNovaTime:null,bestNovaGameTime:null,blackhole:{...bh,energy:W.log(W.max(1,lower.energy)),energyPeak:W.log(W.max(1,lower.peak)),cores:'0'},levels:state.levels,cores:0,earnedCores:state.earnedCores,novaCount:state.novaCount,totalSingularities:state.totalSingularities,record:306,milestoneRecord:306,cap:306,capRaw,capReserve:capRaw-306,genesis:anchor.genesis?{...anchor.genesis}:undefined,starNodes:state.starNodes,starPrevious:state.starNodes,completedChallenges:state.completedChallenges};
  return {ok:true,next,H,peak,nova,gain,feed,time,novaDetails,timerProof:globalTimer?'whole-rung':'local-peak'};
 }
 module.exports={solve};
@@ -1523,18 +1523,18 @@ function endpoint(anchor,cfg,r,n,{counterfactual=false}={}){
 // Once every first tick exceeds the reward input cap, Q is constant
 // until an element or other multiplier changes. At fixed stage/research,
 // pre-Nova spin is monotone in captured logarithm. Each fed cycle adds
-// log(floor(.1Q)) + log(Q-floor(.1Q)); later cycles add log(Q).
+// log10(1+.1Q) + log10(1+.9Q); later cycles add log10(1+Q).
 // No element purchases may occur inside the certified prefix.
 function saturatedCapture(s,cfg,Q,n){
- const B=OGBlackHole,W=OGWide,d=B.derive(s),full=W.log(Q);
+ const B=OGBlackHole,W=OGWide,d=B.derive(s),full=B.feedCredit(Q);
  if(!Number.isSafeInteger(n)||n<1||!Number.isFinite(full)||full<3||!Number.isFinite(s.swallowed)||!(d.spinB>0))return null;
  const enabled=!!cfg.automation?.blackhole?.feed&&B.voidAutomationUnlocked(s,1)&&d.spin<B.AUTO_FEED_STOP_SPIN;
  let fed=0,perFed=full,range=[0,0];
  if(enabled){
   const amount=W.fromLogValue(W.logValue(B.autoFeedAmount(s,Q)));
-  fed=W.floor(W.cmp(Q,amount)<0?Q:amount);
-  if(W.cmp(fed,1)>=0){
-   perFed=W.log(fed)+W.log(W.sub(Q,fed));
+  fed=W.cmp(Q,amount)<0?Q:amount;
+  if(W.cmp(fed,0)>0){
+   perFed=B.feedCredit(fed)+B.feedCredit(W.sub(Q,fed));
    if(!(perFed>=full&&Number.isFinite(perFed)))return null;
    const threshold=300/d.spinB*B.AUTO_FEED_STOP_SPIN/(1-B.AUTO_FEED_STOP_SPIN);
    // Bound accumulated floating rounding near the single integer switch.
@@ -1548,7 +1548,7 @@ function saturatedCapture(s,cfg,Q,n){
  const delta=perFed-full,swallowed=range.map(k=>s.swallowed+n*full+k*delta);
  const q=[range[0]===n?perFed:full,range[1]===0?full:perFed].map((v,i)=>v+(i?1e-6:-1e-6));
  const ne=2*n*Number.EPSILON;const roundingPad=(ne<.5?ne/(1-ne):2*ne)*Math.abs(swallowed[1])+n*1e-8;
- return {rewardLog:full,fedCycles:range,perFed,perUnfed:full,swallowed,q,roundingPad};
+ return {rewardLog:W.log(Q),fedCycles:range,perFed,perUnfed:full,swallowed,q,roundingPad};
 }
 // Fixed work at the end of a macro block. Use integrated slow-state
 // endpoints for each local cycle; only propagate the dust interval.

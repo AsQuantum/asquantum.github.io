@@ -87,9 +87,9 @@ function paintEnergySources(f,source){
  const factors=source.sourceFactors,power=factors.find(([k])=>k==='challengePower')?.[1]??1,heat=factors.find(([k])=>k==='heat')?.[1]??1;
  const orbitPower=factors.find(([k])=>k==='orbitPower')?.[1]??1;
  let expr=parts(factors.filter(([k])=>!['heat','challengePower','orbitPower'].includes(k)));
- if(orbitPower!==1){const base=W.mul(...factors.filter(([k])=>!['heat','challengePower','orbitPower'].includes(k)).map(([,v])=>v)),orbit=f.sourceOrbitBase??1;expr='('+t('SN_ORBIT_PRODUCTION_MULTIPLIER')+' ×'+fmt(orbit)+') ^'+fmt(orbitPower)+' × '+t('MAIN_ENERGY_OUTPUT')+' ×'+fmt(W.div(base,orbit));}
+ if(orbitPower!==1)expr='('+expr+') ^'+fmt(orbitPower);
  if(heat!==1)expr='('+expr+') ^'+fmt(heat);
- if(power!==1)expr='('+expr+' × '+fmt(source.internalSpeed)+') ^'+fmt(power)+' ÷ '+fmt(source.internalSpeed);
+ if(power!==1)expr='('+expr+') ^'+fmt(power);
  if(source.postSparkSpeed!==1)expr+=' × '+label('sparkSpeed')+' ×'+fmt(source.postSparkSpeed);
  $('orbSourceMultiplierDetail').textContent=t('OR_TOTAL_MULTIPLIER')+' = '+(W.cmp(multiplier,0)===0?'0':expr)+' = ×'+fmt(multiplier);
  $('orbSourceSpeed').textContent=t('OR_REVOLUTION')+' = '+t('OR_BASE')+' 1 '+revUnit+
@@ -178,9 +178,9 @@ function eventLabel(f){if(f.event==='collapseBuy')return t('OR_EVENT_COLLAPSE_BU
 function buildRoute(){
  const automation=caseAutomation;
  const config=OGSimulationSettings.caseReplay();
- const result=SupernovaModel.simulate({fromStart:true,...config,seconds:3600*2.53/config.timeFlow,route:OG_BEST_ROUTE.rounds,automation,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
+ const result=SupernovaModel.simulate({fromStart:true,...config,seconds:3600*2.53/config.timeFlow,routeSampleSeconds:.5/config.timeFlow,route:OG_BEST_ROUTE.rounds,automation,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
  const stages=result.events.filter(e=>e.kind==='collapseBuy');routeStepEnds=stages.map(e=>e.time);routeStarts=stages.map((_,i)=>i?routeStepEnds[i-1]:0);
- $('orbRouteTime').textContent=timeText(result.elapsed);
+ $('orbRouteTime').textContent=timeText(result.elapsed)+(result.halt==='complete'?'':' · '+t('SOURCE_ROUTE_INCOMPLETE'));
  const timeline=result.points;if(result.halt==='complete')timeline.push({...timeline.at(-1),event:'complete'});
  return timeline;
 }

@@ -58,7 +58,7 @@
 .late-detail{background:var(--field);border-color:var(--line);padding:15px}
 .late-node{background:var(--surface2);position:relative;padding:10px 13px 10px 30px;min-height:49px}
 .late-node::before{content:"";position:absolute;left:12px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.6}
-.late-node[aria-pressed=true]{background:color-mix(in srgb,var(--late) 12%,var(--surface2));border-color:var(--late);box-shadow:none}
+.late-node[aria-pressed=true],.cw-link[aria-pressed=true]{background:color-mix(in srgb,var(--late) 12%,var(--surface2));border-color:var(--late);box-shadow:none}
 .late-node[aria-pressed=true]::before{background:var(--late);opacity:1}
 .late-node-list{gap:5px}.late-node small{font-size:12px}.late-node strong{font-size:14px}
 .late-progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
@@ -345,9 +345,9 @@
 .late-combo-tile .late-reward-symbol{width:29px;height:29px;font-size:17px}
 .late-combo-tile .late-reward-name strong{font-size:11px;color:var(--muted)}
 .late-constant-detail:has(.late-named-pair){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.late-dist-summary-grid{grid-template-columns:minmax(140px,1.1fr) repeat(4,minmax(0,1fr))}
+.late-dist-summary-grid{grid-template-columns:minmax(140px,1.1fr) repeat(5,minmax(0,1fr))}
 .late-dist-summary-metric:nth-child(2) strong,.late-dist-summary-metric:nth-child(3) strong{color:#e6c776}
-@media(max-width:650px){.late-dist-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.late-dist-removal-title{grid-column:1/-1}.late-dist-removal-value{font-size:10px}}
+@media(max-width:650px){.late-dist-summary-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.late-dist-removal-title{grid-column:1/-1}.late-dist-removal-value{font-size:10px}}
 @media(max-width:450px){.late-selected-pair-body{grid-template-columns:1fr}.late-selected-pair-body .late-dist-selected-effect+section{border-left:0}.late-constant-detail:has(.late-named-pair){grid-template-columns:1fr}}
 
 /* VI: reward area spans both columns, never extends the selected-effect column. */
@@ -603,7 +603,6 @@
 
 /* XI — reference map and flow dashboard */
 [data-late-era=XI]{--late:#eac879}
-.cw-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .cw-counter{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cw-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
 .cw-layout[hidden]{display:none}
@@ -795,3 +794,68 @@
 .high-rung-prediction-row td{background:rgba(121,213,239,.035)}
 
 .late-dist-power-source{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:3px}
+
+/* Observatory tierColor: game RGBA values, applied only to codex entries. */
+.late-observatory-panel .late-rarity.rarity-0{background:rgb(209 217 237)}
+.late-observatory-panel .late-rarity.rarity-1{background:rgb(107 230 204)}
+.late-observatory-panel .late-rarity.rarity-2{background:rgb(179 140 255)}
+.late-observatory-panel .late-rarity.rarity-3{background:rgb(255 199 92)}
+.late-rarity-legend{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 8px}
+.late-rarity-legend>span{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:.8rem}
+
+/* Relic bookshelf: three classes, unlike the Observatory's four. */
+.late-relic-panel .late-rarity.rarity-0{background:rgb(209 217 237)}
+.late-relic-panel .late-rarity.rarity-1{background:rgb(122 199 255)}
+.late-relic-panel .late-rarity:is(.rarity-2,.rarity-3){background:rgb(255 199 92)}
+
+.late-transient-forecast{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.late-transient-forecast>summary{cursor:pointer;font-size:.85rem;color:var(--late)}
+.late-transient-list{max-height:275px;overflow:auto;margin-top:6px}
+.late-transient-entry{display:grid;gap:3px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.late-transient-entry>small{color:var(--muted);font-size:.72rem;line-height:1.4}
+/* Seasonal chart reuses the late-era map and detail palette. */
+.ev-chart{aspect-ratio:780/690;max-width:780px;width:100%}
+.ev-constellation{stroke:#7893b7;stroke-width:1;opacity:.35}
+.ev-constellation-active{stroke:var(--late);stroke-width:1.7;opacity:.85}
+.ev-constellation-label{fill:#8499b7;font-size:12px;pointer-events:none}
+.ev-star-label{fill:#e9e6dd;font-size:12px;paint-order:stroke;stroke:#0b152b;stroke-width:3px;pointer-events:none}
+.ev-target,.ev-target-line{stroke:#ffc75c;stroke-width:2;fill:none}
+.ev-target-core{fill:#ffc75c}
+#view-events .cw-panel h3:not(:first-child){margin-top:14px}
+
+#view-events .ev-hw-alt{display:block;color:var(--muted);font-size:.8em}
+
+.ev-page-boundary{stroke:var(--line);stroke-width:1}.ev-sky-body{fill:#f8df99;stroke:#8499b7;stroke-width:.5}
+
+.ev-santa-route{stroke:#f8df99;stroke-width:1.6;stroke-dasharray:5 5;opacity:.9;pointer-events:none}.ev-santa-marker{fill:#f8df99;stroke:#e9e6dd;stroke-width:1.2}
+
+/* 2026 Halloween boards follow the recovered EventBoard/FarmBoard column structure. */
+.ev-hw-board{align-items:start}.ev-hw-column{display:grid;gap:10px;min-width:0}.ev-hw-footer{margin-top:10px}.ev-hw-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ev-hw-daily-grid .late-status{padding:7px;min-width:0}.ev-hw-daily-grid .late-status strong{font-size:.86rem}.ev-hw-farm-grid .cw-data-row{min-width:0}.ev-hw-board .cw-data-row select,.ev-hw-board .cw-data-row .og-select-wrap{max-width:65%;min-width:0}.ev-hw-board .cw-data-row strong{overflow-wrap:anywhere}@media(max-width:750px){.ev-hw-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* OGEventBoard pumpkin/candle and OGWinterBoard tabOn/lit source colors.
+   Scope to the seasonal page so switching does not alter the site theme. */
+#view-events[data-season=halloween]{--late:#ff8a2a;--season-highlight:#ffc76b}
+#view-events[data-season=christmas]{--late:#a8dbff;--season-highlight:#ffdb99}
+#view-events .cw-panel h3{color:var(--late)}
+#view-events .cw-data-row strong{color:var(--season-highlight)}
+#view-events .ev-hw-board .cw-data-row{width:100%}
+#view-events .ev-target,#view-events .ev-target-line{stroke:var(--season-highlight)}
+#view-events .ev-target-core{fill:var(--season-highlight)}
+
+/* Original winter board: light upgrades in rows, Santa calendar in six columns. */
+.ev-winter-lights{grid-template-columns:minmax(0, .8fr) minmax(0,1.25fr)}.ev-winter-light-list,.ev-winter-calendar{display:grid;gap:8px}.ev-winter-light-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;text-align:left;width:100%;min-width:0}.ev-winter-light-row>span:first-child{display:grid;gap:3px}.ev-winter-light-row small{color:var(--muted)}.ev-winter-light-row strong{color:var(--season-highlight);font-variant-numeric:tabular-nums}.ev-winter-light-detail{margin:0 0 4px}.ev-calendar-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.ev-calendar-grid .cw-link{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0;overflow-wrap:anywhere;white-space:normal}.ev-calendar-grid .cw-link small{color:var(--muted)}.ev-calendar-grid .cw-link span{font-size:12px}@media(max-width:850px){.ev-winter-lights{grid-template-columns:1fr}.ev-calendar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.ev-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-winter-light-row{grid-template-columns:minmax(0,1fr) auto auto}.ev-winter-light-row>span:nth-child(2){grid-column:1/-1}}
+
+/* XI wiki map has a wider reading area than the game board; original graph geometry is unchanged. */
+#cosmicWeb .cw-web-map-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+#cosmicWeb .cw-web-flow-layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#cosmicWeb .cw-map-detail{min-width:0;align-self:start}
+#cosmicWeb .cw-home{margin-bottom:0}
+@media(max-width:850px){#cosmicWeb .cw-web-map-layout,#cosmicWeb .cw-web-flow-layout{grid-template-columns:minmax(0,1fr)}}
+
+.crown-level-picker{display:grid;grid-template-columns:minmax(90px,.35fr) minmax(0,1fr);gap:10px;align-items:start}.crown-level-select{display:grid;gap:6px;font-size:12px;color:var(--muted);min-width:0}.crown-level-select select,.crown-level-select .og-select-wrap{width:100%;min-width:0}.crown-level-result{min-width:0}.crown-level-result .late-rule-line{padding:4px 0;align-items:baseline}.crown-level-result .late-rule-line b{text-align:right;overflow-wrap:anywhere;min-width:0}@media(max-width:400px){.crown-level-picker{grid-template-columns:minmax(0,1fr)}}
+
+.cw-route-layout{display:grid;gap:10px}.cw-route-list{padding-left:25px;margin:8px 0;display:grid;gap:4px}.cw-route-list .cw-link{width:100%;padding:5px 8px;min-height:32px}.cw-route-layout .late-status strong{white-space:normal}.cw-route-layout .late-two{align-items:start}
+
+#cosmicWeb .cw-void-heading{padding:3px 10px;font-size:12px;color:var(--muted)}#cosmicWeb .cw-web-flow-layout .cw-void-row{padding:8px 12px;margin:3px 0}#cosmicWeb .cw-web-flow-layout .cw-panel h4{margin:12px 0 4px}#cosmicWeb .cw-web-flow-layout .cw-panel p{margin:5px 0 8px}#cosmicWeb .cw-map-annotation{text-anchor:start}
+
+.cw-route-costs{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:flex-end;min-width:0}.cw-route-costs .og-resource-value{white-space:nowrap;font-size:12px}.cw-route-action .cw-route-costs{padding:4px 6px}.cw-route-time{list-style:none;font-size:12px;color:var(--muted);margin-top:8px}.cw-route-layout .cw-data-row{flex-wrap:wrap}

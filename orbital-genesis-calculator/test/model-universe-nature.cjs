@@ -52,3 +52,14 @@ assert.equal(last.natureRng,replay.natureRng);
 assert.equal(last.natureOrdinaryStreak,replay.natureOrdinaryStreak);
 assert.deepEqual(last.natureHistory,replay.natureHistory);
 console.log('PASS seeded rewind reproduces universe traits and pity state');
+
+assert.deepEqual(R.NATURE_WEIGHTS,[.35,.09,.09,.09,.09,.09,.06,.05,.04,.05]);
+const seeded={natureEnabled:true,natureRng:1,natureRareChance:.14,natureOrdinaryStreak:0,natureHistory:[]};
+R.drawNature(seeded);
+assert.equal(seeded.natureRng,270369);
+assert.equal(seeded.nature,0);
+const forced={...seeded,natureRng:1,natureOrdinaryStreak:9,natureHistory:[]};
+R.drawNature(forced);
+assert.equal(forced.nature,7);
+assert.equal(forced.natureOrdinaryStreak,0);
+console.log('PASS source-exact unequal trait weights, xorshift step and weighted pity');

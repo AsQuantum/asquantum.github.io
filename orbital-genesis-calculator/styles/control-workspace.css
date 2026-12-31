@@ -37,6 +37,22 @@
 .og-control-pane[hidden]{display:none!important}
 .og-control-formulas{display:flex;flex-direction:column;overflow:hidden;scrollbar-gutter:auto;padding-right:0}
 .og-control-formulas>.og-popup-pages,.og-control-formulas>.og-popup-groups{margin-right:21px}
+/* All pocket sections share one vertical scroll region. Formula navigation may
+   wrap on a small resized window, so it must not squeeze the equations away. */
+@media(min-width:751px){
+ #ogFormulaPopup .og-control-formulas{overflow:auto;scrollbar-gutter:stable;padding-right:6px}
+ #ogFormulaPopup .og-control-formulas>.og-popup-body{flex:none;overflow:visible;scrollbar-gutter:auto;padding-right:0}
+ #ogFormulaPopup .og-control-formulas>.og-popup-pages,#ogFormulaPopup .og-control-formulas>.og-popup-groups{margin-right:0;flex:none}
+ #ogFormulaPopup .og-control-formulas>.og-formula-search{flex:none}
+ /* With a very short window the HUD itself can consume nearly all available
+    height: scroll the whole workspace consistently in all three sections. */
+ #ogFormulaPopup.og-compact{overflow:auto;scrollbar-gutter:stable}
+ #ogFormulaPopup.og-compact .og-control-content{flex:none;overflow:visible}
+ #ogFormulaPopup.og-compact .og-control-pane{flex:none;overflow:visible;scrollbar-gutter:auto}
+ #ogFormulaPopup.og-compact .og-popup-head{flex:none}
+
+}
+
 .og-formula-popup .og-control-pane>.og-panel{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 .og-formula-popup .og-control-pane>.og-panel>.og-panel-title{display:none}
 .og-formula-popup .og-mode-switch{display:flex;gap:5px;flex-wrap:wrap;border:0!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0 0 12px!important;width:auto}
@@ -200,6 +216,10 @@
 
 .late-superheavy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .late-superheavy-card,.late-crown-reward{text-align:left;color:inherit;min-width:0;cursor:pointer}
+.late-superheavy-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.late-superheavy-condition{display:flex;flex-direction:column;gap:3px;margin:4px 0 8px;font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+.late-superheavy-condition>span{color:var(--muted)}
+.late-superheavy-condition>strong{color:var(--late);font-weight:600}
 .late-superheavy-card h3{margin:4px 0}.late-superheavy-card p{white-space:normal;font-size:.86rem;line-height:1.6}
 .late-element-symbol{display:block;font-size:1.55rem;color:#9dd6e9}
 .late-crown-stages,.late-crown-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -235,6 +255,8 @@
 .late-crown-stage-index{font-size:.78rem;color:#9dd6e9;font-variant-numeric:tabular-nums;letter-spacing:.08em}
 .late-crown-stage h3{margin:0;font-size:1rem}
 .late-crown-stage .late-crown-reward{font-size:.88rem;color:#9dd6e9;font-weight:600}
+.late-crown-stage>.late-rule-line,.late-crown-readout{align-self:stretch;width:100%}.late-crown-readout{margin-top:auto}.late-crown-readout .late-rule-line{align-items:baseline}.late-crown-readout .late-rule-line b{text-align:right;white-space:nowrap}
+[data-crown-work] .late-rule-line{align-items:center;min-width:0}[data-crown-work] .late-rule-line b{text-align:right}[data-crown-work] .late-rule-line select,[data-crown-work] .late-rule-line .og-select-wrap{min-width:0;max-width:58%;width:150px}[data-crown-work]>h3{margin-top:0;margin-bottom:8px}
 @media(max-width:520px){.late-crown-stages{grid-template-columns:1fr}.late-crown-stage{min-height:75px}}
 
 .og-popup-groups.og-combined-menu{display:grid;grid-template-columns:1fr;gap:8px}
@@ -259,3 +281,10 @@
 
 .late-eternity-panel .late-superheavy-card,.late-rebirth-panel .late-crown-stage{background:var(--surface);border-color:var(--line)}
 .late-eternity-panel .late-element-symbol,.late-rebirth-panel .late-crown-stage-index,.late-rebirth-panel .late-crown-reward{color:var(--late)}
+
+.late-polish-rules{margin-bottom:12px}
+.late-polish-summary{cursor:pointer;line-height:1.5;color:var(--text)}
+.late-polish-summary>strong{margin-inline:5px 10px;color:var(--late)}
+.late-polish-summary>span{color:var(--muted);font-size:.84rem}
+.late-polish-content{margin-top:12px;overflow-x:auto}
+.late-polish-content>.late-history-table{min-width:540px}

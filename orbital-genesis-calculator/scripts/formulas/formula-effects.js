@@ -80,7 +80,8 @@ function mainCanonicalEffects(era,group){
   const label=t('LATE_RELIC_'+i),kind=item[0],level=mt('LATE_RELIC_LEVEL');
   if(kind==='requirement')return [effect('genesis-requirement',scoped(label,'LATE_REQUIREMENT'),item[2]+'^{'+level+'}')];
   const rhs=item[1]==='reduction'?item[2]+'^{'+level+'}':OGRelicEffects.formula(item,level);
-  return [effect(kind,scoped(label,'LATE_RELIC_EFFECT_'+kind),rhs)];
+  const rings=OGRelicEffects.orbitScope(i);
+  return [effect(kind,rings?mainTex(label)+'_{'+mainTex(rings.map(orbitName).join(' · '))+'\\,'+mt('LATE_RELIC_EFFECT_orbit')+'}':scoped(label,'LATE_RELIC_EFFECT_'+kind),rhs)];
  }
  if(era==='VI'&&/^object:[0-4]:[0-7]$/.test(group)){
   const [,c,i]=group.split(':'),label=t('LATE_OBJECT_'+c+'_'+i);

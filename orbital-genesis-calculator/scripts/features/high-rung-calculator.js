@@ -4,7 +4,7 @@
 // Simplified mass/phase forecast, never used by the tick simulator.
 // All future stages are ordinary universes with fixed current disk,
 // saturated spin and capped mass/time elements. Freeze the actual last
-// completed Genesis mass-log / requirement-log ratio; no orbital model.
+// completed Genesis point to the source-derived 39-tick high-rung energy slope.
 function massParameters(frame,profile){
  const B=globalThis.OGBlackHole,G=globalThis.OGGenesisBonuses,E=globalThis.OGSupernovaProgression;
  if(!B||!G||!E||!frame?.blackhole||!frame.genesis||!profile)return null;
@@ -35,7 +35,8 @@ function massParameters(frame,profile){
  // Bounded warm-up of the phase map (not a function of simulated time).
  // Use its steady-grid estimate, not a claim of exact phase recurrence.
  let steady=first;for(let i=0;i<8;i++)steady=phase(steady.next);
- const result={g,q,r,p,A:steady.A,L:steady.L,firstA:first.A,firstL:first.L,initialDelay:2+firstSleep};
+ const asymptote=globalThis.OGDistortionAnalytic.calculate(OGMultiverseSelection.empty(),p);
+ const result={g,q,r,p,energyPerMass:asymptote.K0,A:steady.A,L:steady.L,firstA:first.A,firstL:first.L,initialDelay:2+firstSleep};
  return Object.values(result).every(Number.isFinite)&&g>0&&p>0&&q>=0&&q<=1&&r>1&&steady.A>0&&steady.L>=steady.A?result:null;
 }
 // N is a number of future Genesis rungs, not elapsed time or ticks.
@@ -43,11 +44,13 @@ function massParameters(frame,profile){
 // same rung durations, not a second (averaged) growth law.
 function massStep(anchor,N,m){
  if(!Number.isSafeInteger(N)||N<1||!m)return null;
- const {H,mass,elapsed,nextRequirementLog=H*m.r}=anchor,{g,q,r,A,L,firstA,firstL,initialDelay}=m;
- if(![H,mass,elapsed,nextRequirementLog,g,q,r,A,L,firstA,firstL,initialDelay].every(Number.isFinite)||H<=0||mass<=0||nextRequirementLog<=0||g<=0||q<0||q>1||r<=1||A<=0||firstA<=0||L<A||firstL<firstA)return null;
- // Actual/theoretical mass-log ratio is frozen at the last completed
- // Genesis. The mass-effect exponent cancels from the ratio.
- const ratio=mass/H,requirementLog=nextRequirementLog*Math.pow(r,N-1),massLog=ratio*requirementLog,previous=N===1?mass:ratio*(nextRequirementLog*Math.pow(r,N-2));
+ const {H,mass,elapsed,nextRequirementLog=H*m.r}=anchor,{g,q,r,A,L,firstA,firstL,initialDelay,energyPerMass}=m;
+ if(![H,mass,elapsed,nextRequirementLog,g,q,r,A,L,firstA,firstL,initialDelay,energyPerMass].every(Number.isFinite)||H<=0||mass<=0||nextRequirementLog<=0||g<=0||q<0||q>1||r<=1||A<=0||firstA<=0||L<A||firstL<firstA||energyPerMass<=0)return null;
+ // Asymptotic log-energy/log-mass slope from the same 40-step orbit
+ // feedback model as distortion analysis. Anchor the additive term to the
+ // last observed Genesis (do not freeze its finite-rung ratio).
+ const massAt=requirement=>mass+(requirement-H)/energyPerMass;
+ const requirementLog=nextRequirementLog*Math.pow(r,N-1),massLog=massAt(requirementLog),previous=N===1?mass:massAt(nextRequirementLog*Math.pow(r,N-2));
  const delta=massLog-q*previous;
  if(delta<0)return null;
  const u=delta/g,x=u-firstA,j=x>0?Math.max(0,Math.ceil(x/A)-1):0;

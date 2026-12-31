@@ -2,7 +2,7 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),p=requi
 
 
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=formula]').click()");
-for(const locale of ['zh','en','ja']){
+for(const locale of ['zh','en','ja','ko']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'));document.querySelector('[data-main-root=achievement-mechanism]').click()");
  const state=await ev("(()=>{const r=document.querySelector('[data-root-formula=achievement-mechanism]');return {roots:document.querySelectorAll('[data-main-root^=achievement]').length,lines:[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex),links:[...r.querySelectorAll('.katex-html .og-formula-link')].map(e=>e.dataset.formulaTargetKey)}})()");
  console.log(locale,state);assert.equal(state.roots,1);assert.equal(state.lines.length,7);assert(!state.lines[0].includes('cdots'));assert.equal(state.links.length,7);

@@ -78,14 +78,16 @@ define('dist:slots',api=>{
  ]})]);
 });
 define('shards',api=>{
- const title=t('MAIN_SHARDS'),bank=n(api,'MAIN_SHARDS')+'_{'+n(api,'MAIN_SHARD_CUMULATIVE')+'}',gain=n(api,'CF_SHARDS_GAIN'),time=api.tex(t('OR_FORMULA_TERMS_23')+' ('+t('HIGH_RUNG_HOUR')+')')+'_{'+n(api,'LATE_RUNG')+'}';
- const first=n(api,'MAIN_SHARD_FIRST_REACH'),genesis=n(api,'LATE_GENESIS'),freeze=n(api,'LATE_FREEZE'),rung=n(api,'LATE_RUNG')+'_{'+n(api,'MAIN_SHARD_AFTER')+'}';
+ const title=t('MAIN_SHARDS'),q=n(api,'MAIN_SHARDS'),scope=(v,k)=>v+'_{'+n(api,k)+'}',gain=n(api,'CF_SHARDS_GAIN'),hour=api.tex('('+t('HIGH_RUNG_HOUR')+')'),gameTime=n(api,'OR_FORMULA_TERMS_23'),current=scope(gameTime,'MAIN_GENESIS_CURRENT')+hour,first=gameTime+'_{'+n(api,'MAIN_GENESIS_CURRENT')+','+n(api,'MAIN_SHARD_FIRST_REACH')+'}'+hour,time=scope(gameTime,'LATE_REQUIREMENT')+hour,count=n(api,'LATE_GENESIS_COUNT');
+ const carry=scope(q,'SOURCE_SHARD_FRACTION'),paid=scope(q,'SOURCE_SHARD_PAID'),pending=scope(q,'MAIN_SHARD_PENDING'),rare=ref=>'\\begin{cases}1.5,&'+ref(n(api,'LATE_NATURE_RARE'),api.ref('combined|nature:rare'))+'\\\\1,&'+n(api,'OR_SOURCE_OTHERWISE')+'\\end{cases}';
  return api.definition('combined|shards',title,()=>[api.equationBlock({title:t('CF_SHARDS_GAIN'),lines:[
-  gain+'=\\left\\lfloor'+bank+'\\right\\rfloor',
-  api.semantic(ref=>time+'\\leftarrow '+api.tex(t('OR_FORMULA_TERMS_23')+' ('+t('HIGH_RUNG_HOUR')+')')+'\\quad\\bigl['+first+'\\;'+maxEnergy(api,'LATE_GENESIS')+'\\ge '+n(api,'LATE_REQUIREMENT')+'\\bigr]'),
-  api.semantic(ref=>bank+'\\leftarrow '+bank+'+15\\times '+time+'\\times '+atom(api,ref,'MAIN_SHARD_DISTORTION_BONUS','dist:shards')+'\\quad\\bigl['+genesis+'\\lor '+freeze+'\\bigr]'),
-  bank+'\\leftarrow '+bank+'-'+gain+'\\quad\\bigl[('+genesis+'\\land '+rung+'\\ge50)\\lor '+freeze+'\\bigr]'
- ]})]);
+  api.semantic(ref=>first+'\\leftarrow '+current+'\\quad\\bigl['+n(api,'MAIN_SHARD_FIRST_REACH')+'\\;'+scope(n(api,'MAIN_MAX_ENERGY'),'MAIN_GENESIS_CURRENT')+'\\ge '+ref(n(api,'LATE_REQUIREMENT'),api.ref('combined|requirement'))+'\\bigr]'),
+  time+'=\\begin{cases} \\min('+current+','+first+'),&'+first+'\\ge0\\\\'+current+',&'+first+'<0\\end{cases}',
+  api.semantic(ref=>pending+'=\\begin{cases}15\\times '+time+'\\times '+atom(api,ref,'MAIN_SHARD_DISTORTION_BONUS','dist:shards')+'\\times '+rare(ref)+'+'+carry+',&'+count+'+1\\ge50\\\\'+carry+',&'+count+'+1<50\\end{cases}'),
+  api.semantic(ref=>paid+'=\\begin{cases}\\lfloor15\\lfloor'+time+'\\rfloor\\times '+rare(ref)+'\\rfloor,&'+count+'\\ge50\\\\0,&'+count+'<50\\end{cases}'),
+  gain+'=\\begin{cases}\\max(0,\\lfloor'+pending+'\\rfloor-'+paid+'),&'+count+'+1\\ge50\\\\0,&'+count+'+1<50\\end{cases}',
+  carry+'\\leftarrow '+pending+'-\\lfloor'+pending+'\\rfloor'
+ ],showDescription:false})]);
 });
 for(let i=0;i<8;i++){
  const group='distortion:'+i,key='VI|'+group;

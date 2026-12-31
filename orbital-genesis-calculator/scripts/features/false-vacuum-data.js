@@ -1,13 +1,25 @@
-/* X reference-only research records, in screenshot layout order. */
+/* X research and harvest data: og_data.fates.x; OGFateVacuum.VacHarvestParcel / CurrentReading. */
 globalThis.OGFalseVacuumData=Object.freeze({
  valleys:Object.freeze([["wall1"],["nucleation1","voice"],["nucleation2","wall2","collision"],["nucleation3","reserve","stability"],["memory","wall3","foreknowledge"],[]].map(Object.freeze)),
  researchLayout:Object.freeze([[null,"wall1",null],["nucleation1",null,"voice"],["nucleation2","wall2","collision"],["nucleation3","reserve","stability"],["memory","wall3","foreknowledge"]].map(Object.freeze)),
- rewrites:Object.freeze([Object.freeze({id:'heat',scope:'heat',attribute:'CF_HEAT_GAIN',factors:Object.freeze([0.8,1.25])}),Object.freeze({id:'time-flow',scope:'time-flow',attribute:'SN_TIME_FLOW',factor:1.25,factors:Object.freeze([1.25])})]),
+ rewrites:Object.freeze([{"id":"all-orbits","scope":"all-orbits","attribute":"GAME_ALL_ORBIT","factors":[0.8,1.25]},{"id":"time-flow","scope":"time-flow","attribute":"SN_TIME_FLOW","factors":[0.8,1.25]},{"id":"heat","scope":"heat","attribute":"CF_HEAT_GAIN","factors":[0.8,1.25]},{"id":"observation","scope":"observation","attribute":"LATE_RELIC_EFFECT_observation","factors":[0.8,1.25]}].map(Object.freeze)),
  depths:Object.freeze(['I','II','III','IV','V','VI','VII','VIII']),
- base:Object.freeze({minutes:45,slots:2,warningSeconds:12,effectMinutes:30,wallEnergy:1}),
- research:Object.freeze([{"id": "nucleation1", "energy": 550, "heat": 250}, {"id": "nucleation2", "energy": 2400, "heat": 450}, {"id": "nucleation3", "energy": 10000, "heat": 700}, {"id": "memory", "energy": 50000, "heat": 500}, {"id": "wall1", "energy": 350, "heat": 150}, {"id": "wall2", "energy": 2800, "heat": 350}, {"id": "reserve", "energy": 6000, "heat": 250}, {"id": "wall3", "energy": 90000, "heat": 900}, {"id": "voice", "energy": 400, "heat": 150}, {"id": "collision", "energy": 2200, "heat": 300}, {"id": "stability", "energy": 8000, "heat": 350}, {"id": "foreknowledge", "energy": 30000, "heat": 200}].map(Object.freeze)),
- crystalReward:Object.freeze({base:4,bonus:1,thresholdExponent:330}),
- crystalRewardAtLog10:log10Dust=>{const {base,bonus,thresholdExponent}=OGFalseVacuumData.crystalReward;return base+bonus*Number(log10Dust>=thresholdExponent)},
- ashReward:count=>1+Math.floor(Math.log2(1+Math.max(0,count))),
- wallMultiplier:level=>1.25**Math.max(0,Math.min(3,level))
+ base:Object.freeze({minutes:3,slots:3,warningSeconds:6.0,effectMinutes:30,wallEnergy:1,layerSeconds:10,initialCharges:1}),
+ digCosts:Object.freeze([{"count":12,"energy":1800,"heat":38},{"count":30,"energy":6500,"heat":75},{"count":56,"energy":24000,"heat":113},{"count":96,"energy":130000,"heat":150},{"count":150,"energy":2900000,"heat":225}].map(Object.freeze)),
+ terrain:Object.freeze({centers:Object.freeze([.1,.26,.42,.58,.74,.9]),depths:Object.freeze([.15,.3,.45,.6,.75,.9]),width:.045,baseline:.95,plotWidth:1004,plotHeight:200,plotX:48,points:48,first:.02,last:.98}),
+ potential:x=>OGFalseVacuumData.terrain.centers.reduce((v,c,i)=>v-OGFalseVacuumData.terrain.depths[i]*Math.exp(-(((x-c)/OGFalseVacuumData.terrain.width)**2)),OGFalseVacuumData.terrain.baseline),
+ wallRisk:Object.freeze({minimumLayer:4,spread:Object.freeze([5,6]),warningSeconds:Object.freeze([6,10]),fullLayer:8}),
+ shop:Object.freeze({"holdVE":30000,"holdGrowth":1.5,"holdCapFullDecays":0.5,"chargeFullDecays":2,"chargeGrowth":1.5,"chargesPerValley":4}),
+ research:Object.freeze([{"id":"nucleation1","energy":550,"heat":63,"minimumValley":2},{"id":"nucleation2","energy":2400,"heat":113,"minimumValley":3},{"id":"nucleation3","energy":10000,"heat":175,"minimumValley":4},{"id":"memory","energy":50000,"heat":125,"minimumValley":5},{"id":"wall1","energy":350,"heat":38,"minimumValley":1},{"id":"wall2","energy":2800,"heat":88,"minimumValley":3},{"id":"reserve","energy":6000,"heat":63,"minimumValley":4},{"id":"wall3","energy":90000,"heat":225,"minimumValley":5},{"id":"voice","energy":400,"heat":38,"minimumValley":2},{"id":"collision","energy":2200,"heat":75,"minimumValley":3},{"id":"stability","energy":8000,"heat":88,"minimumValley":4},{"id":"foreknowledge","energy":30000,"heat":50,"minimumValley":5}].map(Object.freeze)),
+ crystalReward:Object.freeze({base:1,thresholds:Object.freeze([1,100,250,330])}),
+ ashThresholds:Object.freeze([1,4,10,30]),
+ crystalRewardAtLog10:log10Dust=>1+OGFalseVacuumData.crystalReward.thresholds.filter(x=>log10Dust>=x).length,
+ ashReward:count=>1+OGFalseVacuumData.ashThresholds.filter(x=>count>=x).length,
+ fullDecayNewest:({valley,wallLevel,rungGap,pairs})=>100*3**valley*1.2**8*1.25**wallLevel*(1+Math.min(25,Math.max(0,rungGap))*.02)*(1+.02*pairs),
+ holdPrice:(fullDecay,count)=>Math.min(30000*1.5**count,.5*fullDecay),
+ ripePrice:(fullDecay,count,valley)=>valley>=5||count>=4?null:2*fullDecay*1.5**count,
+ wallMultiplier:level=>1.25**Math.max(0,Math.min(3,level)),
+ collapseSeconds:(u,stableResearch=false,protectedWall=false)=>protectedWall?Infinity:10*(4+(stableResearch?6:5)*u),
+ collapseProbability:(seconds,stableResearch=false,protectedWall=false)=>protectedWall?0:Math.max(0,Math.min(1,(seconds/10-4)/(stableResearch?6:5))),
+ optimalStopLayer:(u,stableResearch=false,protectedWall=false)=>protectedWall?8:Math.max(4,Math.min(8,Math.ceil(4+(stableResearch?6:5)*u-1)))
 });

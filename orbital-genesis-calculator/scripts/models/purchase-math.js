@@ -143,7 +143,75 @@ function directPrefix(wallet,streams,limit){
  // only unlocked, eligible candidates; zero purchase level is not stock.
 function first(level){return level===0||level==='0'||level==null}
 function prefer(a,b){return first(a.level)!==first(b.level)?first(a.level):W.cmp(a.value,b.value)<0||W.cmp(a.value,b.value)===0&&(a.rank??0)<(b.rank??0)}
-globalThis.OGPurchaseMath=Object.freeze({first,prefer,purchasePrefix,directPrefix,precise:W.geometricPurchase});
+// OGEngine SumGeoLog, AffordGeo, RingRoom, EqualizedCounts and BuyRingsAndGravity.
+// A stream has base/rate logarithms and an owned count; id 8 is gravity.
+const PURCHASE_CAP=9e15, EPS=1e-12;
+function sumGeoLog(baseLog,ratioLog,owned,count){
+ if(count<=0)return -Infinity;
+ const first=baseLog+owned*ratioLog;
+ if(count===1)return first;
+ const y=count*ratioLog;
+ return first+y+(y>=17?0:Math.log10(1-10**(-y)))-Math.log10(10**ratioLog-1);
+}
+function affordGeoLog(budget,stream,room=PURCHASE_CAP){
+ if(budget===-Infinity||room<1)return 0;
+ if(!Number.isFinite(budget))return room;
+ const first=stream.baseLog+stream.owned*stream.ratioLog;
+ const x=budget-first+Math.log10(10**stream.ratioLog-1);
+ const value=x>17?x:Math.log10(1+10**x);
+ return Math.max(0,Math.min(room,Math.max(1,Math.floor(value/stream.ratioLog))));
+}
+function equalizedCounts(budget,streams){
+ if(!streams.length)return [];
+ let lo=Math.min(...streams.map(x=>x.baseLog+x.owned*x.ratioLog)),hi=budget;
+ if(lo>hi)return streams.map(()=>0);
+ const at=(v,x)=>Math.max(0,Math.floor((v-x.baseLog)/x.ratioLog)-x.owned+1);
+ if(!Number.isFinite(hi))return streams.map(()=>PURCHASE_CAP);
+ for(let i=0;i<48;i++){
+  if(i%4===0&&streams.every(x=>at(lo,x)===at(hi,x)))break;
+  const mid=(lo+hi)/2,parts=streams.map(x=>sumGeoLog(x.baseLog,x.ratioLog,x.owned,at(mid,x))).filter(Number.isFinite);
+  const m=Math.max(...parts),cost=parts.length?m+Math.log10(parts.reduce((v,x)=>v+10**(x-m),0)):-Infinity;
+  if(cost<=budget)lo=mid;else hi=mid;
+ }
+ return streams.map(x=>at(lo,x));
+}
+function nativeBuy({energy,streams,upgrades=[],freeGravity=false,totalOwned=0}){
+ let wallet=energy,log=W.log(wallet),total=Math.min(PURCHASE_CAP,Number(totalOwned)),changed=false,debited=false;
+ const bought=Array(9).fill(0),upgradeIds=[];
+ const debit=cost=>{if(cost-log>=-EPS){wallet=0;log=-Infinity;}else if(Number.isFinite(log)){log+=Math.log10(1-10**(cost-log));wallet=W.from(log);}else wallet=W.sub(wallet,W.from(cost));debited=true;};
+ const room=x=>Math.max(0,Math.min(PURCHASE_CAP-x.owned,x.id===8?PURCHASE_CAP:PURCHASE_CAP-total));
+ const list=streams.map(x=>({...x,owned:Math.min(PURCHASE_CAP,Number(x.owned))})).filter(x=>room(x)>=1);
+ function buy(x,count,free=false){
+  count=Math.min(room(x),count);if(count<1)return false;
+  const cost=sumGeoLog(x.baseLog,x.ratioLog,x.owned,count);
+  if(log<cost-EPS)return false;
+  if(!free)debit(cost);
+  x.owned+=count;bought[x.id]+=count;if(x.id!==8)total+=count;changed=true;return true;
+ }
+ // The game buys eligible upgrades first, cheapest-first, up to ten.
+ for(const x of upgrades.slice().sort((a,b)=>a.costLog-b.costLog||a.id-b.id)){
+  if(log<x.costLog-EPS)break;debit(x.costLog);upgradeIds.push(x.id);changed=true;
+ }
+ const grav=list.find(x=>x.id===8);
+ if(freeGravity&&grav){const count=affordGeoLog(log,grav,room(grav));if(count>0)buy(grav,count,true);list.splice(list.indexOf(grav),1);}
+ // First purchases are in reverse ring order, not ascending price order.
+ for(let i=list.length-1;i>=0;i--){const x=list[i];if(x.id!==8&&x.owned===0)buy(x,1);}
+ const eligible=list,counts=equalizedCounts(log,eligible);
+ // Settle expensive next prices first. If a requested batch cannot be
+ // afforded after a previous debit, shrink it like BuyRingsAndGravity.
+ const order=eligible.map((x,i)=>({x,count:counts[i],price:x.baseLog+x.owned*x.ratioLog})).sort((a,b)=>b.price-a.price);
+ for(const {x,count} of order){let k=Math.min(room(x),count);while(k>0){if(buy(x,k))break;k=k>8?Math.floor(k*.9):k-1;}}
+ return {energy:debited?wallet:energy,bought,upgradeIds,changed};
+}
+function nativeSingle(energy,stream,room,free=false,requested=null){
+ const budget=W.log(energy),first=stream.baseLog+stream.owned*stream.ratioLog;
+ const count=Math.max(0,Math.min(room,requested??affordGeoLog(budget,stream,room)));
+ const costLog=sumGeoLog(stream.baseLog,stream.ratioLog,stream.owned,count);
+ if(count<1||budget<costLog-EPS)return {count:0,cost:W.from(first),next:W.from(first),energy};
+ const cost=W.from(costLog),next=W.from(first+count*stream.ratioLog),balance=free?energy:costLog-budget>=-EPS?0:Number.isFinite(budget)?W.from(budget+Math.log10(1-10**(costLog-budget))):W.sub(energy,cost);
+ return {count,cost,next,energy:balance};
+}
+globalThis.OGPurchaseMath=Object.freeze({first,prefer,purchasePrefix,directPrefix,precise:W.geometricPurchase,PURCHASE_CAP,sumGeoLog,affordGeoLog,equalizedCounts,nativeBuy,nativeSingle});
 if(typeof module!=='undefined'&&module.exports)module.exports=OGPurchaseMath;
 };
 globalThis.OGInstallPurchaseMath();

@@ -86,12 +86,5 @@ OGFormulaModules.registerDefinition({key:'V|genesis:bonus',factory:api=>{
  const title=t('LATE_FORMULA_GENESIS_BONUS');
  return {...api.definition('V|genesis:bonus',title,()=>[api.equationBlock({title,lines:['all-orbits','time-flow'].map(scope=>api.semantic(ref=>OGGenesisFormulas.bonusLine(scope,ref(T(api,'LATE_TOTAL_ORIGIN'),api.ref('combined|origin:cumulative'))))),effectIds:api.effects('V','genesis:bonus').map(e=>e.id)})]),era:'V',group:'genesis:bonus',category:'LATE_COMMON_MECHANICS'};
 }});
-define('relic:general',api=>{
- const title=t('LATE_RELICS'),base=OGGenesisFormulas.generalDetail();
- const token=T(api,'LATE_EXPLORE_5');
- return api.definition('combined|relic:general',title,()=>[api.equationBlock({title,description:base.description,showDescription:false,lines:base.lines.map(line=>{
-  const eq=line.indexOf('=');
-  return eq>=0&&line.slice(eq+1).includes(token)?api.semantic(ref=>line.slice(0,eq+1)+line.slice(eq+1).replaceAll(token,()=>ref(token,api.ref('V|origin-tree:EXPLORE:5')))):line;
- })})]);
-});
+
 })();

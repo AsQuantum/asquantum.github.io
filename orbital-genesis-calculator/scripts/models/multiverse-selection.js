@@ -20,6 +20,9 @@ function effects(a){const l=normalize(a);return {
 }}
 // The main formula tree and independent analytic view share these rule expressions.
 function effectTex(i,L){return ['1+0.05\\times '+L,'0.97^{'+L+'}','0.85^{'+L+'}','1-0.05\\times '+L,'0.95^{'+L+'}','-2\\times '+L,'0.85^{'+L+'}','1+0.05\\times '+L][i]}
+// Original OGEngine DistLoopMul level table; estimate only, never simulation time.
+const loopMul=[[1,1.12,1.18,1.24,1.31],[1,1.09,1.14,1.16,1.22],[1,1.24,1.37,1.56,1.88],[1,1.12,1.31,1.4,1.52],[1,1.05,1.09,1.16,1.18],[1,1.05,1.14,1.16,1.27],[1,1.2,1.37,1.58,1.84],[1,1.09,1.14,1.17,1.19]];
+function gameLoopMultiplier(a){return normalize(a).reduce((m,lv,i)=>m*loopMul[i][lv],1)}
 function levelSum(a){return normalize(a).reduce((sum,v)=>sum+v,0)}
 // Full observed reward configuration: +94.5% Origin, +31.5% shards per level.
 // Base shard +10% from in-game instructions; base Origin +30% is a candidate.
@@ -32,12 +35,12 @@ function removalPreview(a,i,scale=observedRewardScale){
  removed[i]=0;return {levels:removed,before:rewardMultipliers(current,scale),after:rewardMultipliers(removed,scale)};
 }
 function shardAccrual(eligibleElapsedSeconds){return typeof eligibleElapsedSeconds==='number'?Math.max(0,eligibleElapsedSeconds)*15/3600:W.mul(W.max(0,eligibleElapsedSeconds),15/3600)}
-function shardReward(eligibleElapsedSeconds,a,scale=observedRewardScale){return W.mul(shardAccrual(eligibleElapsedSeconds),rewardMultipliers(a,scale).shards)}
+function shardReward(eligibleElapsedSeconds,a,scale=observedRewardScale,rare=false){return W.mul(shardAccrual(eligibleElapsedSeconds),rewardMultipliers(a,scale).shards,rare?1.5:1)}
 // Fractions are carried across completed universes; only the integer part
 // is credited to the spendable balance. The epsilon handles tick-sum error.
-function settleShards(carry,eligibleElapsedSeconds,a,scale=observedRewardScale){
- const pending=W.add(W.max(0,carry||0),shardReward(eligibleElapsedSeconds,a,scale));
- const gain=W.floor(W.add(pending,1e-10));
+function settleShards(carry,eligibleElapsedSeconds,a,scale=observedRewardScale,rare=false){
+ const pending=W.add(W.max(0,carry||0),shardReward(eligibleElapsedSeconds,a,scale,rare));
+ const gain=W.floor(W.add(pending,1e-9));
  return {pending,gain,carry:W.max(0,W.sub(pending,gain))};
 }
 // Candidate B: bank unweighted time and price it using the universe
@@ -49,6 +52,6 @@ function settleShardTime(bank,eligibleElapsedSeconds,a,scale=observedRewardScale
 }
 function unlocked(genesisCount){return W.cmp(genesisCount,unlockGenesisCount)>=0}
 function nextUniverse(a,genesisCount){return unlocked(genesisCount)?normalize(a):empty()}
-globalThis.OGMultiverseSelection=Object.freeze({slots,maxLevel,constantLevel,empty,valid,normalize,used,canAdjust,adjust,rewards,effects,effectTex,levelSum,rewardSources,rewardScale,observedRewardScale,rewardMultipliers,removalPreview,shardAccrual,shardReward,settleShards,settleShardTime,unlockGenesisCount,unlocked,nextUniverse});
+globalThis.OGMultiverseSelection=Object.freeze({slots,maxLevel,constantLevel,empty,valid,normalize,used,canAdjust,adjust,rewards,effects,effectTex,gameLoopMultiplier,levelSum,rewardSources,rewardScale,observedRewardScale,rewardMultipliers,removalPreview,shardAccrual,shardReward,settleShards,settleShardTime,unlockGenesisCount,unlocked,nextUniverse});
 };
 globalThis.OGInstallMultiverseSelection();

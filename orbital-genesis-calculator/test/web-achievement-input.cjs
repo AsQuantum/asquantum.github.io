@@ -17,7 +17,7 @@ const click=async selector=>{
  await c('Input.dispatchMouseEvent',{type:'mouseReleased',...pos,button:'left',clickCount:1});
 };
 await ev("document.querySelector('#primordialVeteran').value='2.53';document.querySelector('#primordialVeteran').dispatchEvent(new Event('change',{bubbles:true}))");
-for(const locale of ['zh','en','ja']){
+for(const locale of ['zh','en','ja','ko']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'));document.querySelector('[data-view-target=simulation]').click();document.querySelector('[data-full-section=simulation]').click()");
  assert(await ev("(()=>{const b=document.querySelector('#simVeteranJump');return b.textContent===t('LATE_VETERAN')&&b.title===t('SIM_VETERAN_JUMP')&&b.getAttribute('aria-label')===t('SIM_VETERAN_JUMP')})()"));
  await click('#simVeteranJump');await wait(150);

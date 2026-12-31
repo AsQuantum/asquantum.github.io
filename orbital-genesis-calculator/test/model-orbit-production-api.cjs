@@ -22,6 +22,9 @@ for(const L of [1,12,20]){
  assert(Math.abs(c.allLog-W.log(expected.value))<1e-10);
  assert.equal(c.sources.energySources.neon,a.count*Math.log10(1+.02*5));
  assert.equal(profile.allLog,OP.permanentLog(OP.profileSources(L)));
+ assert.deepEqual(OGLateProfile.specificOutputLogs(L),[0,2+L,5+2*L,L,0,3*L,3*L,3+3*L]);
+ for(let i=0;i<8;i++){near(profile.orbitFactors[i],W.from(OGLateProfile.specificOutputLogs(L)[i]));assert(Math.abs(c.specific[i]-OGLateProfile.specificOutputLogs(L)[i]-(i<4?Math.log10(2):0))<1e-10);}
+ assert(Math.abs(OGRelicEffects.logMultiplier('allOrbit',L)-(8+Math.log10(3))*L)<1e-10);
  // Crown is intentionally not included in the normal-universe runtime.
  assert(Math.abs(E.fullConfig({L,C:state.totalOrigin,pulse:state.repeat[0],achievementEffects:a,crown:true}).allLog-c.allLog-10)<1e-10);
 }

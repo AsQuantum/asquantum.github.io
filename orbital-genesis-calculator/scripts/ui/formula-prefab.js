@@ -1,10 +1,10 @@
 /* Shared formula inspector: source expressions remain owned by their original feature. */
 (function(){
 'use strict';
-const $=id=>document.getElementById(id), pages=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-const pageKeys=['NAV_ORBIT_I','NAV_STAR_II','NAV_SUPERNOVA','NAV_BLACKHOLE','NAV_GENESIS','NAV_MULTIVERSE','NAV_FREEZE','NAV_ETERNITY','NAV_REBIRTH','NAV_FALSE_VACUUM'];
+const $=id=>document.getElementById(id), pages=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const pageKeys=['NAV_ORBIT_I','NAV_STAR_II','NAV_SUPERNOVA','NAV_BLACKHOLE','NAV_GENESIS','NAV_MULTIVERSE','NAV_FREEZE','NAV_ETERNITY','NAV_REBIRTH','NAV_FALSE_VACUUM','NAV_COSMIC_WEB'];
 const modules=OGFormulaModules,modulePages=modules.all().map(m=>m.page),allPages=[...modulePages,...pages];
-const viewPage=()=>{const x=document.querySelector('.app-nav .active');return modules.pageForView(x?.dataset.viewTarget)||(x?.dataset.viewTarget==='orbital'?(orbitalSection==='map'?'II':'I'):x?.dataset.viewTarget==='supernova'?'III':x?.dataset.viewTarget==='blackhole'?'IV':x?.dataset.viewTarget==='genesis'?'V':x?.dataset.viewTarget==='multiverse'?'VI':x?.dataset.viewTarget==='freeze'?'VII':x?.dataset.viewTarget==='false-vacuum'?'X':null)};
+const viewPage=()=>{const x=document.querySelector('.app-nav .active');return modules.pageForView(x?.dataset.viewTarget)||(x?.dataset.viewTarget==='orbital'?(orbitalSection==='map'?'II':'I'):x?.dataset.viewTarget==='supernova'?'III':x?.dataset.viewTarget==='blackhole'?'IV':x?.dataset.viewTarget==='genesis'?'V':x?.dataset.viewTarget==='multiverse'?'VI':x?.dataset.viewTarget==='freeze'?'VII':x?.dataset.viewTarget==='false-vacuum'?'X':x?.dataset.viewTarget==='cosmic-web'?'XI':null)};
 const current=()=>{const p=viewPage();return ['I','II'].includes(p)&&['I','II'].includes(currentPage)||p==='VII'&&['VII','VIII','IX'].includes(currentPage)?currentPage:p};
 const el=(tag,cls,txt,parent)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;if(parent)parent.append(x);return x};
 const button=(parent,txt,cls,fn)=>{const b=el('button',cls,txt,parent);b.type='button';b.addEventListener('click',fn);return b};
@@ -21,7 +21,7 @@ function groups(p){
   const ids=[...new Set([...mainRootIds,'mass','requirement',...modules.definitionSpecs().map(x=>x.key).filter(k=>k.startsWith('combined|term:')).map(k=>k.slice(9))])];
   return ids.map(id=>({id,title:mainRootLabels[id]?t(mainRootLabels[id]):OGCombinedFormulas.termName(id.slice(5)),menuCategory:'CF_MENU_PROGRESSION',get:()=>mainTarget('combined',id).get()}));
  }
- if(['VI','VII','VIII','IX','X'].includes(p))return globalThis.OGCombinedFormulas?.eraGroups(p)||[];
+ if(['VI','VII','VIII','IX','X','XI'].includes(p))return globalThis.OGCombinedFormulas?.eraGroups(p)||[];
  if(p==='I')return [group('current','FORMULA_CURRENT',()=>globalThis.ogCurrentOrbitalFormula?.()||{title:t('FORMULA_CURRENT'),lines:[]}),...OGOrbitalFormulas.references().map(b=>({id:b.id,title:b.title,get:()=>[b]})),...orbitalIndex()];
  if(p==='II')return [group('current','FORMULA_CURRENT',()=>globalThis.ogCurrentStarFormula?.()||OGOrbitalFormulas.star(0)),...Array.from({length:37},(_,i)=>({id:'star'+i,title:starName(i),category:'OF_INDEX_STARS',optionGroup:OG_STAR_GROUPS.find(([,a,b])=>i>=a&&i<=b)?.[0]||'OF_STAR_ROOT',locate:['star',i],get:()=>[OGOrbitalFormulas.star(i)]})),...OGOrbitalFormulas.constellationKeys.map(k=>({id:'group:'+k,title:t(k),category:'OF_INDEX_CONSTELLATIONS',locate:['group',k],get:()=>[OGOrbitalFormulas.constellation(k)]}))];
  if(p==='III')return [group('current','FORMULA_CURRENT',()=>globalThis.ogCurrentNovaFormula?.()||OGNovaFormulas.detail('element','H')),
@@ -40,7 +40,7 @@ function canonicalReferences(){
  if(refCatalog&&refCatalogLang===lang)return refCatalog;
  const index=new Map();
  for(const p of pages)for(const g of groups(p)){
-  if(g.id==='current'||(g.category&&g.category!=='SN_MILESTONES'&&!['V','VI','VII','VIII','IX','X'].includes(p)))continue;
+  if(g.id==='current'||(g.category&&g.category!=='SN_MILESTONES'&&!['V','VI','VII','VIII','IX','X','XI'].includes(p)))continue;
   for(const b of g.get())for(const ref of b.refs||[]){
    if(!ref)continue;
    if(index.has(ref))throw Error('Duplicate canonical formula: '+ref);
@@ -65,7 +65,7 @@ const popup=el('section','og-formula-popup',null,document.body);popup.id='ogForm
 const float=button(document.body,'','og-formula-trigger og-formula-float',()=>popup.hidden?openSection(mode):close());
 let page='combined',id='energy',currentPage='I',last='',body,head,nav,sub,search,searchResults,sections,automationHost,simulationHost,formulaHost,mode='formula',pocketSearchTarget=null;
 const currentIds=Object.fromEntries(allPages.map(p=>[p,'current']));
-let lastGroups={...Object.fromEntries(modules.rows().map(([p,ids])=>[p,ids[0]])),I:'term:pulse',II:'catalog:II:stars',III:'catalog:III:elements',IV:'catalog:IV:upgrades',V:'catalog:V:tree',VI:'catalog:VI:distortions',VII:'catalog:VII:laws',VIII:'catalog:VIII:heavy',IX:'catalog:IX:crown',X:'catalog:X:vacuum',combined:'energy'};
+let lastGroups={...Object.fromEntries(modules.rows().map(([p,ids])=>[p,ids[0]])),I:'term:pulse',II:'catalog:II:stars',III:'catalog:III:elements',IV:'catalog:IV:upgrades',V:'catalog:V:tree',VI:'catalog:VI:distortions',VII:'catalog:VII:laws',VIII:'catalog:VIII:heavy',IX:'catalog:IX:crown',X:'catalog:X:vacuum',XI:'catalog:XI:mechanism',combined:'energy'};
 let saved={};try{saved=JSON.parse(safeStorage.getItem('og-control-state')||'{}')||{}}catch{}
 if(['automation','simulation','formula'].includes(saved.mode))mode=saved.mode;
 if(['current','combined',...allPages].includes(saved.page))page=saved.page;
@@ -123,7 +123,7 @@ function refreshSimulation(){requestAnimationFrame(()=>{if(globalThis.ogSimulati
 }
 function formulaVisible(){return !popup.hidden&&mode==='formula'}
 function setMode(next){
- mode=next;document.dispatchEvent(new CustomEvent('og:control-mode',{detail:next}));
+ mode=next;popup.scrollTop=0;document.dispatchEvent(new CustomEvent('og:control-mode',{detail:next}));
  formulaHost.hidden=next!=='formula';automationHost.hidden=next!=='automation';simulationHost.hidden=next!=='simulation';
   syncSharedPanels();
   if(next==='simulation'||fullSimulationView()&&fullMode==='simulation')refreshSimulation();
@@ -272,9 +272,9 @@ function renderMain(){
 function showGroup(p,g){
  if(!['combined',...allPages].includes(p)||g==='current'||!pocketTarget(p,g))return false;
  const module=modules.owner(p,g);
- if(module&&!mainRootIds.includes(g)){page=module.page;id=module.rootIds[0];lastGroups[page]=id;pocketSearchTarget=pocketTarget(p,g);tabs();update(true);persist();body.scrollTop=0;return true;}
+ if(module&&!mainRootIds.includes(g)){page=module.page;id=module.rootIds[0];lastGroups[page]=id;pocketSearchTarget=pocketTarget(p,g);tabs();update(true);persist();formulaHost.scrollTop=0;popup.scrollTop=0;return true;}
  const target=pocketTarget(p,g),root=target.key.startsWith('combined|')?target.key.slice(9):null,owner=root&&rootOwner(root);
- pocketSearchTarget=null;page=owner||p;id=owner?root:g;lastGroups[page]=id;tabs();update(true);persist();body.scrollTop=0;return true
+ pocketSearchTarget=null;page=owner||p;id=owner?root:g;lastGroups[page]=id;tabs();update(true);persist();formulaHost.scrollTop=0;popup.scrollTop=0;return true
 }
 function inspectItem(kind,value){
  if(kind==='element')globalThis.ogInspectElement?.(value);
@@ -324,7 +324,7 @@ function searchPaths(){
   const b=button(searchResults,label,'og-formula-search-hit',()=>{
    search.value='';searchResults.hidden=true;
    if(r.era==='combined'&&mainRootIds.includes(r.group)){showGroup('combined',r.group);return}
-   pocketSearchTarget=r.target;update(true);body.scrollTop=0;persist();
+   pocketSearchTarget=r.target;update(true);formulaHost.scrollTop=0;popup.scrollTop=0;persist();
   });
   b.dataset.formulaSearchKey=r.key;
  }
@@ -333,7 +333,7 @@ function searchPaths(){
 function currentFormulaTarget(p){
  if(modules.get(p)){const selected=modules.get(p).current();return selected?mainTarget(p,selected):null;}
  const selected=currentIds[p];if(selected&&selected!=='current'){const target=pocketTarget(p,selected);if(target)return target;}
- const ref=p==='I'?globalThis.ogCurrentOrbitalFormulaId?.():p==='II'?globalThis.ogCurrentStarFormulaId?.():p==='III'?globalThis.ogCurrentNovaFormulaId?.():p==='IV'?globalThis.ogCurrentBlackholeFormulaId?.():p==='V'?'V|'+OGGenesisFormulas.currentId():p==='VI'?'combined|multiverse-mechanism':p==='VII'?'combined|freeze-mechanism':p==='VIII'?'VIII|heavy:overview':p==='IX'?'IX|crown:overview':p==='X'?'X|vacuum:3':null;
+ const ref=p==='I'?globalThis.ogCurrentOrbitalFormulaId?.():p==='II'?globalThis.ogCurrentStarFormulaId?.():p==='III'?globalThis.ogCurrentNovaFormulaId?.():p==='IV'?globalThis.ogCurrentBlackholeFormulaId?.():p==='V'?'V|'+OGGenesisFormulas.currentId():p==='VI'?'combined|multiverse-mechanism':p==='VII'?'combined|freeze-mechanism':p==='VIII'?'VIII|heavy:overview':p==='IX'?'IX|crown:overview':p==='X'?'X|vacuum:3':p==='XI'?'combined|catalog:XI:mechanism':null;
  if(!ref)return p==='IV'?mainTarget('combined','void-mechanism'):null;
  const at=ref.indexOf('|'),era=ref.slice(0,at),group=ref.slice(at+1);
  if(p==='IV'&&group.startsWith('item:')){
@@ -368,7 +368,7 @@ function update(force=false){
 let tabsKey='';
 function choose(g){
  if(!pocketRoots(page).includes(g))return;
- pocketSearchTarget=null;page=rootOwner(g)||page;id=g;lastGroups[page]=g;tabs();update(true);persist();body.scrollTop=0;
+ pocketSearchTarget=null;page=rootOwner(g)||page;id=g;lastGroups[page]=g;tabs();update(true);persist();formulaHost.scrollTop=0;popup.scrollTop=0;
 }
 function tabs(){
  const roots=pocketRoots(page);
@@ -381,7 +381,7 @@ function tabs(){
   search.placeholder=t('MAIN_FORMULA_SEARCH');search.setAttribute('aria-label',t('MAIN_FORMULA_SEARCH'));if(search.value)searchPaths();
   const cur=button(nav,t('FORMULA_CURRENT'),page==='current'?'active':'',()=>{pocketSearchTarget=null;currentPage=current()||currentPage;page='current';tabs();update(true);persist()});cur.dataset.formulaGroup='current';cur.dataset.formulaPage='current';
   for(const p of ['combined',...allPages]){
-   const b=button(nav,p==='combined'?t('MAIN_FORMULA_OUTPUTS'):modules.get(p)?t(modules.get(p).label):p,p===page?'active':'',()=>{pocketSearchTarget=null;page=p;const available=pocketRoots(p);id=modules.get(p)?modules.get(p).rootIds[0]:pocketTarget(p,lastGroups[p])?lastGroups[p]:available[0];lastGroups[p]=id;tabs();update(true);persist();body.scrollTop=0});b.dataset.formulaPage=p;
+   const b=button(nav,p==='combined'?t('MAIN_FORMULA_OUTPUTS'):modules.get(p)?t(modules.get(p).label):p,p===page?'active':'',()=>{pocketSearchTarget=null;page=p;const available=pocketRoots(p);id=modules.get(p)?modules.get(p).rootIds[0]:pocketTarget(p,lastGroups[p])?lastGroups[p]:available[0];lastGroups[p]=id;tabs();update(true);persist();formulaHost.scrollTop=0;popup.scrollTop=0});b.dataset.formulaPage=p;
    if(p!=='combined'){b.title=modules.get(p)?t(modules.get(p).label):t(pageKeys[pages.indexOf(p)]);b.setAttribute('aria-label',b.title)}
   }
   sub.hidden=page==='current'||!!modules.get(page);
@@ -454,7 +454,7 @@ function navigateReference(target,sourceContext=null){
  const canonical=mainRefTarget(target.ref,sourceContext)||mainTarget(target.page,target.group);
  if(!canonical)return false;
  pocketSearchTarget=canonical;
- show();setMode('formula');update(true);body.scrollTop=0;
+ show();setMode('formula');update(true);formulaHost.scrollTop=0;popup.scrollTop=0;
  requestAnimationFrame(()=>globalThis.ogFlashFormulaTarget?.(body.querySelector('[data-pocket-formula]')));
  return true;
 }
@@ -511,7 +511,7 @@ function byKey(key){return mainFormulaIndex().records.get(modules.canonicalKey(k
   if(owner){page=owner;id=root;lastGroups[page]=root;}
   pocketSearchTarget=target.key==='combined|'+root?null:target;
   search.value='';searchResults.hidden=true;searchResults.replaceChildren();
-  show();setMode('formula');update(true);body.scrollTop=0;persist();return true;
+  show();setMode('formula');update(true);formulaHost.scrollTop=0;popup.scrollTop=0;persist();return true;
 }
 function locateByKey(key){const target=byKey(key);return !!target&&canMainLocate(target)&&locateFormulaTarget(target);}
 globalThis.OGFormulaNavigation=Object.freeze({jump:jumpFormula,locate:locateByKey,resolve:byKey,list:()=>[...mainFormulaIndex().records.values()].map(r=>({key:r.key,title:r.title,era:r.era,group:r.group,root:r.root}))});

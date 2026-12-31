@@ -147,7 +147,7 @@ function renderMainBlock(parent,b,ancestors,context){
  for(const target of b.mainReferences||[])addTarget(target.title,target);
  for(const r of b.related||[]){const x=mainRefTarget(r.ref,b);if(x)addTarget(r.label,x)}
  if(visibleLines.length){
-  const eq=el('div','og-formula'+(b.mainSingleLine?' og-main-single-line':''),null,parent);
+  const eq=el('div','og-formula og-main-single-line',null,parent);
   eq.ogTreeNavigate={
    explicit:true,
    canSemantic:target=>!ancestors.has(target.key),

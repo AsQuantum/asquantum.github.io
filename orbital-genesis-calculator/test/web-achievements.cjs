@@ -50,7 +50,7 @@ assert.equal(await ev("!!document.querySelector('.ach-pocket-catalog')"),false);
 await ev("OGFormulaPrefab.open('A')");
 for(const [width,mobile] of [[1440,false],[390,true]]){
  await c('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile});
- for(const language of ['zh','en','ja']){
+ for(const language of ['zh','en','ja','ko']){
  await ev("document.querySelector('#language').value='"+language+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
  await wait(100);
  const layout=await ev("(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('.ach-card')].some(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1),pocket:!!document.querySelector('#ogFormulaPopup [data-pocket-formula]')&&!document.querySelector('.ach-pocket-catalog')}))()");
@@ -69,8 +69,8 @@ await ev("document.querySelector('#language').value='zh';document.querySelector(
 const finalLayout=await ev("(()=>{const h=document.querySelector('#achievementCatalog'),cat=id=>h.querySelector('[data-ach-category='+id+']').click(),heights=()=>[...h.querySelectorAll('.ach-card')].map(b=>b.getBoundingClientRect().height),header=()=>[...h.querySelectorAll('.ach-summary [data-ach-tier] .ach-summary-value')].map(b=>b.textContent);const a=heights(),stats=header();h.querySelectorAll('.ach-summary-tier')[1].click();const tier=h.querySelectorAll('.ach-card').length;cat('memento');const b=heights(),afterGrid=h.querySelector('.ach-grid').compareDocumentPosition(h.querySelector('.ach-memento-intro'))&Node.DOCUMENT_POSITION_FOLLOWING,stable=JSON.stringify(header())===JSON.stringify(stats);cat('title');const c=heights();h.querySelector('.ach-pager button:last-child').click();const seasonal=heights();h.querySelector('[data-achievement-id=title-season-01]').click();const seasonDetail=h.querySelector('.ach-condition-text').textContent;const clean=!h.querySelector('.ach-source,.ach-recording,.ach-stats')&&!h.textContent.includes('未确认')&&!h.textContent.includes('录像')&&!h.textContent.includes('录入');cat('all');return {stats,tier,stable,afterGrid:!!afterGrid,heights:[...new Set([...a,...b,...c,...seasonal])],seasonDetail,clean}})()");
 assert.deepEqual(finalLayout.stats,['284','23','22','23','22','194']);assert.equal(finalLayout.tier,22);assert(finalLayout.stable&&finalLayout.afterGrid&&finalLayout.clean);assert.deepEqual(finalLayout.heights,[72]);assert.equal(finalLayout.seasonDetail,'季节活动中获得的称号。不计入数量。');
 console.log('PASS fixed summary, tier navigation, identical card heights and seasonal titles');
-const localized=await ev("(()=>{const d=OGAchievementData;return ['en','ja'].map(l=>[Object.keys(d.localizedNames[l]).length,[...d.items,...d.mementos,...d.titles,...d.seasonalTitles].every(a=>!!d.localizedNames[l][a.id])])})()");
-assert.deepEqual(localized,[[352,true],[352,true]]);
+const localized=await ev("(()=>{const d=OGAchievementData;return ['en','ja','ko'].map(l=>[Object.keys(d.localizedNames[l]).length,[...d.items,...d.mementos,...d.titles,...d.seasonalTitles].every(a=>!!d.localizedNames[l][a.id])])})()");
+assert.deepEqual(localized,[[352,true],[352,true],[352,true]]);
 const links=await ev("(()=>{const h=document.querySelector('#achievementCatalog'),sel=()=>h.querySelector('.ach-card[aria-pressed=true]').dataset.achievementId,link=()=>h.querySelector('.ach-detail-link').click(),cat=id=>h.querySelector('[data-ach-category='+id+']').click();cat('all');h.querySelector('[data-achievement-id=ach-024]').click();link();const title=sel(),page=h.querySelector('.ach-pager span').textContent;link();const ach=sel();cat('memento');const memo=sel();link();const memTitle=sel();link();const backMemo=sel();cat('title');const ex=h.querySelector('.ach-title-card.ach-ex-card');const mark=ex.querySelector('.ach-ex-mark');const a=mark.getBoundingClientRect(),b=ex.getBoundingClientRect();const corner=getComputedStyle(mark).position==='absolute'&&a.top-b.top<10&&a.left-b.left<12;cat('all');return {title,page,ach,memo,memTitle,backMemo,corner}})()");
 assert.equal(links.title,'title-ach-024');assert(links.page.startsWith('2 / 2'));assert.equal(links.ach,'ach-024');assert.equal(links.memo,'ach-memento-001');assert.equal(links.memTitle,'title-ach-memento-001');assert.equal(links.backMemo,links.memo);assert(links.corner);
 await ev("OGFormulaPrefab.open('A')");
@@ -86,13 +86,13 @@ await wait(100);
 const ime=await ev("(()=>{const h=document.querySelector('#achievementCatalog');return {value:__achSearch.value,focus:document.activeElement===__achSearch,same:__achSearch===h.querySelector('.ach-search'),names:[...h.querySelectorAll('.ach-name')].map(x=>x.textContent),page:h.querySelector('.ach-pager span').textContent}})()");
 assert.equal(ime.value,'超新星');assert(ime.focus&&ime.same&&ime.names.includes('超新星'));assert(ime.page.startsWith('1 /'));
 await ev("document.querySelector('#achievementCatalog [data-ach-category=all]').click()");
-for(const [l,expected] of [['en','First Spark'],['ja','最初の火花']]){
+for(const [l,expected] of [['en','First Spark'],['ja','最初の火花'],['ko','첫 불꽃']]){
  await ev("document.querySelector('#language').value='"+l+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
  assert.equal(await ev("document.querySelector('#achievementCatalog .ach-name').textContent"),expected);
  const localizedPages=await ev("(()=>{const h=document.querySelector('#achievementCatalog'),d=OGAchievementData,seen=[];for(let p=0;p<8;p++){for(const b of h.querySelectorAll('.ach-card')){seen.push(b.querySelector('.ach-name').textContent===d.localizedNames[lang][b.dataset.achievementId])}if(p<7)h.querySelector('.ach-pager button:last-child').click()}h.querySelector('[data-ach-category=all]').click();return [seen.length,seen.every(Boolean)]})()");
  assert.deepEqual(localizedPages,[284,true]);
 }
-console.log('PASS EN/JA catalogue, bidirectional links, corner EX, compact search and native IME composition');
+console.log('PASS EN/JA/KO catalogue, bidirectional links, corner EX, compact search and native IME composition');
 
 
 

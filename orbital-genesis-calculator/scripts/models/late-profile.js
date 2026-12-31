@@ -19,6 +19,9 @@ function permanentSources(L=12){
   energy:{tree:10,relic:R.logMultiplier('energy',L),set:R.setLogMultiplier('energy'),h:log(U.effect(1,true,true).main),objects:41},
   speed:{tree:log(2),relic:R.logMultiplier('orbitSpeed',L),set:R.setLogMultiplier('orbitSpeed','allOrbitSpeed'),c:log(U.effect(2,true,true).main),catalog:log(2),objects:[1.5,1.2,1.5,3].map(log).reduce((a,b)=>a+b,0)}};
 }
+function specificOutputLogs(L=12){
+ return [0,2,5,0,0,0,0,3].map((v,i)=>v+OGRelicEffects.orbitLogMultiplier(i,L));
+}
 function specificSpeedLogs(L=12){
  return [0,0,log(2),0,log(1.5),log(1.5),log(3),log(9)].map((v,i)=>v+OGRelicEffects.logMultiplier(i<4?'innerSpeed':'outerSpeed',L));
 }
@@ -45,11 +48,11 @@ const estimatedMassEnergyRatio=3.7830374678203467;
 function profile(L=12){
  const a=permanentSources(L),relic=k=>OGRelicEffects.multiplier(k,L),set=OGRelicEffects.setMultiplier;
  return {L,displaySources:a,allLog:OP.permanentLog(a.all),energyLog:sum(a.energy),speed:10**sum(a.speed),
- orbitFactors:[1,100,1e5,1,1,1,1,1e3],orbitSpeeds:specificSpeedLogs(L).map((x,i)=>10**x/(i>=4?1.5*(i>=6?2:1):1)),flow:flow(L),massBonus:massBonus(L),power:extraPower(L),activeBonus:OGRelicEffects.data()[32][2]*L+OGLateEraData.catalogActiveSeconds,initialEnergy:W.from(Math.max(15,10*L)),initialDust:W.from(3*L),
+ orbitFactors:specificOutputLogs(L).map(W.from),orbitSpeeds:specificSpeedLogs(L).map((x,i)=>10**x/(i>=4?1.5*(i>=6?2:1):1)),flow:flow(L),massBonus:massBonus(L),power:extraPower(L),activeBonus:OGRelicEffects.data()[32][2]*L+OGLateEraData.catalogActiveSeconds,initialEnergy:W.from(Math.max(15,10*L)),initialDust:W.from(3*L),
  dustMultiplier:W.from(OGRelicEffects.logMultiplier('dust',L)+OGRelicEffects.setLogMultiplier('dust')+35),novaMultiplier:W.from(3+OGRelicEffects.logMultiplier('nova',L)+OGRelicEffects.setLogMultiplier('nova')+23+3*OGLateEraData.probeEffects.filter(x=>x==='nova').length+log(3*10*1e3*100*1e4)),darkMultiplier:relic('dark')*set('dark')*1000*10*100,originBase:originBase(L),
  syzygyMultiplier:syzygyMultiplier(L),syzygyCharge:.9**L*.8,syzygyDuration:10+5*L+3,autoTouch:2*L,clickMultiplier:relic('click')*set('click'),overdrive:.2*L+3+.25,passive:.02*L+.30,requirement:{...G.fullRequirement,relicLevel:L},freeze:{...G.fullFreeze},K40:estimatedMassEnergyRatio};
 }
-globalThis.OGLateProfile=Object.freeze({profile,permanentSources,specificSpeedLogs,fullOriginBase,originBase,flow,massBonus,powerSources,extraPower,syzygyMultiplier,estimatedMassEnergyRatio});
+globalThis.OGLateProfile=Object.freeze({profile,permanentSources,specificOutputLogs,specificSpeedLogs,fullOriginBase,originBase,flow,massBonus,powerSources,extraPower,syzygyMultiplier,estimatedMassEnergyRatio});
 if(typeof module!=='undefined'&&module.exports)module.exports=OGLateProfile;
 };
 globalThis.OGInstallLateProfile();

@@ -42,7 +42,7 @@ const I18N_VALUES = {
   },
   "GAME_VERSION": {
     "NUMBER_1": "6.2",
-    "NUMBER_2": "2"
+    "NUMBER_2": "5"
   },
   "STAR_MODEL_NOTE": {
     "NUMBER_1": "0.1"

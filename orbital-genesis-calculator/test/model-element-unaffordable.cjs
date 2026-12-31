@@ -20,9 +20,13 @@ try{
  assert.equal(n,m);assert.deepEqual(near,slow);assert.equal(calls,0);
  const f=OrbitalModel.simulate({nodes:Array.from({length:37},(_,i)=>i),seconds:0}).points[0];
  for(const e of ['1e100000','1e10000000000000000','ee10000']){
-  const prices=Array(8).fill('ee10001'),x={...f,energy:e,prices,maxorb:8};
+  const prices=Array(8).fill('ee10001'),x={...f,energy:e,prices,purchases:[9e15,0,0,0,0,0,0,0],maxorb:8};
   for(let i=0;i<8;i++)assert.equal(OrbitalModel.affordableOrbit(x,i).count,0);
  }
  assert.equal(calls,0);
  console.log('PASS ordinary-size element purchases and unaffordable high-exponent UI previews');
 }finally{W.geometricPurchase=oldBatch}
+
+// BuyElementCore: integral price, exact logarithmic debit, no floor on the remaining wallet.
+for(const auto of [false,true]){const q={levels:{...levels,H:0},cores:1.5,completedChallenges:[0,1,2,3,4,5,6,7]};if(auto)assert.equal(E.buyElements(q,1),1);else assert(E.synthesize(q,'H'));assert(Math.abs(Number(q.cores)-.5)<1e-12);assert.equal(q.levels.H,1);}
+console.log('PASS fractional core balance survives manual and automatic element purchase');

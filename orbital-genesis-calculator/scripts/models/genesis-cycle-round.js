@@ -164,7 +164,7 @@ function simulate(n,D,m0,c,{trace=false,maxTicks=2e6,probeTicks=null,pendingNova
    const gold=levels?.Au??0,dmBonus=log((!c.dynamicStages||m>=20?2:1)*2*2*4*3*5*2*3*10)+relic('dark',c.L)+set('dark')+log(OGUniverseConstants.effect(5,true,true).main)+OGLateEraData.probeEffects.filter(x=>x==='dark').length*log(1.7);
    const reward=log(3)+3*log(peak/Math.log10(Number.MAX_VALUE))+log(1+gold)+dmBonus+log(Math.min(3,1+singularities/10));
    const dueTime=singAge>=2-1e-9,dueReward=reward>=dm+log(.3)-1e-12;
-   if(c.input.singularityTimerOnly?dueTime:OGBlackHole.singularityRecommended({dm:OGBlackHole.storeLog(dm)},OGBlackHole.storeLog(reward),dueTime?Math.max(2,singAge):singAge)){
+   if(c.input.singularityTimerOnly?dueTime:OGBlackHole.singularityRecommended({research1:[8],lifeSingularities:Math.max(1,singularities),lifeGeneses:50,dm:OGBlackHole.storeLog(dm),singularityLayerTotal:OGBlackHole.storeLog(dmEarned)},OGBlackHole.storeLog(reward),dueTime?Math.max(2,singAge):singAge)){
     const detail=ledger();dm=add(dm,reward);dmEarned=add(dmEarned,reward);singularities++;core=-Infinity;dust-=2;earned=dust;pendingNova=true;events.push({type:'singularity',t:ticks*c.step,age:singAge,reason:dueTime?'time':'reward',dueReward,reward,dm,dmEarned,m,ledger:detail,...(c.input.eventDetail?{peak,dust,cap,record,touchPhase,levels:levels?{...levels}:null}: {})});singAge=0;novaAge=0;clearLedger();refresh();reset();
     if(trace&&ticks<=200)rows.push(snap());continue;
    }

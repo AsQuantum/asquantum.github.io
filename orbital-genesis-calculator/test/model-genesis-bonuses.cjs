@@ -50,3 +50,15 @@ for(const [e,expected] of [[1e6,'1.00e1000000'],[9999999,'1.00e9999999'],[1e7,'1
 assert.equal(OGWide.log(OGWide.from(1.2345e7)),1.2345e7);
 assert.equal(OGWide.from(1e7),'1.00000000000000e10000000');
 console.log('PASS display-only nested exponent notation and unchanged exact storage');
+
+// OGEngine.EntropyAtFn: first freeze is flat 30, not normal per-rung gain.
+assert.equal(G.freezeReward(59,60,15.972,{heatCount:0}),0);
+assert.equal(G.freezeReward(60,60,15.972,{heatCount:0}),30);
+assert.equal(G.freezeReward(90,60,15.972,{heatCount:0}),30);
+assert.equal(G.freezeReward(90,60,15.972,{heatCount:0,firstMode:1}),30);
+assert.equal(G.freezeReward(60,60,15.972,{heatCount:1}),15);
+assert.equal(G.freezeReward(59.9,60,15.972),0);
+assert.equal(G.freezeRequiredRung({constantLaw:true,heatLaw:true,fateNeed:4}),51);
+assert.equal(G.freezeRequiredRung({constantLaw:true,heatLaw:true,fateNeed:4,primActive:true}),55);
+assert.equal(G.freezePreview({rung:60,freezeConfig:{heatCount:0}}).reward,30);
+console.log('PASS source-backed first-freeze, strict eligibility, fate reduction and preview');

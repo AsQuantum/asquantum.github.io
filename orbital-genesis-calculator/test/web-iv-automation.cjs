@@ -35,7 +35,7 @@ const handoff=await ev("(()=>{const f=OGSimulationSession.frame(),out=[];for(con
 assert.deepEqual(handoff,[['true','true'],['true','true'],['true','true'],['true','true']]);
 
 // The shared III automation display must distinguish each waiting reason and its own switch.
-const novaStatuses=await ev("(()=>{const f=OGSimulationSession.frame(),b=()=>document.querySelector('[data-game-auto-key=nova]'),out=[];if(b().getAttribute('aria-pressed')!=='true')b().click();for(const [first,horizon,wait,climb,key] of [[true,false,true,false,'SN_WAIT_FIRST_SINGULARITY'],[false,true,true,false,'SN_WAIT_HORIZON'],[false,false,true,false,'SN_WAIT_SINGULARITY'],[false,false,true,true,'SN_CLIMB_GENESIS'],[false,false,false,false,'OR_RUNNING']]){ogProjectNova({...f,record:306,milestoneRecord:306,challenge:null,waitingFirstSingularity:first,waitingHorizon:horizon,waitingSingularity:wait,climbingGenesis:climb,blackhole:{...OGBlackHole.defaults(),born:!first}},f.time);out.push([b().closest('.og-auto-box').querySelector('.og-auto-status').textContent,t(key)])}b().click();ogProjectNova({...f,record:306,milestoneRecord:306,challenge:null,waitingSingularity:true,blackhole:{...OGBlackHole.defaults(),born:true}},f.time);out.push([b().closest('.og-auto-box').querySelector('.og-auto-status').textContent,t('OR_STOPPED')]);b().click();ogProjectNova(f,f.time);return out})()");
+const novaStatuses=await ev("(()=>{const f=OGSimulationSession.frame(),b=()=>document.querySelector('[data-game-auto-key=nova]'),out=[];if(b().getAttribute('aria-pressed')!=='true')b().click();for(const code of [1,2,4,5,6,7,8,9,10,0]){ogProjectNova({...f,record:306,milestoneRecord:306,challenge:null,autoNovaHoldCode:code,blackhole:{...OGBlackHole.defaults(),born:code!==4}},f.time);out.push([b().closest('.og-auto-box').querySelector('.og-auto-status').textContent,t(code?'SN_HOLD_'+code:'OR_RUNNING')])}b().click();ogProjectNova({...f,record:306,milestoneRecord:306,challenge:null,autoNovaHoldCode:7,blackhole:{...OGBlackHole.defaults(),born:true}},f.time);out.push([b().closest('.og-auto-box').querySelector('.og-auto-status').textContent,t('OR_STOPPED')]);b().click();ogProjectNova(f,f.time);return out})()");
 assert.ok(novaStatuses.every(([actual,expected])=>actual===expected),JSON.stringify(novaStatuses));
 // Render genuine model frames for the four-stage table, not hand-written flags.
 const tableUI=await ev(`(()=>{
@@ -49,12 +49,12 @@ const tableUI=await ev(`(()=>{
  for(const stage of [1,2,3,4])for(const high of [false,true])for(const singOn of [false,true])for(const novaOn of [false,true]){
   set(nova,novaOn);set(sing,singOn);
   const seed=M.simulate({seconds:0,fromStart:true,blackholeEnabled:true}).points[0],energy=high?(stage===4?'1e400':Number.MAX_VALUE):1e100;
-  const resume={...seed,record:274,milestoneRecord:274,cap:306,completedChallenges:stage===1?all.slice(0,7):all,energy,peak:energy,prePurchaseEnergy:energy,novaGameAge:300,blackhole:{...B.defaults(),born:stage>=3,followNovaCycle:stage>=3,novaSinceSingularity:1,research1:stage===4?[8]:[],dm:'1e100',singularityGameAge:1}};
+  const resume={...seed,record:274,milestoneRecord:274,cap:306,completedChallenges:stage===1?all.slice(0,7):all,energy,peak:energy,prePurchaseEnergy:energy,novaGameAge:300,blackhole:{...B.defaults(),born:stage>=3,singularities:stage>=3?1:0,followNovaCycle:stage>=3,novaSinceSingularity:stage>=3?1:0,research1:stage===4?[8]:[],dm:'1e100',singularityGameAge:1}};
   frame=M.simulate({resume,seconds:0,blackholeEnabled:true,gameNova:novaOn,automation:{blackhole:{singularity:singOn},initial:{singularity:false}}}).points[0];
   ogProjectNova(frame,0);S.publish();
-  const expectedNova=!novaOn?'OR_STOPPED':stage===2?'SN_WAIT_FIRST_SINGULARITY':stage===3&&high?'SN_WAIT_HORIZON':stage===4?(singOn?'SN_WAIT_SINGULARITY':'SN_CLIMB_GENESIS'):'OR_RUNNING';
+  const hold=stage<=2?(high?4:0):stage===3?(high&&singOn?5:0):singOn?7:8;const expectedNova=!novaOn?'OR_STOPPED':hold?'SN_HOLD_'+hold:'OR_RUNNING';
   const recommendation=document.querySelector('.bh-singularity-action .og-reset-recommendation');
-  out.push({stage,high,singOn,novaOn,nova:status(nova()),expectedNova:t(expectedNova),sing:status(sing()),expectedSing:stage<3?null:t(singOn?'OR_RUNNING':'OR_STOPPED'),unlocked:sing().dataset.gameUnlocked,recommended:!!recommendation&&!recommendation.hidden,expectedRecommended:stage===2&&high});
+  out.push({stage,high,singOn,novaOn,nova:status(nova()),expectedNova:t(expectedNova),sing:status(sing()),expectedSing:stage<3?null:t(singOn?'OR_RUNNING':'OR_STOPPED'),unlocked:sing().dataset.gameUnlocked,recommended:!!recommendation&&!recommendation.hidden,expectedRecommended:stage<4&&high});
  }
  set(nova,savedNova);set(sing,savedSing);S.select(old);document.querySelector('[data-view-target=simulation]').click();ogProjectNova(base,base.time);return out;
 })()`);

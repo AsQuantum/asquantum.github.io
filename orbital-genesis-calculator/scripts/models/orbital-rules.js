@@ -3,6 +3,7 @@ globalThis.OGInstallOrbitalRules=function(){
 'use strict';
 if(typeof require==='function'){
  if(!globalThis.OGWide)require('./wide.js');
+ if(!globalThis.OGSourcePrestige)require('../source-model/prestige-rules.js');
  if(!globalThis.OGOrbitProduction)require('./orbit-production.js');
  if(!globalThis.OG_ORBITAL_DATA)require('./orbital-data.js');
 }
@@ -49,9 +50,11 @@ function energyProduction({upgrades=[],buys=0,well=0,earned=0,dust=0,dustExponen
  if(con.factors.length)value=W.mul(value,...con.factors);
  return {value,fixed,purchase,star,earnedFactor,dustFactor,wellFactor,conjunction:con.value};
 }
-const dustReward=(peak,ceiling=306,multiplier=1)=>{if(W.cmp(peak,1e12)<0)return 0;const h=Math.min(W.log(peak),Math.log10(Number.MAX_VALUE)),c=Math.min(306,ceiling);return W.floor(W.mul(multiplier,W.fromLogValue(.12*(Math.min(h,c)-12)),1+Math.max(0,h-c)/6))};
+// History is explicit: synthetic late-game presets without original history use their saturated knee.
+const dustKnee=(ceiling,history)=>history?OGSourcePrestige.collapseKnee({...history,novaSoftLog:OGSourcePrestige.novaKnee({completed:history.completed??0,ceiling})}):Math.min(306,ceiling);
+const dustReward=(peak,ceiling=306,multiplier=1,history=null)=>{if(W.cmp(peak,1e12)<0)return 0;const h=OGSourcePrestige.effectiveLog(W.log(peak)),c=dustKnee(ceiling,history);return W.floor(W.mul(multiplier,W.fromLogValue(.12*(Math.min(h,c)-12)),1+Math.max(0,h-c)/6))};
 const Rules=Object.freeze({
- dustReward,
+ dustReward,dustKnee,
  allOrbitProduction:({achievement=1,...stars}={})=>OP.evaluate({achievement,stars}).early,
  tierBase:({upgrade=0,star=false,bonus=0,anomaly=false,challenge=false}={})=>1+(1+.1*upgrade+.1*star+bonus+(anomaly?.1:0))*(challenge?.5:1),
  tierCount:W.tierCount,

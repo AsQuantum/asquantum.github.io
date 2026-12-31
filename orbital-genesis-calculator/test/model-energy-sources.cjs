@@ -11,7 +11,7 @@ for(const challenge of [null,4,6])for(const heat of [false,true]){
   close(d.total,W.add(d.spark,d.core));close(d.realRate,W.mul(d.total,d.external));close(d.clock,1.25*1.5*1.2);close(d.rates[0],d.spark);
   if(f.sourceFactors.length&&f.speedFactors.length){
    const factors=f.sourceFactors.filter(([k])=>!['heat','challengePower','orbitPower'].includes(k)).map(([,v])=>v),base=W.mul(...factors),h=heat?1.05:1,p=1,op=challenge===4?.75:1;
-   close(d.multiplier,W.mul(W.pow(W.mul(W.div(base,f.sourceOrbitBase),W.pow(f.sourceOrbitBase,op)),h*p)));
+   close(d.multiplier,W.mul(W.pow(base,op*h*p)));
    close(d.speed,f.speedFactors.reduce((a,[,v])=>a*v,1)*d.clock);
   }
   count++;
@@ -30,7 +30,7 @@ for(const challenge of [null,4,6]){
  const r=M.simulate({...opts,seconds:.3,challenge,previous:[12],challengeRewards:[1,4,5],sampleEveryTick:true});
  for(const f of r.points.slice(1)){
   const d=M.productionDisplay(f),factors=d.sourceFactors,base=W.mul(...factors.filter(([k])=>!['heat','challengePower','orbitPower'].includes(k)).map(([,v])=>v)),h=factors.find(([k])=>k==='heat')?.[1]??1,p=factors.find(([k])=>k==='challengePower')?.[1]??1;
-  close(d.multiplier,W.mul(W.pow(W.mul(W.div(base,f.sourceOrbitBase),W.pow(f.sourceOrbitBase,challenge===4?.75:1)),h*p),d.postSparkSpeed));
+  close(d.multiplier,W.mul(W.pow(base,(challenge===4?.75:1)*h*p),d.postSparkSpeed));
   close(d.speed,d.speedFactors.reduce((n,[,v])=>n*v,1)*d.timeFactors.reduce((n,[,v])=>n*v,1));
   close(d.total,W.add(d.spark,d.core));assert(factors.some(([k,v])=>k==='origin'&&W.cmp(v,1)>0));assert(factors.some(([k,v])=>k==='achievement'&&v===952.18));
   assert(![...d.sourceFactors,...d.speedFactors,...d.timeFactors].some(([k])=>['lateAllOrbit','lateEnergy','lateOrbitSpeed','lateTime'].includes(k)));
@@ -57,18 +57,18 @@ console.log('PASS shared resource formatting with nested exponent and rounding c
 }
 
  // Independent isolation: the heat challenge must not exponentiate an
- // added energy-only multiplier or a physical speed multiplier.
+ // physical speed multiplier. Both production multipliers are raised to 0.75 per source.
 {
  const o={nodes:[...Array(37).keys()],previous:[12],seconds:0,timeFlow:1,baseTimeFlow:1,dust:100,challenge:4,challengeRewards:[1,5],sampleEveryTick:true,automation:{linked:true,orbits:Array(8).fill(false),groups:[false,false],upgrade:false,well:false,conjunction:false}};
  const seed=M.simulate(o).points[0];seed.orbits=Array(8).fill(10);seed.purchases=Array(8).fill(10);
  const sample=extra=>M.simulate({...o,...extra,seconds:M.dt,resume:seed}).points.at(-1);
  const a=sample({}),b=sample({energyMultiplier:1e8}),c=sample({allOrbitMultiplier:1e8}),d=sample({orbitSpeedMultiplier:2});
- close(W.div(b.sourceBoost,a.sourceBoost),1e8);
+ close(W.div(b.sourceBoost,a.sourceBoost),1e6);
  close(W.div(c.sourceBoost,a.sourceBoost),1e6);
  close(W.div(d.sourceBoost,a.sourceBoost),W.div(d.sourceSpeed,a.sourceSpeed));
  close(W.div(b.orbitRates[1],a.orbitRates[1]),1);
  close(W.div(c.orbitRates[1],a.orbitRates[1]),1e6);
- console.log('PASS Heat Death B: energy-only ×1e8 stays ×1e8, all-orbit ×1e8 becomes ×1e6');
+ console.log('PASS Heat Death B: energy-only ×1e8 becomes ×1e6, all-orbit ×1e8 becomes ×1e6');
 }
 
 // Core pulse is fixed at one per internal game second. Auto-click frequency
@@ -106,7 +106,7 @@ console.log('PASS fixed game-second core, separate click frequency, recorded tou
    close(d.orbitRates[i],b.orbitRates[i]);
   }
   close(W.div(c.sourceBoost,b.sourceBoost),W.pow(1e8,q*h*p));
-  close(W.div(d.sourceBoost,b.sourceBoost),W.pow(1e8,h*p));
+  close(W.div(d.sourceBoost,b.sourceBoost),W.pow(1e8,q*h*p));
  }
  console.log('PASS separate energy exponent scope: all seven upstream rates unchanged; orbit-only and energy-only factors tested independently');
 }

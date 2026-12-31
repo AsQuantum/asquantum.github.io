@@ -18,7 +18,7 @@ for(const [id,key,scope,base,operation] of [
  ['conjCharge',null,'syzygyCharge','45\\,\\mathrm{s}','multiply'],
  ['conjDuration',null,'syzygyDuration','8\\,\\mathrm{s}','add'],
  ['overdriveLimit','MAIN_OVERDRIVE_LIMIT','overdrive-limit','0.1','add'],
- ['overdriveDecay',null,'overdrive-decay','0.05','multiply'],
+ ['overdriveDecay',null,'overdrive-decay','0.25','multiply'],
  ['auto',null,'auto-click','0','add'],['click',null,'click','1','multiply']
 ]){
  define('term:'+id,api=>api.aggregate({key:'combined|term:'+id,title:key?t(key):label(id),base,operation,items:items(id).map(x=>source(api,x,scope))}));
@@ -112,18 +112,19 @@ define('term:conj',api=>{
 });
 // Two operations on the same overdrive state. The base multiplier is 1.
 function overdriveOperations(api,ref){
- const over=n(api,'OR_FORMULA_OVERDRIVE'),cap=ref(n(api,'MAIN_OVERDRIVE_LIMIT'),term(api,'overdriveLimit')),
+ const over=n(api,'OR_FORMULA_OVERDRIVE'),level=n(api,'OF_OVERDRIVE_CHARGE'),cap=ref(n(api,'MAIN_OVERDRIVE_LIMIT'),term(api,'overdriveLimit')),
  charge=ref(n(api,'OF_TOUCH_CHARGE'),api.ref('combined|overdrive:charge-per-touch')),
  decay=ref(n(api,'OR_EFFECT_DECAY'),term(api,'overdriveDecay'));
  return [
- over+'\\leftarrow\\min(1+'+cap+','+over+'+'+charge+')\\quad('+n(api,'MAIN_CORE_TOUCH')+')',
- over+'\\leftarrow\\max(1,'+over+'-'+decay+'\\times 0.05)',
+ over+'=1+'+level+'\\times '+cap,
+ level+'\\leftarrow\\min(1,'+level+'+'+charge+')\\quad('+n(api,'MAIN_CORE_TOUCH')+')',
+ level+'\\leftarrow\\max(0,\\min(1,'+level+'+'+charge+'\\times '+tr(api,ref,'auto')+'\\times 0.05)-'+decay+'\\times 0.05)',
  over+'=1\\quad('+ref(n(api,'SN_A3'),api.ref('III|anomaly:3'))+'_{'+n(api,'SN_CHALLENGE_PARAMETER')+'}=0)'
  ];
 }
 define('term:overdrive',api=>{
  const title=t('OR_FORMULA_OVERDRIVE');
- return api.definition('combined|term:overdrive',title,()=>[api.equationBlock({title,lines:[0,1,2].map(i=>api.semantic(ref=>overdriveOperations(api,ref)[i]))})]);
+ return api.definition('combined|term:overdrive',title,()=>[api.equationBlock({title,lines:[0,1,2,3].map(i=>api.semantic(ref=>overdriveOperations(api,ref)[i]))})]);
 });
 define('term:revolution',api=>{
  const title=label('revolution'),mechanism=(id,target,previewTex)=>api.source({era:'I',group:'term:'+id,term:id,title:()=>label(id),category:'',rule:'',target,previewTex});
@@ -167,7 +168,7 @@ define('term:pulse',api=>{
 define('term:touch',api=>{
  const title=label('touch');
  return api.definition('combined|term:touch',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>api.tex(title)+'=\\max(1,0.005\\times '+ref(api.tex(orbitName(0)),api.ref('orbit-chain|0|count'))+'\\times '+tr(api,ref,'total')+'_{'+api.tex(orbitName(0))+'}\\times '+ref(n(api,'OR_REVOLUTION'),term(api,'frequency'))+'_{'+api.tex(orbitName(0))+'} / '+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))+')')
+  api.semantic(ref=>api.tex(title)+'=\\max(1,0.005\\times (1+'+ref(api.tex(orbitName(0)),api.ref('orbit-chain|0|count'))+'\\times '+tr(api,ref,'total')+'_{'+api.tex(orbitName(0))+'}\\times '+ref(n(api,'OR_REVOLUTION'),term(api,'frequency'))+'_{'+api.tex(orbitName(0))+'} / '+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))+'))')
  ]})]);
 });
 define('mass:effect-exponent',api=>api.aggregate({key:'combined|mass:effect-exponent',title:t('CF_MASS_EFFECT_EXP'),items:items('mass').map(x=>source(api,x.group==='research:1:10'?{...x,rule:'×1.25'}:x,'mass-effect-exponent'))}));
@@ -193,7 +194,7 @@ define('tier:level',api=>{
 define('overdrive:charge-per-touch',api=>{
  const title=t('OF_TOUCH_CHARGE');
  return api.definition('combined|overdrive:charge-per-touch',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>api.tex(title)+'=0.02\\times '+ref(api.tex(starName(3)),api.ref('II|star3'))+'_{'+api.tex(title)+'}')
+  api.semantic(ref=>api.tex(title)+'=0.1\\times '+ref(api.tex(starName(3)),api.ref('II|star3'))+'_{'+api.tex(title)+'}')
  ]})]);
 });
 define('dust:exponent',api=>{

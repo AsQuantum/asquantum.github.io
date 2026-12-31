@@ -4,7 +4,7 @@ OG_LOCALES.ja = {
   "eyebrow": "インタラクティブモデル",
   "title": "Orbital Genesis<br>計算機",
   "intro": "デバフによる創世時間、ブラックホールの成長と火花の寄与を計算し、ビッグフリーズの終了レベルを比較します。",
-  "badge1": "日本語・英語・中国語",
+  "badge1": "日本語・英語・中国語・韓国語",
   "badge2": "ローカル計算・アカウント不要",
   "general": "{NUMBER_1} / 基本パラメータと数式",
   "equations": "計算手順・主要方程式",
@@ -116,6 +116,7 @@ OG_LOCALES.ja = {
   "LATE_END": "終焉",
   "LATE_PROGRESS": "創世進捗",
   "LATE_RUNG": "段階",
+  "LATE_PURCHASE_REQUIREMENT": "購入条件",
   "LATE_REQUIREMENT": "創世条件",
   "LATE_GENESIS_COUNT": "累計創世",
   "LATE_NEXT_BONUS": "次の創世後",
@@ -199,14 +200,14 @@ OG_LOCALES.ja = {
   "LATE_MULTI_4": "歪みの器 II",
   "LATE_MULTI_5": "禁忌の歪み",
   "LATE_MULTI_6": "歪み報酬 II",
-  "LATE_NATURE_0": "平穏な宇宙",
-  "LATE_NATURE_1": "豊穣の宇宙",
+  "LATE_NATURE_0": "静かな宇宙",
+  "LATE_NATURE_1": "豊かな宇宙",
   "LATE_NATURE_2": "重い種",
-  "LATE_NATURE_3": "迅速な宇宙",
-  "LATE_NATURE_4": "眠る遺物の宇宙",
-  "LATE_NATURE_5": "晴れた夜空",
-  "LATE_NATURE_6": "深影の宇宙",
-  "LATE_NATURE_7": "軽やかな宇宙",
+  "LATE_NATURE_3": "速い宇宙",
+  "LATE_NATURE_4": "遺物の眠る宇宙",
+  "LATE_NATURE_5": "澄んだ空",
+  "LATE_NATURE_6": "影の濃い宇宙",
+  "LATE_NATURE_7": "軽い宇宙",
   "LATE_NATURE_8": "双子の宇宙",
   "LATE_NATURE_9": "贈り物の宇宙",
   "LATE_LAW_0": "第零法則",
@@ -497,8 +498,8 @@ OG_LOCALES.ja = {
   "LATE_E_OBJECT_4_2": "エネルギー生産 ×100",
   "LATE_D_OBJECT_4_2": "宇宙誕生38万年後の光が、あらゆる方向から届く。",
   "LATE_RARITY_0": "普通",
-  "LATE_RARITY_1": "少見",
-  "LATE_RARITY_2": "希少",
+  "LATE_RARITY_1": "珍しい",
+  "LATE_RARITY_2": "稀少",
   "LATE_RARITY_3": "伝説",
   "LATE_RELIC_0": "最初の火種",
   "LATE_RELIC_1": "火打石の欠片",
@@ -1818,6 +1819,29 @@ OG_LOCALES.ja = {
   "OR_PRODUCTION_FACTOR_LABELS_timeTrial": "地平面試練（時間）",
   "SIM_GAME_AUTO": "ゲーム自動化",
   "SIM_INITIAL_AUTO": "初期自動化",
+  "SIM_OPTIMAL_AUTO_COLLAPSE": "自動崩壊（最適）",
+  "SIM_OPTIMAL_AUTO_NOVA": "自動超新星（最適）",
+  "SIM_INITIAL_AUTO_COLLAPSE": "初期自動崩壊",
+  "SIM_INITIAL_AUTO_NOVA": "初期自動超新星",
+  "SN_HOLD_4": "この宇宙の最初の特異点まで待つ",
+  "SN_HOLD_5": "地平線で特異点を待つ",
+  "SN_HOLD_6": "地平線の直前は特異点を優先",
+  "SN_HOLD_7": "次の特異点まで待つ（特異点 1 回に 1 回）",
+  "SN_HOLD_8": "創世へ上昇中は待つ",
+  "SN_HOLD_9": "特異点がおすすめの間は待つ",
+  "SN_HOLD_10": "ランが地平線に届くまで待つ",
+  "SN_HOLD_1": "異常天体中は停止",
+  "SN_HOLD_2": "地平面試練中は停止",
+  "SN_MANUAL_NOVA_CLIMB": "創世への上昇はやり直し",
+  "SN_MANUAL_NOVA_NEAR": "先に特異点へ。地平線が近い",
+  "SN_MANUAL_NOVA_SINGULARITY_READY": "先に特異点へ。今なら起こせる",
+  "SOURCE_NEXT_NOVA_RECORD": "次の超新星記録マイルストーン",
+  "SOURCE_PRE_NOVA_CYCLE": "地平面突破前または最初の特異点前",
+  "SOURCE_POST_NOVA_CYCLE": "地平面突破かつ特異点発生後",
+  "SOURCE_GATE": "関門",
+  "SOURCE_NEXT": "次",
+  "SOURCE_AFTER_HORIZON_ARRIVAL": "地平面到達後",
+  "SIM_IMMEDIATE_AUTO_GENESIS": "自動創世（即時）",
   "SIM_START_PRESET": "開始条件",
   "SIM_FROM_START": "最初から",
   "SIM_FULL_MAP": "原初宇宙-星図全解放",
@@ -2895,7 +2919,7 @@ Object.assign(OG_LOCALES.ja, {"SIM_NORMAL_NATURE": "VIII全解放（質量継承
 
 Object.assign(OG_LOCALES.ja, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "宇宙特性", "LATE_FREEZE_OPTIMAL_NOTE": "最低凍結階層まで計算して凍結し、到達した階層を測定。特性は選択プリセットに従う。固定シードの1軌跡であり、期待最適値ではない。毎時潜熱は60秒下限を使用。"});
 
-Object.assign(OG_LOCALES.ja, {"LATE_NATURE_PROBABILITY": "宇宙特性の確率", "LATE_NATURE_WEIGHT_TOTAL": "合計重み", "LATE_NATURE_NORMAL": "通常特性", "LATE_NATURE_PITY": "通常特性が9回連続すると次の宇宙はレア確定。レアを引くとカウントがリセットされる。", "LATE_NATURE_UNAVAILABLE": "宇宙特性シミュレーション無効", "LATE_NATURE_NOW": "現在の宇宙", "LATE_NATURE_AGO": "宇宙前", "HIGH_RUNG_NOTE": "選択したプリセットを使用。質量は最低凍結階層まで計算し、特性は固定シード、通常86%・レア14%（ランキングから推定、各グループ内は均等）、通常9回連続後の確定を使用。"});
+Object.assign(OG_LOCALES.ja, {"LATE_NATURE_PROBABILITY": "宇宙特性の確率", "LATE_NATURE_WEIGHT_TOTAL": "合計重み", "LATE_NATURE_NORMAL": "通常特性", "LATE_NATURE_PITY": "通常特性が9回連続すると次の宇宙はレア確定。レアを引くとカウントがリセットされる。", "LATE_NATURE_UNAVAILABLE": "宇宙特性シミュレーション無効", "LATE_NATURE_NOW": "現在の宇宙", "LATE_NATURE_AGO": "宇宙前", "HIGH_RUNG_NOTE": "選択したプリセットを使用。質量は最低凍結階層まで計算し、特性は固定シード、ゲームの重み（通常35・9・9・9・9・9・6、レア5・4・5）、通常9回連続後の確定を使用。"});
 
 Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_YEAR": "年", "HIGH_RUNG_PREDICTION": "予測（破線）"});
 
@@ -2904,3 +2928,131 @@ Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_PRED_EXPAND": "予測値を展開", "HI
 Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_PRED_MASS": "ブラックホール質量予測", "HIGH_RUNG_PRED_ANCHOR": "基準階層", "HIGH_RUNG_PRED_POWER": "飽和威力", "HIGH_RUNG_PRED_ACTIVE": "活性／周期", "HIGH_RUNG_PRED_NOTE": "直前の創世終了時の質量指数と創世条件指数の比を固定し、通常宇宙の創世条件から必要質量と活性・休眠時間を逆算します。飽和スピン、質量・時間元素の上限、降着円盤の固定を仮定。累積時間は各階層の同じ活性・休眠逆関数の結果を合計します。軌道予測や曲線フィッティングは行わず、実際の計算には影響しません。", "HIGH_RUNG_PRED_WAIT": "予測：質量が支配的な高階層を待機中。", "HIGH_RUNG_PRED_LOCAL": "予測が数値範囲の上限に達しました。"});
 Object.assign(OG_LOCALES.ja, {"DA_TARGET_MASS_RATIO": "必要質量指数比", "DA_GROWTH_RATIO": "質量成長速度比", "DA_SLOPE": "エネルギー・質量指数比", "DA_MASS_RESEARCH": "質量研究指数", "DA_HEAT_EXPONENT": "熱的死の報酬指数", "DA_TIME_NOTE": "歪みなしを基準とする。括弧内は計算設定の値。共通の成長倍率は所要時間比で相殺される。", "DA_LEGACY_WARNING": "高段階の極限倍率であり、有限段階の厳密値ではありません。式の項目を選択すると元の定義を確認できます。"});
 Object.assign(OG_LOCALES.ja, {"DA_RUNG_GROWTH": "段倍率", "DA_POWER_SIMULATION": "シミュレーション威力（歪みなし）", "DA_POWER_INPUT": "独立威力", "DA_MODEL_SCOPE": "高段階極限：関連永続効果・有限元素は最大、宇宙特性は無視。上は現在の歪み減少分を戻した威力、下は独立入力。", "DA_TOP_NOTE": "リアルタイムで取得するのは威力のみ（現在の歪み減少分を戻す）。下の計算機は独立入力。関連永続効果最大、宇宙特性は無視。"});
+
+Object.assign(OG_LOCALES.ja, {"FV_LAYER_II_REWARD": "II層：結晶は基本1個。log10(1+星屑) が1、100、250、330に達するたびに追加1個。", "FV_RESEARCH_NOTE": "研究12項目。費用と最低の谷はゲームデータ・購入処理で確認済み。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_SHARDS": "次元の欠片", "SOURCE_MULTIVERSE_GATE": "多元宇宙解放", "SOURCE_CROWN_READY": "王冠の星 {NUMBER} が準備完了"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_COLLAPSE_KNEE": "重力崩壊ソフト上限"});
+
+// Game localization table: source-verified late progression names.
+Object.assign(OG_LOCALES.ja, {"LATE_INHERIT_0": "自動の記憶", "LATE_INHERIT_1": "転生の自動化", "LATE_INHERIT_2": "異常と試練の記録", "LATE_INHERIT_3": "重力と研究の記憶", "LATE_INHERIT_4": "創世の自動化", "LATE_INHERIT_5": "軌道の継承", "LATE_INHERIT_6": "始原の火", "LATE_INHERIT_7": "星図の継承", "LATE_INHERIT_8": "超新星の記憶", "LATE_INHERIT_9": "元素の記憶", "LATE_INHERIT_10": "暗黒の記憶", "LATE_INHERIT_11": "遺物の直感", "LATE_ACCEL_0": "起源の光 I", "LATE_ACCEL_1": "公転の加速", "LATE_ACCEL_2": "重力の鼓動", "LATE_ACCEL_3": "起源の光 II", "LATE_ACCEL_4": "新星の鼓動", "LATE_ACCEL_5": "暗黒の鼓動", "LATE_ACCEL_6": "起源の光 III", "LATE_ACCEL_7": "事象の記憶", "LATE_ACCEL_8": "直列の極み", "LATE_ACCEL_9": "起源の光 IV", "LATE_ACCEL_10": "事象の極み", "LATE_ACCEL_11": "起源の光 V", "LATE_EXPLORE_0": "観測の目", "LATE_EXPLORE_1": "選択の幅", "LATE_EXPLORE_2": "再観測", "LATE_EXPLORE_3": "幸運の星", "LATE_EXPLORE_4": "深宇宙の目", "LATE_EXPLORE_5": "共鳴する遺物", "LATE_EXPLORE_6": "遺物の磁力", "LATE_EXPLORE_7": "稀な光", "LATE_EXPLORE_8": "遺物の限界", "LATE_EXPLORE_9": "起源の豊穣", "LATE_REPEAT_A": "起源の脈動", "LATE_REPEAT_B": "起源の鼓動", "LATE_MULTI_0": "歪みの器", "LATE_MULTI_2": "定数の共鳴", "LATE_MULTI_3": "歪みの記憶", "LATE_MULTI_4": "歪みの器 II", "LATE_MULTI_5": "禁断の歪み", "LATE_MULTI_6": "歪みの報酬 II", "LATE_END_0": "熱の記憶", "LATE_END_1": "冷えゆく宇宙", "LATE_LAW_0": "第零法則", "LATE_LAW_1": "第二法則", "LATE_LAW_2": "時間の矢", "LATE_LAW_3": "歪みの法則", "LATE_LAW_4": "力の法則", "LATE_LAW_5": "定数の法則", "LATE_LAW_6": "第一法則", "LATE_LAW_7": "第三法則", "LATE_LAW_8": "観測者の法則", "LATE_LAW_9": "遺物の法則", "LATE_LAW_10": "熱の法則", "LATE_LAW_11": "潜熱の法則", "LATE_REBIRTH_0": "再誕の兆し", "LATE_REBIRTH_1": "再誕の門", "FV_R_wall1": "壁のエネルギー I", "FV_R_nucleation1": "核生成 I", "FV_R_voice": "壁の声", "FV_R_nucleation2": "核生成 II", "FV_R_wall2": "壁のエネルギー II", "FV_R_collision": "泡の衝突", "FV_R_nucleation3": "核生成 III", "FV_R_stability": "壁の安定", "FV_R_reserve": "泡のたくわえ", "FV_R_wall3": "壁のエネルギー III", "FV_R_memory": "泡の記憶", "FV_R_foreknowledge": "書き換えの予知", "FV_ENERGY": "真空のエネルギー", "FV_CRYSTALS": "星屑の結晶", "FV_ASH": "超新星の灰"});
+
+Object.assign(OG_LOCALES.ja, {"MAIN_AUTO_COLLAPSE_NOTE": "初回崩壊は即推奨。その後は10秒かつ現層累計の50%、または300秒、または実際のソフト上限。超新星可能時は崩壊を推奨しない。", "MAIN_AUTO_SINGULARITY_NOTE": "地平線突破前または初回特異点は即推奨。それ以外は今回創世の累計暗黒物質の30%または時間。生涯創世50回未満45秒、以後2秒。N_Gは生涯創世回数。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RECOMMENDED_MODE": "推奨モード"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_SINGULARITY_HINT_TIME": "特異点推奨時間"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RECOMMENDED_MODE": "最適（おすすめ）", "SOURCE_SIMULATOR_SELECTED": "シミュレーター採用", "SOURCE_IMMEDIATE_MODE": "即時", "SOURCE_GAIN_MODE": "獲得量がこれ以上", "SOURCE_INTERVAL_MODE": "間隔", "SOURCE_CONFIGURED_GAIN": "設定星屑獲得量", "SOURCE_CONFIGURED_INTERVAL": "設定時間間隔", "MAIN_AUTO_COLLAPSE_NOTE": "実際のgate設定では即時は崩壊ソフト上限または300秒を意味する。全モードは超新星可能時に待機（自動超新星がオフでも）。シミュレーターは最適を採用。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RECOMMENDED_MODE": "最適（おすすめ）"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_COLLAPSE_KNEE": "重力崩壊の天井"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RECOMMENDED_MODE": "最適", "SOURCE_INTERVAL_MODE": "経過時間"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_NOVA_AVAILABLE": "超新星可能"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_FREEZE_ETA": "次の創世までの予測時間", "SOURCE_LAST_GENESIS_TIME": "前回の創世所要時間", "MAIN_AUTO_FREEZE_NOTE": "創世時間は基礎時間流速で世界時間に換算する。前回記録がない場合は現在の創世時間を用いる。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_GAME_DISTORTION_ESTIMATE": "ゲーム推定時間"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_ROUTE_INCOMPLETE": "未完了"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_FREEZE_ETA": "次の創世までの予測残り時間", "SOURCE_LAST_GENESIS_TIME": "前回の創世", "SOURCE_UNIVERSE_CLOCK": "原初宇宙の時間流速（加速込み）", "SOURCE_FREEZE_BEST_RUNG": "時機の段階", "SOURCE_FIRST_SATISFIED": "初回成立時に記録", "SOURCE_NEXT_RUNG": "次の段階", "MAIN_AUTO_FREEZE_NOTE": "周期時間は前回の大凍結からの現実時間。大凍結は通常宇宙で発生するため、現実時間を直接使用する。前回の創世記録がない場合は今回の創世現実時間を用いる。時機の段階は大凍結で消去する。"});
+
+OG_LOCALES.ja.MAIN_AUTO_FREEZE_NOTE += " 記録の周期時間は現実時間とゲーム時間の大きい方を丸めた値。時機の比較には現実時間を使う。";
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_REMAINING": "残り"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_SHARD_FRACTION": "端数", "SOURCE_SHARD_PAID": "受取済み"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_NATURE_NORMAL_STREAK": "通常特性の連続回数"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_LAW_PURCHASE_RULE": "潜熱を消費して宇宙法則を購入します。先に前提の法則を所有する必要があり、到達階層だけでは解放されません。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_TRANSIENT_START": "開始（現地時刻）", "SOURCE_TRANSIENT_END": "終了", "SOURCE_TRANSIENT_REMAINING": "現在の突発天体の残り時間", "SOURCE_TRANSIENT_SEASON": "シーズン天体"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_ENGRAVE_FREE": "無料刻印条件", "SOURCE_ENGRAVE_DURATION": "現在の歪み条件を満たし、10分以上で創世すると取得。多元宇宙解放後は次元の破片で直接取得も可能。", "SOURCE_POLISH_UNLOCK": "多元宇宙解放および16個の定数・組み合わせにより研磨を解放。", "SOURCE_POLISH_FREE_STEPS": "条件を満たす3回の創世で★1。各回で破片15個割引。", "SOURCE_POLISH_TREE": "必要な多元宇宙樹研究を完了", "SOURCE_POLISH_COUNTED_FREEZE": "有効な大凍結回数", "SOURCE_POLISH_LATENT": "12の法則を制定後、★2・★3は潜熱（破片価格×50）でも取得可能。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_TRANSIENT_DURATION": "継続時間"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_OBSERVATION_CHANCE": "観測確率", "SOURCE_OBSERVATION_RARITY": "レア度", "SOURCE_OBSERVATION_SINGLE": "未発見天体1個（10秒）", "SOURCE_OBSERVATION_AIM": "II-V巻の指定カテゴリ", "SOURCE_OBSERVATION_BASE_CHANCE": "基礎観測確率（10秒）", "SOURCE_TRANSIENT_BOOST_FACTOR": "突発天体倍率", "SOURCE_TRANSIENT_BOOST": "観測後の倍率", "SOURCE_TRANSIENT_ACTIVE_BOOST": "観測後10分以内"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RELIC_NEXT_TIME": "次の遗物発見まで", "SOURCE_RELIC_WAITING": "選択待ち遗物", "SOURCE_RELIC_WEIGHT": "遗物抽選重み", "SOURCE_RELIC_POOL": "選択可能な遗物", "SOURCE_RELIC_SCORE": "遗物評価値", "SOURCE_RELIC_SET_OWNED": "同セットの所有数", "SOURCE_RELIC_DELIVERY_RULE": "初回創世後に発見進捗が増え、基礎60分に1回。発見した遗物は創世時に祭壇へ届く。発見上限6（Lv製成後12）、祭壇は最大6組。", "SOURCE_RELIC_SELECTION_RULE": "候補は基礎3個、最大5個。上限未満の遗物から重み付きで重複なく抽選し、1個選ぶとレベル+1。自動選択は遗物の直感解放までランダム、以後は評価値で選択。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RELIC_DELIVERED": "創世時の祭壇への配達", "SOURCE_RELIC_DRAW_COUNT": "候補遗物数"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_TRANSIENT_HOUR": "時", "SOURCE_TRANSIENT_MINUTE": "分", "SOURCE_TRANSIENT_SECOND": "秒", "SOURCE_TRANSIENT_FORECAST": "今後24時間（現地時刻）", "SOURCE_TRANSIENT_NO_EVENTS": "今後24時間は突発天体なし"});
+
+Object.assign(OG_LOCALES.ja, {"FV_SLOT_NOTE": "基本保管数3個。泡の備蓄で最大4個。", "FV_LAYER_NOTE": "10秒ごとに1層拡張。IV層から崩壊の可能性。基本警告は崩壊6秒前。", "FV_R_EFFECT_reserve": "最大4個保管（基本3個）。", "FV_R_EFFECT_voice": "崩壊10秒前に振動（基本6秒）。自動「深層」解放。", "SOURCE_VACUUM_DIG_COUNT": "発掘必要泡数", "SOURCE_VACUUM_SHOP": "ショップ", "SOURCE_VACUUM_BRACE": "壁支え", "SOURCE_VACUUM_RIPE": "熟した泡", "SOURCE_VACUUM_BRACE_NOTE": "次の壁が崩壊しない。基本30,000、購入毎に×1.5。最新真空の単泡完全衰変報酬の50%が上限。", "SOURCE_VACUUM_RIPE_NOTE": "即時1個の泡を得る。最新真空の単泡完全衰変報酬の2倍、同じ谷で購入毎に×1.5。各谷4回まで、最深部では購入不可。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_VACUUM_BRACE_COUNT": "壁支え累計購入回数", "SOURCE_VACUUM_RIPE_COUNT": "この谷の泡購入回数", "SOURCE_VACUUM_FULL_NEWEST": "最新真空の単泡完全衰変報酬", "SOURCE_VACUUM_BRACE_NOTE": "次の壁が崩壊しない。価格式を表示。", "SOURCE_VACUUM_RIPE_NOTE": "即時1個の泡を得る。各谷4回まで、最深部では購入不可。"});
+
+Object.assign(OG_LOCALES.ja, {"EV_SKY": "冬の空", "EV_LIGHTS": "イルミネーション", "EV_TELESCOPE": "冬の望遠鏡", "EV_CHART": "冬の星座", "EV_LOW": "低倍率", "EV_HIGH": "高倍率", "EV_VISIBLE": "可視", "EV_FILTER": "星雲フィルター", "EV_JOIN": "点を結ぶ", "EV_ORDER_FREE": "（順番は自由）", "EV_CLUE": "項目を選ぶと、手がかりが出る", "EV_FIND": "手がかりの天体をまん中の輪に\n1 秒入れておくと、見つけたことになる", "EV_JOIN_HINT": "【点を結ぶ】手がかりの点を 1 つずつ、まん中の輪に 0.6 秒入れる\nすべて結ぶと、見つけたことになる", "EV_REWARD": "新しく見つけた天体は冬の空に加わり、ひかり +9%。12 個すべてで「{0}」がもらえる\nオーナメントで見た天体は、冬の空とツリーは進まないが、ひかり +3% はもらえる", "EV_CHART_REWARD": "望遠鏡で冬の空の 12 個をすべて見つけると「冬の星図」がもらえる。寝室に棚があれば、そこに飾られる。", "EV_LIGHT": "ひかり", "EV_RATE": "1 秒に +{0}", "EV_LIGHT_INTRO": "ひかりで電飾をのばすと、ワールドが灯っていく", "EV_LIGHT_TIME": "ワールドにいるあいだだけ、ひかりがたまる", "EV_ELF": "エルフをやとう", "EV_SNOW": "雪だるまをつくる", "EV_ELF_DESC": "エルフ：{0} 秒ごとに、最後に灯した列より手前で、最安の電飾を 1 段のばす。使うひかりは手持ちの 1 割まで。", "EV_LOCATION": "西の島のツリーへ。やることはツリーの横のボードに", "EV_ALL": "ワールドがぜんぶ灯った！", "EV_PERIOD": "日本時間 12/20〜1/3。西の島のツリーで電飾をのばし、ワールドを灯す。オーナメントを見つけ、サンタを見送り、カレンダーのお願いをかなえる。", "EV_SIGHT_BONUS": "天体 1 つごとに +6%、望遠鏡で見つけるとさらに +3%", "EV_SKY_RULE": "同じ天体は、オーナメントでも望遠鏡でも、冬の空に 1 回だけ数える", "EV_LIGHT_ORDER": "次の 1 段が安い順に、買えるだけのばす", "EV_UNLOCK": "望遠鏡で {0} 個見つけると使える（いま {1} 個）。", "EV_FOOT": "ツリーの足もと", "EV_LAMP_TITLE": "灯りをつなぐ人", "EV_HELP": "WASD・矢印：向き（Shift で低速）　Q・E：倍率　1・2：光　視野・星図をクリック：照準を移す", "EV_NAME_0": "すばる（プレアデス星団）", "EV_CAT_0": "M45", "EV_DESC_0": "おうし座にある、若く青い星の集まり。肉眼でも 6 つほど見える", "EV_CLUE_0": "おうし座。赤い星アルデバランから右上へ。青い星の小さなかたまり", "EV_NAME_1": "シリウス", "EV_CAT_1": "おおいぬ座 α 星", "EV_DESC_1": "地球の夜空で、いちばん明るく見える恒星。距離は約 8.6 光年", "EV_CLUE_1": "オリオンの三つ星を、左下へまっすぐのばした先。この空でいちばん明るい星", "EV_NAME_2": "オリオン大星雲", "EV_CAT_2": "M42", "EV_DESC_2": "ガスの雲のなかで、いまも星が生まれている", "EV_CLUE_2": "オリオンの三つ星のすぐ下。縦にならぶ小さな光のまん中", "EV_NAME_3": "クリスマスツリー星団", "EV_CAT_3": "NGC 2264", "EV_DESC_3": "星のならびが、さかさまのツリーに見える。先にはコーン星雲がある", "EV_CLUE_3": "ベテルギウスとプロキオンを結ぶ線のまん中から、少し上。倍率を高くする", "EV_NAME_4": "うさぎ座の球状星団", "EV_CAT_4": "M79", "EV_DESC_4": "十万をこえる星が、球の形に集まる。スノードームにたとえられた写真がある", "EV_CLUE_4": "うさぎ座の 2 つの星、アルネブからニハルへ。同じ長さだけ先へのばす", "EV_NAME_5": "かに星雲", "EV_CAT_5": "M1", "EV_DESC_5": "1054 年に見えた超新星のなごり。日本では『明月記』に記録が残る", "EV_CLUE_5": "おうしの下の角の先の星から、すぐ右上", "EV_NAME_6": "ばら星雲", "EV_CAT_6": "NGC 2237", "EV_DESC_6": "花輪のように丸く広がる赤い星雲。まん中に若い星団がある", "EV_CLUE_6": "ベテルギウスからプロキオンへ向かう道の 3 分の 1。そこから少し下。星雲フィルターを入れる", "EV_NAME_7": "雪だるま星雲", "EV_CAT_7": "Sh2-302", "EV_DESC_7": "とも座の赤い星雲。丸い雲が重なって、雪だるまのように見える", "EV_CLUE_7": "シリウスからまっすぐ左へ、三つ星の幅の 4 倍。星雲フィルターを入れて、倍率を高くする", "EV_NAME_8": "馬頭星雲", "EV_CAT_8": "Barnard 33", "EV_DESC_8": "赤く光る星雲の前に立つ、馬の頭の形をした暗い雲", "EV_CLUE_8": "三つ星のいちばん左の星の、すぐ下。星雲フィルターを入れて、倍率を高くする", "EV_NAME_9": "冬の大三角", "EV_CAT_9": "シリウス・プロキオン・ベテルギウス", "EV_DESC_9": "冬の夜空の目じるし。3 つの 1 等星がつくる", "EV_CLUE_9": "いちばん明るい星、こいぬ座の星、オリオンの赤い肩。ひとつずつ、まん中に入れる", "EV_NAME_10": "冬のダイヤモンド", "EV_CAT_10": "シリウス・プロキオン・ポルックス・カペラ・アルデバラン・リゲル", "EV_DESC_10": "6 つの 1 等星を結ぶ六角形。冬の大六角形とも呼ぶ", "EV_CLUE_10": "大三角の 2 つの星に、ふたごの明るいほう、ぎょしゃ座の黄色い星、おうしの赤い目、オリオンの青い足。ひとつずつ", "EV_NAME_11": "ウィルタネン彗星", "EV_CAT_11": "46P/Wirtanen", "EV_DESC_11": "2018 年 12 月に地球へ近づき、クリスマス彗星と呼ばれた。約 5.4 年で太陽を回る", "EV_CLUE_11": "2018 年 12 月の道をたどる。川の星座の上、すばるとおうしの顔のあいだ、ぎょしゃ座の黄色い星のそば。古い日から順に", "EV_STRING_0": "ツリーの足もと", "EV_STRING_1": "西の島のふち", "EV_STRING_2": "西の橋", "EV_STRING_3": "デッキの手すり", "EV_STRING_4": "ハブのバルコニー", "EV_STRING_5": "東の橋", "EV_STRING_6": "虚無の島", "EV_STRING_7": "ラウンジへの階段", "EV_STRING_8": "ラウンジ", "EV_STRING_9": "デッキの天球儀", "EV_AREA_0": "西の島", "EV_AREA_1": "デッキ", "EV_AREA_2": "虚無の島", "EV_AREA_3": "ラウンジ", "EV_CON_cma": "おおいぬ座", "EV_CON_cmi": "こいぬ座", "EV_CON_ori": "オリオン座", "EV_CON_tau": "おうし座", "EV_CON_gem": "ふたご座", "EV_CON_aur": "ぎょしゃ座", "EV_CON_lep": "うさぎ座", "EV_CON_eri": "エリダヌス座", "EV_CON_cnc": "かに座", "EV_CON_vel": "ほ座", "EV_CON_pup": "とも座", "EV_CON_per": "ペルセウス座", "EV_CON_mon": "いっかくじゅう座", "EV_CON_col": "はと座", "EV_CON_for": "ろ座", "EV_STAR_sirius": "シリウス", "EV_STAR_procyon": "プロキオン", "EV_STAR_betelgeuse": "ベテルギウス", "EV_STAR_rigel": "リゲル", "EV_STAR_mintaka": "ミンタカ", "EV_STAR_alnilam": "アルニラム", "EV_STAR_alnitak": "アルニタク", "EV_STAR_aldebaran": "アルデバラン", "EV_STAR_castor": "カストル", "EV_STAR_pollux": "ポルックス", "EV_STAR_capella": "カペラ", "EV_STAR_arneb": "アルネブ", "EV_STAR_nihal": "ニハル", "EV_STAR_acamar": "アカマル", "EV_TITLE": "イベント", "EV_NEED": "必要な観測方法", "EV_POSITION": "赤経・赤緯", "EV_LEVEL": "延長段数", "EV_BASE_COST": "初回費用", "EV_BASE_RATE": "1段の基本産出", "EV_AREA": "区域", "EV_PRICE": "次の延長費用", "EV_1ST": "最初から使用可能", "EV_FOUND_REQ": "望遠鏡で発見", "EV_PREVIOUS": "前の灯りを1段延長", "EV_SNOW_REQ": "全10本完成後", "EV_ORDER_SEQ": "順番どおり", "EV_TIME": "12/20–1/3（日本時間）", "EV_PROJECTION": "冬の星図（赤経・赤緯）", "EV_SELECT_LAMP": "灯りを選択", "EV_LIGHT_MILESTONE": "10段・20段でそれぞれ産出×2", "EV_AREA_BONUS": "区域を完全点灯するごとに総産出×1.4"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RELIC_VISIBLE_POOL": "非表示でない遺物"});
+
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RELIC_INTERVAL": "遺物の発見間隔", "SOURCE_RELIC_TRANSIENT_OBSERVED": "突発天体を観測", "SOURCE_RELIC_PATROL_COMPLETE": "探査機の巡回完了", "SOURCE_RELIC_CANDIDATES": "今回の候補遺物", "SOURCE_RELIC_SELECTED": "選んだ遺物", "SOURCE_RELIC_MANUAL_PICK": "手動で選んだ遺物", "SOURCE_RELIC_AUTO_MODE": "自動選択"});
+
+Object.assign(OG_LOCALES.ja, {"HW_TITLE": "ハロウィン", "HW_COMET": "かぼちゃ彗星", "HW_HUNT": "かぼちゃに灯をともす", "HW_LANTERN": "かぼちゃのランタン", "HW_SKY": "ハロウィンの空", "HW_CANDY": "お菓子", "HW_DAILY": "デイリーボーナス", "HW_BLESS": "ハロウィンの祝福", "HW_BLESS_DESC": "ハロウィンのあいだ、みんなの時間の流れ ×{0}", "HW_HAUNT": "おばけの宇宙", "HW_HAUNT_DESC": "おばけがエネルギーを少し食べる（生産 ×{0}）。{1}分以上たってから創世するとお菓子 +{2}（1日{3}回まで）", "HW_MISSIONS": "きょうの 3 つ", "HW_PARADE": "おばけの行進", "HW_ROAD": "ハロウィンの道", "HW_FARM": "かぼちゃ畑", "HW_SHOP": "お菓子のお店", "HW_DAILY_CLOCK": "毎日 0:00（日本時間）に新しくなる", "HW_NOT_SOLD": "いまは売っていない", "HW_ROAD_EXCLUDE": "道と畑でもらった分は数えない。使っても この数は減らない", "HW_PARADE_DESC": "30 分ごとに 3 分間。おばけにさわってつかまえよう", "HW_DAILY_TOTAL": "きょうの 3 つがそろった: お菓子 +{0}", "HW_OBJ_0": "魔女の横顔星雲", "HW_OBJ_1": "ジャック・オー・ランタン星雲", "HW_OBJ_2": "どくろ星雲", "HW_OBJ_3": "カシオペヤ座の幽霊", "HW_OBJ_4": "キャッツアイ星雲", "HW_OBJ_5": "コウモリの影", "HW_OBJ_6": "かぼちゃ星", "HW_OBJ_7": "悪魔の彗星", "HW_TITLE_0": "かぼちゃの観測者", "HW_TITLE_1": "ハロウィンの空守", "HW_TITLE_2": "お菓子あつめ", "HW_TITLE_3": "おばけ追い", "HW_TITLE_4": "ハロウィンの主", "HW_TITLE_5": "かぼちゃ農家", "HW_TITLE_6": "宇宙一のかぼちゃ農家", "HW_SHOP_0": "お菓子の祝福", "HW_SHOP_1": "満月の夜", "HW_SHOP_2": "おばけの衛星", "HW_SHOP_3": "キャンディコーンの足あと", "HW_SHOP_4": "遺物をひとつ", "HW_SHOP_5": "黒いコウモリ", "HW_SHOP_DESC_0": "時間の流れ ×{0}（{1}分）", "HW_SHOP_DESC_1": "エネルギーの生産 ×{0}（{1}分）", "HW_SHOP_DESC_2": "小さなおばけがまわりを回る（自分だけに見える・ずっと残る）", "HW_SHOP_DESC_3": "足あとがキャンディコーンの色になる（自分だけに見える・ずっと残る）", "HW_SHOP_DESC_4": "次の創世で遺物の提示がひとつ増える（1日1回）", "HW_SHOP_DESC_5": "黒いコウモリがついてくる（みんなに見える・ずっと残る）", "HW_MISSION_0": "デイリーボーナスを受け取る", "HW_MISSION_1": "おばけを {0} 匹つかまえる", "HW_MISSION_2": "おばけの行進に {0} 回入る", "HW_MISSION_3": "ワールドに {0} 分いる", "HW_MISSION_4": "ブーストを {0} 回使う", "HW_MISSION_5": "望遠鏡をのぞく", "HW_MISSION_6": "かぼちゃに灯を {0} 個ともす", "HW_CROP_0": "種", "HW_CROP_1": "芽", "HW_CROP_2": "つる", "HW_CROP_3": "花", "HW_CROP_4": "青いかぼちゃ", "HW_CROP_5": "大かぼちゃ", "HW_CROP_6": "ランタン", "HW_CROP_7": "おばけかぼちゃ", "HW_CROP_8": "かぼちゃの月", "HW_CROP_9": "かぼちゃの惑星", "HW_CROP_10": "かぼちゃ銀河", "EV_CHRISTMAS": "クリスマス", "HW_TIME": "10/26–11/3（日本時間）", "HW_SKY_RULE": "観測所を解放し、望遠鏡をのぞくと日本時間で1日1つ解放（順番どおり）。", "HW_DAILY_DAY": "日数", "HW_REWARD": "報酬", "HW_COST": "費用", "HW_CANDY_REQ": "累計獲得お菓子", "HW_MEMENTO": "記念品", "HW_PLOTS": "畑の数", "HW_NEXT_CROP": "次の作物", "HW_CROP_RATE": "1区画の基本産出/秒", "HW_HARVEST": "累計収穫", "HW_PAR_N": "おばけの数", "HW_PAR_CAP": "1日のお菓子付き上限", "HW_HUNT_CANDY": "1個発見", "HW_COMET_CANDY": "彗星を観測", "HW_MISSION_OR": "または", "HW_DAYS": "日", "HW_FARM_WARP": "畑の時間進行"});
+
+Object.assign(OG_LOCALES.ja, {"EV_ORNAMENTS": "オーナメント", "EV_HUNT": "オーナメントさがし", "EV_HUNT_12": "ワールドにオーナメントが 12 個かくれている", "EV_HUNT_TOUCH": "さわると見つけたことになる（ツリーに掛かる）", "EV_HUNT_LINK": "見つけるとツリーに掛かり、携帯パネルの「冬の空」に天体が 1 つ加わる", "EV_HUNT_TIER": "3 個見つけるごとに、ツリーが 1 段灯る", "EV_HUNT_ALL": "12 個すべて出ている", "EV_HUNT_HINT": "オーナメントがのこり 1〜2 個になると、携帯パネルの「オーナメント」ページにヒントが出る。場所ごとの「のこり n」の下に、何に付いているか、何のそばにあるかを、1 個につき 1 行で示す。", "EV_TREE_STAR": "星にさわって季節の記念をもらう", "EV_TREE_MORE": "ツリーの灯りがふえる", "EV_SNOW_GLOBE": "スノードーム", "EV_TITLE_SEEK": "冬の星さがし", "EV_TITLE_GUIDE": "冬の空の案内人", "EV_TITLE_LAMP": "灯りをつなぐ人", "EV_TITLE_SANTA": "サンタの見送り人", "EV_TREE_TIER4": "称号「{0}」とてっぺんの星", "EV_SANTA_CAL": "サンタとカレンダー", "EV_SANTA": "サンタ", "EV_SANTA_RULE": "毎時 0・20・40 分から 15 分間そりが空をわたり、そのあいだワールドにいれば見送り 1 回（「クリスマスの見た目と音」がオンのとき）。プレゼントはなくなり、もらったプレゼントは、1 つを見送り 1 回と数える。", "EV_SANTA_TITLE": "見送り 10 回で称号、20 回でそりの模型", "EV_SANTA_MODEL": "そりの模型", "EV_SANTA_ACTIVE": "サンタは {0} まで空をめぐる", "EV_SANTA_NEXT": "つぎのサンタは {0} から", "EV_SANTA_NEAR": "いまは {0}のあたり", "EV_CAL": "アドベントカレンダー", "EV_CAL_RULE": "窓のお願いは日本時間で毎日 1 つ。かなえると窓が開き、ひかりが 10 分ぶんもらえる。過ぎた日のお願いも {0} まで有効。", "EV_CAL_REWARD": "アドベントカレンダーを手に入れた（寝室のかべにかかる）", "EV_CAL_WINDOW": "{0} の窓 — 下の札に出す", "EV_LIGHT_MAX": "まとめて", "EV_LIGHT_MAX_RULE": "次の 1 段が安い順に、買えるだけのばす", "EV_LIGHT_WORLD": "ワールドの灯り {0}%", "EV_LIGHT_AREA_MULT": "灯したエリア {0} / {1} → ×{2}", "EV_LIGHT_COMPLETE": "ワールドがぜんぶ灯った！", "EV_LIGHT_LOCATION": "日本時間 12/20〜1/3。西の島のツリーで電飾をのばし、ワールドを灯す。オーナメントを見つけ、サンタを見送り、カレンダーのお願いをかなえる。", "EV_FX_ON": "オン — ツリー・かざり・雪・曲", "EV_FX_OFF": "オフ — ふつうの見た目と音", "EV_SCOPE_TOOLS": "やりかた", "EV_SCOPE_UNLOCK": "「{0}」は、望遠鏡で {1} 個見つけると使える（いま {2} 個）", "EV_SCOPE_FOUND": "望遠鏡で見つけた {0} / 12", "EV_SCOPE_MODE": "冬の望遠鏡", "EV_SCOPE_HELP": "1　上の 12 個から天体を選ぶ（クリックすると手がかりが出る）\n2　左の星図で、手がかりの星座をクリックする（望遠鏡がそこへ向く）\n3　WASD で少しずつ動かす（Shift でゆっくり）\n4　まん中の輪に、天体を 1 秒入れる", "EV_SCOPE_BONUS": "新しく見つけた天体は冬の空に加わり、ひかり +9%。12 個すべてで「{0}」がもらえる\nオーナメントで見た天体は、冬の空とツリーは進まないが、ひかり +3% はもらえる", "EV_ORN_HINT_0": "小さなツリーの枝", "EV_ORN_HINT_1": "リースの中", "EV_ORN_HINT_2": "島のふちの手すり", "EV_ORN_HINT_3": "ハブのバルコニーの手すり", "EV_ORN_HINT_4": "柱の足もと、内側", "EV_ORN_HINT_5": "ラウンジへの階段、踊り場の手すり", "EV_ORN_HINT_6": "操作盤の足もと", "EV_ORN_HINT_7": "橋のたもと、手すりの端の柱", "EV_ORN_HINT_8": "柱の足もと、外側", "EV_ORN_HINT_9": "寝室への階段、踊り場の手すり", "EV_ORN_HINT_10": "小さなツリーの枝。消灯だと見えない", "EV_ORN_HINT_11": "ツリーのいちばん下の枝", "EV_CAL_REQ_0": "ツリーの星にさわる", "EV_CAL_REQ_1": "オーナメントを {0} 個 見つける", "EV_CAL_REQ_2": "電飾を あわせて {0} 段 のばす", "EV_CAL_REQ_3": "サンタを {0} 回 見送る", "EV_CAL_REQ_4": "冬の望遠鏡の記録 {0} 個", "EV_CAL_REQ_5": "「{0}」の電飾をすべて完成させる", "EV_CAL_REQ_6": "ワールドの灯りを {0}% にする", "EV_CAL_PIC_0": "すばる", "EV_CAL_PIC_1": "ベル", "EV_CAL_PIC_2": "くつした", "EV_CAL_PIC_3": "シリウス", "EV_CAL_PIC_4": "ろうそく", "EV_CAL_PIC_5": "オリオン大星雲", "EV_CAL_PIC_6": "リース", "EV_CAL_PIC_7": "そり", "EV_CAL_PIC_8": "クリスマスツリー星団", "EV_CAL_PIC_9": "トナカイ", "EV_CAL_PIC_10": "スノードーム", "EV_CAL_PIC_11": "かに星雲", "EV_CAL_PIC_12": "星", "EV_CAL_PIC_13": "プレゼント", "EV_CAL_PIC_14": "ばら星雲", "EV_CAL_PIC_15": "雪の結晶", "EV_CAL_PIC_16": "雪だるま星雲", "EV_CAL_PIC_17": "キャンディ", "EV_CAL_PIC_18": "馬頭星雲", "EV_CAL_PIC_19": "冬の大三角", "EV_CAL_PIC_20": "初日の出", "EV_CAL_PIC_21": "冬のダイヤモンド", "EV_CAL_PIC_22": "彗星", "EV_SANTA_ROUTE_0": "こいぬ座", "EV_SANTA_ROUTE_1": "オリオン座", "EV_SANTA_ROUTE_2": "エリダヌス座", "EV_SANTA_ROUTE_3": "ふたご座", "EV_SANTA_ROUTE_4": "おうし座", "EV_SANTA_ROUTE_5": "すばる", "EV_SANTA_ROUTE_6": "とも座", "EV_SANTA_ROUTE_7": "おおいぬ座", "EV_SANTA_ROUTE_8": "オリオン大星雲", "EV_SANTA_ROUTE_9": "やまねこ座", "EV_SANTA_ROUTE_10": "ぎょしゃ座", "EV_SANTA_ROUTE_11": "ペルセウス座", "EV_BOARD": "クリスマス", "EV_SLEIGH_ROUTE": "飛行経路", "EV_LIGHT_INITIAL": "初期の光", "EV_LIGHT_ALL_LEVELS": "全灯りの合計段数", "EV_LIGHT_REWARD": "全10本の完成報酬", "EV_CAL_KEEP": "14窓の報酬", "EV_SNOW_LIMIT": "最大個数", "EV_SNOW_NEXT": "完成済み雪だるま", "EV_SNOW_PRICE": "次の雪だるまの費用", "EV_ORN_HINTS": "オーナメントのヒント", "EV_OWNED_LEVEL": "完成数", "EV_TITLE_REWARD": "報酬", "EV_TIMER_NEXT": "次の出発", "EV_TIMER_END": "終了時刻", "EV_SANTA_OFFSEASON": "開催期間のみ", "EV_SKY_REWARD": "望遠鏡の報酬"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_RELIC_NEXT_TIME": "次の遺物まで", "SOURCE_RELIC_WAITING": "祭壇にある遺物", "SOURCE_RELIC_AUTO_MODE": "遺物を自動で選ぶ", "SOURCE_RELIC_INTERVAL": "発見1回にかかる時間", "SOURCE_RELIC_BEFORE": "前", "SOURCE_RELIC_AFTER": "後", "SOURCE_RELIC_FIRST_GENESIS": "初回の創世", "SOURCE_RELIC_OFF": "オフ", "SOURCE_RELIC_ON": "オン", "SOURCE_RELIC_DELIVERED": "創世時に祭壇に並ぶ遺物", "SOURCE_RELIC_STOP": "見つからない（上限）", "SOURCE_RELIC_DELIVERY_RULE": "最初の創世のあとで、遺物が見つかるようになる。 見つけた遺物は、次の創世で祭壇に並び、選ぶまで待ってくれる。自動化の「起源」で「遺物を自動で選ぶ」をオンにすると、並んだときに自動で選ばれる。", "SOURCE_RELIC_SELECTION_RULE": "候補から1つを選ぶ。"});
+
+Object.assign(OG_LOCALES.ja, {"EV_CON_cma": "おおいぬ座", "EV_CON_cmi": "こいぬ座", "EV_CON_ori": "オリオン座", "EV_CON_tau": "おうし座", "EV_CON_gem": "ふたご座", "EV_CON_aur": "ぎょしゃ座", "EV_CON_lep": "うさぎ座", "EV_CON_eri": "エリダヌス座", "EV_CON_leo": "しし座", "EV_CON_vir": "おとめ座", "EV_CON_boo": "うしかい座", "EV_CON_crb": "かんむり座", "EV_CON_her": "ヘルクレス座", "EV_CON_lyr": "こと座", "EV_CON_cyg": "はくちょう座", "EV_CON_aql": "わし座", "EV_CON_sge": "や座", "EV_CON_del": "いるか座", "EV_CON_sco": "さそり座", "EV_CON_sgr": "いて座", "EV_CON_oph": "へびつかい座", "EV_CON_lib": "てんびん座", "EV_CON_crv": "からす座", "EV_CON_crt": "コップ座", "EV_CON_hya": "うみへび座", "EV_CON_cnc": "かに座", "EV_CON_cru": "みなみじゅうじ座", "EV_CON_cen": "ケンタウルス座", "EV_CON_car": "りゅうこつ座", "EV_CON_vel": "ほ座", "EV_CON_pup": "とも座", "EV_CON_peg": "ペガスス座", "EV_CON_and": "アンドロメダ座", "EV_CON_tri": "さんかく座", "EV_CON_ari": "おひつじ座", "EV_CON_psc": "うお座", "EV_CON_aqr": "みずがめ座", "EV_CON_cap": "やぎ座", "EV_CON_psa": "みなみのうお座", "EV_CON_cet": "くじら座", "EV_CON_cas": "カシオペヤ座", "EV_CON_cep": "ケフェウス座", "EV_CON_per": "ペルセウス座", "EV_CON_uma": "おおぐま座", "EV_CON_umi": "こぐま座", "EV_CON_dra": "りゅう座", "EV_CON_cvn": "りょうけん座", "EV_CON_com": "かみのけ座", "EV_CON_ser": "へび座", "EV_CON_sct": "たて座", "EV_CON_mon": "いっかくじゅう座", "EV_CON_col": "はと座", "EV_CON_gru": "つる座", "EV_CON_phe": "ほうおう座", "EV_CON_tuc": "きょしちょう座", "EV_CON_dor": "かじき座", "EV_CON_hyi": "みずへび座", "EV_CON_pav": "くじゃく座", "EV_CON_tra": "みなみのさんかく座", "EV_CON_ara": "さいだん座", "EV_CON_lup": "おおかみ座", "EV_CON_cra": "みなみのかんむり座", "EV_CON_vul": "こぎつね座", "EV_CON_scl": "ちょうこくしつ座", "EV_CON_for": "ろ座", "EV_STAR_sirius": "シリウス", "EV_STAR_procyon": "プロキオン", "EV_STAR_betelgeuse": "ベテルギウス", "EV_STAR_rigel": "リゲル", "EV_STAR_mintaka": "ミンタカ", "EV_STAR_alnilam": "アルニラム", "EV_STAR_alnitak": "アルニタク", "EV_STAR_aldebaran": "アルデバラン", "EV_STAR_castor": "カストル", "EV_STAR_pollux": "ポルックス", "EV_STAR_capella": "カペラ", "EV_STAR_arneb": "アルネブ", "EV_STAR_nihal": "ニハル", "EV_STAR_achernar": "アケルナル", "EV_STAR_acamar": "アカマル", "EV_STAR_regulus": "レグルス", "EV_STAR_spica": "スピカ", "EV_STAR_arcturus": "アークトゥルス", "EV_STAR_vega": "ベガ", "EV_STAR_deneb": "デネブ", "EV_STAR_altair": "アルタイル", "EV_STAR_antares": "アンタレス", "EV_STAR_acrux": "アクルックス", "EV_STAR_mimosa": "ミモザ", "EV_STAR_gacrux": "ガクルックス", "EV_STAR_rigilkent": "リギル・ケンタウルス", "EV_STAR_hadar": "ハダル", "EV_STAR_canopus": "カノープス", "EV_STAR_fomalhaut": "フォーマルハウト", "EV_STAR_polaris": "北極星", "EV_STAR_sun": "太陽", "EV_STAR_moon": "月", "EV_STAR_mercury": "水星", "EV_STAR_venus": "金星", "EV_STAR_mars": "火星", "EV_STAR_jupiter": "木星", "EV_STAR_saturn": "土星", "EV_STAR_uranus": "天王星", "EV_STAR_neptune": "海王星", "EV_STAR_ceres": "ケレス", "EV_STAR_pluto": "冥王星", "EV_PAGE_N": "北の空", "EV_PAGE_RANGE_N": "赤緯 +40° 以北", "EV_PAGE_AUT": "秋の星座", "EV_PAGE_RANGE_AUT": "赤経 20時12分〜3時48分", "EV_PAGE_WIN": "冬の星座", "EV_PAGE_RANGE_WIN": "赤経 2時12分〜9時48分", "EV_PAGE_SPR": "春の星座", "EV_PAGE_RANGE_SPR": "赤経 8時12分〜15時48分", "EV_PAGE_SUM": "夏の星座", "EV_PAGE_RANGE_SUM": "赤経 14時12分〜21時48分", "EV_PAGE_S": "南の空", "EV_PAGE_RANGE_S": "赤緯 −40° 以南", "EV_PAGE_WINTER_HINT": "冬の空の 12 個は、どれも「{0}」のページにある", "SOURCE_RELIC_STOP": "これ以上は見つからない (次の創世まで)", "SOURCE_RELIC_SCORE": "遺物の直感・評価", "SOURCE_RELIC_PATROL_COMPLETE": "探査機の巡回完了"});
+
+Object.assign(OG_LOCALES.ja, {"HIGH_RUNG_PRED_NOTE": "歪み計算の高階層エネルギー対数／質量対数の傾きを直近の実測創世に合わせ、通常宇宙の後続質量と活性・休眠時間を逆算する。円盤固定・元素上限を仮定する。破線は推定であり、実際のシミュレーションは変わらない。"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_CROWN_JET":"ジェット","SOURCE_CROWN_JET_DESC":"若い星が両極から噴く流れ。部屋の全員に同時に、30 分ごとに 5 分出る。熱の祭壇か観測所で観測すると、その場で星の質量が増える（上乗せ）。量は、前の上乗せから限界の速さで育つ分の %（観測 / 自動）。育ちはじめの約 12 分は除く。","SOURCE_CROWN_JET_CHANNEL":"ジェットの通り道","SOURCE_CROWN_GAS_CLOUD":"ガスの雲","SOURCE_CROWN_GROWTH_LIMIT":"成長の限界","SOURCE_CROWN_GAS_DESC":"冠の星をかこむガスの雲。潜熱で広げると、成長の限界が上がる。星が育つと、さらに広げられる。","SOURCE_CROWN_CHANNEL_DESC":"ジェットが吹きぬける道。潜熱で広げると、ジェットを自分で観測したときの上乗せが増える。冠の星②から広げられる。","SOURCE_TRANSIENT_BOOST_DURATION":"観測ボーナス継続時間","SOURCE_CROWN_JET_INTERVAL":"噴流の間隔","SOURCE_CROWN_JET_WINDOW":"噴流の継続時間","SOURCE_CROWN_JET_MANUAL":"観測追加","SOURCE_CROWN_JET_AUTO":"自動追加","SOURCE_CROWN_MASS":"冠の星の質量","SOURCE_CROWN_TARGET":"点火に必要な質量","SOURCE_CROWN_ELAPSED":"前回の追加からのゲーム時間","SOURCE_CROWN_LIMIT_MULT":"成長限界倍率","SOURCE_CROWN_MANUAL_RATE":"観測追加割合","SOURCE_CROWN_AUTO_RATE":"自動追加割合","SOURCE_CROWN_EFFECTIVE_LEVEL":"有効Lv"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_CROWN_STAR_REQ":"次の Lv は、冠の星{0}が育ち始めると開く","SOURCE_CROWN_MASS_REQ":"次の Lv は {0} 太陽質量で開く"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_CROWN_JET_MECHANISM": "噴流の仕組み"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_CROWN_IGNITION_TIME":"点火までの時間","SOURCE_CROWN_NATURAL_TIME":"自然落下時","SOURCE_CROWN_ETA_NOTE":"ガス雲拡張・噴流追加・外部加速を含まない、種から点火までの基準時間。","SOURCE_CROWN_EXPANSION_TARGET":"拡張するLv","SOURCE_CROWN_SEED_MASS":"初期質量","SOURCE_CROWN_SOLAR_MASS":"太陽質量"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_CROWN_READY":"冠の星{NUMBER} 点火","SOURCE_CROWN_LAW_REQUIREMENT":"法則の条件"});
+
+Object.assign(OG_LOCALES.ja, {"SOURCE_CROWN_JET_SUMMARY":"熱の祭壇または観測所で観測すると質量がその場で増加し、見逃すと自動追加されます。増加量は前回の追加以後の成長限界に基づきます。星の成長開始後約12分間は対象外です。","SOURCE_CROWN_PER_EXPANSION":"1回の拡張効果","SOURCE_CROWN_VIEW_LEVEL":"レベルを確認","SOURCE_CROWN_EXPAND_COST":"拡張費用","SOURCE_CROWN_LEVEL_EFFECT":"このLvの効果","SOURCE_CROWN_UNLOCK":"解放条件","SOURCE_CROWN_UNLOCK_MASS":"冠の星{STAR}：{MASS}太陽質量","SOURCE_CROWN_UNLOCK_STAR":"冠の星{STAR}の成長開始"});
+
+Object.assign(OG_LOCALES.ja, {"HW_FIELD_LEVEL":"畑の段（1 段ごとに とれる数 ×10）","HW_FARM_MILESTONE_NOTE":"とれたかぼちゃの数で（使っても減らない）","HW_FARM_EXTRA":"もっと とれる","HW_FARM_PASSIVE":"ワールドにいるあいだ、かぼちゃは自然に増える","HW_FARM_GHOST":"お菓子つきのおばけ 1 匹で {0} 分ぶん","HW_FARM_MISSION":"「きょうの 3 つ」を ひとつ終えると {0} 分ぶん","HW_FARM_ALL":"3 つ ぜんぶ終えると さらに {0} 分ぶん","HW_BOARD":"イベントボード","HW_PARADE_INTERVAL":"行進の間隔","HW_PARADE_DURATION":"行進の継続時間","HW_SHOP_LEGACY":"その他の商品","HW_MEMENTOS":"記念品と称号"});
+
+Object.assign(OG_LOCALES.ja,{"CW_NODE_local": "局部銀河群", "CW_NODE_virgo": "おとめ座銀河団", "CW_NODE_fornax": "ろ座銀河団", "CW_NODE_centaurus": "ケンタウルス座銀河団", "CW_NODE_hydra": "うみへび座銀河団", "CW_NODE_attractor": "大引力源（じょうぎ座銀河団）", "CW_NODE_pavo": "くじゃく座・インディアン座超銀河団", "CW_NODE_perseus": "ペルセウス座・うお座超銀河団", "CW_NODE_coma": "かみのけ座銀河団", "CW_NODE_hercules": "ヘルクレス座超銀河団", "CW_NODE_shapley": "シャプレー超銀河団", "CW_NODE_horologium": "とけい座超銀河団", "CW_NODE_borealis": "かんむり座超銀河団", "CW_NODE_ursa": "おおぐま座超銀河団", "CW_NODE_sloan": "スローン・グレートウォール", "CW_NODE_cfa": "CfA2 グレートウォール", "CW_NODE_a2399": "エイベル 2399", "CW_NODE_ophiuchus": "へびつかい座銀河団", "CW_NODE_a400": "エイベル 400", "CW_NODE_a2199": "エイベル 2199", "CW_NODE_a3376": "エイベル 3376", "CW_NODE_ngc5044": "NGC 5044 銀河群", "CW_NODE_eridanus": "エリダヌス座銀河群", "CW_NODE_antlia": "ポンプ座銀河団", "CW_NODE_a2319": "エイベル 2319", "CW_NODE_a539": "エイベル 539", "CW_NODE_a2589": "エイベル 2589", "CW_NODE_a2256": "エイベル 2256", "CW_NODE_a2634": "エイベル 2634", "CW_NODE_a3744": "エイベル 3744", "CW_VOID_local-void": "局部空洞", "CW_VOID_sculptor": "ちょうこくしつ座の空洞", "CW_VOID_taurus": "おうし座の空洞", "CW_VOID_microscopium": "けんびきょう座の空洞", "CW_VOID_capricornus": "やぎ座の空洞", "CW_VOID_bootes": "うしかい座の空洞", "CW_VOID_dipole": "ダイポール・リペラー", "CW_SURVEY_hydra-centaurus": "うみへび座・ケンタウルス座の方向", "CW_SURVEY_coma": "かみのけ座の方向", "CW_SURVEY_hercules-bootes": "ヘルクレス座・うしかい座の方向", "CW_SURVEY_pegasus-pisces": "ペガスス座・うお座の方向", "CW_SURVEY_eridanus-horologium": "エリダヌス座・とけい座の方向", "CW_SURVEY_ophiuchus-pavo": "へびつかい座・くじゃく座の方向"});
+
+Object.assign(OG_LOCALES.ja,{"CW_STAGE1": "第1段階：ラニアケアの流れ", "CW_STAGE1_DESC": "糸を張り、物質を運ぶ。大引力源へ接続する糸を除くラニアケア内部の累積流量が700に達すると、大引力源が現れる。", "CW_STAGE1_TARGET": "累積流量の目標", "CW_STAGE2": "第2段階：大引力源の質量", "CW_STAGE2_DESC": "大引力源が現れたら、下記の重要な結び目を一つの網につなぎ、初期質量から339増やす。両方を満たすと第XI時代が完了する。", "CW_STAGE2_TARGET": "必要な質量増加", "CW_INCOME_RULE": "ゲーム内60秒ごとに精算。真空エネルギー/時 = (200000 × 総流量 + 175000 × 囲んだ空洞数) × (1 + 0.5 × 囲んだ空洞数)。", "CW_SURVEY_RULE": "探査は潜熱を消費。初回700、以降×1.15。6～18分で未発見の結び目を2～5個（残数以下）発見する。大引力源は探査では現れない。", "CW_STRAND_RULE": "大引力源が現れた後、そこへつながる張った糸（分水界を除く）に重ね糸を追加できる。各2本、全体8本まで。1本ごとに容量+6。価格は全体の重ね糸数で上がり、初回は真空エネルギー1000000、潜熱200。", "CW_THREAD_RULE": "通常の糸の容量は2、ものさしの糸は2.5、分水界の糸は0。ただし結び目の接続や空洞の囲いには使える。", "CW_ENRICH_RULE": "接続済みの結び目には超新星の灰64を一度だけ使え、新たな物質の集積が×1.7になる。", "CW_CAPACITY": "輸送容量", "CW_RAISED_COUNT": "張った糸の数", "CW_THREAD_COST": "糸を張る費用", "CW_SELECT_HINT": "結び目・糸・空洞・探査範囲を選ぶと詳細が表示される。参考図であり実際の進行状況ではない。"});
+
+Object.assign(OG_LOCALES.ja,{"CW_ROUTE": "購入攻略", "CW_ROUTE_ASSUMPTIONS": "無限資源、XI初回、ランダム探査なし。ゲーム内60秒ごとの本来の精算。購入可能な糸は即座に張り、クリック間隔は無視する。", "CW_ROUTE_ENRICH": "接続した結び目にはすぐ超新星の灰を撒き、大引力源の公開後は4本の対象糸にそれぞれ2本ずつ重ねる。", "CW_ROUTE_ALL": "購入可能な糸をすべて張る", "CW_ROUTE_BEST": "局所最適解", "CW_ROUTE_BOUND": "理論下限時間", "CW_ROUTE_TRIALS": "探索した経路数", "CW_ROUTE_UNPROVED": "局所最適解", "CW_ROUTE_PROVED": "理論下限に達したため最適性が証明された。", "CW_ROUTE_BEFORE": "大引力源の公開前", "CW_ROUTE_AFTER": "大引力源の公開後", "CW_ROUTE_DURATION": "段階のゲーム時間", "CW_ROUTE_SKIP": "見送る糸", "CW_ROUTE_SKIP_NOTE": "XI完了まではこれらを張らない。同じ結び目から出る流量は張った複数の糸に分配される。糸を選ぶと地図で位置を確認できる。"});
+
+Object.assign(OG_LOCALES.ja,{"CW_STAGE1_SHORT": "目標到達で大引力源が現れる。", "CW_GOAL_LINK": "同時に以下の結び目を大引力源につなぐ。", "CW_SETTLE": "精算間隔（ゲーム時間）", "CW_UNIT_FLOW": "流量1あたりの真空エネルギー/時", "CW_INCOME_SHORT": "糸の流量収入と空洞の基礎収入を足し、空洞加速倍率を掛ける。", "CW_AUTO_SHORT": "収益・囲み直前の空洞・ものさしの糸を優先。", "CW_SURVEY_AUTO_SHORT": "未発見の結び目が最も多い方向を優先。", "CW_RESERVE": "潜熱の保持量", "CW_SURVEY_COST": "初回探査費用", "CW_SURVEY_GROWTH": "費用増加", "CW_SURVEY_TIME": "探査時間", "CW_SURVEY_REVEAL": "発見する結び目の数", "CW_SURVEY_SHORT": "大引力源は探査で発見できない。", "CW_PER_THREAD": "糸ごとの上限", "CW_TOTAL_STRAND": "全体上限", "CW_STRAND_CAP": "重ね糸1本の容量", "CW_STRAND_SHORT": "大引力源公開後、その接続糸（分水界を除く）に重ねられる。", "CW_ENRICH_SHORT": "接続した結び目ごとに一度だけ。"});
+
+Object.assign(OG_LOCALES.ja,{"CW_VOID_INCOME": "空洞1個あたりの真空エネルギー/時", "CW_VOID_SPEED": "空洞ごとの流れ加速", "CW_ROUTE_DETAIL": "購入順序を見る"});
+
+Object.assign(OG_LOCALES.ja,{"CW_ROUTE_ASSUMPTIONS": "無限資源、XI初回、ランダム探査なし。ゲーム内60秒ごとに精算し、記載の時刻に購入する。", "CW_ROUTE_ENRICH": "記載の順序で超新星の灰を撒き、重ね糸を張る。", "CW_ROUTE_UNPROVED": "局所最適解", "CW_ROUTE_COST_TOTAL": "総購入費用", "CW_ROUTE_PRIORITY": "所要時間を優先し、同じ場合は真空エネルギー、星屑結晶、超新星の灰、潜熱の順に比較。"});
+
+Object.assign(OG_LOCALES.ja, {"FV_COLLAPSE_TIME": "崩壊時刻", "FV_TREMOR_TIME": "振動時刻", "FV_COLLAPSE_SCOPE": "停止せず壁の支えもない通常の泡。単独の真の真空は崩壊しない。時間は加速前の秒数、確率は一様乱数による近似。", "FV_OPTIMAL_STOP": "自動停止（最適）", "FV_OPTIMAL_SCOPE": "最適な自動停止には壁の声が必要。単独の真の真空と支えのある泡はVIII層で完全崩壊する。"});
+
+Object.assign(OG_LOCALES.ja, {"FV_SHOP_RUNG_GAP": "段差（最大25）", "SOURCE_VACUUM_BRACE_NOTE": "次の通常の泡壁は崩壊しない。一つだけ準備可能。", "SOURCE_VACUUM_RIPE_NOTE": "泡を即座に1個加える。各谷4回まで、最深の谷では購入不可。", "CF_MECHANISM_XI": "XI 宇宙の網", "CW_MECHANISM": "宇宙の網の仕組み", "CW_NODE_MASS": "節点の質量", "CW_OUTGOING_COUNT": "流出フィラメント数", "CW_FLOW_IN": "流入量", "CW_FLOW_OUT": "流出量", "CW_MASS_NEXT": "精算後の質量", "CW_LENGTH_FACTOR": "フィラメント長倍率", "CW_SURVEY_COUNT": "探査回数", "CW_WEB_COMPLETED": "宇宙の網完成"});
+
+Object.assign(OG_LOCALES.ja, {"CW_BASE_ACCRETION": "基礎新物質集積", "CW_LENGTH_MPC": "長さ（Mpc）"});
+
+Object.assign(OG_LOCALES.ja, {"FV_PURCHASE_COUNT": "購入回数", "FV_COUNT_TOTAL": "累計", "FV_COUNT_VALLEY": "この谷", "FV_CURRENT_VALLEY": "現在の谷", "FV_SINGLE_BUBBLE": "単独の泡", "SOURCE_VACUUM_FULL_NEWEST": "完全衰変報酬（現在の谷、単独の泡）", "SOURCE_VACUUM_BRACE_COUNT": "累計購入回数", "SOURCE_VACUUM_RIPE_COUNT": "この谷の購入回数", "CW_INITIAL_MASS": "初期節点質量", "CW_CATALOG_MASS": "設定天体質量"});
+
+Object.assign(OG_LOCALES.ja, {"FV_TAB_BUBBLES": "泡", "FV_UNIFORM_RANDOM": "一様乱数"});
+
+Object.assign(OG_LOCALES.ja, {"FV_CONSOLE": "真空の操作盤"});
+
+Object.assign(OG_LOCALES.ja, {"FV_CLEAR_ESTIMATE": "クリア予測", "FV_ESTIMATE_ASSUMPTIONS": "真空エネルギー0から開始。最適自動、全研究、最大段差・収穫、泡や支えの追加購入なし、潜熱は十分。1024回の乱数試行の平均で保証値ではない。全15組の経路では最初の真の真空の完全衰変前に組合せを完成させる。", "FV_ESTIMATE_HEAT": "必要潜熱", "FV_ESTIMATE_POLICY": "組合せ方針", "FV_ESTIMATE_TIME": "予想時間", "FV_ESTIMATE_none": "組合せなし", "FV_ESTIMATE_earlyPartial": "最初の5谷で組合せ後クリア", "FV_ESTIMATE_earlyAll": "早期に全組合せ完成", "FV_ESTIMATE_lateAll": "最後の谷で全組合せ完成"});
+
+Object.assign(OG_LOCALES.ja, {"FV_ESTIMATE_DIG_COST": "全発掘消費", "FV_ESTIMATE_RESEARCH_COST": "全研究消費", "FV_ESTIMATE_TOTAL_COST": "総消費", "FV_ESTIMATE_BUBBLES": "消費した泡の数", "FV_ESTIMATE_VE_GAIN": "真空エネルギー総獲得量", "FV_ESTIMATE_VE_REMAIN": "真空エネルギー残高"});
+
+Object.assign(OG_LOCALES.ja, {"CW_ROUTE_FINITE_ASSUMPTIONS": "Xで15組を集めてクリア後、単独の真の真空のみ自動完全衰変。潜熱十分、探査・追加加速なし。", "CW_ROUTE_INITIAL": "初期資源", "CW_ROUTE_TRUE_INCOME": "単独の真の真空1泡の報酬", "CW_ROUTE_TRUE_INTERVAL": "真の真空生成間隔", "CW_ROUTE_REMAINING": "完了後の残り資源"});
+
+Object.assign(OG_LOCALES.ja, {"FV_ESTIMATE_ASSUMPTIONS": "真空エネルギー0から開始。最適自動、全研究、最大段差・収穫、泡や支えの追加購入なし、潜熱は十分。層の確率から各泡の期待報酬・時間を直接計算し、購入と発掘を期待値で進める（全過程の期待状態推定）。全15組は初の真の真空完全衰変前に完成。"});
+
+Object.assign(OG_LOCALES.ja, {"CW_ROUTE_FINITE_ASSUMPTIONS": "Xで15組を集めてクリア後、単独の真の真空のみ自動完全衰変。潜熱十分、探査・追加加速なし。", "CW_ROUTE_UNPROVED": "局所最適解", "CW_ROUTE_SKIP": "クリア前に購入しない糸"});
+
+Object.assign(OG_LOCALES.ja, {"CW_ROUTE_AUTO_NOTE": "糸の自動接続はゲームのルールに従い、重ね糸は手動購入。"});

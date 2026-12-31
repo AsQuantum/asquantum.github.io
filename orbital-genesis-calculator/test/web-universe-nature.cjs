@@ -19,7 +19,7 @@ await ev("(()=>{const s=structuredClone(__natureFrame.genesis);OGGenesisRuntime.
 assert(await ev("document.querySelector('.late-nature-history-detail').textContent.includes(t('LATE_NATURE_NOW'))"));
 await ev("document.querySelector('[data-view-target=simulation]').click();document.querySelector('#ogFullControlTabs [data-full-section=formula]').click()");
 const report=await ev("(()=>{const key=OGFormulaPrefab.mainFormulaKeys().find(k=>k.endsWith('catalog:VI:nature'));OGFormulaPrefab.inspectMainFormula(key);const r=document.querySelector('#ogFullFormula [data-search-target]');return {key,lines:[...r.querySelectorAll('.og-named-equation')].map(e=>e.dataset.tex),errors:r.querySelectorAll('.katex-error').length,text:r.textContent}})()");
-assert.equal(report.errors,0);assert(report.lines.some(x=>x.includes('86')&&x.includes('14'))&&report.lines.some(x=>x.includes('12.29'))&&report.lines.some(x=>x.includes('4.67')));assert(report.text.includes(await ev("t('LATE_NATURE_PITY')")));
+assert.equal(report.errors,0);assert(report.lines.some(x=>x.includes('86')&&x.includes('14'))&&report.lines.some(x=>x.includes('35\\%'))&&report.lines.some(x=>x.includes('4\\%')));assert(report.lines.some(x=>x.includes("100\\%")&&x.includes("=9")));assert(!report.lines.some(x=>x.includes("17.98")));
 await ev("document.querySelector('[data-view-target=multiverse]').click()");
 await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 await ev("document.querySelector('[aria-controls=lateVI-late_multi-pane-1]').click()");await wait(300);

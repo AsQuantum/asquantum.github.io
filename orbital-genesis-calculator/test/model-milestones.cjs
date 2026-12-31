@@ -9,7 +9,8 @@ const read=(peak,cap,record=0)=>M.simulate({...opts,resume:{...initial,record,en
 const settle=(peak,cap,record=0)=>M.simulate({...opts,resume:read(peak,cap,record),manual:{kind:'supernova'}}).points[0];
 assert.equal(read(1e44,46).milestoneRecord,0);
 assert.equal(settle(1e44,46).milestoneRecord,44);
-assert.equal(settle(1e46,44).milestoneRecord,44);
+assert.equal(settle(1e46,44).milestoneRecord,46); // Source display floor e50 even if raw progress is below 50.
+assert.equal(settle(1e60,50).milestoneRecord,50);
 assert.equal(settle(1e46,46).milestoneRecord,46);
 assert.equal(settle(1e44,46,45).milestoneRecord,45);
 const replay=M.simulate({startPreset:'full-map',seconds:180,policy:'none',gameNova:false,autoChallenges:false,autoStars:false,autoCollapse:false});
@@ -50,12 +51,12 @@ const after=M.simulate({...opts,resume:{...collapsed,energy:1e64,peak:1e64},manu
 assert.equal(after.record,153);assert.equal(after.milestoneRecord,153);assert.equal(after.totalPeak,1e158);
 console.log('PASS supernova record cannot inherit a previous collapse peak');
 
- // Purchase deductions before a manual supernova affect the recorded energy.
+ // Source DoSupernovaCore records the shared effective peak, not the post-purchase wallet.
 const spent=M.simulate({...opts,resume:{...preCollapse,energy:1e150},manual:{kind:'supernova'}}).points[0];
-assert.equal(spent.record,153);assert.equal(spent.totalPeak,1e158);
+assert.equal(spent.record,158);assert.equal(spent.totalPeak,1e158);
 const improved=M.simulate({...opts,resume:{...preCollapse,energy:1e156},manual:{kind:'supernova'}}).points[0];
-assert.equal(improved.record,156);assert.equal(improved.milestoneRecord,156);
-console.log('PASS record uses settlement energy instead of purchase-time peak');
+assert.equal(improved.record,158);assert.equal(improved.milestoneRecord,158);
+console.log('PASS record uses source effective peak, not the purchase-depleted energy');
 
 // The milestone unlocked by this very reset cannot protect its old star map.
 const fullMap=Array.from({length:37},(_,i)=>i);
@@ -123,17 +124,20 @@ const peakRestored=M.simulate({...opts,resume:{...peakFrame,energy:4.46e202,peak
 assert.ok(Math.abs(10**(OGWide.log(peakRestored.novaReward)-Math.log10(4e27))-1)<.002);
 console.log('PASS controlled peak depletion');
 
-// Automatic reset uses only this tick's pre-debit snapshot. Manual resets keep the balance rule.
+// Automatic and manual reset share the peak of the current round.
 const autoSeed={...fullSeed,energy:7.796018477920706e39,prePurchaseEnergy:4.296025357549624e40,peak:1e44,totalPeak:1e60,record:0,milestoneRecord:0,novaGameAge:300};
 const auto=M.simulate({...opts,seconds:.1,resume:autoSeed,policy:'cap'}),autoFrame=auto.points.find(f=>f.event==='supernova');
-assert.ok(autoFrame);assert.equal(autoFrame.record,M.milestoneProgress(autoSeed.prePurchaseEnergy,autoSeed.cap));assert.ok(autoFrame.record<44);
+assert.ok(autoFrame);assert.equal(autoFrame.record,M.milestoneProgress(autoSeed.peak,autoSeed.cap));
 const manual=M.simulate({...opts,resume:autoSeed,manual:{kind:'supernova'}}).points[0];
-assert.ok(manual.record<40);
+assert.equal(manual.record,M.milestoneProgress(autoSeed.peak,autoSeed.cap));
 const reset=OrbitalModel.manualAction(autoSeed,'touch');assert.equal(reset.prePurchaseEnergy,reset.energy);
-console.log('PASS automatic current-tick snapshot, manual balance and old peak isolation');
+console.log('PASS source common current-round peak for both auto and manual resets');
 
-// Video-based Si0 retention; retained dust is not credited to lifetime earnings again.
-for(const [before,after] of [[424000,4240],[429000,4290],[407000,4070],[295800,2958],[99,0],[0,0]]){
+// Source function_68 preserves fractional carried dust; starting dust is not lifetime income.
+assert.equal(M.startingDust(0,{Si:0},1000),1000);
+assert.equal(M.startingDust(12345,{Si:1},1000),1000);
+assert.equal(M.startingDust(200000,{Si:1},1000),2000);
+for(const [before,after] of [[424000,4240],[429000,4290],[407000,4070],[295800,2958],[99,.99],[0,0]]){
  assert.equal(M.startingDust(before,{Si:0}),after);
  const seed={...fullSeed,energy:1e50,peak:1e50,dust:before,earned:before+1000,totalEarnedDust:before+2000,record:45,milestoneRecord:45};
  const r=M.simulate({...opts,resume:seed,manual:{kind:'supernova'}}),f=r.points[0];
@@ -144,8 +148,23 @@ for(const [before,si,expected,topUp] of [[0,1,100,100],[5000,1,100,50],[10000,1,
  assert.equal(M.startingDust(before,{Si:si}),expected);
  const seed={...fullSeed,energy:1e50,peak:1e50,dust:before,earned:before,totalEarnedDust:before+2000,record:45,milestoneRecord:45,levels:{...fullSeed.levels,Si:si}};
  const f=M.simulate({...opts,resume:seed,manual:{kind:'supernova'}}).points[0];
- assert.equal(f.dust,expected);assert.equal(f.totalEarnedDust,seed.totalEarnedDust+topUp);
+ assert.equal(f.dust,expected);assert.equal(f.totalEarnedDust,seed.totalEarnedDust);
 }
 const capped=M.simulate({...opts,resume:{...fullSeed,energy:1e54,peak:1e54,cap:50},manual:{kind:'supernova'}}).points[0];
 assert.equal(capped.record,50);assert.equal(Math.max(1,capped.record-39),11);
 console.log('PASS 1% Si0 retention, lifetime accounting, Si minimum and top-up accounting and capped Rebirth x11');
+
+{
+ const optimal=OGSupernovaProgression.novaOptimalBeforeBreach;
+ const ctx={peak:1e42,cap:50,gameAge:21,roundGameAge:21,record:45,lifeCount:1,gain:30,cumulative:100};
+ assert(optimal(ctx));assert(!optimal({...ctx,gameAge:20}));assert(!optimal({...ctx,gain:29}));
+ assert(optimal({...ctx,gain:29,gameAge:300}));assert(!optimal({...ctx,gameAge:.95,lifeCount:0}));
+ assert(optimal({...ctx,gameAge:1,lifeCount:0}));assert(!optimal({...ctx,gain:0,lifeCount:0}));
+ assert(!optimal({...ctx,record:40,peak:1e43,gameAge:300,roundGameAge:299}));
+ assert(optimal({...ctx,record:40,peak:1e43,gameAge:300,roundGameAge:300}));
+ assert(optimal({...ctx,peak:1e50,gameAge:1}));
+}
+console.log('PASS source optimal nova: first lifetime, minimum age, 20s, 30%, 300s, record hold and ceiling');
+
+assert.equal(OGSupernovaProgression.nextGate([]),50);assert.equal(OGSupernovaProgression.nextGate([2,4]),114);assert.equal(OGSupernovaProgression.nextGate(Array.from({length:8},(_,i)=>i)),306);
+console.log('PASS source NovaGate counts completed anomalies, independent of record milestones');

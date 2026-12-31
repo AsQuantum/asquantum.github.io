@@ -117,7 +117,7 @@ await ev("document.querySelector('#late-origin-tree-pane-1 .late-node:nth-child(
 assert.equal(await ev("OGGenesisFormulas.groups()[0].get()[0].title"),'事件之记忆');
 assert.equal(await ev("OGGenesisFormulas.groups().filter(g=>g.category==='LATE_ORIGIN_TREE').length"),38);
 assert.equal(await ev("OGGenesisFormulas.groups().filter(g=>g.category==='LATE_RELICS').length"),56);
-assert.equal(await ev("OGGenesisFormulas.groups().filter(g=>g.category==='LATE_COMMON_MECHANICS').length"),4);
+assert.equal(await ev("OGGenesisFormulas.groups().filter(g=>g.category==='LATE_COMMON_MECHANICS').length"),3);
 await ev("OGFormulaPrefab.open('V','relic:general')");
 assert.equal(await ev("document.querySelector('#ogFormulaPopup [data-pocket-formula]').dataset.pocketFormula"),'combined|relic-mechanism');
 assert.equal(await ev("document.querySelectorAll('#ogFormulaPopup [data-formula-menu]').length"),0);
@@ -150,8 +150,8 @@ const current=()=>ev("document.querySelector('.late-current-layout').textContent
 const beforeDist=await current();
 assert.deepEqual(await eligible(),{c:[],p:[]});
 await dist(0,1,2);assert.deepEqual(await eligible(),{c:[],p:[]});
-assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-summary-metric strong')].map(e=>e.textContent)"),['×1.65','×1.16','×2.89','×1.63']);
-assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-removal-value:not([hidden])')].map(e=>e.textContent)"),['×1.65 → ×1.00','×1.16 → ×1.00','×2.89 → ×1.00','×1.63 → ×1.00']);
+assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-summary-metric strong')].map(e=>e.textContent)"),['×1.65','×1.16','×2.89','×1.63','×1.18']);
+assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-removal-value:not([hidden])')].map(e=>e.textContent)"),['×1.65 → ×1.00','×1.16 → ×1.00','×2.89 → ×1.00','×1.63 → ×1.00','×1.18 → ×1.00']);
 assert.equal(await ev("document.querySelector('.late-dist-removal-title').textContent"),'移除「沉重引力」');
 assert.equal(await ev("document.querySelector('[data-da-level=\"0\"]').value"),'2');
 
@@ -178,7 +178,7 @@ assert.deepEqual(await ev("[...document.querySelectorAll('[data-selected-pair]')
 assert.deepEqual(await ev("(()=>{const old=OGDistortionDraft.snapshot();OGDistortionDraft.update({levels:[0,1,4,3,3,0,0,0]});const o={pairs:[...document.querySelectorAll('[data-selected-pair]')].map(x=>[+x.dataset.selectedPair,[...x.querySelectorAll('[data-pair-member]')].map(y=>+y.dataset.pairMember)]),effects:[...document.querySelectorAll('[data-effect-distortion]')].map(e=>+e.dataset.effectDistortion).sort((a,b)=>a-b),loose:document.querySelectorAll('.late-overlap-pair').length,standalone:[...document.querySelectorAll('.late-dist-current-list > [data-effect-distortion]')].map(e=>+e.dataset.effectDistortion)};OGDistortionDraft.update(old);return o})()"),{pairs:[[6,[4,1]],[7,[3,4]]],effects:[1,2,3,4,4],loose:0,standalone:[2]});
 
 assert.equal(await ev("document.querySelectorAll('.late-dist-removal-title:not([hidden])').length"),4);
-assert.equal(await ev("document.querySelector('.late-dist-summary-caption').textContent"),'4种扭曲');
+assert.equal(await ev("document.querySelector('.late-dist-summary-caption span').textContent"),'4种扭曲');
 assert.equal(await ev("document.querySelectorAll('.late-dist-summary-usage,.late-dist-summary .late-note').length"),0);
 
 assert.equal(await ev("document.querySelectorAll('.late-primordial-achievements .late-detail').length"),5);
@@ -197,7 +197,7 @@ assert.deepEqual(await eligible(),{c:[],p:[]});
 assert.equal(await ev("document.querySelector('.late-slot-status strong').textContent"),'0 / 4');
 assert.equal(await ev("document.querySelectorAll('[data-effect-distortion]').length"),0);
 assert.equal(await ev("document.querySelector('.late-dist-current-list').textContent"),'无扭曲');
-assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-summary-metric strong')].map(e=>e.textContent)"),['×1.00','×1.00','×1.00','×1.00']);
+assert.deepEqual(await ev("[...document.querySelectorAll('.late-dist-summary-metric strong')].map(e=>e.textContent)"),['×1.00','×1.00','×1.00','×1.00','×1.00']);
 assert.equal(await ev("document.querySelector('.late-dist-removal-title').hidden"),true);
 await ev("document.querySelector('#daPower').value='40';document.querySelector('#daPower').dispatchEvent(new Event('input'))");await dist(0,1,4);await dist(2,1,4);
 assert.equal(await ev("document.querySelector('#daPower').value"),'40');
@@ -341,16 +341,16 @@ assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-type').length
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-layer').length"),8);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-combo-cell').length"),15);
 assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-research-card').length"),12);
-assert.equal(await ev("document.querySelectorAll('#falseVacuum [data-fv-rewrite]').length"),2);
+assert.equal(await ev("document.querySelectorAll('#falseVacuum [data-fv-rewrite]').length"),4);
 assert.equal(await ev("document.querySelector('[data-fv-rewrite=heat] .fv-rewrite-factor').textContent"),'×0.8 / ×1.25');
 await ev("document.querySelector('[data-fv-rewrite=heat]').click();OGFormulaPrefab.open('X','rewrite:heat')");
 assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:heat\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('CF_HEAT_GAIN'))&&b.querySelector('.og-named-equation').dataset.tex.includes('0.8')&&b.querySelector('.og-named-equation').dataset.tex.includes('1.25')&&!!b.querySelector('.og-tree-locate')})()"));
 await ev("OGFormulaPrefab.open('combined','heat')");
-assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"]'),e=[...b.querySelectorAll('.og-formula-link')].find(e=>e.textContent.replace(/\\s/g,'')===t('CF_HEAT_GAIN').replace(/\\s/g,''));if(!e)return false;e.click();return true})()"));
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"]'),e=[...b.querySelectorAll('.og-formula-link')].find(e=>e.textContent.replace(/\\s/g,'')===t('LATE_HEAT_PER_RUNG').replace(/\\s/g,''));if(!e)return false;e.click();return true})()"));
 assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"combined|heat\"] [data-source-group=\"rewrite:heat\"]');return b?.closest('.og-equation-row').querySelector('.og-equation-value')?.textContent.includes('0.8')})()"));
-assert.equal(await ev("document.querySelector('[data-fv-rewrite=time-flow] .fv-rewrite-factor').textContent"),'×1.25');
+assert.equal(await ev("document.querySelector('[data-fv-rewrite=time-flow] .fv-rewrite-factor').textContent"),'×0.8 / ×1.25');
 await ev("document.querySelector('[data-fv-rewrite=time-flow]').click();OGFormulaPrefab.open('X','rewrite:time-flow')");
-assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:time-flow\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('SN_TIME_FLOW'))&&b.querySelector('.og-named-equation').dataset.tex.endsWith('=1.25')&&!!b.querySelector('.og-tree-locate')})()"));
+assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|rewrite:time-flow\"]');return b?.querySelector('.og-named-equation')?.dataset.tex.includes(t('SN_TIME_FLOW'))&&b.querySelector('.og-named-equation').dataset.tex.includes('0.8')&&b.querySelector('.og-named-equation').dataset.tex.includes('1.25')&&!!b.querySelector('.og-tree-locate')})()"));
 await ev("OGFormulaPrefab.open('X','vacuum:0')");
 assert(await ev("(()=>{const b=document.querySelector('#ogFormulaPopup [data-pocket-formula=\"X|vacuum:0\"]');return [...b.querySelectorAll('.og-named-equation')].every(e=>e.dataset.tex.includes('\\\\frac{')&&e.dataset.tex.includes(t('FV_LAYER_NUMBER'))&&e.dataset.tex.includes('}{8}')&&e.dataset.tex.includes('\\\\ge\\\\mathrm{IV}'))})()"));
 await ev("OGFormulaPrefab.close()");
@@ -362,7 +362,7 @@ assert.equal(await ev("document.querySelectorAll('#falseVacuum .fv-research-blan
 assert.equal(await ev("typeof OGFalseVacuumData.effectFraction"),"undefined");
 await ev("document.querySelectorAll('#falseVacuum .fv-type')[5].click()");
 assert.equal(await ev("document.querySelector('#falseVacuum .fv-type-detail p').textContent"),await ev("t('FV_EFFECT_5')"));
-console.log('PASS X read-only reference, six types, eight layers, fifteen combinations, twelve research slots and no shop');
+console.log('PASS X read-only reference, six types, eight layers, fifteen combinations, twelve research slots and source-backed shop');
 await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 for(const view of ['genesis','multiverse','freeze','false-vacuum']){
  await ev("document.querySelector('[data-view-target="+view+"]').click()");

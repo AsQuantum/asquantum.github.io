@@ -6,7 +6,8 @@ const views=new Map(), roman=['I','II','III','IV','V'];
 let state={filter:'all',tier:0,page:0,q:'',selected:D.items[0].id};
 const el=(p,tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;p.append(e);return e};
 const btn=(p,txt,fn,active=false)=>{const b=el(p,'button','ach-button',txt);b.type='button';b.setAttribute('aria-pressed',String(active));b.onclick=fn;return b};
-const title=a=>D.localizedNames?.[lang]?.[a.id]||a.name||t('ACH_UNKNOWN');
+const title=a=>D.localizedNames[lang][a.id]||t('ACH_UNKNOWN');
+const conditionText=a=>D.localizedConditions[lang][a.id]||t('ACH_UNKNOWN');
 let emblemId=0;
 function badge(parent,a){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 48 48');svg.setAttribute('aria-hidden','true');svg.classList.add('ach-emblem');svg.dataset.icon=a.icon||'unverified';svg.dataset.iconReview=String(!!a.iconReview);parent.append(svg);
@@ -101,8 +102,8 @@ function render(host){
  if(input.value!==state.q)input.value=state.q;
  results.replaceChildren();
  const collection=state.filter==='memento'?D.mementos:state.filter==='title'?D.titles:D.items;
- const filtered=collection.filter(a=>(state.filter!=='all'||!state.tier||a.tier===state.tier)&&(!state.q||[title(a),a.name,a.id,a.sourceName,a.condition,D.localizedNames.en[a.id],D.localizedNames.ja[a.id],D.localizedNames[lang]?.[a.sourceId]].some(x=>x&&x.toLowerCase().includes(state.q.toLowerCase()))));
- const seasonal=state.filter==='title'?D.seasonalTitles.filter(a=>!state.q||[title(a),a.name,D.localizedNames.en[a.id],D.localizedNames.ja[a.id]].some(n=>n&&n.toLowerCase().includes(state.q.toLowerCase()))):[];
+ const filtered=collection.filter(a=>(state.filter!=='all'||!state.tier||a.tier===state.tier)&&(!state.q||[title(a),a.name,a.id,a.sourceName,conditionText(a),...Object.values(D.localizedNames).map(m=>m[a.id]),D.localizedNames[lang]?.[a.sourceId]].some(x=>x&&x.toLowerCase().includes(state.q.toLowerCase()))));
+ const seasonal=state.filter==='title'?D.seasonalTitles.filter(a=>!state.q||[title(a),a.name,...Object.values(D.localizedNames).map(m=>m[a.id])].some(n=>n&&n.toLowerCase().includes(state.q.toLowerCase()))):[];
  const count=Math.max(1,Math.ceil(filtered.length/36));state.page=Math.min(state.page,count-1);
  const pager=controls.querySelector('.ach-pager');pager.replaceChildren();
  const prev=btn(pager,'‹',()=>change({page:Math.max(0,state.page-1)}));prev.disabled=state.page===0;
@@ -137,7 +138,7 @@ function render(host){
  const head=el(content,'div','ach-detail-heading');if(a.kind==='title'){const glyph=el(head,'span','ach-title-glyph ach-season-detail-glyph',a.titleGlyph==='clock'?'':'★');glyph.dataset.titleStyle=a.titleStyle;if(a.titleGlyph==='clock')glyph.classList.add('ach-title-clock','ach-title-detail-clock')}else badge(head,a);
  const copy=el(head,'div','ach-card-copy');el(copy,'small','ach-card-meta',(a.kind==='title'?'TITLE':'TIER '+roman[a.tier-1])+(a.ex?' · EX':'')+(a.kind==='memento'?' · MEMENTO':a.seasonal?' · SEASON':a.kind==='title'?'':''));el(copy,'h3','',title(a));
  const condition=el(copy,'div','ach-detail-condition');condition.dataset.field='ACH_CONDITION';
- el(condition,'span','ach-detail-label',t(a.seasonal?'ACH_SEASON':a.kind==='title'?'ACH_SOURCE_ACHIEVEMENT':'ACH_CONDITION'));if(a.kind==='title'&&!a.seasonal){const original=[...D.items,...D.mementos].find(x=>x.id===a.sourceId);el(condition,'strong','ach-source-name',original?title(original):a.sourceName);}el(condition,'div','ach-condition-text',a.seasonal?t('ACH_SEASON_NOTE'):a.condition||t('ACH_UNKNOWN'));
+ el(condition,'span','ach-detail-label',t(a.seasonal?'ACH_SEASON':a.kind==='title'?'ACH_SOURCE_ACHIEVEMENT':'ACH_CONDITION'));if(a.kind==='title'&&!a.seasonal){const original=[...D.items,...D.mementos].find(x=>x.id===a.sourceId);el(condition,'strong','ach-source-name',original?title(original):a.sourceName);}el(condition,'div','ach-condition-text',a.seasonal?t('ACH_SEASON_NOTE'):conditionText(a));
  const fields=el(content,'div','ach-detail-fields');
  if(a.kind==='title'){
   const row=el(fields,'div','ach-detail-row');row.dataset.field='ACH_TITLE';el(row,'span','ach-detail-label',t('ACH_TITLE'));el(row,'strong','ach-title-reward',title(a));

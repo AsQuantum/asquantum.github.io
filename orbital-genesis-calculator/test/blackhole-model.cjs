@@ -157,3 +157,13 @@ console.log('PASS inherited mass handoff before local singularity; physical phas
   }
  }
  console.log('PASS all five trial recommendation thresholds, eligibility and boundaries');
+
+// Known history: purchased upgrades change the wallet, not the layer total or time threshold.
+const sourceHint={...M.defaults(),dm:'1',singularityLayerTotal:'100',lifeGeneses:49,lifeSingularities:10,research1:[8]};
+assert(!M.singularityRecommended(sourceHint,29,2));assert(M.singularityRecommended(sourceHint,30,0));assert(M.singularityRecommended(sourceHint,1,45));assert(M.singularityRecommended({...sourceHint,lifeGeneses:50},1,2));assert(M.singularityRecommended({...sourceHint,research1:[]},1,0));
+console.log('PASS source singularity history, cumulative reward and hint timer');
+
+// OGEngine Feed/function_390/function_392: every positive amount contributes log10(1+amount).
+for(const amount of [.1,.5,1,10,100]){const q=M.defaults();q.cores=String(amount);assert(M.feed(q));near(q.swallowed,Math.log10(1+amount),1e-10);assert.equal(q.feeds,1);assert.equal(q.cores,'0');}
+{const q=M.defaults();const part=M.autoFeedAmount(q,'1');assert(M.captureCores(q,part));near(q.swallowed,Math.log10(1.1),1e-10);assert.equal(q.feeds,1);assert(!M.captureCores(q,0));}
+console.log('PASS source feeding: log10(1+amount), fractional and zero boundary');

@@ -21,20 +21,21 @@ for(const [key,dataKey] of [['MAIN_INITIAL_ORBIT_PRICE','base'],['MAIN_INITIAL_O
 }
 define('orbit-growth',api=>{
  const title=t('SN_ORBIT_COST_GROWTH'),s=scope(api);
- const source=(era,group,category,label,previewTex,condition)=>api.source({era,group,category,title:()=>t(label),rule:'×'+previewTex,previewTex,condition});
+ const source=(era,group,category,label,previewTex,condition)=>api.source({era,group,category,title:()=>t(label),rule:previewTex.startsWith('-')?'': '×'+previewTex,previewTex,condition});
  return api.definition('orbit-growth',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>n(api,'SN_ORBIT_COST_GROWTH')+s+'='+ref(n(api,'MAIN_INITIAL_ORBIT_GROWTH'),api.ref('orbit-table|MAIN_INITIAL_ORBIT_GROWTH'))+s+'^{(\\cdots)}')
+  api.semantic(ref=>n(api,'SN_ORBIT_COST_GROWTH')+s+'='+ref(n(api,'MAIN_INITIAL_ORBIT_GROWTH'),api.ref('orbit-table|MAIN_INITIAL_ORBIT_GROWTH'))+s+'^{\\max(0.3,(1-0.01\\times '+ref(n(api,'ELEMENT_AL_NAME'),api.ref('III|element:Al'))+'_{'+n(api,'CF_CURRENT_LEVEL')+'}-0.05\\times ['+ref(n(api,'SN_A2'),api.ref('III|anomaly:2'))+'_{'+n(api,'GAME_COMPLETED')+'}]+0.05\\times '+ref(api.tex(debuffName(0)),api.ref('VI|distortion:0'))+'_{'+n(api,'CF_CURRENT_LEVEL')+'})\\times(1+['+ref(n(api,'SN_A2'),api.ref('III|anomaly:2'))+'_{'+n(api,'GAME_ACTIVE')+'}]))}')
  ],sheets:[api.sourceSheet({items:[
-  source('III','element:Al','OF_INDEX_ELEMENTS','ELEMENT_AL_NAME','1-0.01\\times '+n(api,'CF_CURRENT_LEVEL')),
+  source('III','element:Al','OF_INDEX_ELEMENTS','ELEMENT_AL_NAME','-0.01\\times '+n(api,'CF_CURRENT_LEVEL')),
   source('III','anomaly:2','OF_INDEX_ANOMALIES','SN_A2','2','GAME_ACTIVE'),
-  source('III','anomaly:2','OF_INDEX_ANOMALIES','SN_A2','0.95','GAME_COMPLETED'),
-  api.source({era:'VI',group:'distortion:0',category:'LATE_DISTORTION',title:()=>debuffName(0),rule:'×1',previewTex:api.effects('VI','distortion:0')[0].rhs})
+  source('III','anomaly:2','OF_INDEX_ANOMALIES','SN_A2','-0.05','GAME_COMPLETED'),
+  api.source({era:'VI',group:'distortion:0',category:'LATE_DISTORTION',title:()=>debuffName(0),rule:'+',previewTex:'0.05\\times '+n(api,'CF_CURRENT_LEVEL')})
  ]})]})]);
 });
 define('orbit-price',api=>{
  const title=t('MAIN_ORBIT_UPGRADE_PRICE'),s=scope(api);
  return api.definition('orbit-price',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>n(api,'MAIN_ORBIT_UPGRADE_PRICE')+s+'='+ref(n(api,'MAIN_INITIAL_ORBIT_PRICE'),api.ref('orbit-table|MAIN_INITIAL_ORBIT_PRICE'))+s+'\\times '+ref(n(api,'SN_ORBIT_COST_GROWTH'),api.ref('orbit-growth'))+s+'^{'+n(api,'MAIN_ORBIT_PURCHASE_COUNT')+s+'}')
+  api.semantic(ref=>n(api,'MAIN_ORBIT_UPGRADE_PRICE')+s+'='+ref(n(api,'MAIN_INITIAL_ORBIT_PRICE'),api.ref('orbit-table|MAIN_INITIAL_ORBIT_PRICE'))+s+'\\times '+ref(n(api,'SN_ORBIT_COST_GROWTH'),api.ref('orbit-growth'))+s+'^{'+n(api,'MAIN_ORBIT_PURCHASE_COUNT')+s+'}'),
+  api.semantic(ref=>n(api,'STAR_ENERGY')+'_{'+n(api,'OR_BUY')+','+n(api,'OR_ORBIT_SHORT')+'}='+n(api,'MAIN_ORBIT_UPGRADE_PRICE')+s+'\\times \\frac{'+ref(n(api,'SN_ORBIT_COST_GROWTH'),api.ref('orbit-growth'))+s+'^{\\Delta '+n(api,'MAIN_ORBIT_PURCHASE_COUNT')+s+'}-1}{'+ref(n(api,'SN_ORBIT_COST_GROWTH'),api.ref('orbit-growth'))+s+'-1}')
  ]})]);
 });
 for(let i=0;i<8;i++){

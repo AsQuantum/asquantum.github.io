@@ -4,7 +4,7 @@ OG_LOCALES.zh = {
   "eyebrow": "交互式理论模型",
   "title": "Orbital Genesis<br>创世计算器",
   "intro": "计算 Debuff 对创世时间的影响，计算黑洞增长与火花贡献，并比较大冰冻期间的最优创世终点。所有预测均注明模型假设。",
-  "badge1": "简体中文 / English / 日本語",
+  "badge1": "简体中文 / English / 日本語 / 한국어",
   "badge2": "本地计算 · 无需账号",
   "general": "{NUMBER_1} / 基础参数与公式",
   "equations": "计算顺序 · 核心方程",
@@ -116,6 +116,7 @@ OG_LOCALES.zh = {
   "LATE_END": "终焉",
   "LATE_PROGRESS": "创世进度",
   "LATE_RUNG": "阶",
+  "LATE_PURCHASE_REQUIREMENT": "购买条件",
   "LATE_REQUIREMENT": "创世条件",
   "LATE_GENESIS_COUNT": "累计创世",
   "LATE_NEXT_BONUS": "下次创世后",
@@ -1818,6 +1819,29 @@ OG_LOCALES.zh = {
   "OR_PRODUCTION_FACTOR_LABELS_timeTrial": "视界试炼（时间）",
   "SIM_GAME_AUTO": "游戏自动化",
   "SIM_INITIAL_AUTO": "初期自动化",
+  "SIM_OPTIMAL_AUTO_COLLAPSE": "自动引力坍缩（最优）",
+  "SIM_OPTIMAL_AUTO_NOVA": "自动超新星（最优）",
+  "SIM_INITIAL_AUTO_COLLAPSE": "初期自动引力坍缩",
+  "SIM_INITIAL_AUTO_NOVA": "初期自动超新星",
+  "SN_HOLD_4": "等待本宇宙的首次奇点",
+  "SN_HOLD_5": "在视界等待奇点",
+  "SN_HOLD_6": "接近视界时优先奇点",
+  "SN_HOLD_7": "等待下一次奇点（每次奇点 1 次）",
+  "SN_HOLD_8": "向创世攀升期间等待",
+  "SN_HOLD_9": "推荐奇点期间等待",
+  "SN_HOLD_10": "等待本轮抵达视界",
+  "SN_HOLD_1": "异常天体期间暂停",
+  "SN_HOLD_2": "视界试炼期间暂停",
+  "SN_MANUAL_NOVA_CLIMB": "向创世的攀升将重新开始",
+  "SN_MANUAL_NOVA_NEAR": "先去奇点。视界已近",
+  "SN_MANUAL_NOVA_SINGULARITY_READY": "先去奇点。现在就能引发",
+  "SOURCE_NEXT_NOVA_RECORD": "下一超新星纪录里程碑",
+  "SOURCE_PRE_NOVA_CYCLE": "视界突破前或本宇宙首次奇点前",
+  "SOURCE_POST_NOVA_CYCLE": "视界突破且已引发奇点",
+  "SOURCE_GATE": "关门",
+  "SOURCE_NEXT": "下一个",
+  "SOURCE_AFTER_HORIZON_ARRIVAL": "抵达视界后",
+  "SIM_IMMEDIATE_AUTO_GENESIS": "自动创世（立即）",
   "SIM_START_PRESET": "开始模拟",
   "SIM_FROM_START": "从头开始",
   "SIM_FULL_MAP": "原初宇宙-星图全解锁",
@@ -2895,7 +2919,7 @@ Object.assign(OG_LOCALES.zh, {"SIM_NORMAL_NATURE": "VIII全解锁（继承质量
 
 Object.assign(OG_LOCALES.zh, {"OR_PRODUCTION_FACTOR_LABELS_universeNature": "宇宙特质", "LATE_FREEZE_OPTIMAL_NOTE": "先模拟至最低冻结阶并执行大冻结，再逐阶测量；使用当前模拟预设的宇宙特质开关。随机模式为固定种子的一条样本轨迹，不代表期望最优阶。每小时潜热按60秒下限结算。"});
 
-Object.assign(OG_LOCALES.zh, {"LATE_NATURE_PROBABILITY": "宇宙特质概率", "LATE_NATURE_WEIGHT_TOTAL": "总权重", "LATE_NATURE_NORMAL": "普通特质", "LATE_NATURE_PITY": "连续9个宇宙为普通特质时，第10个宇宙必为稀有特质；抽到稀有即重置保底。", "LATE_NATURE_UNAVAILABLE": "宇宙特质模拟不可用", "LATE_NATURE_NOW": "当前宇宙", "LATE_NATURE_AGO": "个宇宙之前", "HIGH_RUNG_NOTE": "根据模拟预设计算。继承质量由上一轮最低冻结阶实算；特质模式采用固定种子、普通86%、稀有14%（排行榜拟合，组内均匀）及连续9次普通后的保底。"});
+Object.assign(OG_LOCALES.zh, {"LATE_NATURE_PROBABILITY": "宇宙特质概率", "LATE_NATURE_WEIGHT_TOTAL": "总权重", "LATE_NATURE_NORMAL": "普通特质", "LATE_NATURE_PITY": "连续9个宇宙为普通特质时，第10个宇宙必为稀有特质；抽到稀有即重置保底。", "LATE_NATURE_UNAVAILABLE": "宇宙特质模拟不可用", "LATE_NATURE_NOW": "当前宇宙", "LATE_NATURE_AGO": "个宇宙之前", "HIGH_RUNG_NOTE": "根据模拟预设计算。继承质量由上一轮最低冻结阶实算；特质模式采用固定种子、游戏实际权重（普通35/9/9/9/9/9/6，稀有5/4/5）及连续9次普通后的保底。"});
 
 Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_YEAR": "年", "HIGH_RUNG_PREDICTION": "预测（虚线）"});
 
@@ -2904,3 +2928,131 @@ Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_PRED_EXPAND": "展开预测值", "HIGH_
 Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_PRED_MASS": "黑洞质量预测", "HIGH_RUNG_PRED_ANCHOR": "基准阶", "HIGH_RUNG_PRED_POWER": "饱和威力", "HIGH_RUNG_PRED_ACTIVE": "活跃/周期", "HIGH_RUNG_PRED_NOTE": "冻结最近一次创世结束的实际质量指数与创世条件指数之比，按后续普通宇宙创世条件反推质量，再计算活跃休眠耗时。假设饱和自旋、质量与时间元素满级及当前吸积盘不变；累计耗时逐阶累加同一活跃休眠反函数的结果。无轨道预测或曲线拟合，不参与实际模拟。", "HIGH_RUNG_PRED_WAIT": "预测：等待黑洞进入高阶质量驱动阶段。", "HIGH_RUNG_PRED_LOCAL": "预测达到数值范围上限。"});
 Object.assign(OG_LOCALES.zh, {"DA_TARGET_MASS_RATIO": "所需质量指数比", "DA_GROWTH_RATIO": "质量增长速度比", "DA_SLOPE": "能量/质量指数比", "DA_MASS_RESEARCH": "质量研究指数", "DA_HEAT_EXPONENT": "热寂奖励指数", "DA_TIME_NOTE": "以无扭曲为基准。所有括号中的数字均为当前计算配置的值；共同的增长倍率在耗时比中抵消。", "DA_LEGACY_WARNING": "高阶极限倍率，非有限阶精确耗时。点击公式中的属性可查看其原公式。"});
 Object.assign(OG_LOCALES.zh, {"DA_RUNG_GROWTH": "阶倍率", "DA_POWER_SIMULATION": "模拟威力（无扭曲）", "DA_POWER_INPUT": "独立威力", "DA_MODEL_SCOPE": "高阶极限：满相关永久加成及有限元素，忽略宇宙特质；上方使用模拟威力（还原当前扭曲减值），下方使用独立输入。", "DA_TOP_NOTE": "仅威力读取实时模拟（还原当前扭曲减值）；下方独立输入。满相关永久加成，忽略宇宙特质。"});
+
+Object.assign(OG_LOCALES.zh, {"FV_LAYER_II_REWARD": "II层：星尘的 log10(1+星尘) 达到 1、100、250、330 时各增加1枚结晶，单泡基础1枚。", "FV_RESEARCH_NOTE": "12项研究；费用和最低真空谷等级来自游戏配置及购买逻辑。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_SHARDS": "次元碎片", "SOURCE_MULTIVERSE_GATE": "多元宇宙开放", "SOURCE_CROWN_READY": "第 {NUMBER} 颗王冠星就绪"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_COLLAPSE_KNEE": "坍缩软上限"});
+
+// Game localization table: source-verified late progression names.
+Object.assign(OG_LOCALES.zh, {"LATE_INHERIT_0": "自动之记忆", "LATE_INHERIT_1": "转生自动化", "LATE_INHERIT_2": "异常与试炼之记录", "LATE_INHERIT_3": "重力与研究之记忆", "LATE_INHERIT_4": "创世自动化", "LATE_INHERIT_5": "轨道继承", "LATE_INHERIT_6": "原初之火", "LATE_INHERIT_7": "星图继承", "LATE_INHERIT_8": "超新星之记忆", "LATE_INHERIT_9": "元素之记忆", "LATE_INHERIT_10": "暗黑之记忆", "LATE_INHERIT_11": "遗物直觉", "LATE_ACCEL_0": "起源之光 I", "LATE_ACCEL_1": "公转加速", "LATE_ACCEL_2": "引力之脉动", "LATE_ACCEL_3": "起源之光 II", "LATE_ACCEL_4": "新星之脉动", "LATE_ACCEL_5": "暗黑之脉动", "LATE_ACCEL_6": "起源之光 III", "LATE_ACCEL_7": "事件之记忆", "LATE_ACCEL_8": "连珠之极", "LATE_ACCEL_9": "起源之光 IV", "LATE_ACCEL_10": "事件之极", "LATE_ACCEL_11": "起源之光 V", "LATE_EXPLORE_0": "观测之眼", "LATE_EXPLORE_1": "选择之幅", "LATE_EXPLORE_2": "再观测", "LATE_EXPLORE_3": "幸运之星", "LATE_EXPLORE_4": "深空之眼", "LATE_EXPLORE_5": "共鸣的遗物", "LATE_EXPLORE_6": "遗物磁力", "LATE_EXPLORE_7": "稀有之光", "LATE_EXPLORE_8": "遗物极限", "LATE_EXPLORE_9": "起源丰饶", "LATE_REPEAT_A": "起源脉动", "LATE_REPEAT_B": "起源心跳", "LATE_MULTI_0": "扭曲之器", "LATE_MULTI_2": "常数共鸣", "LATE_MULTI_3": "扭曲之记忆", "LATE_MULTI_4": "扭曲之器 II", "LATE_MULTI_5": "禁忌扭曲", "LATE_MULTI_6": "扭曲奖励 II", "LATE_END_0": "热之记忆", "LATE_END_1": "渐冷之宇宙", "LATE_LAW_0": "第零法则", "LATE_LAW_1": "第二法则", "LATE_LAW_2": "时间之箭", "LATE_LAW_3": "扭曲法则", "LATE_LAW_4": "力之法则", "LATE_LAW_5": "常数法则", "LATE_LAW_6": "第一法则", "LATE_LAW_7": "第三法则", "LATE_LAW_8": "观测者法则", "LATE_LAW_9": "遗物法则", "LATE_LAW_10": "热之法则", "LATE_LAW_11": "潜热之法则", "LATE_REBIRTH_0": "重生之兆", "LATE_REBIRTH_1": "重生之门", "FV_R_wall1": "泡壁能量 I", "FV_R_nucleation1": "成核 I", "FV_R_voice": "泡壁之声", "FV_R_nucleation2": "成核 II", "FV_R_wall2": "泡壁能量 II", "FV_R_collision": "泡的碰撞", "FV_R_nucleation3": "成核 III", "FV_R_stability": "泡壁稳定", "FV_R_reserve": "泡的储备", "FV_R_wall3": "泡壁能量 III", "FV_R_memory": "泡的记忆", "FV_R_foreknowledge": "改写预知", "FV_ENERGY": "真空能量", "FV_CRYSTALS": "星尘结晶", "FV_ASH": "超新星之灰"});
+
+Object.assign(OG_LOCALES.zh, {"MAIN_AUTO_COLLAPSE_NOTE": "首次坍缩直接推荐；之后需达到10秒且获得本层累计量的50%，或300秒，或达到实际软上限。可超新星时不推荐坍缩。", "MAIN_AUTO_SINGULARITY_NOTE": "未视界突破或首次奇点直接推荐；其他情况按本次创世累计暗物质的30%或时间推荐。生涯创世不足50次为45秒，否则2秒。N_G 是生涯创世次数。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RECOMMENDED_MODE": "推荐模式"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_SINGULARITY_HINT_TIME": "奇点推荐时间"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RECOMMENDED_MODE": "最优（推荐）", "SOURCE_SIMULATOR_SELECTED": "模拟器采用", "SOURCE_IMMEDIATE_MODE": "立即", "SOURCE_GAIN_MODE": "获取量至少", "SOURCE_INTERVAL_MODE": "按间隔", "SOURCE_CONFIGURED_GAIN": "设定星尘获取量", "SOURCE_CONFIGURED_INTERVAL": "设定时间间隔", "MAIN_AUTO_COLLAPSE_NOTE": "游戏当前 gate 配置下，立即表示达到坍缩软上限或300秒，不是无条件立即。所有模式在可以引发超新星时都等待，即使自动超新星关闭。模拟器使用最优（推荐）模式。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RECOMMENDED_MODE": "最优（推荐）"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_COLLAPSE_KNEE": "引力坍缩上限"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RECOMMENDED_MODE": "最优", "SOURCE_INTERVAL_MODE": "经过时间"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_NOVA_AVAILABLE": "可引发超新星"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_FREEZE_ETA": "预计再创世时间", "SOURCE_LAST_GENESIS_TIME": "上次创世耗时", "MAIN_AUTO_FREEZE_NOTE": "创世耗时按基础时间流速换算为世界时间；无上次记录时使用当前创世耗时。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_GAME_DISTORTION_ESTIMATE": "游戏预估耗时"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_ROUTE_INCOMPLETE": "未完成"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_FREEZE_ETA": "预计下次创世剩余时间", "SOURCE_LAST_GENESIS_TIME": "上次创世", "SOURCE_UNIVERSE_CLOCK": "原初宇宙时间流速（含加速）", "SOURCE_FREEZE_BEST_RUNG": "时机阶", "SOURCE_FIRST_SATISFIED": "首次满足时记录", "SOURCE_NEXT_RUNG": "下一阶", "MAIN_AUTO_FREEZE_NOTE": "周期时长是上次大冻结至今的现实耗时。大冻结发生于普通宇宙，直接使用现实时间。若没有上次创世记录，使用本次创世现实时间。时机阶在下一次大冻结时清除。"});
+
+OG_LOCALES.zh.MAIN_AUTO_FREEZE_NOTE += "记录中的周期时长取现实耗时和游戏耗时的较大值并四舍五入；时机比较使用现实耗时。";
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_REMAINING": "剩余"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_SHARD_FRACTION": "小数", "SOURCE_SHARD_PAID": "已领取"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_NATURE_NORMAL_STREAK": "连续普通特质"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_LAW_PURCHASE_RULE": "消耗潜热购买宇宙法则，且需先购买所有前置法则；不由最深的阶直接解锁。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_TRANSIENT_START": "开始（本地时间）", "SOURCE_TRANSIENT_END": "结束", "SOURCE_TRANSIENT_REMAINING": "本次暂现天体剩余", "SOURCE_TRANSIENT_SEASON": "季节天体"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_ENGRAVE_FREE": "免费获得条件", "SOURCE_ENGRAVE_DURATION": "符合当前宇宙扭曲条件，且本次创世游戏时间至少10分钟后创世获得；也可在多元宇宙解锁后直接用次元碎片购买。", "SOURCE_POLISH_UNLOCK": "多元宇宙解锁且集齐16个常数与组合后可打磨。", "SOURCE_POLISH_FREE_STEPS": "3次符合刻印条件的创世可免费升至★1；每次进度减免15碎片", "SOURCE_POLISH_TREE": "完成所需多元之树研究", "SOURCE_POLISH_COUNTED_FREEZE": "有效大冻结次数", "SOURCE_POLISH_LATENT": "立下12条宇宙法则后，★2和★3可以用潜热购买（碎片花费×50）。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_TRANSIENT_DURATION": "持续时间"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_OBSERVATION_CHANCE": "观测概率", "SOURCE_OBSERVATION_RARITY": "稀有度", "SOURCE_OBSERVATION_SINGLE": "单个未发现天体（10秒）", "SOURCE_OBSERVATION_AIM": "II-V卷且目标类别", "SOURCE_OBSERVATION_BASE_CHANCE": "基础观测概率（10秒）", "SOURCE_TRANSIENT_BOOST_FACTOR": "暂现天体倍率", "SOURCE_TRANSIENT_BOOST": "观测后倍率", "SOURCE_TRANSIENT_ACTIVE_BOOST": "观测后10分钟内"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RELIC_NEXT_TIME": "距下一次遗物发现时间", "SOURCE_RELIC_WAITING": "等待选择的遗物组", "SOURCE_RELIC_WEIGHT": "遗物抽取权重", "SOURCE_RELIC_POOL": "可选遗物", "SOURCE_RELIC_SCORE": "遗物评分", "SOURCE_RELIC_SET_OWNED": "所属套装已拥有遗物数", "SOURCE_RELIC_DELIVERY_RULE": "首次创世后开始蓄积遗物发现进度，基础每60分钟1次，创世时将已发现的遗物送到祭坛；基础蓄积上限6，制成Lv后提升到12。祭坛最多等待6组。", "SOURCE_RELIC_SELECTION_RULE": "每组基础3个候选，最多5个，从未达等级上限的遗物中按权重随机不重复抽取；选择1件后等级+1。自动选择默认随机，解锁遗物直觉后按评分选择。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RELIC_DELIVERED": "本次创世送至祭坛", "SOURCE_RELIC_DRAW_COUNT": "候选遗物数"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_TRANSIENT_HOUR": "时", "SOURCE_TRANSIENT_MINUTE": "分", "SOURCE_TRANSIENT_SECOND": "秒", "SOURCE_TRANSIENT_FORECAST": "未来24小时（本地时区）", "SOURCE_TRANSIENT_NO_EVENTS": "未来24小时无暂现天体"});
+
+Object.assign(OG_LOCALES.zh, {"FV_SLOT_NOTE": "基础储备3个泡；泡的储备研究后最多4个。", "FV_LAYER_NOTE": "每10秒扩展一层；IV层起可能崩塌。默认崩塌前6秒震动；崩塌时不获真空能量和泡效果。", "FV_R_EFFECT_reserve": "最多储存4个泡（基础3个）。", "FV_R_EFFECT_voice": "崩塌前10秒开始震动（基础6秒）；解锁自动深层。", "SOURCE_VACUUM_DIG_COUNT": "发掘所需泡数", "SOURCE_VACUUM_SHOP": "商店", "SOURCE_VACUUM_BRACE": "泡壁支撑", "SOURCE_VACUUM_RIPE": "成熟的泡", "SOURCE_VACUUM_BRACE_NOTE": "下一个泡壁不会崩塌。价格基础30000，每购买一次乘1.5，不超过最新真空单泡完全衰变收益的50%。", "SOURCE_VACUUM_RIPE_NOTE": "立即增加1个泡。价格是最新真空单泡完全衰变收益的2倍，在本谷内每次购买乘1.5，每谷最多4次，最深谷不可购买。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_VACUUM_BRACE_COUNT": "累计泡壁支撑购买次数", "SOURCE_VACUUM_RIPE_COUNT": "本谷成熟的泡购买次数", "SOURCE_VACUUM_FULL_NEWEST": "最新真空单泡完全衰变收益", "SOURCE_VACUUM_BRACE_NOTE": "下一个泡壁不会崩塌。购买次数会影响价格，点击查看公式。", "SOURCE_VACUUM_RIPE_NOTE": "立即增加1个泡。每谷最多4次，最深谷不可购买。点击查看价格公式。"});
+
+Object.assign(OG_LOCALES.zh, {"EV_SKY": "冬季星空", "EV_LIGHTS": "彩灯", "EV_TELESCOPE": "冬季望远镜", "EV_CHART": "冬季星座", "EV_LOW": "低倍率", "EV_HIGH": "高倍率", "EV_VISIBLE": "可见光", "EV_FILTER": "星云滤镜", "EV_JOIN": "连接各点", "EV_ORDER_FREE": "（顺序不限）", "EV_CLUE": "选择一项即可查看线索", "EV_FIND": "把线索所指的天体放进中央的圆圈\n保持 1 秒，就算找到", "EV_JOIN_HINT": "【连接各点】把线索中的各点逐个放进中央的圆圈 0.6 秒\n全部连上，就算找到", "EV_REWARD": "新加入冬季星空的天体，光 +9%。全部 12 个可获得「{0}」\n已通过挂饰看到的天体，不会再推进冬季星空和圣诞树，但仍可获得光 +3%", "EV_CHART_REWARD": "用望远镜找到冬季星空的全部 12 个，就能获得冬季星图。卧室有架子时会摆在架子上。", "EV_LIGHT": "光", "EV_RATE": "每秒 +{0}", "EV_LIGHT_INTRO": "用光延长彩灯，世界就会渐渐亮起来", "EV_LIGHT_TIME": "只有待在世界里时才会积累光", "EV_ELF": "雇用精灵", "EV_SNOW": "堆雪人", "EV_ELF_DESC": "精灵：每 {0} 秒，在最后点亮的灯串之前选最便宜的一级延长，最多花掉手头光的一成。", "EV_LOCATION": "前往西之岛的大树。要做的事写在树旁的面板上", "EV_ALL": "整个世界都亮了！", "EV_PERIOD": "日本时间 12/20 至 1/3。在西之岛的大树旁延长彩灯，点亮世界。寻找挂饰、为圣诞老人送行、完成日历的任务。", "EV_SIGHT_BONUS": "每 1 个天体 +6%，用望远镜找到再 +3%", "EV_SKY_RULE": "同一个天体，无论用挂饰还是望远镜，在冬季星空里只算一次", "EV_LIGHT_ORDER": "每次购买最便宜的下一级，用现有的光尽量延长", "EV_UNLOCK": "用望远镜找到 {0} 个后可用（现在 {1} 个）。", "EV_FOOT": "圣诞树脚下", "EV_LAMP_TITLE": "点灯人", "EV_HELP": "WASD／方向键：转向（Shift 慢速）· Q／E：倍率 · 1／2：光线 · 点击视野或星图以瞄准", "EV_NAME_0": "昴星团（七姐妹星团）", "EV_CAT_0": "M45", "EV_DESC_0": "位于金牛座的年轻蓝色星团。肉眼也能看到约 6 颗", "EV_CLUE_0": "金牛座。从红色的毕宿五向右上，一小团蓝色的星", "EV_NAME_1": "天狼星", "EV_CAT_1": "大犬座 α 星", "EV_DESC_1": "地球夜空中看起来最亮的恒星。距离约 8.6 光年", "EV_CLUE_1": "把猎户座腰带三星向左下方笔直延长。这片天空中最亮的星", "EV_NAME_2": "猎户座大星云", "EV_CAT_2": "M42", "EV_DESC_2": "在这片气体云中，至今仍有恒星诞生", "EV_CLUE_2": "猎户座腰带三星的正下方，一列竖排小光点的中间", "EV_NAME_3": "圣诞树星团", "EV_CAT_3": "NGC 2264", "EV_DESC_3": "星星的排列看起来像一棵倒过来的树，树尖处有锥状星云", "EV_CLUE_3": "参宿四与南河三连线的中点稍上方。调高倍率", "EV_NAME_4": "天兔座球状星团", "EV_CAT_4": "M79", "EV_DESC_4": "十万颗以上的恒星聚成球形。有照片把它比作雪景球", "EV_CLUE_4": "从天兔座的两颗星厕一到厕二，再向前延长同样的长度", "EV_NAME_5": "蟹状星云", "EV_CAT_5": "M1", "EV_DESC_5": "1054 年出现的超新星的遗迹。日本的《明月记》中留有记载", "EV_CLUE_5": "从金牛下方那只角尖端的星，向右上一点", "EV_NAME_6": "玫瑰星云", "EV_CAT_6": "NGC 2237", "EV_DESC_6": "像花环一样圆圆展开的红色星云，中央有年轻的星团", "EV_CLUE_6": "从参宿四往南河三方向走三分之一，再稍往下。打开星云滤镜", "EV_NAME_7": "雪人星云", "EV_CAT_7": "Sh2-302", "EV_DESC_7": "船尾座的红色星云。圆圆的云团叠在一起，看起来像雪人", "EV_CLUE_7": "从天狼星笔直向左，距离是腰带三星宽度的 4 倍。打开星云滤镜，调高倍率", "EV_NAME_8": "马头星云", "EV_CAT_8": "Barnard 33", "EV_DESC_8": "挡在发红光的星云前面、形似马头的暗云", "EV_CLUE_8": "腰带三星最左边那颗星的正下方。打开星云滤镜，调高倍率", "EV_NAME_9": "冬季大三角", "EV_CAT_9": "天狼星・南河三・参宿四", "EV_DESC_9": "冬季夜空的路标，由 3 颗一等星组成", "EV_CLUE_9": "最亮的星、小犬座的星、猎户座红色的肩膀。逐一放到正中央", "EV_NAME_10": "冬季钻石", "EV_CAT_10": "天狼星・南河三・北河三・五车二・毕宿五・参宿七", "EV_DESC_10": "连接 6 颗一等星的六边形，也叫冬季大六边形", "EV_CLUE_10": "大三角中的 2 颗星，加上双子中较亮的那颗、御夫座的黄色星、金牛的红眼睛、猎户座蓝色的脚。逐一放入", "EV_NAME_11": "维尔塔宁彗星", "EV_CAT_11": "46P/Wirtanen", "EV_DESC_11": "2018 年 12 月接近地球，被称为「圣诞彗星」。约 5.4 年绕太阳一周", "EV_CLUE_11": "沿着 2018 年 12 月的路径：波江座的上方、昴星团与金牛的脸之间、御夫座黄色星的旁边。从最早的日子开始依次进行", "EV_STRING_0": "圣诞树脚下", "EV_STRING_1": "西之岛边缘", "EV_STRING_2": "西桥", "EV_STRING_3": "甲板栏杆", "EV_STRING_4": "传送台阳台", "EV_STRING_5": "东桥", "EV_STRING_6": "虚无之岛", "EV_STRING_7": "通往休息区的台阶", "EV_STRING_8": "休息区", "EV_STRING_9": "甲板浑天仪", "EV_AREA_0": "西之岛", "EV_AREA_1": "甲板", "EV_AREA_2": "虚无之岛", "EV_AREA_3": "休息区", "EV_CON_cma": "大犬座", "EV_CON_cmi": "小犬座", "EV_CON_ori": "猎户座", "EV_CON_tau": "金牛座", "EV_CON_gem": "双子座", "EV_CON_aur": "御夫座", "EV_CON_lep": "天兔座", "EV_CON_eri": "波江座", "EV_CON_cnc": "巨蟹座", "EV_CON_vel": "船帆座", "EV_CON_pup": "船尾座", "EV_CON_per": "英仙座", "EV_CON_mon": "麒麟座", "EV_CON_col": "天鸽座", "EV_CON_for": "天炉座", "EV_STAR_sirius": "天狼星", "EV_STAR_procyon": "南河三", "EV_STAR_betelgeuse": "参宿四", "EV_STAR_rigel": "参宿七", "EV_STAR_mintaka": "参宿三", "EV_STAR_alnilam": "参宿二", "EV_STAR_alnitak": "参宿一", "EV_STAR_aldebaran": "毕宿五", "EV_STAR_castor": "北河二", "EV_STAR_pollux": "北河三", "EV_STAR_capella": "五车二", "EV_STAR_arneb": "厕一", "EV_STAR_nihal": "厕二", "EV_STAR_acamar": "天园六", "EV_TITLE": "活动", "EV_NEED": "所需观测方式", "EV_POSITION": "赤经 · 赤纬", "EV_LEVEL": "延长段数", "EV_BASE_COST": "首次延长消耗", "EV_BASE_RATE": "每段基础产出", "EV_AREA": "区域", "EV_PRICE": "下一段消耗", "EV_1ST": "初始可用", "EV_FOUND_REQ": "望远镜找到数量要求", "EV_PREVIOUS": "上一串彩灯延长1段", "EV_SNOW_REQ": "全部10串点满后", "EV_ORDER_SEQ": "按顺序", "EV_TIME": "12/20–1/3（日本时间）", "EV_PROJECTION": "冬季星图（赤经、赤纬）", "EV_SELECT_LAMP": "选择彩灯", "EV_LIGHT_MILESTONE": "第10段、第20段产出各×2", "EV_AREA_BONUS": "每个区域全部点亮，总产出×1.4"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RELIC_VISIBLE_POOL": "非隐藏遗物"});
+
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RELIC_INTERVAL": "遗物发现间隔", "SOURCE_RELIC_TRANSIENT_OBSERVED": "观测到暂现天体", "SOURCE_RELIC_PATROL_COMPLETE": "探测器完成巡逻", "SOURCE_RELIC_CANDIDATES": "本组候选遗物", "SOURCE_RELIC_SELECTED": "选中的遗物", "SOURCE_RELIC_MANUAL_PICK": "手动选择的遗物", "SOURCE_RELIC_AUTO_MODE": "自动选择"});
+
+Object.assign(OG_LOCALES.zh, {"HW_TITLE": "万圣节", "HW_COMET": "南瓜彗星", "HW_HUNT": "点亮南瓜灯", "HW_LANTERN": "南瓜灯笼", "HW_SKY": "万圣夜空", "HW_CANDY": "糖果", "HW_DAILY": "每日奖励", "HW_BLESS": "万圣节祝福", "HW_BLESS_DESC": "万圣节期间，所有人的时间流速 ×{0}", "HW_HAUNT": "闹鬼的宇宙", "HW_HAUNT_DESC": "幽灵会吃掉一点能量（产量 ×{0}）。过了 {1} 分钟以上再创世，糖果 +{2}（每天最多 {3} 次）", "HW_MISSIONS": "今天的 3 件事", "HW_PARADE": "幽灵游行", "HW_ROAD": "万圣节之路", "HW_FARM": "南瓜田", "HW_SHOP": "糖果店", "HW_DAILY_CLOCK": "每天 0:00（日本时间）更新", "HW_NOT_SOLD": "现在不出售", "HW_ROAD_EXCLUDE": "从路和南瓜田得到的糖果不计入；花掉糖果，这个数也不会减少", "HW_PARADE_DESC": "每 30 分钟一次、持续 3 分钟。碰一下幽灵就能抓住", "HW_DAILY_TOTAL": "今天的 3 件事全部完成：糖果 +{0}", "HW_OBJ_0": "女巫头星云", "HW_OBJ_1": "南瓜灯星云", "HW_OBJ_2": "骷髅星云", "HW_OBJ_3": "仙后座幽灵", "HW_OBJ_4": "猫眼星云", "HW_OBJ_5": "蝙蝠之影", "HW_OBJ_6": "南瓜星", "HW_OBJ_7": "恶魔彗星", "HW_TITLE_0": "南瓜观测者", "HW_TITLE_1": "万圣夜空守护者", "HW_TITLE_2": "糖果收集家", "HW_TITLE_3": "抓鬼达人", "HW_TITLE_4": "万圣节之主", "HW_TITLE_5": "南瓜农夫", "HW_TITLE_6": "宇宙第一南瓜农夫", "HW_SHOP_0": "糖果祝福", "HW_SHOP_1": "满月之夜", "HW_SHOP_2": "幽灵卫星", "HW_SHOP_3": "糖果玉米脚印", "HW_SHOP_4": "一件遗物", "HW_SHOP_5": "黑蝙蝠", "HW_SHOP_DESC_0": "时间流速 ×{0}（{1} 分钟）", "HW_SHOP_DESC_1": "能量产量 ×{0}（{1} 分钟）", "HW_SHOP_DESC_2": "小幽灵绕着你转（只有自己看得见・永久保留）", "HW_SHOP_DESC_3": "脚印变成糖果玉米的颜色（只有自己看得见・永久保留）", "HW_SHOP_DESC_4": "下次创世时多一次遗物提示（每天 1 次）", "HW_SHOP_DESC_5": "黑蝙蝠跟着你（大家都看得见・永久保留）", "HW_MISSION_0": "领取每日奖励", "HW_MISSION_1": "抓住 {0} 只幽灵", "HW_MISSION_2": "参加 {0} 次幽灵游行", "HW_MISSION_3": "在世界里待 {0} 分钟", "HW_MISSION_4": "使用 {0} 次加速", "HW_MISSION_5": "用望远镜观测", "HW_MISSION_6": "点亮 {0} 个南瓜灯", "HW_CROP_0": "种子", "HW_CROP_1": "嫩芽", "HW_CROP_2": "藤蔓", "HW_CROP_3": "花朵", "HW_CROP_4": "青南瓜", "HW_CROP_5": "大南瓜", "HW_CROP_6": "南瓜灯", "HW_CROP_7": "幽灵南瓜", "HW_CROP_8": "南瓜月亮", "HW_CROP_9": "南瓜行星", "HW_CROP_10": "南瓜银河", "EV_CHRISTMAS": "圣诞节", "HW_TIME": "10/26–11/3（日本时间）", "HW_SKY_RULE": "解锁观测所后使用望远镜，按日本时间每天依次解锁一个天体。", "HW_DAILY_DAY": "第几天", "HW_REWARD": "奖励", "HW_COST": "消耗", "HW_CANDY_REQ": "累计获得糖果", "HW_MEMENTO": "纪念品", "HW_PLOTS": "田块数量", "HW_NEXT_CROP": "下一级作物", "HW_CROP_RATE": "每块田基础产出/秒", "HW_HARVEST": "累计收获", "HW_PAR_N": "每次游行幽灵数", "HW_PAR_CAP": "每日带糖果的幽灵上限", "HW_HUNT_CANDY": "每找到一个南瓜灯", "HW_COMET_CANDY": "观测南瓜彗星", "HW_MISSION_OR": "或", "HW_DAYS": "天", "HW_FARM_WARP": "南瓜田时间推进"});
+
+Object.assign(OG_LOCALES.zh, {"EV_ORNAMENTS": "挂饰", "EV_HUNT": "寻找挂饰", "EV_HUNT_12": "世界中藏着 12 个挂饰", "EV_HUNT_TOUCH": "触摸即算找到（会挂到树上）", "EV_HUNT_LINK": "找到后会挂到树上，随身面板的「冬季星空」里增加 1 个天体", "EV_HUNT_TIER": "每找到 3 个，树就亮起一层", "EV_HUNT_ALL": "12 个已全部出现", "EV_HUNT_HINT": "还没找到的挂饰只剩 1 至 2 个时，随身面板的「挂饰」页会显示提示。在各个地点的「剩余 n」下方，每个挂饰用一行写明它在什么上面或什么旁边。", "EV_TREE_STAR": "触摸星星，领取季节纪念", "EV_TREE_MORE": "树上的灯变多", "EV_SNOW_GLOBE": "雪景球", "EV_TITLE_SEEK": "冬季寻星者", "EV_TITLE_GUIDE": "冬季星空向导", "EV_TITLE_LAMP": "点灯人", "EV_TITLE_SANTA": "给圣诞老人送行的人", "EV_TREE_TIER4": "称号「{0}」和树顶的星", "EV_SANTA_CAL": "圣诞老人与日历", "EV_SANTA": "圣诞老人", "EV_SANTA_RULE": "每小时从 0、20、40 分起，雪橇飞过天空 15 分钟，期间待在世界里就算送行一次（「圣诞节外观与声音」开启时）。礼物已取消，已领取的礼物各算一次送行。", "EV_SANTA_TITLE": "送行 10 次获得称号，20 次获得雪橇模型", "EV_SANTA_MODEL": "雪橇模型", "EV_SANTA_ACTIVE": "圣诞老人会一直飞到 {0}", "EV_SANTA_NEXT": "圣诞老人下次 {0} 出发", "EV_SANTA_NEAR": "现在在{0}附近", "EV_CAL": "降临节日历", "EV_CAL_RULE": "按日本时间每天新增一个开窗任务。完成任务即可开窗，获得 10 分钟的光产量。往日的任务最晚可在 {0} 当天补做。", "EV_CAL_REWARD": "获得降临节日历（挂在卧室的墙上）", "EV_CAL_WINDOW": "{0} 的窗 — 显示在下方的标签上", "EV_LIGHT_MAX": "尽量延长", "EV_LIGHT_MAX_RULE": "每次购买最便宜的下一级，用现有的光尽量延长", "EV_LIGHT_WORLD": "世界点亮 {0}%", "EV_LIGHT_AREA_MULT": "点亮的区域 {0} / {1} → ×{2}", "EV_LIGHT_COMPLETE": "整个世界都亮了！", "EV_LIGHT_LOCATION": "日本时间 12/20 至 1/3。在西之岛的大树旁延长彩灯，点亮世界。寻找挂饰、为圣诞老人送行、完成日历的任务。", "EV_FX_ON": "开 — 大树、装饰、雪、音乐", "EV_FX_OFF": "关 — 平常的外观与声音", "EV_SCOPE_TOOLS": "寻找方法", "EV_SCOPE_UNLOCK": "「{0}」要用望远镜找到 {1} 个后才可用（现在 {2} 个）", "EV_SCOPE_FOUND": "用望远镜找到 {0} / 12", "EV_SCOPE_MODE": "冬季望远镜", "EV_SCOPE_HELP": "1　从上面的 12 个里选一个天体（点击会显示线索）\n2　在左边的星图上点击线索中的星座（望远镜会转向那里）\n3　用 WASD 一点一点移动（按住 Shift 更慢）\n4　让天体在中央的圆圈里停留 1 秒", "EV_SCOPE_BONUS": "新加入冬季星空的天体，光 +9%。全部 12 个可获得「{0}」\n已通过挂饰看到的天体，不会再推进冬季星空和圣诞树，但仍可获得光 +3%", "EV_ORN_HINT_0": "小圣诞树的树枝上", "EV_ORN_HINT_1": "花环里面", "EV_ORN_HINT_2": "岛边缘的栏杆", "EV_ORN_HINT_3": "传送台阳台的栏杆", "EV_ORN_HINT_4": "柱子脚下，朝内的一侧", "EV_ORN_HINT_5": "通往休息区的台阶，中途平台的栏杆", "EV_ORN_HINT_6": "操作台脚下", "EV_ORN_HINT_7": "桥头栏杆尽头的柱子", "EV_ORN_HINT_8": "柱子脚下，朝外的一侧", "EV_ORN_HINT_9": "通往安眠之间的台阶，中途平台的栏杆", "EV_ORN_HINT_10": "小圣诞树的树枝上。关灯后看不见", "EV_ORN_HINT_11": "圣诞树最下面的树枝", "EV_CAL_REQ_0": "触摸圣诞树上的星星", "EV_CAL_REQ_1": "找到 {0} 个挂饰", "EV_CAL_REQ_2": "彩灯合计延长 {0} 段", "EV_CAL_REQ_3": "为圣诞老人送行 {0} 次", "EV_CAL_REQ_4": "冬季望远镜的记录 {0} 个", "EV_CAL_REQ_5": "完成「{0}」的所有灯串", "EV_CAL_REQ_6": "把世界点亮到 {0}%", "EV_CAL_PIC_0": "昴星团", "EV_CAL_PIC_1": "铃铛", "EV_CAL_PIC_2": "袜子", "EV_CAL_PIC_3": "天狼星", "EV_CAL_PIC_4": "蜡烛", "EV_CAL_PIC_5": "猎户座大星云", "EV_CAL_PIC_6": "花环", "EV_CAL_PIC_7": "雪橇", "EV_CAL_PIC_8": "圣诞树星团", "EV_CAL_PIC_9": "驯鹿", "EV_CAL_PIC_10": "雪景球", "EV_CAL_PIC_11": "蟹状星云", "EV_CAL_PIC_12": "星星", "EV_CAL_PIC_13": "礼物", "EV_CAL_PIC_14": "玫瑰星云", "EV_CAL_PIC_15": "雪花", "EV_CAL_PIC_16": "雪人星云", "EV_CAL_PIC_17": "糖果", "EV_CAL_PIC_18": "马头星云", "EV_CAL_PIC_19": "冬季大三角", "EV_CAL_PIC_20": "新年第一次日出", "EV_CAL_PIC_21": "冬季钻石", "EV_CAL_PIC_22": "彗星", "EV_SANTA_ROUTE_0": "小犬座", "EV_SANTA_ROUTE_1": "猎户座", "EV_SANTA_ROUTE_2": "波江座", "EV_SANTA_ROUTE_3": "双子座", "EV_SANTA_ROUTE_4": "金牛座", "EV_SANTA_ROUTE_5": "昴星团", "EV_SANTA_ROUTE_6": "船尾座", "EV_SANTA_ROUTE_7": "大犬座", "EV_SANTA_ROUTE_8": "猎户座大星云", "EV_SANTA_ROUTE_9": "天猫座", "EV_SANTA_ROUTE_10": "御夫座", "EV_SANTA_ROUTE_11": "英仙座", "EV_BOARD": "圣诞节面板", "EV_SLEIGH_ROUTE": "飞行路线", "EV_LIGHT_INITIAL": "初始光", "EV_LIGHT_ALL_LEVELS": "彩灯合计段数", "EV_LIGHT_REWARD": "十串全部连满奖励", "EV_CAL_KEEP": "开启14扇窗奖励", "EV_SNOW_LIMIT": "最大数量", "EV_SNOW_NEXT": "已堆雪人数量", "EV_SNOW_PRICE": "下一雪人消耗", "EV_ORN_HINTS": "挂饰提示", "EV_OWNED_LEVEL": "完成数量", "EV_TITLE_REWARD": "奖励", "EV_TIMER_NEXT": "下次出发", "EV_TIMER_END": "结束时间", "EV_SANTA_OFFSEASON": "仅活动期间", "EV_SKY_REWARD": "望远镜奖励"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_RELIC_NEXT_TIME": "距下一个遗物", "SOURCE_RELIC_WAITING": "祭坛上有遗物", "SOURCE_RELIC_AUTO_MODE": "自动选择遗物", "SOURCE_RELIC_INTERVAL": "发现一件遗物所需时间", "SOURCE_RELIC_BEFORE": "前", "SOURCE_RELIC_AFTER": "后", "SOURCE_RELIC_FIRST_GENESIS": "首次创世", "SOURCE_RELIC_OFF": "关闭", "SOURCE_RELIC_ON": "开启", "SOURCE_RELIC_DELIVERED": "创世时送往祭坛的遗物", "SOURCE_RELIC_STOP": "达到上限", "SOURCE_RELIC_DELIVERY_RULE": "首次创世后，就能发现遗物。 发现的遗物会在下次创世时摆上祭坛，一直等到你选择。在自动化的「起源」中开启「自动选择遗物」后，遗物摆上祭坛时会自动选择。", "SOURCE_RELIC_SELECTION_RULE": "从祭坛提供的遗物中选择一件。"});
+
+Object.assign(OG_LOCALES.zh, {"EV_CON_cma": "大犬座", "EV_CON_cmi": "小犬座", "EV_CON_ori": "猎户座", "EV_CON_tau": "金牛座", "EV_CON_gem": "双子座", "EV_CON_aur": "御夫座", "EV_CON_lep": "天兔座", "EV_CON_eri": "波江座", "EV_CON_leo": "狮子座", "EV_CON_vir": "室女座", "EV_CON_boo": "牧夫座", "EV_CON_crb": "北冕座", "EV_CON_her": "武仙座", "EV_CON_lyr": "天琴座", "EV_CON_cyg": "天鹅座", "EV_CON_aql": "天鹰座", "EV_CON_sge": "天箭座", "EV_CON_del": "海豚座", "EV_CON_sco": "天蝎座", "EV_CON_sgr": "人马座", "EV_CON_oph": "蛇夫座", "EV_CON_lib": "天秤座", "EV_CON_crv": "乌鸦座", "EV_CON_crt": "巨爵座", "EV_CON_hya": "长蛇座", "EV_CON_cnc": "巨蟹座", "EV_CON_cru": "南十字座", "EV_CON_cen": "半人马座", "EV_CON_car": "船底座", "EV_CON_vel": "船帆座", "EV_CON_pup": "船尾座", "EV_CON_peg": "飞马座", "EV_CON_and": "仙女座", "EV_CON_tri": "三角座", "EV_CON_ari": "白羊座", "EV_CON_psc": "双鱼座", "EV_CON_aqr": "宝瓶座", "EV_CON_cap": "摩羯座", "EV_CON_psa": "南鱼座", "EV_CON_cet": "鲸鱼座", "EV_CON_cas": "仙后座", "EV_CON_cep": "仙王座", "EV_CON_per": "英仙座", "EV_CON_uma": "大熊座", "EV_CON_umi": "小熊座", "EV_CON_dra": "天龙座", "EV_CON_cvn": "猎犬座", "EV_CON_com": "后发座", "EV_CON_ser": "巨蛇座", "EV_CON_sct": "盾牌座", "EV_CON_mon": "麒麟座", "EV_CON_col": "天鸽座", "EV_CON_gru": "天鹤座", "EV_CON_phe": "凤凰座", "EV_CON_tuc": "杜鹃座", "EV_CON_dor": "剑鱼座", "EV_CON_hyi": "水蛇座", "EV_CON_pav": "孔雀座", "EV_CON_tra": "南三角座", "EV_CON_ara": "天坛座", "EV_CON_lup": "豺狼座", "EV_CON_cra": "南冕座", "EV_CON_vul": "狐狸座", "EV_CON_scl": "玉夫座", "EV_CON_for": "天炉座", "EV_STAR_sirius": "天狼星", "EV_STAR_procyon": "南河三", "EV_STAR_betelgeuse": "参宿四", "EV_STAR_rigel": "参宿七", "EV_STAR_mintaka": "参宿三", "EV_STAR_alnilam": "参宿二", "EV_STAR_alnitak": "参宿一", "EV_STAR_aldebaran": "毕宿五", "EV_STAR_castor": "北河二", "EV_STAR_pollux": "北河三", "EV_STAR_capella": "五车二", "EV_STAR_arneb": "厕一", "EV_STAR_nihal": "厕二", "EV_STAR_achernar": "水委一", "EV_STAR_acamar": "天园六", "EV_STAR_regulus": "轩辕十四", "EV_STAR_spica": "角宿一", "EV_STAR_arcturus": "大角星", "EV_STAR_vega": "织女星", "EV_STAR_deneb": "天津四", "EV_STAR_altair": "牛郎星", "EV_STAR_antares": "心宿二", "EV_STAR_acrux": "十字架二", "EV_STAR_mimosa": "十字架三", "EV_STAR_gacrux": "十字架一", "EV_STAR_rigilkent": "南门二", "EV_STAR_hadar": "马腹一", "EV_STAR_canopus": "老人星", "EV_STAR_fomalhaut": "北落师门", "EV_STAR_polaris": "北极星", "EV_STAR_sun": "太阳", "EV_STAR_moon": "月亮", "EV_STAR_mercury": "水星", "EV_STAR_venus": "金星", "EV_STAR_mars": "火星", "EV_STAR_jupiter": "木星", "EV_STAR_saturn": "土星", "EV_STAR_uranus": "天王星", "EV_STAR_neptune": "海王星", "EV_STAR_ceres": "谷神星", "EV_STAR_pluto": "冥王星", "EV_PAGE_N": "北天", "EV_PAGE_RANGE_N": "赤纬 +40° 以北", "EV_PAGE_AUT": "秋季星座", "EV_PAGE_RANGE_AUT": "赤经 20时12分至3时48分", "EV_PAGE_WIN": "冬季星座", "EV_PAGE_RANGE_WIN": "赤经 2时12分至9时48分", "EV_PAGE_SPR": "春季星座", "EV_PAGE_RANGE_SPR": "赤经 8时12分至15时48分", "EV_PAGE_SUM": "夏季星座", "EV_PAGE_RANGE_SUM": "赤经 14时12分至21时48分", "EV_PAGE_S": "南天", "EV_PAGE_RANGE_S": "赤纬 −40° 以南", "EV_PAGE_WINTER_HINT": "冬季星空的 12 个都在「{0}」页上", "SOURCE_RELIC_STOP": "在下次创世前无法再发现", "SOURCE_RELIC_SCORE": "遗物直觉评分", "SOURCE_RELIC_PATROL_COMPLETE": "探测器完成巡视"});
+
+Object.assign(OG_LOCALES.zh, {"HIGH_RUNG_PRED_NOTE": "以扭曲计算器的高阶能量/质量对数斜率与最近一次真实创世为基准，逆算普通宇宙的后续质量与活跃/休眠时间。假设当前圆盘固定、元素已达上限；虚线仅为高阶估算，实际模拟不变。"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_CROWN_JET":"喷流","SOURCE_CROWN_JET_DESC":"年轻的星从两极喷出的流。对房间里的所有人同时出现，每 30 分钟出现 5 分钟。在热之祭坛或观测所观测后，星的质量当场增加（追加）。增加量为上次追加后以成长极限速度成长部分的 %（观测 / 自动）。星开始成长后约 12 分钟内不计。","SOURCE_CROWN_JET_CHANNEL":"喷流通道","SOURCE_CROWN_GAS_CLOUD":"气体云","SOURCE_CROWN_GROWTH_LIMIT":"成长极限","SOURCE_CROWN_GAS_DESC":"冠之星周围的气体云。用潜热扩展后，成长极限会提高。星成长后，还能继续扩展。","SOURCE_CROWN_CHANNEL_DESC":"喷流吹过的通道。用潜热扩展后，亲自观测喷流时的追加会增加。从冠之星②起可以扩展。","SOURCE_TRANSIENT_BOOST_DURATION":"观测加成持续时间","SOURCE_CROWN_JET_INTERVAL":"喷流间隔","SOURCE_CROWN_JET_WINDOW":"喷流持续时间","SOURCE_CROWN_JET_MANUAL":"观测追加","SOURCE_CROWN_JET_AUTO":"自动追加","SOURCE_CROWN_MASS":"冠之星质量","SOURCE_CROWN_TARGET":"点燃所需质量","SOURCE_CROWN_ELAPSED":"距上次追加的游戏时间","SOURCE_CROWN_LIMIT_MULT":"成长极限倍率","SOURCE_CROWN_MANUAL_RATE":"观测追加比例","SOURCE_CROWN_AUTO_RATE":"自动追加比例","SOURCE_CROWN_EFFECTIVE_LEVEL":"有效等级"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_CROWN_STAR_REQ":"下一 Lv 在冠之星{0}开始成长时开放","SOURCE_CROWN_MASS_REQ":"下一 Lv 在 {0} 太阳质量时开放"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_CROWN_JET_MECHANISM": "喷流机制"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_CROWN_IGNITION_TIME":"点燃所需时间","SOURCE_CROWN_NATURAL_TIME":"自然落入","SOURCE_CROWN_ETA_NOTE":"从种子成长到点燃的基础耗时，不计气体云扩展、喷流追加和额外加速。","SOURCE_CROWN_EXPANSION_TARGET":"扩展目标 Lv","SOURCE_CROWN_SEED_MASS":"初始质量","SOURCE_CROWN_SOLAR_MASS":"太阳质量"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_CROWN_READY":"冠之星{NUMBER} 点燃","SOURCE_CROWN_LAW_REQUIREMENT":"立下条件"});
+
+Object.assign(OG_LOCALES.zh, {"SOURCE_CROWN_JET_SUMMARY":"在热之祭坛或观测所观测，质量当场增加；错过则自动追加。追加量取决于上次追加后的成长极限，星开始成长后约12分钟内不计。","SOURCE_CROWN_PER_EXPANSION":"每次扩展效果","SOURCE_CROWN_VIEW_LEVEL":"查看等级","SOURCE_CROWN_EXPAND_COST":"扩展费用","SOURCE_CROWN_LEVEL_EFFECT":"该等级总效果","SOURCE_CROWN_UNLOCK":"解锁条件","SOURCE_CROWN_UNLOCK_MASS":"冠之星{STAR}达到 {MASS} 太阳质量","SOURCE_CROWN_UNLOCK_STAR":"冠之星{STAR}开始成长"});
+
+Object.assign(OG_LOCALES.zh, {"HW_FIELD_LEVEL":"田的等级（每级收成 ×10）","HW_FARM_MILESTONE_NOTE":"按收获的南瓜数（花掉也不会减少）","HW_FARM_EXTRA":"额外收成","HW_FARM_PASSIVE":"只要待在世界里，南瓜就会自己增加","HW_FARM_GHOST":"每只带糖果的游行幽灵：{0} 分钟","HW_FARM_MISSION":"今天的 3 件事每完成一件：{0} 分钟","HW_FARM_ALL":"三件都完成：再加 {0} 分钟","HW_BOARD":"活动台","HW_PARADE_INTERVAL":"游行间隔","HW_PARADE_DURATION":"游行持续时间","HW_SHOP_LEGACY":"其他商品","HW_MEMENTOS":"纪念与称号"});
+
+Object.assign(OG_LOCALES.zh,{"CW_NODE_local": "本星系群", "CW_NODE_virgo": "室女座星系团", "CW_NODE_fornax": "天炉座星系团", "CW_NODE_centaurus": "半人马座星系团", "CW_NODE_hydra": "长蛇座星系团", "CW_NODE_attractor": "巨引源（矩尺座星系团）", "CW_NODE_pavo": "孔雀-印第安超星系团", "CW_NODE_perseus": "英仙-双鱼超星系团", "CW_NODE_coma": "后发座星系团", "CW_NODE_hercules": "武仙座超星系团", "CW_NODE_shapley": "沙普利超星系团", "CW_NODE_horologium": "时钟座超星系团", "CW_NODE_borealis": "北冕座超星系团", "CW_NODE_ursa": "大熊座超星系团", "CW_NODE_sloan": "斯隆长城", "CW_NODE_cfa": "CfA2 长城", "CW_NODE_a2399": "阿贝尔 2399", "CW_NODE_ophiuchus": "蛇夫座星系团", "CW_NODE_a400": "阿贝尔 400", "CW_NODE_a2199": "阿贝尔 2199", "CW_NODE_a3376": "阿贝尔 3376", "CW_NODE_ngc5044": "NGC 5044 星系群", "CW_NODE_eridanus": "波江座星系群", "CW_NODE_antlia": "唧筒座星系团", "CW_NODE_a2319": "阿贝尔 2319", "CW_NODE_a539": "阿贝尔 539", "CW_NODE_a2589": "阿贝尔 2589", "CW_NODE_a2256": "阿贝尔 2256", "CW_NODE_a2634": "阿贝尔 2634", "CW_NODE_a3744": "阿贝尔 3744", "CW_VOID_local-void": "本地空洞", "CW_VOID_sculptor": "玉夫座空洞", "CW_VOID_taurus": "金牛座空洞", "CW_VOID_microscopium": "显微镜座空洞", "CW_VOID_capricornus": "摩羯座空洞", "CW_VOID_bootes": "牧夫座空洞", "CW_VOID_dipole": "偶极斥源", "CW_SURVEY_hydra-centaurus": "长蛇座、半人马座方向", "CW_SURVEY_coma": "后发座方向", "CW_SURVEY_hercules-bootes": "武仙座、牧夫座方向", "CW_SURVEY_pegasus-pisces": "飞马座、双鱼座方向", "CW_SURVEY_eridanus-horologium": "波江座、时钟座方向", "CW_SURVEY_ophiuchus-pavo": "蛇夫座、孔雀座方向"});
+
+Object.assign(OG_LOCALES.zh,{"CW_STAGE1": "第一阶段：拉尼亚凯亚的流动", "CW_STAGE1_DESC": "先拉起丝线，让物质沿丝线运输。拉尼亚凯亚内部、不经过巨引源的累计流动达到 700 时，巨引源显现。", "CW_STAGE1_TARGET": "累计流动目标", "CW_STAGE2": "第二阶段：巨引源的质量", "CW_STAGE2_DESC": "巨引源显现后，将下列关键节点连接在同一张网中，并使巨引源在初始质量上增加339。两项都满足才完成纪元XI。", "CW_STAGE2_TARGET": "所需增加质量", "CW_INCOME_RULE": "每游戏60秒结算一次；真空能量/小时 = (200000 × 总流动 + 175000 × 已围成空洞数) × (1 + 0.5 × 已围成空洞数)。", "CW_SURVEY_RULE": "探测每次消耗潜热，首次700，之后×1.15；需6–18分钟，每次发现2–5个未知节点（不足则按剩余数量）。不能探测出巨引源。", "CW_STRAND_RULE": "巨引源显现后，可在通向它的已拉起、非分水岭丝线上叠加丝线；每条最多2层，全网最多8层，每层增加6运输容量。费用按全网已叠加数量增长，初次1000000真空能量、200潜热。", "CW_THREAD_RULE": "普通丝线容量2，标尺丝线2.5，分水岭丝线容量为0，但仍可连接节点、围成空洞。", "CW_ENRICH_RULE": "已连接节点可消耗64超新星之灰一次，使该节点新物质聚集速度×1.7。", "CW_CAPACITY": "运输容量", "CW_RAISED_COUNT": "已拉起丝线数量", "CW_THREAD_COST": "拉起费用", "CW_SELECT_HINT": "点击节点、丝线、空洞或探测区查看详情。星图为静态参考，不表示玩家当前进度。"});
+
+Object.assign(OG_LOCALES.zh,{"CW_ROUTE": "购买攻略", "CW_ROUTE_ASSUMPTIONS": "无限资源，首次进入XI，不进行随机探测。每游戏60秒按原机制结算；可用丝线立即购买，不计点击间隔。", "CW_ROUTE_ENRICH": "每个已连接节点立刻撒布超新星之灰；巨引源开放后，两层叠加丝线立即买齐。", "CW_ROUTE_ALL": "全部可买即买", "CW_ROUTE_BEST": "局部最优解", "CW_ROUTE_BOUND": "理论时间下界", "CW_ROUTE_TRIALS": "搜索方案数", "CW_ROUTE_UNPROVED": "局部最优解", "CW_ROUTE_PROVED": "达到理论下界，已证明最优。", "CW_ROUTE_BEFORE": "巨引源显现前", "CW_ROUTE_AFTER": "巨引源显现后", "CW_ROUTE_DURATION": "阶段游戏耗时", "CW_ROUTE_SKIP": "暂不购买的丝线", "CW_ROUTE_SKIP_NOTE": "完成XI前不要购买这些丝线；同一节点的出流会被多条已拉起丝线分摊。点击路线或跳过的丝线可定位星图。"});
+
+Object.assign(OG_LOCALES.zh,{"CW_STAGE1_SHORT": "达到目标后，巨引源显现。", "CW_GOAL_LINK": "同时连接以下节点与巨引源。", "CW_SETTLE": "结算间隔（游戏时间）", "CW_UNIT_FLOW": "每单位流动的真空能量/小时", "CW_INCOME_SHORT": "所有丝线流动收益与空洞基础收益相加，再乘空洞加速倍率。", "CW_AUTO_SHORT": "优先高收益、即将围成的空洞及标尺丝线。", "CW_SURVEY_AUTO_SHORT": "优先未知节点最多的方向。", "CW_RESERVE": "保留潜热", "CW_SURVEY_COST": "首次探测费用", "CW_SURVEY_GROWTH": "每次费用增长", "CW_SURVEY_TIME": "探测耗时", "CW_SURVEY_REVEAL": "发现节点数", "CW_SURVEY_SHORT": "不能探测出巨引源。", "CW_PER_THREAD": "每条丝线上限", "CW_TOTAL_STRAND": "总上限", "CW_STRAND_CAP": "每层运输容量", "CW_STRAND_SHORT": "巨引源显现后，连接它的非分水岭丝线可叠加。", "CW_ENRICH_SHORT": "每个已连接节点仅可撒布一次。"});
+
+Object.assign(OG_LOCALES.zh,{"CW_VOID_INCOME": "每个空洞真空能量/小时", "CW_VOID_SPEED": "每个空洞流动加速", "CW_ROUTE_DETAIL": "查看购买顺序"});
+
+Object.assign(OG_LOCALES.zh,{"CW_ROUTE_ASSUMPTIONS": "无限资源，首次进入XI，不进行随机探测。每游戏60秒按原机制结算，按攻略时刻购买，不计点击间隔。", "CW_ROUTE_ENRICH": "按顺序撒布超新星之灰，巨引源开放后叠加丝线。", "CW_ROUTE_UNPROVED": "局部最优解", "CW_ROUTE_COST_TOTAL": "累计购买费用", "CW_ROUTE_PRIORITY": "优先最短耗时；同耗时依次比较真空能量、星尘结晶、超新星之灰、潜热。"});
+
+Object.assign(OG_LOCALES.zh, {"FV_COLLAPSE_TIME": "崩塌时刻", "FV_TREMOR_TIME": "震动时刻", "FV_COLLAPSE_SCOPE": "普通泡（未停止、无泡壁支撑）；单独生成的真真空不会崩塌。时间为未加速秒数，概率是均匀随机数的近似。", "FV_OPTIMAL_STOP": "自动停止（最优）", "FV_OPTIMAL_SCOPE": "泡壁之声解锁后可使用最优自动；真真空单泡与受支撑的泡到 VIII 层完全衰变。"});
+
+Object.assign(OG_LOCALES.zh, {"FV_SHOP_RUNG_GAP": "阶差（最多25）", "SOURCE_VACUUM_BRACE_NOTE": "下一个普通泡壁不会崩塌。仅能预备一个。", "SOURCE_VACUUM_RIPE_NOTE": "立即增加1个泡。每谷最多4次，最深谷不可购买。", "CF_MECHANISM_XI": "XI 宇宙网", "CW_MECHANISM": "宇宙网机制", "CW_NODE_MASS": "节点质量", "CW_OUTGOING_COUNT": "流出丝线数", "CW_FLOW_IN": "流入量", "CW_FLOW_OUT": "流出量", "CW_MASS_NEXT": "下一次结算质量", "CW_LENGTH_FACTOR": "丝线长度倍率", "CW_SURVEY_COUNT": "累计探测次数", "CW_WEB_COMPLETED": "宇宙网完成"});
+
+Object.assign(OG_LOCALES.zh, {"CW_BASE_ACCRETION": "基础新物质聚集", "CW_LENGTH_MPC": "长度（百万秒差距）"});
+
+Object.assign(OG_LOCALES.zh, {"FV_PURCHASE_COUNT": "购买次数", "FV_COUNT_TOTAL": "累计", "FV_COUNT_VALLEY": "本谷", "FV_CURRENT_VALLEY": "当前谷", "FV_SINGLE_BUBBLE": "单泡", "SOURCE_VACUUM_FULL_NEWEST": "完全衰变收益（当前谷，单泡）", "SOURCE_VACUUM_BRACE_COUNT": "累计购买次数", "SOURCE_VACUUM_RIPE_COUNT": "本谷购买次数", "CW_INITIAL_MASS": "初始节点质量", "CW_CATALOG_MASS": "配置天体质量"});
+
+Object.assign(OG_LOCALES.zh, {"FV_TAB_BUBBLES": "泡", "FV_UNIFORM_RANDOM": "均匀随机数"});
+
+Object.assign(OG_LOCALES.zh, {"FV_CONSOLE": "真空操作台"});
+
+Object.assign(OG_LOCALES.zh, {"FV_CLEAR_ESTIMATE": "通关预估", "FV_ESTIMATE_ASSUMPTIONS": "从0真空能量开始；最优自动、全研究、最大阶差和采集收益，不额外购买泡或支撑，潜热充足。1024组随机模拟平均，非保证值。全15种路线须在首次真真空完全衰变前补完组合。", "FV_ESTIMATE_HEAT": "潜热需求", "FV_ESTIMATE_POLICY": "组合策略", "FV_ESTIMATE_TIME": "预计耗时", "FV_ESTIMATE_none": "不组合", "FV_ESTIMATE_earlyPartial": "前五谷组合后直接通关", "FV_ESTIMATE_earlyAll": "尽早集齐全部组合", "FV_ESTIMATE_lateAll": "最后一谷再集齐"});
+
+Object.assign(OG_LOCALES.zh, {"FV_ESTIMATE_DIG_COST": "全部发掘消耗", "FV_ESTIMATE_RESEARCH_COST": "全部研究消耗", "FV_ESTIMATE_TOTAL_COST": "总消耗", "FV_ESTIMATE_BUBBLES": "实际消耗泡数", "FV_ESTIMATE_VE_GAIN": "真空能量总收益", "FV_ESTIMATE_VE_REMAIN": "真空能量余额"});
+
+Object.assign(OG_LOCALES.zh, {"CW_ROUTE_FINITE_ASSUMPTIONS": "假真空集齐15种组合后通关，仅自动完全衰变真真空单泡。潜热充足，不探测、不额外加速。", "CW_ROUTE_INITIAL": "初始资源", "CW_ROUTE_TRUE_INCOME": "每个真真空单泡收益", "CW_ROUTE_TRUE_INTERVAL": "真真空生成间隔", "CW_ROUTE_REMAINING": "完成后剩余资源"});
+
+Object.assign(OG_LOCALES.zh, {"FV_ESTIMATE_ASSUMPTIONS": "从0真空能量开始；最优自动、全研究、最大阶差和采集收益，不额外购买泡或支撑，潜热充足。按各层概率直接计算单泡期望收益与耗时，再推进购买与发掘（全流程为期望状态估算）。全15种路线须在首次真真空完全衰变前补完组合。"});
+
+Object.assign(OG_LOCALES.zh, {"CW_ROUTE_FINITE_ASSUMPTIONS": "假真空集齐15种组合后通关，仅自动完全衰变真真空单泡。潜热充足，不探测、不额外加速。", "CW_ROUTE_UNPROVED": "局部最优解", "CW_ROUTE_SKIP": "通关前不购买的丝线"});
+
+Object.assign(OG_LOCALES.zh, {"CW_ROUTE_AUTO_NOTE": "自动拉起丝线按游戏规则；叠加丝线手动购买。"});

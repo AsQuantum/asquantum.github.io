@@ -16,7 +16,7 @@ const driver=P.childDriver(N.simulate,()=>options);
 // Synthetic parent reset policy for testing only, not actual IV game rules.
 const prev={...base,cores:100,levels:{...base.levels,H:3,Cu:5},overdriveCharge:.08,autoTouchPhase:.5};
 const reset=driver.reset(prev,{initialState:{cores:7,levels:{...N.initial({fromStart:true}).levels,H:1,Cu:5}}});
-assert.equal(reset.cores,7);assert.equal(reset.levels.H,1);assert.equal(reset.levels.Cu,5);assert.equal(reset.energy,10);assert.equal(reset.overdriveCharge,.08);assert.equal(reset.autoTouchPhase,.5);
+assert.equal(reset.cores,7);assert.equal(reset.levels.H,1);assert.equal(reset.levels.Cu,5);assert.equal(reset.energy,10);assert.equal(reset.overdriveCharge,0);assert.equal(reset.autoTouchPhase,.5);
 assert.equal(driver.advance(reset,3,f=>f.roundGameTime>=1-1e-9).halt,'external');
 assert.equal(P.forecast('nova',{...options,seconds:0}).points[0].energy,10);
 assert.throws(()=>P.forecast('blackhole',{}),/Unknown forecast layer/);

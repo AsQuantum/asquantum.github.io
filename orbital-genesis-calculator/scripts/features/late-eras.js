@@ -11,14 +11,26 @@ function metric(parent,k,value='—'){const e=node('div','late-metric',parent);l
 function panel(parent,k){const e=node('section','late-panel',parent);e.id=parent.id+'-'+k.toLowerCase();label(e,k,'h2');return e}
 function note(parent,k){return label(parent,k,'p','late-note')}
 function group(parent,k){return label(parent,k,'h3','late-group-title')}
-function tabs(parent,items){const bar=node('div','late-tabs',parent);bar.setAttribute('role','tablist');const content=node('div','late-tab-content',parent);const panes=[];
+function tabs(parent,items){const bar=OGReferencePanel.tabs(parent);const content=node('div','late-tab-content',parent);const panes=[];
  items.forEach(([k,build],i)=>{const btn=node('button','',bar);label(btn,k);btn.type='button';btn.role='tab';const pane=node('div','late-tab-pane',content);pane.id=parent.id+'-pane-'+i;pane.role='tabpanel';btn.setAttribute('aria-controls',pane.id);pane.hidden=i!==0;btn.setAttribute('aria-selected',String(i===0));btn.addEventListener('click',()=>{for(const [b,p] of panes){p.hidden=p!==pane;b.setAttribute('aria-selected',String(p===pane))}});panes.push([btn,pane]);build(pane)});return content}
 function list(parent,items,{grid=false,onSelect=null,onDetail=null}={}){const box=node('div','late-inspect-layout',parent),left=node('div',grid?'late-node-grid':'late-node-list',box),right=node('div','late-detail',box);let selected=-1;
- function pick(i){selected=i;right.replaceChildren();const [k,eff,raw]=items[i];label(right,k,'h3');if(eff)label(right,eff,'p');else if(raw)node('p','',right,raw);else node('p','late-note',right,'—');for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(i===j));onDetail?.(right,i)}
+ function pick(i){selected=i;right.replaceChildren();const [k,eff,raw]=items[i];label(right,k,'h3');if(eff)label(right,eff,'p');else if(raw)node('p','',right,raw);else node('p','late-note',right,'—');for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(i===j));sourceCost(right,k,{showCost:k!=='LATE_REPEAT_A'&&k!=='LATE_REPEAT_B'});onDetail?.(right,i)}
  items.forEach(([k,eff,raw],i)=>{const b=node('button','late-node',left);b.type='button';b.setAttribute('aria-pressed','false');label(b,k,'strong');if(eff)label(b,eff,'small');else if(raw)node('small','',b,raw);b.onclick=()=>{pick(i);onSelect?.(i)}});
  if(items.length)pick(0);else node('p','late-note',right,'—');
  // The details are dynamic and must follow the active locale.
  document.addEventListener('og:language',()=>{if(selected>=0)pick(selected)});return box}
+// Price and unlock conditions from the actual game configuration, not recording estimates.
+function sourceCost(parent,k,{showCost=true,requirementKey='LATE_PURCHASE_REQUIREMENT'}={}){const r=globalThis.OGSourceLateCosts?.[k];if(!r)return;
+ const add=(title,value)=>{const line=node('div','late-rule-line',parent);label(line,title);node('b','',line,value)};
+ if(showCost){const line=node('div','late-rule-line',parent);label(line,'LATE_COST');const b=node('b','og-resource-value',line,r.cost.toLocaleString('en-US'));b.dataset.resource=({LATE_ORIGIN:'origin',SOURCE_SHARDS:'shards',LATE_HEAT:'heat'})[r.currency];b.dataset.resourceLabel=r.currency;b.title=t(r.currency);b.setAttribute('aria-label',t(r.currency)+' '+b.textContent);}
+ const prerequisites=[...(r.requires||[])];
+ if(r.multiverse&&k!=='SOURCE_MULTIVERSE_GATE'&&!prerequisites.includes('SOURCE_MULTIVERSE_GATE'))prerequisites.push('SOURCE_MULTIVERSE_GATE');
+ if(prerequisites.length)add(requirementKey,prerequisites.map(x=>t(x)).join(' / '));
+ if(r.genesis)add('LATE_GENESIS_COUNT','≥ '+r.genesis);
+ if(r.freeze)add('LATE_FREEZE_COUNT','≥ '+r.freeze);
+ if(r.own16)add('LATE_CONST_COUNT','≥ 16');
+ if(r.crown)add(requirementKey,t('SOURCE_CROWN_READY',{NUMBER:['①','②','③'][r.crown-1]??r.crown}));
+}
 function rows(g,n){return Array.from({length:n},(_,i)=>[key(g,i),hasTranslation('LATE_E_'+g+'_'+i)?'LATE_E_'+g+'_'+i:null])}
 const count=(parent,k,n)=>metric(parent,k,'— / '+n);
 const countPlain=(parent,k)=>metric(parent,k);
@@ -96,7 +108,7 @@ function currentDistortionEffect(parent,i,lv){
 
 }
 
-function header(p,kicker,key){const h=node('header','late-panel-head',p);node('span','late-kicker',h,kicker);label(h,key,'h2');return h}
+function header(p,kicker,key){return OGReferencePanel.header(p,kicker,key)}
 function bar(parent,k){const e=node('div','late-progress-meta',parent);label(e,k);node('strong','',e,'—');const track=node('div','late-progress',parent);node('i','',track);return track}
 function status(parent,k,value='—'){const e=node('div','late-status',parent);label(e,k);node('strong','',e,value);return e}
 function actions(parent,keys){const a=node('div','late-actions',parent);keys.forEach(k=>disabled(a,k));return a}
@@ -172,13 +184,17 @@ tabs(sub,[
 globalThis.ogInspectOriginTree=id=>{const [g,i]=String(id).split(':');const j=treeGroups.indexOf(g);if(j<0)return;document.querySelector('[data-view-target=genesis]').click();sub.querySelectorAll('.late-tabs button')[j].click();const b=sub.querySelectorAll('.late-tab-pane')[j].querySelectorAll('.late-node')[Number(i)];b?.click();b?.scrollIntoView({block:'nearest'})};
 
 const relic=titleless(V,'LATE_RELIC_EFFECTS','late-relic-panel');header(relic,'03 / V','LATE_RELIC_EFFECTS');
+const relicInfo=node('div','late-detail late-relic-mechanism',relic);group(relicInfo,'LATE_RELIC_ALTAR');note(relicInfo,'SOURCE_RELIC_DELIVERY_RULE');note(relicInfo,'SOURCE_RELIC_SELECTION_RULE');formulaClick(relicInfo,'combined','relic-mechanism');
 const relicControl=node('label','late-relic-slider',relic);
 label(relicControl,'LATE_RELIC_LEVEL');const relicRange=node('input','',relicControl);relicRange.type='range';relicRange.min='1';relicRange.max='20';relicRange.step='1';relicRange.id='lateRelicLevel';relicRange.value='12';
 const relicLevel=node('strong','',relicControl,'Lv 12');
+const relicLegend=node('div','late-rarity-legend late-relic-legend',relic);
+const relicRarityKey=r=>r>=2?'LATE_RARITY_3':r===1?'LATE_RARITY_2':'LATE_RARITY_0';
+for(const r of [0,1,3]){const item=node('span','',relicLegend);node('i','late-rarity rarity-'+r,item);label(item,relicRarityKey(r))}
 const relicRender=[],relicSelect=[];
 const relicPage=p=>{
  const sets=node('div','late-relic-sets',p),buttons=[],values=[],levels=[];let selected=0;
- function draw(){const lv=+relicRange.value;buttons.forEach(({b,i})=>b.setAttribute('aria-pressed',String(selected===i)));values.forEach(({e,i})=>e.textContent=OGRelicEffects.display(D.relics[i],lv,2));levels.forEach(e=>e.textContent=' Lv '+lv)}
+ function draw(){const lv=+relicRange.value;buttons.forEach(({b,i})=>{b.setAttribute('aria-pressed',String(selected===i));const dot=b.querySelector('[data-rarity-label]');if(dot)dot.title=t(dot.dataset.rarityLabel)});values.forEach(({e,i})=>e.textContent=OGRelicEffects.display(D.relics[i],lv,2));levels.forEach(e=>e.textContent=' Lv '+lv);sets.querySelectorAll('[data-relic-scope]').forEach(e=>e.textContent=OGRelicEffects.orbitScope(+e.dataset.relicScope).map(orbitName).join(' · ')+' '+t('LATE_RELIC_EFFECT_orbit'))}
  function pick(i=selected){selected=i;sets.querySelectorAll('.late-relic-set-pick').forEach(b=>b.setAttribute('aria-pressed','false'));OGGenesisFormulas.setSelection(i,+relicRange.value);OGFormulaPrefab.selectCurrent('V');draw()}
  for(let set=0;set<8;set++){
   const group=node('section','late-relic-set',sets);group.dataset.relicSet=set;
@@ -187,8 +203,8 @@ const relicPage=p=>{
   // Original bookshelf: blue/blue/yellow above white/white/white.
   for(const j of [3,4,5,0,1,2]){
    const i=set*6+j,item=D.relics[i],b=node('button','late-relic-item',grid);b.type='button';b.dataset.relic=i;
-   const title=node('div','late-relic-title',b);const dot=node('i','late-rarity rarity-'+D.relicRarity[i],title);dot.setAttribute('aria-hidden','true');label(title,'LATE_RELIC_'+i);levels.push(node('span','late-relic-lv',title));
-   const effect=node('span','late-relic-effect',b);label(effect,'LATE_RELIC_EFFECT_'+item[0]);values.push({e:node('strong','late-relic-number',effect),i});b.onclick=()=>pick(i);buttons.push({b,i})
+   const title=node('div','late-relic-title',b);const dot=node('i','late-rarity rarity-'+D.relicRarity[i],title);dot.title=t(relicRarityKey(D.relicRarity[i]));dot.dataset.rarityLabel=relicRarityKey(D.relicRarity[i]);label(title,'LATE_RELIC_'+i);levels.push(node('span','late-relic-lv',title));
+   const effect=node('span','late-relic-effect',b);const scope=OGRelicEffects.orbitScope(i);if(scope){const scoped=node('span','',effect);const updateScope=()=>scoped.textContent=scope.map(orbitName).join(' · ')+' '+t('LATE_RELIC_EFFECT_orbit');updateScope();scoped.dataset.relicScope=i;}else label(effect,'LATE_RELIC_EFFECT_'+item[0]);values.push({e:node('strong','late-relic-number',effect),i});b.onclick=()=>pick(i);buttons.push({b,i})
   }
   const rewards=node('div','late-relic-set-rewards',group);
   D.relicSetRewards[set].forEach(([effect,display],j)=>{const row=node('button','late-relic-set-reward',rewards);row.type='button';row.dataset.setPieces=(j+1)*2;const title=node('span','late-set-pieces',row);node('span','',title,String((j+1)*2));label(title,'LATE_RELIC_SET_PIECES');node('span','',row,' · ');label(row,'LATE_RELIC_EFFECT_'+effect);node('strong','',row,' '+display);row.onclick=()=>setButton.click()})
@@ -215,8 +231,8 @@ tabs(multi,[
   const selectedCount=node('span','',head),powerSource=node('small','late-dist-power-source',head);
   const cells=[];
   function summaryMetric(k){const cell=node('div','late-dist-summary-metric',totals);label(cell,k,'span');const value=node('strong','',cell);cells.push(value);return value}
-  summaryMetric('DA_FIRST_SHORT');summaryMetric('DA_SAME_SHORT');summaryMetric('LATE_ORIGIN_BONUS');summaryMetric('LATE_SHARD_BONUS');
-  const removalRows=Array.from({length:4},()=>({title:node('div','late-dist-summary-caption late-dist-removal-title',totals),values:Array.from({length:4},()=>node('div','late-dist-removal-value',totals))}));
+  summaryMetric('DA_FIRST_SHORT');summaryMetric('DA_SAME_SHORT');summaryMetric('LATE_ORIGIN_BONUS');summaryMetric('LATE_SHARD_BONUS');summaryMetric('SOURCE_GAME_DISTORTION_ESTIMATE');
+  const removalRows=Array.from({length:4},()=>({title:node('div','late-dist-summary-caption late-dist-removal-title',totals),values:Array.from({length:5},()=>node('div','late-dist-removal-value',totals))}));
   const clear=label(footer,'LATE_NEXT_NO_DIST','button','late-action late-dist-clear');clear.type='button';
   const multiplier=v=>'×'+(Math.round((v+Number.EPSILON)*100)/100).toFixed(2);
   // The draft estimates the NEXT universe, so remove the CURRENT
@@ -241,14 +257,14 @@ tabs(multi,[
    selectedCount.textContent=active.length?t('LATE_DIST_SELECTED_COUNT',{COUNT:active.length}):t('LATE_DIST_NO_DISTORTION');
    powerSource.textContent=t(p.source==='simulation'?'DA_POWER_SIMULATION':'DA_POWER_INPUT')+' ('+(p.value==null?'—':Number(p.value.toPrecision(5)))+')';
    powerSource.title=t('DA_MODEL_SCOPE');
-   const [first,same]=timeDisplay(levels,p.value);cells[0].title=cells[1].title=t('DA_LEGACY_WARNING')+' · '+t(p.source==='simulation'?'DA_POWER_SIMULATION':'DA_POWER_INPUT')+': '+(p.value??'—');cells[0].textContent=first;cells[1].textContent=same;cells[2].textContent=multiplier(r.origin);cells[3].textContent=multiplier(r.shards);
+   const [first,same]=timeDisplay(levels,p.value);cells[0].title=cells[1].title=t('DA_LEGACY_WARNING')+' · '+t(p.source==='simulation'?'DA_POWER_SIMULATION':'DA_POWER_INPUT')+': '+(p.value??'—');cells[0].textContent=first;cells[1].textContent=same;cells[2].textContent=multiplier(r.origin);cells[3].textContent=multiplier(r.shards);cells[4].textContent=multiplier(S.gameLoopMultiplier(levels));
    removalRows.forEach(({title,values},j)=>{
     const i=active[j],preview=i===undefined?null:S.removalPreview(levels,i);
     title.hidden=!preview;values.forEach(e=>e.hidden=!preview);if(!preview)return;
     title.textContent=t('LATE_DIST_REMOVE_PREVIEW',{NAME:debuffName(i)});title.style.setProperty('--removal-accent',dbColors[i]);
-    const before=[...timeDisplay(levels,p.value),multiplier(preview.before.origin),multiplier(preview.before.shards)];
-    const after=[...timeDisplay(preview.levels,p.value),multiplier(preview.after.origin),multiplier(preview.after.shards)];
-    values.forEach((e,k)=>{e.textContent=before[k]+' → '+after[k];e.dataset.direction=k<2?'neutral':'loss'});
+    const before=[...timeDisplay(levels,p.value),multiplier(preview.before.origin),multiplier(preview.before.shards),multiplier(S.gameLoopMultiplier(levels))];
+    const after=[...timeDisplay(preview.levels,p.value),multiplier(preview.after.origin),multiplier(preview.after.shards),multiplier(S.gameLoopMultiplier(preview.levels))];
+    values.forEach((e,k)=>{e.textContent=before[k]+' → '+after[k];e.dataset.direction=k<2||k===4?'neutral':'loss'});
    });
   }
   function inspect(i){selected=i;effectsHost.replaceChildren();rewards.replaceChildren();
@@ -354,10 +370,26 @@ tabs(multi,[
  ['LATE_CONSTANTS',p=>{
   const g=node('div','late-constant-columns',p),l=node('div','late-constant-section',g),r=node('div','late-constant-section',g);group(l,'LATE_SINGLE_CONSTANTS');group(r,'LATE_COMBINATIONS');
   const buttons=[],selected=node('div','late-detail late-constant-detail',p);let current=null;
-  function pick(kind,i){current=[kind,i];selected.replaceChildren();rewardCard(selected,kind,i,{detail:true,members:true});if(kind==='CONST')note(selected,'LATE_CONST_RULE');buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.item===kind+i)))}
+  const engrave=OGSourceEngraving,ed=engrave.data;
+  function price(parent,amount,resource){const b=node('b','og-resource-value',parent,String(amount));b.dataset.resource=resource;return b}
+  function pick(kind,i){current=[kind,i];selected.replaceChildren();rewardCard(selected,kind,i,{detail:true,members:true});if(kind==='CONST')note(selected,'LATE_CONST_RULE');
+   const bought=node('div','late-rule-line',selected);label(bought,'LATE_USE_SHARDS');price(bought,engrave.engravingCost(kind),'shards');
+   const free=node('div','late-rule-line',selected);label(free,'SOURCE_ENGRAVE_FREE');const ids=kind==='CONST'?[i]:ed.pairs[i];node('b','',free,ids.map(j=>debuffName(j)+' Lv'+(kind==='CONST'?ed.constLevel:ed.comboLevel)).join(' + '));
+   note(selected,'SOURCE_ENGRAVE_DURATION');buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.item===kind+i)))}
+
   function drawButton(b,kind,i){b.replaceChildren();rewardCard(b,kind,i,{members:true})}
   for(const [kind,parent] of [['CONST',l],['COMBO',r]]){const list=node('div','late-constant-list',parent);for(let i=0;i<8;i++){const b=node('button','late-constant-row',list);b.type='button';b.dataset.item=kind+i;drawButton(b,kind,i);b.onclick=()=>{pick(kind,i);OGFormulaPrefab.selectCurrent('VI',(kind==='CONST'?'constant:':'combo:')+i)};buttons.push(b)}}
-  pick('CONST',0);document.addEventListener('og:language',()=>{for(const b of buttons){const kind=b.dataset.item.slice(0,-1),i=Number(b.dataset.item.slice(-1));drawButton(b,kind,i)}pick(...current)});
+  const polish=node('details','late-detail late-polish-rules',p);p.insertBefore(polish,g);
+  function paintPolish(){polish.replaceChildren();const summary=node('summary','late-polish-summary',polish);label(summary,'LATE_POLISH','strong');label(summary,'SOURCE_POLISH_UNLOCK','span');const content=node('div','late-polish-content',polish),table=node('table','late-history-table',content),head=node('tr','',node('thead','',table));
+   for(const k of ['LATE_POLISH','SN_ELEMENT_UNLOCK_CONDITION','MAIN_SHARDS','LATE_HEAT'])label(head,k,'th');
+   const body=node('tbody','',table);for(let i=0;i<ed.polish.costs.length;i++){const tr=node('tr','',body);node('td','',tr,'★'+(i+1));const rule=node('td','',tr);
+    if(i===0)label(rule,'SOURCE_POLISH_FREE_STEPS');else {label(rule,'SOURCE_POLISH_TREE');node('span','',rule,' · '+t('SOURCE_POLISH_COUNTED_FREEZE')+' ≥ '+ed.polish.heat[i]);}
+    const shard=node('td','',tr);price(shard,engrave.polishShardCost(i),'shards');
+    if(i===0){node('span','',shard,' / ');price(shard,engrave.polishShardCost(i,1),'shards');node('span','',shard,' / ');price(shard,engrave.polishShardCost(i,2),'shards')}
+    const heat=node('td','',tr);const v=engrave.polishLatentCost(i,{mainLaws:12});if(v==null)node('span','',heat,'—');else price(heat,v,'heat');
+   }note(content,'SOURCE_POLISH_LATENT');note(content,'MAIN_POLISH_STAR1_NOTE');
+  }paintPolish();
+  pick('CONST',0);document.addEventListener('og:language',()=>{for(const b of buttons){const kind=b.dataset.item.slice(0,-1),i=Number(b.dataset.item.slice(-1));drawButton(b,kind,i)}pick(...current);paintPolish()});
  }],
  ['LATE_MULTI_TREE',p=>{list(p,rows('MULTI',7),{onSelect:i=>OGFormulaPrefab.selectCurrent('VI','tree:'+i)});}],
  ['LATE_PRIMORDIAL',p=>{group(p,'LATE_PRIMORDIAL_CHALLENGES');const challenge=node('div','late-primordial-achievements',p);for(const k of ['LATE_LIGHTSPEED','LATE_UNMOVED','LATE_PRIMORDIAL_TRIALS','LATE_PRIMORDIAL_GENESIS','LATE_PRIMORDIAL_TRIPLE_CROWN'])label(challenge,k,'div','late-detail');
@@ -372,20 +404,46 @@ const obsGrid=node('div','late-observatory-layout',obs),side=node('aside','late-
 const volumes=node('div','late-volume-tabs',side),volButtons=[];let volume=0,picked=null,pickedCategory=null;
 for(let i=0;i<5;i++){const b=node('button','late-volume',volumes);b.type='button';node('strong','',b,String(i+1));label(b,'LATE_CATALOG_BOOK');b.onclick=()=>{volume=i;picked=null;pickedCategory=null;drawCatalog();showObject(null);OGFormulaPrefab.selectCurrent('VI','catalog:VI:catalog')};volButtons.push(b)}
 const objectDetail=node('div','late-detail late-object-detail',side),catalog=node('div','late-catalog-content'),route=node('div','late-route-content');
+const transientPanel=node('div','late-detail late-transient-schedule',side);group(transientPanel,'LATE_TRANSIENT');
+const transientName=status(transientPanel,'LATE_TRANSIENT'),transientState=status(transientPanel,'LATE_NEXT_TRANSIENT'),transientStart=status(transientPanel,'SOURCE_TRANSIENT_START'),transientDuration=status(transientPanel,'SOURCE_TRANSIENT_DURATION'),transientBoost=status(transientPanel,'SOURCE_TRANSIENT_BOOST'),transientBoostDuration=status(transientPanel,'SOURCE_TRANSIENT_BOOST_DURATION');
+const setTransient=(row,value)=>{row.querySelector('strong').textContent=value};
+const forecast=node('details','late-transient-forecast',transientPanel);label(forecast,'SOURCE_TRANSIENT_FORECAST','summary');
+const forecastList=node('div','late-transient-list',forecast);let forecastKey='';
+function refreshTransients(){
+ if(document.hidden||$('view-multiverse')?.hidden)return;
+ const now=Date.now(),{active,upcoming}=OGSourceObservation.transientSchedule(now,1),event=active??upcoming[0],deadline=active?.end??event?.start,seconds=Math.max(0,Math.ceil(((deadline??now)-now)/1000));
+ const state=transientState.firstElementChild;state.dataset.i=active?'SOURCE_TRANSIENT_REMAINING':'LATE_NEXT_TRANSIENT';state.textContent=t(state.dataset.i);
+ const fmt=new Intl.DateTimeFormat({zh:'zh-CN',en:'en-GB',ja:'ja-JP',ko:'ko-KR'}[lang]??'en-GB',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ const dur=v=>[Math.floor(v/3600)+t('SOURCE_TRANSIENT_HOUR'),Math.floor(v%3600/60)+t('SOURCE_TRANSIENT_MINUTE'),v%60+t('SOURCE_TRANSIENT_SECOND')].join(lang==='en'?' ':'');
+ setTransient(transientName,event?t(event.nameKey):'—');setTransient(transientState,event?dur(seconds):'—');setTransient(transientStart,event?fmt.format(event.start):'—');setTransient(transientDuration,event?dur((event.end-event.start)/1000):'—');setTransient(transientBoost,event?'×'+event.boost.toFixed(1):'—');setTransient(transientBoostDuration,dur(OGSourceObservation.data.transients.boostSec));
+ if(forecast.open){const next=OGSourceObservation.transientSchedule(now,49).upcoming.filter(x=>x.start<now+86400000),key=lang+'|'+fmt.resolvedOptions().timeZone+'|'+next.map(x=>x.slot).join(',');
+  if(key!==forecastKey){forecastKey=key;forecastList.replaceChildren();
+   for(const e of next){const item=node('div','late-transient-entry',forecastList);node('strong','',item,t(e.nameKey)+' ×'+e.boost.toFixed(1));const time=node('small','',item,fmt.format(e.start)+' – '+fmt.format(e.end));time.title=fmt.resolvedOptions().timeZone;}
+   if(!next.length)node('small','late-note',forecastList,t('SOURCE_TRANSIENT_NO_EVENTS'));
+  }
+ }
+}
+forecast.addEventListener('toggle',refreshTransients);for(const event of ['og:view','og:language'])document.addEventListener(event,refreshTransients);setInterval(refreshTransients,1000);refreshTransients();
+let probePick=null,probeSelected=0;
+
 const objectKey=(c,i)=>'LATE_OBJECT_'+(volume?volume+'_':'')+c+'_'+i;
  const objectEffectKey=(c,i)=>'LATE_E_OBJECT_'+c+'_'+i;
 const categoryKey=c=>'LATE_CAT_'+(volume?volume+'_':'')+c;
 const volumeRarity=()=>D.catalogVolumesRarity[volume];
 function showObject(pair){picked=pair;pickedCategory=null;objectDetail.replaceChildren();if(!pair){label(objectDetail,'LATE_DETAIL','h3');if(!volumeRarity())note(objectDetail,'MAIN_CATALOG_VOLUME_UNVERIFIED');return}const [c,i]=pair,r=volumeRarity()[c][i];const title=node('h3','late-object-title',objectDetail);node('i','late-rarity rarity-'+r,title);label(title,objectKey(c,i));const meta=node('div','late-object-meta',objectDetail);label(meta,categoryKey(c));node('span','',meta,' · ');label(meta,'LATE_RARITY_'+r);if(volume){label(objectDetail,'LATE_CATALOG_NO_EFFECT','p','late-object-description');return}const effect=objectEffectKey(c,i),desc='LATE_D_OBJECT_'+c+'_'+i;if(hasTranslation(effect))label(objectDetail,effect,'span','late-object-effect');else node('p','late-note',objectDetail,'—');if(hasTranslation(desc))label(objectDetail,desc,'p','late-object-description')}
-function drawCatalog(){catalog.replaceChildren();volButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===volume)));const rarity=volumeRarity();if(!rarity)note(catalog,'MAIN_CATALOG_VOLUME_UNVERIFIED');const grid=node('div','late-catalog-matrix',catalog);grid.classList.toggle('late-catalog-with-effects',volume===0);
+function drawCatalog(){catalog.replaceChildren();volButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===volume)));const rarity=volumeRarity();if(!rarity)note(catalog,'MAIN_CATALOG_VOLUME_UNVERIFIED');const legend=node('div','late-rarity-legend',catalog);for(let i=0;i<4;i++){const item=node('span','',legend);node('i','late-rarity rarity-'+i,item);label(item,'LATE_RARITY_'+i)}const grid=node('div','late-catalog-matrix',catalog);grid.classList.toggle('late-catalog-with-effects',volume===0);
  for(let c=0;c<5;c++){const col=node('div','late-catalog-column',grid),h=node('div','late-catalog-category',col);if(rarity)label(h,categoryKey(c),'strong');else node('strong','',h,'—');if(volume===0){label(h,'LATE_CAT_EFFECT_'+c,'small','late-category-effect');h.dataset.catalogCategory=c;h.setAttribute('aria-pressed',String(pickedCategory===c));formulaClick(h,'VI','catalog:'+c);const selectCategory=()=>{picked=null;pickedCategory=c;catalog.querySelectorAll('.late-object,[data-catalog-category]').forEach(x=>x.setAttribute('aria-pressed',String(x===h)));objectDetail.replaceChildren();label(objectDetail,categoryKey(c),'h3');label(objectDetail,'LATE_CAT_EFFECT_'+c,'strong','late-object-effect')};h.addEventListener('click',selectCategory);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')selectCategory()})}for(let i=0;i<8;i++){const b=node('button','late-object',col);b.type='button';b.dataset.objectIndex=c+':'+i;if(rarity){const name=node('span','late-object-name',b);node('i','late-rarity rarity-'+rarity[c][i],name);label(name,objectKey(c,i),'span');if(volume===0&&hasTranslation(objectEffectKey(c,i)))label(b,objectEffectKey(c,i),'small','late-object-inline-effect');b.onclick=()=>{catalog.querySelectorAll('.late-object,[data-catalog-category]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showObject([c,i]);if(volume===0&&hasTranslation(objectEffectKey(c,i)))OGFormulaPrefab.selectCurrent('VI','object:'+c+':'+i);else OGFormulaPrefab.selectCurrent('VI','catalog:VI:catalog')}}else{node('span','late-object-unknown',b,String(c*8+i+1).padStart(2,'0'));label(b,'LATE_UNKNOWN_OBJECT','small');b.disabled=true}}}
 }
-function probePanel(p){group(p,'LATE_PROBE_RANKS');const ranks=node('div','late-probe-ranks',p);for(let i=0;i<4;i++){const card=node('div','late-detail',ranks);node('strong','',card,String((i+1)*5));label(card,'LATE_PROBE_RANK_'+i,'small');formulaClick(card,'VI','probe:rank:'+i)}group(p,'LATE_PROBE_ROUTE');const grid=node('div','late-probe-route',p),detail=node('div','late-detail late-probe-selected',p);let selected=0;const buttons=[];function pick(i){selected=i;detail.replaceChildren();node('span','late-kicker',detail,String(i+1).padStart(2,'0')+' / 20');label(detail,'LATE_PROBE_'+i,'h3');label(detail,'LATE_PROBE_E_'+D.probeEffects[i],'p');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}for(let i=0;i<20;i++){const b=node('button','late-route-node',grid);b.type='button';b.dataset.probeIndex=String(i);node('span','late-route-num',b,String(i+1));label(b,'LATE_PROBE_'+i,'strong');label(b,'LATE_PROBE_E_'+D.probeEffects[i],'small');b.onclick=()=>{pick(i);OGFormulaPrefab.selectCurrent('VI','probe:destination:'+i)};buttons.push(b)}pick(0);document.addEventListener('og:language',()=>pick(selected))}
+function probePanel(p){group(p,'LATE_PROBE_RANKS');const ranks=node('div','late-probe-ranks',p);for(let i=0;i<4;i++){const card=node('div','late-detail',ranks);node('strong','',card,String((i+1)*5));label(card,'LATE_PROBE_RANK_'+i,'small');formulaClick(card,'VI','probe:rank:'+i)}group(p,'LATE_PROBE_ROUTE');const grid=node('div','late-probe-route',p),detail=objectDetail;const buttons=[];function pick(i){probeSelected=i;detail.replaceChildren();node('span','late-kicker',detail,String(i+1).padStart(2,'0')+' / 20');label(detail,'LATE_PROBE_'+i,'h3');label(detail,'LATE_PROBE_E_'+D.probeEffects[i],'p');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}for(let i=0;i<20;i++){const b=node('button','late-route-node',grid);b.type='button';b.dataset.probeIndex=String(i);node('span','late-route-num',b,String(i+1));label(b,'LATE_PROBE_'+i,'strong');label(b,'LATE_PROBE_E_'+D.probeEffects[i],'small');b.onclick=()=>{pick(i);OGFormulaPrefab.selectCurrent('VI','probe:destination:'+i)};buttons.push(b)}probePick=pick;document.addEventListener('og:language',()=>{if(!route.closest('.late-tab-pane')?.hidden)pick(probeSelected)})}
 tabs(main,[['LATE_CATALOG',p=>p.append(catalog)],['LATE_PROBE',p=>{p.append(route);probePanel(route)}]]);
-drawCatalog();showObject([0,0]);catalog.querySelector('.late-object')?.setAttribute('aria-pressed','true');document.addEventListener('og:language',()=>{const prev=picked,cat=pickedCategory;drawCatalog();if(cat!==null&&volume===0){const el=catalog.querySelector('[data-catalog-category="'+cat+'"]');el?.click();return}showObject(prev);if(prev)catalog.querySelector('[data-object-index="'+prev.join(':')+'"]')?.setAttribute('aria-pressed','true')});
+const [catalogTab,probeTab]=main.querySelectorAll(':scope > .late-tabs button');
+function restoreCatalog(){volumes.hidden=false;const prev=picked,cat=pickedCategory;if(cat!==null&&volume===0){catalog.querySelector('[data-catalog-category="'+cat+'"]')?.click();return}showObject(prev);if(prev)catalog.querySelector('[data-object-index="'+prev.join(':')+'"]')?.setAttribute('aria-pressed','true')}
+catalogTab.addEventListener('click',restoreCatalog);probeTab.addEventListener('click',()=>{volumes.hidden=true;probePick?.(probeSelected)});
+drawCatalog();showObject([0,0]);catalog.querySelector('.late-object')?.setAttribute('aria-pressed','true');document.addEventListener('og:language',()=>{drawCatalog();if(!catalog.closest('.late-tab-pane')?.hidden)restoreCatalog()});
 function lawGrid(p){
+ note(p,'SOURCE_LAW_PURCHASE_RULE');
  const grid=node('div','late-law-grid',p),detail=node('div','late-detail late-law-detail',p),items=rows('LAW',12),buttons=[];let selected=0;
- function pick(i){selected=i;detail.replaceChildren();label(detail,items[i][0],'h3');if(items[i][1])label(detail,items[i][1],'p');else node('p','late-note',detail,'—');buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+ function pick(i){selected=i;detail.replaceChildren();label(detail,items[i][0],'h3');if(items[i][1])label(detail,items[i][1],'p');else node('p','late-note',detail,'—');sourceCost(detail,items[i][0]);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
  for(let row=0;row<2;row++){const line=node('div','late-law-row',grid);node('span','late-law-axis',line,row?'B':'A');for(let i=row*6;i<row*6+6;i++){const b=node('button','late-node',line);b.type='button';b.dataset.lawIndex=i;label(b,items[i][0],'strong');b.onclick=()=>{pick(i);OGFormulaPrefab.selectCurrent('VII','law:'+i)};buttons.push(b)}}
  pick(0);document.addEventListener('og:language',()=>pick(selected))
 }
@@ -418,28 +476,61 @@ tabs(freeze,[
 ]);
 eraHeading(VII,'VIII','CF_SUPERHEAVY_CRAFT','heavyElementSection');
 const eternity=titleless(VII,'LATE_ETERNITY','late-eternity-panel');eternity.dataset.lateEra='VIII';
-const heavySymbols=['Nh','Fl','Mc','Lv','Ts','Og'];
+const heavySymbols=Object.keys(D.heavyDepths);
+note(eternity,'LATE_SUPERHEAVY_DESC');
 const heavyGrid=node('div','late-superheavy-grid',eternity);
 for(const [i,symbol] of heavySymbols.entries()){
  const card=node('button','late-detail late-superheavy-card',heavyGrid);card.type='button';card.dataset.superheavy=symbol;
  node('small','late-kicker',card,String(113+i));node('strong','late-element-symbol',card,symbol);
- label(card,'ELEMENT_'+symbol.toUpperCase()+'_NAME','h3');label(card,'LATE_ELEMENT_'+symbol,'p');
+ label(card,'ELEMENT_'+symbol.toUpperCase()+'_NAME','h3');
+ const condition=node('div','late-superheavy-condition',card);label(condition,'LATE_REQUIRED_RUNG');const value=node('strong','',condition);
+ const refresh=()=>{value.textContent=t('MAIN_FREEZE_REQUIRED')+' + '+D.heavyDepths[symbol];condition.title=i>0?t('SN_ELEMENT_UNLOCK_CONDITION')+': '+heavySymbols[i-1]:t('LATE_SUPERHEAVY_DESC')};refresh();document.addEventListener('og:language',refresh);
+ label(card,'LATE_ELEMENT_'+symbol,'p');
  card.onclick=()=>{globalThis.OGFormulaPrefab?.selectCurrent('VIII','heavy:'+symbol)};
 }
 eraHeading(VII,'IX','LATE_CROWN_STAR','crownStarSection');
 const rebirth=titleless(VII,'LATE_REBIRTH','late-rebirth-panel');rebirth.dataset.lateEra='IX';
-const crown=node('div','late-crown-stages',rebirth);
+const CROWN=OGSourceCrown.data,crown=node('div','late-crown-stages',rebirth);
+const crownDuration=seconds=>{const s=Math.round(seconds);return [Math.floor(s/3600)+t('SOURCE_TRANSIENT_HOUR'),Math.floor(s%3600/60)+t('SOURCE_TRANSIENT_MINUTE'),s%60+t('SOURCE_TRANSIENT_SECOND')].join(lang==='en'?' ':'')};
 for(let i=0;i<3;i++){
  const step=node('button','late-detail late-crown-stage',crown);step.type='button';step.dataset.crownStage=String(i+1);
  node('span','late-crown-stage-index',step,String(i+1).padStart(2,'0'));
- label(step,'LATE_CROWN_STAGE_'+i,'h3');
+ const heading=label(step,'LATE_CROWN_STAR','h3');delete heading.dataset.i;heading.textContent=t('LATE_CROWN_STAR')+['①','②','③'][i];
  if(i<2)label(step,'LATE_E_REBIRTH_'+i,'strong','late-crown-reward');
+ label(step,'LATE_REBIRTH_'+i,'span');sourceCost(step,'LATE_REBIRTH_'+i,{requirementKey:'SOURCE_CROWN_LAW_REQUIREMENT'});
+ const mass=CROWN.stars[i];
+ const readout=node('div','late-crown-readout',step);const line=key=>{const row=node('div','late-rule-line',readout);label(row,key);return node('b','',row)};const initial=line('SOURCE_CROWN_SEED_MASS'),goal=line('SOURCE_CROWN_TARGET'),limit=line('SOURCE_CROWN_IGNITION_TIME'),natural=line('SOURCE_CROWN_NATURAL_TIME');
+ const refreshTime=()=>{heading.textContent=t('LATE_CROWN_STAR')+['①','②','③'][i];initial.textContent=mass.m0+' '+t('SOURCE_CROWN_SOLAR_MASS');goal.textContent=mass.m1+' '+t('SOURCE_CROWN_SOLAR_MASS');limit.textContent=crownDuration(OGSourceCrown.ignitionSeconds({mass:mass.m0,target:mass.m1}));natural.textContent=crownDuration(OGSourceCrown.ignitionSeconds({mass:mass.m0,target:mass.m1,feed:false}));};refreshTime();document.addEventListener('og:language',refreshTime);
+
  step.onclick=()=>globalThis.OGFormulaPrefab?.selectCurrent('IX',i<2?'crown:reward:'+i:'crown:stage:2');
 }
+
+note(rebirth,'SOURCE_CROWN_ETA_NOTE');
+const jet=titleless(rebirth,'SOURCE_CROWN_JET','late-detail');jet.dataset.crownJet='';
+label(jet,'SOURCE_CROWN_JET','h3');
+const jetStats=node('div','late-inline-stats',jet);
+status(jetStats,'SOURCE_CROWN_JET_INTERVAL',String(CROWN.jetSlotS/60)+' '+t('minutes'));
+status(jetStats,'SOURCE_CROWN_JET_WINDOW',String(CROWN.jetDurS/60)+' '+t('minutes'));
+status(jetStats,'SOURCE_CROWN_JET_MANUAL',String(CROWN.jetBonus*100)+'%');
+status(jetStats,'SOURCE_CROWN_JET_AUTO',String(CROWN.jetAuto*100)+'%');
+
+label(jet,'SOURCE_CROWN_JET_SUMMARY','p','late-note');
+const jetUpgrades=node('div','late-two',jet);
+for(const [kind,title,desc] of [['disk','SOURCE_CROWN_GAS_CLOUD','SOURCE_CROWN_GAS_DESC'],['way','SOURCE_CROWN_JET_CHANNEL','SOURCE_CROWN_CHANNEL_DESC']]){
+ const card=node('div','late-detail',jetUpgrades);card.dataset.crownWork=kind;label(card,title,'h3');
+ const line=key=>{const row=node('div','late-rule-line',card);label(row,key);return node('b','',row)};
+ const per=line('SOURCE_CROWN_PER_EXPANSION');per.textContent=kind==='disk'?'×'+CROWN.works.disk.mul:'+'+CROWN.works.way.add*100+'%';
+ const picker=node('div','crown-level-picker',card),left=node('div','crown-level-select',picker),right=node('div','crown-level-result',picker);
+ label(left,'SOURCE_CROWN_VIEW_LEVEL');const select=node('select','',left);select.setAttribute('aria-label',t(title));CROWN.works[kind].price.forEach((_,i)=>{const o=node('option','',select,'Lv '+(i+1));o.value=String(i+1)});
+ const result=(key,resource)=>{const line=node('div','late-rule-line',right);label(line,key);const value=node('b','',line);if(resource){value.classList.add('og-resource-value');value.dataset.resource=resource}return value};
+ const amount=result('SOURCE_CROWN_EXPAND_COST','heat'),effect=result('SOURCE_CROWN_LEVEL_EFFECT'),condition=result('SOURCE_CROWN_UNLOCK');
+ function refreshWork(){const x=OGSourceCrown.workLevel(kind,Number(select.value)),star=['①','②','③'][x.star-1];select.setAttribute('aria-label',t(title));amount.textContent=x.cost.toLocaleString('en-US');effect.textContent=kind==='disk'?'×'+Number(OGSourceCrown.growthMultiplier(x.level).toFixed(3)):Number((OGSourceCrown.jetFraction(true,x.level)*100).toFixed(2))+'%';condition.textContent=x.mass>0?t('SOURCE_CROWN_UNLOCK_MASS',{STAR:star,MASS:Number(x.mass.toPrecision(5))}):t('SOURCE_CROWN_UNLOCK_STAR',{STAR:star})}
+ select.onchange=refreshWork;document.addEventListener('og:language',refreshWork);refreshWork();
+}
+document.addEventListener('og:language',()=>{jetStats.children[0].querySelector('strong').textContent=String(CROWN.jetSlotS/60)+' '+t('minutes');jetStats.children[1].querySelector('strong').textContent=String(CROWN.jetDurS/60)+' '+t('minutes')});
+
 // Independent mathematical optimum; does not change the live game-like automation.
-const optimalHeading=node('div','og-analysis-heading',VII);
-label(optimalHeading,'CONTROL_ANALYSIS_TOOLS','span','og-analysis-kicker');
-const optimalTitle=label(optimalHeading,'LATE_FREEZE_OPTIMAL','h2');optimalTitle.id='freezeOptimalTitle';
+const {title:optimalTitle}=OGReferencePanel.analysisHeading(VII,'LATE_FREEZE_OPTIMAL');optimalTitle.id='freezeOptimalTitle';
 const optimal=titleless(VII,'LATE_FREEZE_OPTIMAL','late-optimal-freeze');optimal.setAttribute('aria-labelledby',optimalTitle.id);
 const sharedInputs=node('div','fields',optimal);
 let optPane,highPane;

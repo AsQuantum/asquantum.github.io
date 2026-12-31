@@ -14,7 +14,7 @@ define('spin:speed',api=>{
 });
 define('spin',api=>{
  const title=t('BH_F_SPIN'),n=k=>T(api,k),speed=n('BH_F_SB');
- const sum='\\sum_{k=1}^{'+n('BH_UI_FEEDS')+'_{'+n('MAIN_GENESIS_CURRENT')+'}}\\log_{10}\\left('+n('MAIN_CORES')+'_{'+n('BH_UI_FEED')+',k}\\right)';
+ const sum='\\sum_{k=1}^{'+n('BH_UI_FEEDS')+'_{'+n('MAIN_GENESIS_CURRENT')+'}}\\log_{10}\\left(1+'+n('MAIN_CORES')+'_{'+n('BH_UI_FEED')+',k}\\right)';
  return api.definition('combined|spin',title,()=>[api.equationBlock({title,lines:[api.semantic(ref=>{
   const s=()=>ref(speed,api.ref('combined|spin:speed'));
   return n('BH_F_SPIN')+'=\\frac{'+s()+'\\times '+sum+'}{300+'+s()+'\\times '+sum+'}';

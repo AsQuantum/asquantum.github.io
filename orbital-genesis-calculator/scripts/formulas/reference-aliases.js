@@ -21,13 +21,13 @@ const refs={
  'bh-dm-gain':'dark','bh-origin-gain':'origin','bh-phase-flow':'phase:flow','bh-extension':'radiation:extension',
  'bh-radiation':'mechanism:radiation','bh-horizon':'horizon','bh-spin':'spin','bh-swallowed':'spin',
  'bh-spin-speed':'spin:speed','bh-half-life':'radiation:half-life','bh-radiation-gain':'radiation:gain',
- 'bh-active':'phase:active','bh-sleep':'phase:dormant','relic-general':'relic:general'
+ 'bh-active':'phase:active','bh-sleep':'phase:dormant','relic-general':'relic-mechanism'
 };
 for(const [key,group] of Object.entries(refs))R.registerAlias({key,target:'combined|'+group});
 for(const [key,target] of [
  ['genesis-bonus','V|genesis:bonus'],['origin-tree-explore-5','V|origin-tree:EXPLORE:5'],
  ['simulation-step','game-step'],['orbit-cost','orbit-price'],['cost-power','orbit-growth'],
- ['orbit-period','orbit-periods'],['V|relic:general#relic-general','combined|relic:general']
+ ['orbit-period','orbit-periods'],['V|relic:general#relic-general','combined|relic-mechanism']
 ])R.registerAlias({key,target});
 const oldGroups={
  orbEnergyFormula:['energy-upgrades','energy-stars','energy-constellations','energy-elements','energy-anomalies','energy-research','energy-mass','energy-accretion','energy-trials','dust-energy-exponent'],

@@ -16,4 +16,4 @@ for(let i=0;i<240;i++){
  const run=()=>O.simulate({...opt,resume:state,seconds:.05/timeFlow*(1+i%4)});
  const r=run();results.push(hash(r));if(hash(run())!==results.at(-1))throw Error('cache changed result '+i);
 }
-assert.deepEqual(results,require('./fixtures/purchase-parity.json'));console.log('PASS 240 exact scalar/optimized purchase hashes and repeated-cache runs');
+assert.equal(results.length,240);if(process.env.OG_WRITE_BASELINE==='1')console.log(JSON.stringify(results,null,2));else{assert.deepEqual(results,require('./fixtures/source-purchase-parity.json'));console.log('PASS 240 deterministic source purchase fingerprints')}

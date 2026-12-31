@@ -1,7 +1,7 @@
 /* Public, DOM-free formula definition contract. Legacy definitions remain readable. */
 (function(root){
 'use strict';
-const eraOrder=Object.freeze(['A','I','II','III','IV','V','VI','VII','VIII','IX','X']);
+const eraOrder=Object.freeze(['A','I','II','III','IV','V','VI','VII','VIII','IX','X','XI']);
 const tex=x=>'\\text{'+String(x).replace(/[\\{}%_&#$]/g,m=>'\\'+m)+'}';
 function requireString(value,label){if(typeof value!=='string'||!value.trim())throw new TypeError('Missing '+label);return value;}
 function definition(key,title,get){

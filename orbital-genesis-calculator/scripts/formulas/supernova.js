@@ -86,9 +86,9 @@ function references(){
   ['nova-reward',OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('cores','SN_MANUAL_NOVA'),h:OGFormulaNotation.effectiveRewardEnergy(),coefficient:'\\frac{1}{10}',cap:exp,multiplier:factor,exponent:'0.15',threshold:40})],
   ['nova-reward-factor',factor+'='+rewardEffect()+'\\times '+flame+'\\times '+phoenix+'\\times 2^{\\text{'+t('SN_MILESTONE_PREFIX')+'174}}\\times3^{\\text{'+t('SN_MILESTONE_PREFIX')+'270}}\\times2^{\\text{'+t('SN_MILESTONE_PREFIX')+'290}}\\times '+tx('BH_R1_2')+'_{'+tx('BH_F_NOVAGAIN')+'}'],
   ['nova-record',record+'_{\\text{'+t('SN_RECORD_NEW')+'}}=\\max('+record+'_{\\text{'+t('SN_RECORD_OLD')+'}},\\min(\\log_{10}'+tx('OR_FORMULA_TERMS_18')+'_{'+tx('SN_MANUAL_NOVA')+'}'+','+exp+'))'],
-  ['nova-start-dust',tx('SN_RESET_DUST_AFTER')+'=\\max\\left(\\lfloor 0.01\\times '+tx('SN_RESET_DUST_BEFORE')+'\\rfloor,\\begin{cases}0,&'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'=0\\\\10^{2'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'},&'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'>0\\end{cases}\\right)'],
+  ['nova-start-dust',tx('SN_RESET_DUST_AFTER')+'=\\max\\left(0.01\\times '+tx('SN_RESET_DUST_BEFORE')+','+tx('LATE_RELIC_EFFECT_initialDust')+' ,\\begin{cases}0,&'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'=0\\\\10^{2'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'},&'+nf(els.find(e=>e.symbol==='Si'),levelTail())+'>0\\end{cases}\\right)'],
   ['nova-cap-growth',tx('SN_CAP_EXPONENT_GROWTH_MIN')+'=1.02\\times'+tx('OF_SIM_FLOW')],
-  ['nova-cap',exp+'=\\max(50,\\min('+tx('SN_GATE_TERM')+','+tx('SN_RAW_CAP_TERM')+'))'],
+  ['nova-cap',exp+'=\\max(50,\\min('+tx('SOURCE_GATE')+'_{'+tx('SOURCE_NEXT')+'},'+tx('SN_RAW_CAP_TERM')+'))'],
   ['nova-reserve',tx('SN_RESERVE_TERM')+'=\\min(16,\\max(0,'+tx('SN_RAW_CAP_TERM')+'-'+exp+'))']
  ];
  const rewardIds=new Set(['nova-reward','nova-reward-factor']),coreRows=rows.filter(r=>rewardIds.has(r[0])),progressRows=rows.filter(r=>!rewardIds.has(r[0]));
@@ -103,7 +103,7 @@ function heavyDetail(symbol){
   Nh:[heat(),tx('MAIN_AUTO_BURST')+':\\quad '+tx('BH_UI_RADIATION')+'\\ge1'],
   Fl:[scoped('LATE_ORIGIN')+'=2'],
   Mc:[heat()],
-  Lv:[scoped('CF_RELIC_MAX_LEVEL')+'=+1',tx('CF_RELIC_DISCOVERY_CAP')+'=12'],
+  Lv:[scoped('CF_RELIC_MAX_LEVEL')+'=+1',scoped('CF_RELIC_DISCOVERY_CAP')+'=12'],
   Ts:[heat(),scoped('MAIN_HEAVY_REROLL_COST')+'=50\\, '+tx('LATE_HEAT')],
   Og:[]
  }[symbol]||[];

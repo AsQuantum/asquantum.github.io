@@ -1,0 +1,1164 @@
+{
+  "balance": {
+    "startEnergy": 10,
+    "corePulse": 1,
+    "tierBase": 2,
+    "horizonLog": 308.25471555991675,
+    "horizonDilation": 0,
+    "gravity": {
+      "unlockAt": 500,
+      "cost": 1000,
+      "ratio": 10,
+      "per": 0.06
+    },
+    "syzygy": {
+      "unlockAt": 5000,
+      "chargeTime": 45,
+      "duration": 8,
+      "mult": 3,
+      "speed": 0.25
+    },
+    "overdrive": {
+      "perClick": 0.1,
+      "decay": 0.25,
+      "max": 0.1,
+      "clickSec": 0.005
+    },
+    "orbitUnlockAt": 40,
+    "collapse": {
+      "req": 1000000000000,
+      "reqLog": 12,
+      "unlockAt": 1000000000,
+      "exp": 0.12,
+      "soft": {
+        "start": 6,
+        "step": 1.5,
+        "mul": 1.8,
+        "width": 6,
+        "power": 1
+      }
+    },
+    "stardustPassive": {
+      "base": 0.5
+    },
+    "novaPassive": {
+      "base": 0.3
+    },
+    "supernova": {
+      "req": 1e+40,
+      "reqLog": 40,
+      "unlockAt": 1e+28,
+      "exp": 0.15,
+      "soft": {
+        "mode": "gate",
+        "start": 10,
+        "rate": 0.017,
+        "buffer": 16,
+        "perAnomaly": 32,
+        "width": 10,
+        "power": 1
+      },
+      "carry": 0.01
+    },
+    "singularity": {
+      "unlockAt": 1e+150,
+      "unlockAtLog": 150,
+      "exp": 3,
+      "base": 3,
+      "hintShare": 0.3,
+      "hintTime": 45,
+      "hintTimeDeep": 2,
+      "deepAt": 50
+    },
+    "record": {
+      "hold": 3,
+      "holdTime": 300,
+      "horizonWait": 30
+    },
+    "anomalyMercy": {
+      "grace": 180,
+      "perMin": 1,
+      "max": 20
+    },
+    "genesis": {
+      "reqLog": 1000,
+      "exp": 0,
+      "keepMass": 0.5,
+      "keepCeil": 0.5,
+      "keepDark": 0.25,
+      "keepFull": 5,
+      "keepPow": 3,
+      "perRung": 0.4,
+      "ladderGrowth": 1.11,
+      "ladderFree": 20,
+      "climbMax": 10,
+      "climbAuto": 1,
+      "climbWithin": 2,
+      "climbInstant": 10
+    },
+    "blackHole": {
+      "idle": 90,
+      "active": 10,
+      "power": 3,
+      "massRate": 0.00021
+    },
+    "origin": {
+      "prodExp": 2,
+      "time": 0.2,
+      "timeExp": 0.5,
+      "timeCap": 1000,
+      "selfExp": 0
+    },
+    "click": {
+      "rate": 10,
+      "burst": 12
+    },
+    "offlineCap": 86400
+  },
+  "rings": [
+    {
+      "index": 0,
+      "cost": 10,
+      "costLog": 1,
+      "ratio": 1.5,
+      "period": 1,
+      "unlockAt": 0,
+      "unlockAtLog": -1e+300
+    },
+    {
+      "index": 1,
+      "cost": 100,
+      "costLog": 2,
+      "ratio": 2.3,
+      "period": 2,
+      "unlockAt": 100,
+      "unlockAtLog": 2
+    },
+    {
+      "index": 2,
+      "cost": 10000,
+      "costLog": 4,
+      "ratio": 3.6,
+      "period": 3.5,
+      "unlockAt": 10000,
+      "unlockAtLog": 4
+    },
+    {
+      "index": 3,
+      "cost": 1000000,
+      "costLog": 6,
+      "ratio": 6,
+      "period": 5.5,
+      "unlockAt": 1000000,
+      "unlockAtLog": 6
+    },
+    {
+      "index": 4,
+      "cost": 100000000,
+      "costLog": 8,
+      "ratio": 9,
+      "period": 8,
+      "unlockAt": 100000000,
+      "unlockAtLog": 8
+    },
+    {
+      "index": 5,
+      "cost": 10000000000,
+      "costLog": 10,
+      "ratio": 13,
+      "period": 11,
+      "unlockAt": 10000000000,
+      "unlockAtLog": 10
+    },
+    {
+      "index": 6,
+      "cost": 10000000000000,
+      "costLog": 13,
+      "ratio": 20,
+      "period": 15,
+      "unlockAt": 10000000000000,
+      "unlockAtLog": 13
+    },
+    {
+      "index": 7,
+      "cost": 100000000000000000,
+      "costLog": 17,
+      "ratio": 30,
+      "period": 20,
+      "unlockAt": 100000000000000000,
+      "unlockAtLog": 17
+    }
+  ],
+  "orbitUpgrades": [
+    {
+      "id": "ou_ignite",
+      "cost": 100,
+      "costLog": 2,
+      "fx": [
+        {
+          "s": "eprod",
+          "v": 2
+        }
+      ]
+    },
+    {
+      "id": "ou_resonance",
+      "cost": 3000,
+      "costLog": 3.4771212547196626,
+      "fx": [
+        {
+          "s": "eprod",
+          "f": "ou_resonance#0"
+        }
+      ]
+    },
+    {
+      "id": "ou_perihelion",
+      "cost": 100000,
+      "costLog": 5,
+      "fx": [
+        {
+          "s": "speed",
+          "v": 1.2
+        }
+      ]
+    },
+    {
+      "id": "ou_tidal",
+      "cost": 1000000,
+      "costLog": 6,
+      "fx": [
+        {
+          "s": "odMax",
+          "v": 0.1
+        },
+        {
+          "s": "click",
+          "v": 3
+        }
+      ]
+    },
+    {
+      "id": "ou_lagrange",
+      "cost": 10000000,
+      "costLog": 7,
+      "fx": [
+        {
+          "s": "tier",
+          "v": 0.1
+        }
+      ]
+    },
+    {
+      "id": "ou_synodic",
+      "cost": 100000000,
+      "costLog": 8,
+      "fx": [
+        {
+          "s": "syzCharge",
+          "v": 0.75
+        }
+      ]
+    },
+    {
+      "id": "ou_kepler",
+      "cost": 1000000000,
+      "costLog": 9,
+      "fx": [
+        {
+          "s": "ringSpeed",
+          "rings": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "v": 1.5
+        }
+      ]
+    },
+    {
+      "id": "ou_swingby",
+      "cost": 10000000000,
+      "costLog": 10,
+      "fx": [
+        {
+          "s": "grav",
+          "v": 0.01
+        }
+      ]
+    },
+    {
+      "id": "ou_cmb",
+      "cost": 100000000000,
+      "costLog": 11,
+      "fx": [
+        {
+          "s": "eprod",
+          "f": "ou_cmb#0"
+        }
+      ]
+    },
+    {
+      "id": "ou_prelude",
+      "cost": 500000000000,
+      "costLog": 11.698970004336019,
+      "fx": [
+        {
+          "s": "sd",
+          "v": 2
+        }
+      ]
+    }
+  ],
+  "stars": [
+    {
+      "id": "polaris",
+      "bayer": "α UMi",
+      "cost": 1,
+      "costLog": 0,
+      "fx": [
+        {
+          "s": "unlockRing",
+          "v": 6
+        },
+        {
+          "s": "prod",
+          "v": 1.5
+        }
+      ],
+      "links": [
+        1,
+        8,
+        15,
+        29,
+        22
+      ]
+    },
+    {
+      "id": "ly_kappa",
+      "bayer": "κ Lyr",
+      "cost": 2,
+      "costLog": 0.3010299956639812,
+      "fx": [
+        {
+          "s": "syzAdd",
+          "v": 2
+        }
+      ],
+      "links": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "ly_vega",
+      "bayer": "α Lyr",
+      "cost": 5,
+      "costLog": 0.6989700043360189,
+      "fx": [
+        {
+          "s": "auto",
+          "v": 4
+        },
+        {
+          "s": "syzCharge",
+          "v": 0.8
+        }
+      ],
+      "links": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "ly_eps",
+      "bayer": "ε Lyr",
+      "cost": 12,
+      "costLog": 1.0791812460476249,
+      "fx": [
+        {
+          "s": "click",
+          "v": 10
+        },
+        {
+          "s": "odCharge",
+          "v": 2
+        }
+      ],
+      "links": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "ly_zeta",
+      "bayer": "ζ Lyr",
+      "cost": 25,
+      "costLog": 1.3979400086720375,
+      "fx": [
+        {
+          "s": "syzDur",
+          "v": 4
+        }
+      ],
+      "links": [
+        2,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "ly_delta",
+      "bayer": "δ Lyr",
+      "cost": 60,
+      "costLog": 1.7781512503836436,
+      "fx": [
+        {
+          "s": "syzSpeed",
+          "v": 0.25
+        }
+      ],
+      "links": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "ly_gamma",
+      "bayer": "γ Lyr",
+      "cost": 150,
+      "costLog": 2.1760912590556813,
+      "fx": [
+        {
+          "s": "syzMult",
+          "v": 2
+        }
+      ],
+      "links": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "ly_beta",
+      "bayer": "β Lyr",
+      "cost": 400,
+      "costLog": 2.6020599913279625,
+      "fx": [
+        {
+          "s": "odMax",
+          "v": 0.1
+        },
+        {
+          "s": "odDecay",
+          "v": 0.5
+        }
+      ],
+      "links": [
+        6,
+        4,
+        19
+      ]
+    },
+    {
+      "id": "px_lambda",
+      "bayer": "λ Pyx",
+      "cost": 3,
+      "costLog": 0.47712125471966244,
+      "fx": [
+        {
+          "s": "auto",
+          "v": 0
+        }
+      ],
+      "links": [
+        0,
+        9
+      ]
+    },
+    {
+      "id": "px_theta",
+      "bayer": "θ Pyx",
+      "cost": 6,
+      "costLog": 0.7781512503836436,
+      "fx": [
+        {
+          "s": "auto",
+          "v": 1
+        }
+      ],
+      "links": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": "px_kappa",
+      "bayer": "κ Pyx",
+      "cost": 12,
+      "costLog": 1.0791812460476249,
+      "fx": [
+        {
+          "s": "auto",
+          "v": 2
+        }
+      ],
+      "links": [
+        9,
+        11
+      ]
+    },
+    {
+      "id": "px_delta",
+      "bayer": "δ Pyx",
+      "cost": 30,
+      "costLog": 1.4771212547196624,
+      "fx": [
+        {
+          "s": "auto",
+          "v": 3
+        },
+        {
+          "s": "auto",
+          "v": 6
+        }
+      ],
+      "links": [
+        10,
+        12
+      ]
+    },
+    {
+      "id": "px_gamma",
+      "bayer": "γ Pyx",
+      "cost": 80,
+      "costLog": 1.9030899869919435,
+      "fx": [
+        {
+          "s": "startBought",
+          "v": 10
+        }
+      ],
+      "links": [
+        11,
+        13
+      ]
+    },
+    {
+      "id": "px_alpha",
+      "bayer": "α Pyx",
+      "cost": 250,
+      "costLog": 2.3979400086720375,
+      "fx": [
+        {
+          "s": "keep",
+          "v": 0
+        }
+      ],
+      "links": [
+        12,
+        14
+      ]
+    },
+    {
+      "id": "px_beta",
+      "bayer": "β Pyx",
+      "cost": 800,
+      "costLog": 2.9030899869919438,
+      "fx": [
+        {
+          "s": "freeGravity",
+          "v": 1
+        }
+      ],
+      "links": [
+        13,
+        23
+      ]
+    },
+    {
+      "id": "fx_nu",
+      "bayer": "ν For",
+      "cost": 2,
+      "costLog": 0.3010299956639812,
+      "fx": [
+        {
+          "s": "eprod",
+          "v": 5
+        }
+      ],
+      "links": [
+        0,
+        16,
+        17
+      ]
+    },
+    {
+      "id": "fx_mu",
+      "bayer": "μ For",
+      "cost": 6,
+      "costLog": 0.7781512503836436,
+      "fx": [
+        {
+          "s": "eprod",
+          "f": "fx_mu#0"
+        }
+      ],
+      "links": [
+        15,
+        33
+      ]
+    },
+    {
+      "id": "fx_beta",
+      "bayer": "β For",
+      "cost": 15,
+      "costLog": 1.1760912590556813,
+      "fx": [
+        {
+          "s": "unlockRing",
+          "v": 7
+        }
+      ],
+      "links": [
+        15,
+        18,
+        19
+      ]
+    },
+    {
+      "id": "fx_lambda",
+      "bayer": "λ For",
+      "cost": 40,
+      "costLog": 1.6020599913279625,
+      "fx": [
+        {
+          "s": "tier",
+          "v": 0.1
+        }
+      ],
+      "links": [
+        17
+      ]
+    },
+    {
+      "id": "fx_alpha",
+      "bayer": "α For",
+      "cost": 100,
+      "costLog": 2,
+      "fx": [
+        {
+          "s": "eprod",
+          "f": "fx_alpha#0"
+        }
+      ],
+      "links": [
+        17,
+        20,
+        21,
+        7
+      ]
+    },
+    {
+      "id": "fx_eps",
+      "bayer": "ε For",
+      "cost": 300,
+      "costLog": 2.4771212547196626,
+      "fx": [
+        {
+          "s": "sdExp",
+          "v": 0.1
+        }
+      ],
+      "links": [
+        19
+      ]
+    },
+    {
+      "id": "fx_delta",
+      "bayer": "δ For",
+      "cost": 1000,
+      "costLog": 3,
+      "fx": [
+        {
+          "s": "prod",
+          "f": "fx_delta#0"
+        }
+      ],
+      "links": [
+        19
+      ]
+    },
+    {
+      "id": "hr_alpha",
+      "bayer": "α Hor",
+      "cost": 2,
+      "costLog": 0.3010299956639812,
+      "fx": [
+        {
+          "s": "speed",
+          "v": 1.25
+        }
+      ],
+      "links": [
+        0,
+        23,
+        31
+      ]
+    },
+    {
+      "id": "hr_iota",
+      "bayer": "ι Hor",
+      "cost": 6,
+      "costLog": 0.7781512503836436,
+      "fx": [
+        {
+          "s": "grav",
+          "v": 0.02
+        }
+      ],
+      "links": [
+        22,
+        24,
+        14
+      ]
+    },
+    {
+      "id": "hr_eta",
+      "bayer": "η Hor",
+      "cost": 15,
+      "costLog": 1.1760912590556813,
+      "fx": [
+        {
+          "s": "ringSpeed",
+          "rings": [
+            6,
+            7
+          ],
+          "v": 2
+        }
+      ],
+      "links": [
+        23,
+        25
+      ]
+    },
+    {
+      "id": "hr_zeta",
+      "bayer": "ζ Hor",
+      "cost": 40,
+      "costLog": 1.6020599913279625,
+      "fx": [
+        {
+          "s": "eprod",
+          "f": "hr_zeta#0"
+        }
+      ],
+      "links": [
+        24,
+        27,
+        26
+      ]
+    },
+    {
+      "id": "hr_lambda",
+      "bayer": "λ Hor",
+      "cost": 100,
+      "costLog": 2,
+      "fx": [
+        {
+          "s": "gravRatio",
+          "v": 0.7
+        }
+      ],
+      "links": [
+        25
+      ]
+    },
+    {
+      "id": "hr_mu",
+      "bayer": "μ Hor",
+      "cost": 300,
+      "costLog": 2.4771212547196626,
+      "fx": [
+        {
+          "s": "grav",
+          "v": 0.03
+        }
+      ],
+      "links": [
+        25,
+        28
+      ]
+    },
+    {
+      "id": "hr_beta",
+      "bayer": "β Hor",
+      "cost": 1000,
+      "costLog": 3,
+      "fx": [
+        {
+          "s": "time",
+          "v": 1.25
+        }
+      ],
+      "links": [
+        27
+      ]
+    },
+    {
+      "id": "ph_alpha",
+      "bayer": "α Phe",
+      "cost": 2,
+      "costLog": 0.3010299956639812,
+      "fx": [
+        {
+          "s": "sd",
+          "v": 2
+        }
+      ],
+      "links": [
+        0,
+        31,
+        30
+      ]
+    },
+    {
+      "id": "ph_mu",
+      "bayer": "μ Phe",
+      "cost": 5,
+      "costLog": 0.6989700043360189,
+      "fx": [
+        {
+          "s": "startEnergy",
+          "v": 1000
+        }
+      ],
+      "links": [
+        29,
+        32
+      ]
+    },
+    {
+      "id": "ph_eps",
+      "bayer": "ε Phe",
+      "cost": 12,
+      "costLog": 1.0791812460476249,
+      "fx": [
+        {
+          "s": "sd",
+          "f": "ph_eps#0"
+        }
+      ],
+      "links": [
+        29,
+        36,
+        22
+      ]
+    },
+    {
+      "id": "ph_beta",
+      "bayer": "β Phe",
+      "cost": 30,
+      "costLog": 1.4771212547196624,
+      "fx": [
+        {
+          "s": "startEnergy",
+          "v": 1000000
+        }
+      ],
+      "links": [
+        30,
+        33,
+        35
+      ]
+    },
+    {
+      "id": "ph_gamma",
+      "bayer": "γ Phe",
+      "cost": 80,
+      "costLog": 1.9030899869919435,
+      "fx": [
+        {
+          "s": "sd",
+          "v": 3
+        }
+      ],
+      "links": [
+        32,
+        34,
+        16
+      ]
+    },
+    {
+      "id": "ph_delta",
+      "bayer": "δ Phe",
+      "cost": 250,
+      "costLog": 2.3979400086720375,
+      "fx": [
+        {
+          "s": "startEnergy",
+          "v": 1000000000
+        }
+      ],
+      "links": [
+        33,
+        35
+      ]
+    },
+    {
+      "id": "ph_zeta",
+      "bayer": "ζ Phe",
+      "cost": 800,
+      "costLog": 2.9030899869919438,
+      "fx": [
+        {
+          "s": "nova",
+          "v": 2
+        }
+      ],
+      "links": [
+        34,
+        32,
+        36
+      ]
+    },
+    {
+      "id": "ph_eta",
+      "bayer": "η Phe",
+      "cost": 2500,
+      "costLog": 3.3979400086720375,
+      "fx": [
+        {
+          "s": "sd",
+          "f": "ph_eta#0"
+        }
+      ],
+      "links": [
+        35,
+        31
+      ]
+    }
+  ],
+  "crossLinks": [
+    [
+      7,
+      19
+    ],
+    [
+      16,
+      33
+    ],
+    [
+      14,
+      23
+    ],
+    [
+      31,
+      22
+    ]
+  ],
+  "elements": [
+    {
+      "id": "h",
+      "symbol": "H",
+      "cost": 1,
+      "ratio": 5,
+      "max": -1,
+      "req": -1,
+      "reqLevel": 0
+    },
+    {
+      "id": "he",
+      "symbol": "He",
+      "cost": 2,
+      "ratio": 2.5,
+      "max": 10,
+      "req": 0,
+      "reqLevel": 1
+    },
+    {
+      "id": "li",
+      "symbol": "Li",
+      "cost": 5,
+      "ratio": 3,
+      "max": 5,
+      "req": 1,
+      "reqLevel": 1
+    },
+    {
+      "id": "c",
+      "symbol": "C",
+      "cost": 3,
+      "ratio": 5,
+      "max": -1,
+      "req": 1,
+      "reqLevel": 1
+    },
+    {
+      "id": "n",
+      "symbol": "N",
+      "cost": 8,
+      "ratio": 3,
+      "max": 5,
+      "req": 3,
+      "reqLevel": 1
+    },
+    {
+      "id": "o",
+      "symbol": "O",
+      "cost": 10,
+      "ratio": 2.5,
+      "max": 10,
+      "req": 3,
+      "reqLevel": 1
+    },
+    {
+      "id": "ne",
+      "symbol": "Ne",
+      "cost": 25,
+      "ratio": 3,
+      "max": 5,
+      "req": 5,
+      "reqLevel": 1
+    },
+    {
+      "id": "na",
+      "symbol": "Na",
+      "cost": 30,
+      "ratio": 3,
+      "max": 5,
+      "req": 5,
+      "reqLevel": 1
+    },
+    {
+      "id": "mg",
+      "symbol": "Mg",
+      "cost": 40,
+      "ratio": 3,
+      "max": 5,
+      "req": 5,
+      "reqLevel": 1
+    },
+    {
+      "id": "al",
+      "symbol": "Al",
+      "cost": 500000000,
+      "ratio": 4,
+      "max": 5,
+      "req": 8,
+      "reqLevel": 1
+    },
+    {
+      "id": "si",
+      "symbol": "Si",
+      "cost": 80,
+      "ratio": 4,
+      "max": 5,
+      "req": 8,
+      "reqLevel": 1
+    },
+    {
+      "id": "s",
+      "symbol": "S",
+      "cost": 120,
+      "ratio": 3,
+      "max": 5,
+      "req": 10,
+      "reqLevel": 1
+    },
+    {
+      "id": "cl",
+      "symbol": "Cl",
+      "cost": 40000000000000000,
+      "ratio": 3,
+      "max": 10,
+      "req": 11,
+      "reqLevel": 1
+    },
+    {
+      "id": "ar",
+      "symbol": "Ar",
+      "cost": 250,
+      "ratio": 4,
+      "max": 10,
+      "req": 11,
+      "reqLevel": 1
+    },
+    {
+      "id": "k",
+      "symbol": "K",
+      "cost": 3e+22,
+      "ratio": 3,
+      "max": 5,
+      "req": 13,
+      "reqLevel": 1
+    },
+    {
+      "id": "ca",
+      "symbol": "Ca",
+      "cost": 8e+34,
+      "ratio": 4,
+      "max": 5,
+      "req": 13,
+      "reqLevel": 1
+    },
+    {
+      "id": "fe",
+      "symbol": "Fe",
+      "cost": 20,
+      "ratio": 8,
+      "max": -1,
+      "req": 10,
+      "reqLevel": 1
+    },
+    {
+      "id": "ni",
+      "symbol": "Ni",
+      "cost": 1e+29,
+      "ratio": 4,
+      "max": 4,
+      "req": 16,
+      "reqLevel": 1
+    },
+    {
+      "id": "cu",
+      "symbol": "Cu",
+      "cost": 3e+38,
+      "ratio": 5,
+      "max": 5,
+      "req": 16,
+      "reqLevel": 1
+    },
+    {
+      "id": "ag",
+      "symbol": "Ag",
+      "cost": 10000,
+      "ratio": 5,
+      "max": 5,
+      "req": -2,
+      "reqLevel": 0
+    },
+    {
+      "id": "au",
+      "symbol": "Au",
+      "cost": 100000,
+      "ratio": 6,
+      "max": -1,
+      "req": -2,
+      "reqLevel": 0
+    },
+    {
+      "id": "u",
+      "symbol": "U",
+      "cost": 1000000,
+      "ratio": 5,
+      "max": 10,
+      "req": -2,
+      "reqLevel": 0
+    }
+  ]
+}
