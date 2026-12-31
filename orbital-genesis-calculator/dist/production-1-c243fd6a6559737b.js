@@ -13360,7 +13360,27 @@ const I18N_VALUES = {
 
 ;
 const languageCodes=['en','zh','ja','ko'];
-let lang=languageCodes.includes(safeStorage.getItem('og-lang'))?safeStorage.getItem('og-lang'):'en';
+const urlLanguage=()=>new URL(location.href).searchParams.get('lang');
+const savedLanguage=()=>safeStorage.getItem('og-lang');
+function validLanguage(value){return languageCodes.includes(value)}
+let lang=validLanguage(urlLanguage())?urlLanguage():validLanguage(savedLanguage())?savedLanguage():'en';
+// URLs carry the visible language, while the existing local preference handles bare links.
+function syncLanguageUrl(){
+ const url=new URL(location.href);
+ if(url.searchParams.get('lang')===lang&&url.searchParams.getAll('lang').length===1)return;
+ url.searchParams.set('lang',lang);
+ history.replaceState(history.state,'',url.href);
+}
+function setLanguage(next){
+ if(!validLanguage(next))return;
+ lang=next;safeStorage.setItem('og-lang',lang);syncLanguageUrl();translate();
+}
+function restoreLanguageFromUrl(){
+ const next=urlLanguage();
+ if(validLanguage(next)&&next!==lang)setLanguage(next);
+ else syncLanguageUrl();
+}
+safeStorage.setItem('og-lang',lang);syncLanguageUrl();
 const htmlTranslationKeys=new Set(["eyebrow","title","intro","badge1","badge2","general","equations","equationNote","constants","gravityOnly","bonusLabel","bonusGuide","sparkSub","sparkLabel","sparkGuide","bhSub","direct","timeMethod","bhExponent","totalExponent","startLevel","endLevel","elapsed","minGenesis","calculators","debuffTab","freezeTab","debuffHeading","debuffExplain","name","effects","gameEstimate","modelEstimate","heavyModel","heavyIntro","heavySub","layers","heavyCaveat","heavyCompare","freezeSettings","freezeStart","freezeMax","rewardBase","rewardStep","resetOverhead","effectiveR","freezeAssumptions","freezeBest","endAt","totalReward","totalTime","efficiency","footer","directDesc","timeDesc","invalid","seconds","minutes","best","assumed","empirical","single","double","quad","none","bhHint","sparkHint","bonusHint","orderExplain","step1","step2","step3","step4","qTreeLabel","qMultiLabel","qHelp","growthHelp","powerLabel","growthLabel","accelLabel","kappaLabel","applyKappa","ratioHelp","fitHelp","kGuide","inheritStep","kInlineLabel","constantSidebar","bhBonusLabel","qCombinedLabel","interceptLabel","addObservation","applyBhFit","fitBhHeading","fitBhHelp","freezePriorGenesis","freezePriorHint","massEffectLabel","timeModelNote","kObsLabel","timeFlowLabel","sparkPurpose"]);
 function tIn(language,key,params={}){const value=OG_LOCALES[language]?.[key]??OG_LOCALES.en[key]??key;const all={...I18N_VALUES[key],...params};return value.replace(/\{([A-Z_0-9]+)\}/g,(_,k)=>String(all[k]??"{"+k+"}"))}
 function uiSeparator(){return lang==='en'?' — ':' · '}
@@ -13421,7 +13441,7 @@ function updateTooltips(){
 
 ;
 /* Language preference; simulation controls persist their own settings. */
-$('language').addEventListener('change',()=>{lang=$('language').value;safeStorage.setItem('og-lang',lang);translate()});
+$('language').addEventListener('change',()=>setLanguage($('language').value));
 
 ;
 // Stable page and tab fragments, independent of language and local preferences.
@@ -13537,6 +13557,12 @@ window.addEventListener('scroll',()=>{
  if(scrollFrame||!routeReady||activeView!=='orbital'&&!groupsFor(activeView).some(g=>g.anchor))return;
  scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scrollRoute()});
 },{passive:true});
+// History may change the language and section together. Suppress tab writes
+// during translation so hashchange can restore the destination section.
+window.addEventListener('popstate',()=>{
+ const prior=restoringRoute;restoringRoute=true;
+ try{restoreLanguageFromUrl()}finally{restoringRoute=prior}
+});
 window.addEventListener('hashchange',()=>restoreView({scroll:true}));
 history.scrollRestoration='manual';
 // Static/dynamically rendered level panels use stable semantic anchors.

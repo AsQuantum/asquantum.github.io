@@ -111,6 +111,12 @@ window.addEventListener('scroll',()=>{
  if(scrollFrame||!routeReady||activeView!=='orbital'&&!groupsFor(activeView).some(g=>g.anchor))return;
  scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scrollRoute()});
 },{passive:true});
+// History may change the language and section together. Suppress tab writes
+// during translation so hashchange can restore the destination section.
+window.addEventListener('popstate',()=>{
+ const prior=restoringRoute;restoringRoute=true;
+ try{restoreLanguageFromUrl()}finally{restoringRoute=prior}
+});
 window.addEventListener('hashchange',()=>restoreView({scroll:true}));
 history.scrollRestoration='manual';
 // Static/dynamically rendered level panels use stable semantic anchors.
