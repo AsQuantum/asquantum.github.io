@@ -119,7 +119,7 @@ function refreshSimulation(){requestAnimationFrame(()=>{if(globalThis.ogSimulati
  for(const b of $('ogFullControlTabs').querySelectorAll('button')){const active=b.dataset.fullSection===next;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1}
  syncSharedPanels();
   if(next==='formula'){renderMain()}else mainHost.remove()
- if(next==='simulation')refreshSimulation();persist();
+ if(next==='simulation')refreshSimulation();persist();OGPageRoute.changed('simulation');
 }
 function formulaVisible(){return !popup.hidden&&mode==='formula'}
 function setMode(next){
@@ -185,7 +185,7 @@ const mainPanels=new Map();
 function mainSelect(p,g){
  const rootId=p==='combined'&&mainRootIds.includes(g)?g:Object.keys(mainRootMap).find(k=>mainRootMap[k][0]===p&&mainRootMap[k][1]===g);
  if(!rootId)return false;
- clearMainSearchPanel();mainSearchInput.value='';renderMainSearch();mainRoot=rootId;safeStorage.setItem('og-main-formula-root',rootId);renderMain();return true;
+ clearMainSearchPanel();mainSearchInput.value='';renderMainSearch();mainRoot=rootId;safeStorage.setItem('og-main-formula-root',rootId);renderMain();OGPageRoute.changed('simulation');return true;
 }
 const defs=OGMainFormulaDefinitions.create({groups,resolveReference,locateTarget,pages});
 const {mainTex,mt,mainOrbitTarget,mainTarget,mainTermTarget,mainRefTarget,mainItemTarget,canMainLocate}=defs;
@@ -533,6 +533,27 @@ for(const edge of ['nw','ne','sw','se']){
 popup.addEventListener('pointerup',saveGeometry);
 new ResizeObserver(()=>{if(!popup.hidden&&!mobile.matches){const r=popup.getBoundingClientRect();popup.classList.toggle('og-compact',r.height<=440);geometry.w=r.width;geometry.h=r.height;safeStorage.setItem('og-control-window',JSON.stringify({...geometry,x:r.left,y:r.top}))}}).observe(popup);
 document.addEventListener('og:simulation-frame',()=>{if(!popup.hidden)updateHud()});
+OGPageRoute.register('simulation','',{primary:true,
+ read:()=>fullMode==='formula'?['formula',...OGFormulaDirectories.formulaRoute.path(mainRoot)]:fullMode==='automation'?
+  ($('simAutoInitialTab').getAttribute('aria-selected')==='true'?['automation','initial']:['automation','game',['basic','void','genesis'].find(k=>$({basic:'simAutoBasicTab',void:'simAutoVoidTab',genesis:'simAutoGenesisTab'}[k]).getAttribute('aria-selected')==='true')||'basic']):
+  ['simulation',globalThis.ogSimulationMode==='case'?'case':'sim'],
+ apply:parts=>{
+  const [section,sub,category]=parts;
+  if(section==='formula'){
+   const root=parts.length===1?'energy':OGFormulaDirectories.formulaRoute.root(parts.slice(1));
+   if(!root)return false;
+   setFullMode(section);mainSelect('combined',root);return true;
+  }
+  if(section==='simulation'&&parts.length<=2&&(!sub||['sim','case'].includes(sub))){
+   setFullMode(section);$(sub==='case'?'orbModeRoute':'orbModeCustom').click();return true;
+  }
+  if(section==='automation'&&parts.length<=3&&(!sub||['initial','game'].includes(sub))&&(!category||sub==='game'&&['basic','void','genesis'].includes(category))){
+   setFullMode(section);$(sub==='initial'?'simAutoInitialTab':'simAutoGameTab').click();
+   if(sub!=='initial')$({basic:'simAutoBasicTab',void:'simAutoVoidTab',genesis:'simAutoGenesisTab'}[category||'basic']).click();
+   return true;
+  }
+  return false;
+ }});
 for(const b of $('ogFullControlTabs').querySelectorAll('button')){
  b.addEventListener('click',()=>setFullMode(b.dataset.fullSection));
  b.addEventListener('keydown',e=>{const list=[...$('ogFullControlTabs').querySelectorAll('button')],i=list.indexOf(b),n=e.key==='Home'?0:e.key==='End'?list.length-1:e.key==='ArrowLeft'?(i+list.length-1)%list.length:e.key==='ArrowRight'?(i+1)%list.length:-1;if(n>=0){e.preventDefault();list[n].click();list[n].focus()}});

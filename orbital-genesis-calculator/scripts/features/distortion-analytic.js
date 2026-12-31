@@ -158,8 +158,9 @@ function chooseMode(next){
  mode=next;inspection=null;
  host.querySelectorAll('[data-da-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.daTab===mode)));
  host.querySelectorAll('[data-da-pane]').forEach(p=>p.hidden=p.dataset.daPane!==mode);
- showInspection();
+ showInspection();OGPageRoute.changed('multiverse','distortion');
 }
+OGPageRoute.register('multiverse','distortion',{read:()=>[mode],apply:parts=>{if(parts.length!==1||!['single','pair','quad','custom'].includes(parts[0]))return false;chooseMode(parts[0]);return true},anchor:()=>document.getElementById('distortionAnalyticTitle').closest('.og-analysis-heading')});
 function renderCycle(){
  const output=host.querySelector('[data-da-cycle-output]'),status=host.querySelector('[data-da-cycle-status]');
  const valid=cycleResult&&cycleResult.key===cycleKey();

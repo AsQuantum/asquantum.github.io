@@ -11,13 +11,14 @@ function note(p,key){return label(p,key,'p','late-note')}
 // OGVacuumBoard._XTab0..3: bubbles, research, landscape, shop.
 const consolePanel=OGReferencePanel.card(host,'01','FV_CONSOLE','fv-console-panel'),tabBar=OGReferencePanel.tabs(consolePanel),tabContent=el('div','late-tab-content',consolePanel),tabs=new Map();
 const tabSpecs=[['bubbles','FV_TAB_BUBBLES'],['research','FV_RESEARCH_PANEL'],['landscape','FV_TERRAIN'],['shop','SOURCE_VACUUM_SHOP']];
-function selectTab(id){if(!tabs.has(id))id='bubbles';for(const [key,{button,pane}] of tabs){const selected=key===id;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;pane.hidden=!selected;}safeStorage.setItem('og-fv-tab',id);}
+function selectTab(id){if(!tabs.has(id))id='bubbles';for(const [key,{button,pane}] of tabs){const selected=key===id;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;pane.hidden=!selected;}safeStorage.setItem('og-fv-tab',id);OGPageRoute.changed('false-vacuum');}
 for(const [i,[id,key]] of tabSpecs.entries()){
  const button=label(tabBar,key,'button');button.type='button';button.id='fv-tab-'+id;button.setAttribute('role','tab');button.dataset.fvTab=id;
  const pane=el('div','late-tab-pane',tabContent);pane.id='fv-pane-'+id;pane.dataset.fvPane=id;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',button.id);button.setAttribute('aria-controls',pane.id);
  button.addEventListener('click',()=>selectTab(id));button.addEventListener('keydown',event=>{const k=event.key,j=k==='ArrowLeft'?(i+3)%4:k==='ArrowRight'?(i+1)%4:k==='Home'?0:k==='End'?3:null;if(j!==null){event.preventDefault();const next=tabSpecs[j][0];selectTab(next);tabs.get(next).button.focus();}});
  tabs.set(id,{button,pane});
 }
+OGPageRoute.register('false-vacuum','',{primary:true,read:()=>[[...tabs].find(([,x])=>!x.pane.hidden)?.[0]||'bubbles'],apply:parts=>{if(parts.length!==1||!tabs.has(parts[0]))return false;selectTab(parts[0]);return true}});
 selectTab(safeStorage.getItem('og-fv-tab')||'bubbles');
 const bubbles=panel(tabs.get('bubbles').pane,'FV_TYPES'),research=panel(tabs.get('research').pane,'FV_RESEARCH_PANEL'),terrain=panel(tabs.get('landscape').pane,'FV_TERRAIN');
 const left=el('section','fv-type-section',bubbles);const bubbleGrid=el('div','fv-bubble-grid',bubbles),right=el('section','fv-mechanic-card fv-right',bubbleGrid);
@@ -127,6 +128,7 @@ document.addEventListener('og:language',()=>{options(valley,[0,1,2,3,4,5],v=>t('
 // A short comparison, separate from the in-game console; no operation-by-operation guide.
 const estimateData=OGFalseVacuumEstimateResult;
 const {title:estimateTitle}=OGReferencePanel.analysisHeading(host,'FV_CLEAR_ESTIMATE');estimateTitle.id='fvEstimateTitle';
+OGPageRoute.section('false-vacuum','clear-estimate',()=>estimateTitle.closest('.og-analysis-heading'));
 const estimatePanel=el('section','late-panel fv-estimate-panel',host);estimatePanel.setAttribute('aria-labelledby',estimateTitle.id);
 note(estimatePanel,'FV_ESTIMATE_ASSUMPTIONS');
 const required=el('div','late-rule-line',estimatePanel);label(required,'SOURCE_VACUUM_DIG_COUNT');el('b','',required,String(D.digCosts.at(-1).count));

@@ -173,6 +173,7 @@ function renderHalloween(){
 }
 
 function render(){
+ OGPageRoute.changed('events');
  if(santaTimer!==null){clearInterval(santaTimer);santaTimer=null}
  root.closest('#view-events').dataset.season=season;root.replaceChildren();const events=tabBar(root);
  for(const [id,key] of [['halloween','HW_TITLE'],['christmas','EV_CHRISTMAS']]){const b=btn(events,key,()=>{season=id;remember('season',id);render()});b.dataset.eventSeason=id;b.textContent='2026 '+t(key);delete b.dataset.i;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(season===id))}
@@ -192,5 +193,20 @@ function render(){
   label(host,'HW_TIME','span','cw-reference');renderHalloween();
  }
 }
+const skyRouteNames={N:'northern-sky',AUT:'autumn',WIN:'winter',SPR:'spring',SUM:'summer',S:'southern-sky'};
+const skyRouteIds=new Map(Object.entries(skyRouteNames).map(([id,name])=>[name,id]));
+OGPageRoute.register('events','',{primary:true,
+ read:()=>season==='halloween'?[season,halloweenTab]:winterPanel==='scope'?[season,'telescope',skyRouteNames[skyPage]]:[season,'board',tab],
+ apply:parts=>{
+  const [s,p,q]=parts;
+  if(s==='halloween'&&parts.length<=2&&(!p||['board','sky','farm'].includes(p))){
+   season=s;halloweenTab=p||'board';remember('halloween-tab',halloweenTab);
+  }else if(s==='christmas'&&parts.length<=3&&(!p||['board','telescope'].includes(p))){
+   if(p==='telescope'){if(q&&!skyRouteIds.has(q))return false;skyPage=q?skyRouteIds.get(q):'WIN';remember('sky-page',skyPage)}
+   else{if(q&&!['lights','santa','ornaments'].includes(q))return false;tab=q||'lights';remember('winter-tab',tab)}
+   season=s;winterPanel=p==='telescope'?'scope':'board';remember('winter-panel',winterPanel);
+  }else return false;
+  remember('season',season);render();return true;
+ }});
 document.addEventListener('og:language',render);render();
 })();

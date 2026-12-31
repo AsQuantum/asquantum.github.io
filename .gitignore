@@ -2,3 +2,7 @@
 /project-astra-factory/solver/
 /project-astra-factory/solver2/
 /orbital-genesis-calculator/research/
+
+# Hashed generated bundles are local by default; force-add only the files referenced by a release index.html.
+/orbital-genesis-calculator/scripts/production-*.js
+/orbital-genesis-calculator/styles/production-*.css

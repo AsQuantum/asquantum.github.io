@@ -11,8 +11,33 @@ function metric(parent,k,value='—'){const e=node('div','late-metric',parent);l
 function panel(parent,k){const e=node('section','late-panel',parent);e.id=parent.id+'-'+k.toLowerCase();label(e,k,'h2');return e}
 function note(parent,k){return label(parent,k,'p','late-note')}
 function group(parent,k){return label(parent,k,'h3','late-group-title')}
-function tabs(parent,items){const bar=OGReferencePanel.tabs(parent);const content=node('div','late-tab-content',parent);const panes=[];
- items.forEach(([k,build],i)=>{const btn=node('button','',bar);label(btn,k);btn.type='button';btn.role='tab';const pane=node('div','late-tab-pane',content);pane.id=parent.id+'-pane-'+i;pane.role='tabpanel';btn.setAttribute('aria-controls',pane.id);pane.hidden=i!==0;btn.setAttribute('aria-selected',String(i===0));btn.addEventListener('click',()=>{for(const [b,p] of panes){p.hidden=p!==pane;b.setAttribute('aria-selected',String(p===pane))}});panes.push([btn,pane]);build(pane)});return content}
+// Stable route names for each independently visible tab group.
+const lateTabRoutes={
+ LATE_INHERIT:{prefix:'origin-tree',ids:['inherit','acceleration','exploration','repeat','end'],jump:true},
+ LATE_NEXT_UNIVERSE:{prefix:'universe',ids:['next','current','constants','tree','primordial'],primary:true},
+ LATE_CATALOG:{prefix:'observatory',ids:['catalog','probe'],jump:true},
+ LATE_FREEZE:{prefix:'console',ids:['freeze','laws','history'],primary:true},
+ LATE_FREEZE_TAB_OPTIMAL:{prefix:'calculator',ids:['optimal','high'],jump:true}
+};
+function tabs(parent,items){
+ const bar=OGReferencePanel.tabs(parent),content=node('div','late-tab-content',parent),panes=[];
+ const spec=lateTabRoutes[items[0][0]],view=parent.closest('[data-view]')?.dataset.view;
+ items.forEach(([k,build],i)=>{
+  const btn=node('button','',bar);label(btn,k);btn.type='button';btn.role='tab';
+  const pane=node('div','late-tab-pane',content);pane.id=parent.id+'-pane-'+i;pane.role='tabpanel';
+  btn.setAttribute('aria-controls',pane.id);pane.hidden=i!==0;btn.setAttribute('aria-selected',String(i===0));
+  btn.addEventListener('click',()=>{
+   for(const [b,p] of panes){p.hidden=p!==pane;b.setAttribute('aria-selected',String(p===pane))}
+   if(spec&&view)OGPageRoute.changed(view,spec.prefix);
+  });
+  panes.push([btn,pane]);build(pane);
+ });
+ if(spec&&view)OGPageRoute.register(view,spec.prefix,{primary:!!spec.primary,
+  read:()=>[spec.ids[panes.findIndex(([,p])=>!p.hidden)]],
+  apply:parts=>{const i=spec.ids.indexOf(parts[0]);if(parts.length!==1||i<0||!panes[i])return false;panes[i][0].click();return true},
+  anchor:spec.jump?()=>spec.prefix==='calculator'?document.getElementById('freezeOptimalTitle').closest('.og-analysis-heading'):parent.closest('.late-panel'):null});
+ return content;
+}
 function list(parent,items,{grid=false,onSelect=null,onDetail=null}={}){const box=node('div','late-inspect-layout',parent),left=node('div',grid?'late-node-grid':'late-node-list',box),right=node('div','late-detail',box);let selected=-1;
  function pick(i){selected=i;right.replaceChildren();const [k,eff,raw]=items[i];label(right,k,'h3');if(eff)label(right,eff,'p');else if(raw)node('p','',right,raw);else node('p','late-note',right,'—');for(const [j,b] of [...left.children].entries())b.setAttribute('aria-pressed',String(i===j));sourceCost(right,k,{showCost:k!=='LATE_REPEAT_A'&&k!=='LATE_REPEAT_B'});onDetail?.(right,i)}
  items.forEach(([k,eff,raw],i)=>{const b=node('button','late-node',left);b.type='button';b.setAttribute('aria-pressed','false');label(b,k,'strong');if(eff)label(b,eff,'small');else if(raw)node('small','',b,raw);b.onclick=()=>{pick(i);onSelect?.(i)}});
@@ -183,7 +208,7 @@ tabs(sub,[
 ]);
 globalThis.ogInspectOriginTree=id=>{const [g,i]=String(id).split(':');const j=treeGroups.indexOf(g);if(j<0)return;document.querySelector('[data-view-target=genesis]').click();sub.querySelectorAll('.late-tabs button')[j].click();const b=sub.querySelectorAll('.late-tab-pane')[j].querySelectorAll('.late-node')[Number(i)];b?.click();b?.scrollIntoView({block:'nearest'})};
 
-const relic=titleless(V,'LATE_RELIC_EFFECTS','late-relic-panel');header(relic,'03 / V','LATE_RELIC_EFFECTS');
+const relic=titleless(V,'LATE_RELIC_EFFECTS','late-relic-panel');header(relic,'03 / V','LATE_RELIC_EFFECTS');OGPageRoute.section('genesis','relics',()=>relic);
 const relicInfo=node('div','late-detail late-relic-mechanism',relic);group(relicInfo,'LATE_RELIC_ALTAR');note(relicInfo,'SOURCE_RELIC_DELIVERY_RULE');note(relicInfo,'SOURCE_RELIC_SELECTION_RULE');formulaClick(relicInfo,'combined','relic-mechanism');
 const relicControl=node('label','late-relic-slider',relic);
 label(relicControl,'LATE_RELIC_LEVEL');const relicRange=node('input','',relicControl);relicRange.type='range';relicRange.min='1';relicRange.max='20';relicRange.step='1';relicRange.id='lateRelicLevel';relicRange.value='12';
@@ -474,7 +499,8 @@ tabs(freeze,[
  }],
 
 ]);
-eraHeading(VII,'VIII','CF_SUPERHEAVY_CRAFT','heavyElementSection');
+const heavyHeading=eraHeading(VII,'VIII','CF_SUPERHEAVY_CRAFT','heavyElementSection');
+OGPageRoute.section('freeze','superheavy-elements',()=>heavyHeading);
 const eternity=titleless(VII,'LATE_ETERNITY','late-eternity-panel');eternity.dataset.lateEra='VIII';
 const heavySymbols=Object.keys(D.heavyDepths);
 note(eternity,'LATE_SUPERHEAVY_DESC');
@@ -488,7 +514,8 @@ for(const [i,symbol] of heavySymbols.entries()){
  label(card,'LATE_ELEMENT_'+symbol,'p');
  card.onclick=()=>{globalThis.OGFormulaPrefab?.selectCurrent('VIII','heavy:'+symbol)};
 }
-eraHeading(VII,'IX','LATE_CROWN_STAR','crownStarSection');
+const crownHeading=eraHeading(VII,'IX','LATE_CROWN_STAR','crownStarSection');
+OGPageRoute.section('freeze','crown-star',()=>crownHeading);
 const rebirth=titleless(VII,'LATE_REBIRTH','late-rebirth-panel');rebirth.dataset.lateEra='IX';
 const CROWN=OGSourceCrown.data,crown=node('div','late-crown-stages',rebirth);
 const crownDuration=seconds=>{const s=Math.round(seconds);return [Math.floor(s/3600)+t('SOURCE_TRANSIENT_HOUR'),Math.floor(s%3600/60)+t('SOURCE_TRANSIENT_MINUTE'),s%60+t('SOURCE_TRANSIENT_SECOND')].join(lang==='en'?' ':'')};

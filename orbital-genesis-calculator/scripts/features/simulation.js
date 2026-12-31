@@ -13,13 +13,13 @@
  globalThis.syncStyledSelect?.(preset);
  function automationTab(initial){
   $('simGameAutoPanel').hidden=initial;$('simInitialAutoPanel').hidden=!initial;
-  safeStorage.setItem('og-control-auto-tab',initial?'initial':'game');$('simAutoGameTab').setAttribute('aria-selected',String(!initial));$('simAutoInitialTab').setAttribute('aria-selected',String(initial));
+  safeStorage.setItem('og-control-auto-tab',initial?'initial':'game');$('simAutoGameTab').setAttribute('aria-selected',String(!initial));$('simAutoInitialTab').setAttribute('aria-selected',String(initial));OGPageRoute.changed('simulation');
  }
  const gameCategories=[['basic','simAutoBasicTab','simAutoBasicPanel'],['void','simAutoVoidTab','simAutoVoidPanel'],['genesis','simAutoGenesisTab','simAutoGenesisPanel']];
  function gameAutomationTab(category){
   if(!gameCategories.some(([k])=>k===category))category='basic';
   for(const [k,tab,panel] of gameCategories){const selected=k===category;$(tab).setAttribute('aria-selected',String(selected));$(tab).tabIndex=selected?0:-1;$(panel).hidden=!selected}
-  safeStorage.setItem('og-control-game-auto-tab',category);
+  safeStorage.setItem('og-control-game-auto-tab',category);OGPageRoute.changed('simulation');
  }
  for(const [i,[k,tab]] of gameCategories.entries()){
   $(tab).onclick=()=>gameAutomationTab(k);
@@ -34,7 +34,7 @@
   $('orbModeCustom').setAttribute('aria-selected',String(!isCase));$('orbModeRoute').setAttribute('aria-selected',String(isCase));
   if(isCase){globalThis.ogNovaControls.suspend();globalThis.ogOrbitalCaseControls.enter();globalThis.ogOrbitalCaseControls.refresh()}
   else{globalThis.ogOrbitalCaseControls.leave();globalThis.ogNovaControls.reset()}
-  globalThis.ogUpdateSimulationLocks?.();
+  globalThis.ogUpdateSimulationLocks?.();OGPageRoute.changed('simulation');
  }
  $('orbModeCustom').onclick=()=>mode('sim');$('orbModeRoute').onclick=()=>mode('case');
  preset.addEventListener('change',()=>{safeStorage.setItem('og-sim-start-preset',preset.value);globalThis.ogNovaControls.reset()});

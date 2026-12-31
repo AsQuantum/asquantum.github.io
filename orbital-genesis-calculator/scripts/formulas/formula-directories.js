@@ -48,6 +48,19 @@ const mainEraRows=[
  ['XI',['catalog:XI:mechanism']]
 ];
 const mainRootIds=[...mainOutputRootIds,...mainEraRows.flatMap(([,ids])=>ids)];
+// Public URLs describe the visible directory, rather than exposing internal keys.
+const eraSlug=era=>era==='A'?'achievements':era.toLowerCase();
+const formulaSlug=id=>id.startsWith('catalog:')?id.split(':')[2]:
+ ({'term:pulse':'overdrive','term:conj':'syzygy','term:well':'gravity',cap:'nova-mechanism'})[id]||id;
+const mainFormulaRoutes=new Map([
+ ...mainOutputRootIds.map(id=>[id,[id]]),
+ ...mainEraRows.flatMap(([era,ids])=>ids.map(id=>[id,[eraSlug(era),formulaSlug(id)]]))
+]);
+const formulaRouteRoots=new Map([...mainFormulaRoutes].map(([id,path])=>[path.join('/'),id]));
+const formulaRoute=Object.freeze({
+ path:id=>mainFormulaRoutes.get(id)?.slice(),
+ root:parts=>formulaRouteRoots.get(parts.join('/'))
+});
 const mainRootLabels={...OGFormulaModules.labels(),...Object.fromEntries(Object.entries(mainCatalogs).map(([id,[era,key]])=>[id,key])),'relic-mechanism':'CF_RELIC_MECHANICS','observation-mechanism':'MAIN_OBSERVATION_MECHANISM','genesis-mechanism':'LATE_FORMULA_GENESIS_MECHANICS','collapse-mechanism':'MAIN_COLLAPSE_MECHANISM','void-mechanism':'MAIN_VOID_MECHANISM','multiverse-mechanism':'MAIN_MULTIVERSE_MECHANISM','freeze-mechanism':'MAIN_FREEZE_MECHANISM','crown-jet-mechanism':'SOURCE_CROWN_JET_MECHANISM','orbit-mechanism':'MAIN_ORBIT_MECHANISM',requirement:'LATE_REQUIREMENT',clock:'SN_TIME_FLOW',energy:'MAIN_ENERGY_FORMULA_TITLE',dust:'STAR_DUST',cores:'MAIN_CORES',dark:'MAIN_DARK',origin:'LATE_ORIGIN',shards:'MAIN_SHARDS',heat:'LATE_HEAT','vacuum-energy':'FV_ENERGY',mass:'BH_UI_MASS',cap:'MAIN_NOVA_MECHANISM','term:total':'OR_TOTAL_MULTIPLIER','term:pulse':'OR_OVERDRIVE','term:conj':'OR_SYZYGY','term:well':'OR_GRAVITY'};
 
 const R=OGFormulaModules,define=(id,factory)=>R.registerDefinition({key:'combined|'+id,factory});
@@ -131,5 +144,5 @@ for(const [key,target] of [
  ['VI|distortion:overview','combined|multiverse-mechanism']
 ])R.registerAlias({key,target});
 for(let i=0;i<8;i++)R.registerAlias({key:'I|orbit:'+i,target:'orbit-chain|'+i+'|count'});
-globalThis.OGFormulaDirectories=Object.freeze({mainOutputRootIds,mainEraRows,mainRootIds,mainRootLabels});
+globalThis.OGFormulaDirectories=Object.freeze({mainOutputRootIds,mainEraRows,mainRootIds,mainRootLabels,formulaRoute});
 })();

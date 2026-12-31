@@ -11,6 +11,7 @@ const mapBtn=btn(tabs,'CW_MAP',()=>change('map')),flowBtn=btn(tabs,'CW_FLOW',()=
 const tabContent=el('div','late-tab-content',consolePanel),map=el('div','late-tab-pane cw-layout cw-web-map-layout',tabContent),flow=el('div','late-tab-pane cw-layout cw-web-flow-layout',tabContent);
 for(const [id,button,pane] of [['map',mapBtn,map],['flow',flowBtn,flow]]){button.id='cw-tab-'+id;button.setAttribute('role','tab');button.setAttribute('aria-controls','cw-pane-'+id);pane.id='cw-pane-'+id;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',button.id);}
 const {title:routeTitle}=analysisHeading(host,'CW_ROUTE');routeTitle.id='cwRouteTitle';
+OGPageRoute.section('cosmic-web','purchase-guide',()=>routeTitle.closest('.og-analysis-heading'));
 const route=el('section','late-panel cw-route-layout',host);route.setAttribute('aria-labelledby',routeTitle.id);
 const plot=panel(map),detail=panel(map);detail.classList.add('cw-map-detail');
 const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 780 760');svg.setAttribute('role','group');svg.classList.add('cw-map');plot.append(svg);
@@ -93,8 +94,9 @@ function renderRoute(){
  phase('CW_ROUTE_BEFORE',best.actions.filter(a=>a.step<best.first),best.first,0);phase('CW_ROUTE_AFTER',best.actions.filter(a=>a.step>=best.first),best.second,best.first);
  const omitted=panel(route);route.insertBefore(omitted,phases);label(omitted,'CW_ROUTE_SKIP','h3');label(omitted,'CW_ROUTE_SKIP_NOTE','p');const skip=el('div','cw-link-grid',omitted);const bought=new Set(best.actions.filter(a=>a.kind==='thread').map(a=>a.id));for(const e of D.edges.filter(e=>!bought.has(e.id)))edgeButton(skip,e,null);
 }
-function change(next){page=next==='flow'?'flow':'map';map.hidden=page!=='map';flow.hidden=page!=='flow';mapBtn.setAttribute('aria-selected',String(page==='map'));flowBtn.setAttribute('aria-selected',String(page==='flow'));mapBtn.tabIndex=page==='map'?0:-1;flowBtn.tabIndex=page==='flow'?0:-1;safeStorage.setItem('og-cw-tab',page)}
+function change(next){page=next==='flow'?'flow':'map';map.hidden=page!=='map';flow.hidden=page!=='flow';mapBtn.setAttribute('aria-selected',String(page==='map'));flowBtn.setAttribute('aria-selected',String(page==='flow'));mapBtn.tabIndex=page==='map'?0:-1;flowBtn.tabIndex=page==='flow'?0:-1;safeStorage.setItem('og-cw-tab',page);OGPageRoute.changed('cosmic-web')}
 for(const b of [mapBtn,flowBtn])b.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?'map':event.key==='End'?'flow':page==='map'?'flow':'map';change(next);(next==='map'?mapBtn:flowBtn).focus();}});
 function paint(){renderDetail();renderRoute()}
+OGPageRoute.register('cosmic-web','',{primary:true,read:()=>[page],apply:parts=>{if(parts.length!==1||!['map','flow'].includes(parts[0]))return false;change(parts[0]);return true}});
 document.addEventListener('og:language',paint);change(safeStorage.getItem('og-cw-tab')||'map');paint();
 })();

@@ -1,4 +1,5 @@
-translate();setView(safeStorage.getItem('og-view')||'orbital');
+translate();restoreView();
+document.addEventListener('DOMContentLoaded',()=>restoreView({scroll:true,initial:true}),{once:true});
 
 // v69: fixed two-section navigation and body-level tooltips that cannot be clipped by cards or sticky header.
 (function(){

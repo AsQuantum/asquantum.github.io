@@ -14,7 +14,8 @@ define('clock:flow',api=>{
 define('clock',api=>{
  const title=t('CF_CLOCK');
  return api.definition('combined|clock',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>n(api,'BH_F_EFFECTIVE_TIME')+'='+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))+'\\times'+ref(n(api,'OR_FORMULA_TERMS_26'),api.ref('VI|primordial:veteran')))
+  api.semantic(ref=>n(api,'BH_F_EFFECTIVE_TIME')+'='+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))+'\\times'+ref(n(api,'OR_FORMULA_TERMS_26'),api.ref('VI|primordial:veteran'))),
+  api.semantic(ref=>n(api,'BH_F_REAL')+'=\\frac{'+n(api,'OR_FORMULA_TERMS_23')+'}{'+ref(n(api,'OR_FORMULA_TERMS_26'),api.ref('VI|primordial:veteran'))+'}')
  ]})]);
 });
 define('dust:passive',api=>{
@@ -26,10 +27,18 @@ define('dust:multiplier',api=>{
  return api.aggregate({key:'combined|dust:multiplier',title:list.title,items:list.sections.flatMap(x=>x.items).map(x=>effectSource(api,x,'dust'))});
 });
 OGFormulaModules.registerAlias({key:'combined|dust:gain|sheet:0',target:'combined|dust:multiplier'});
+
+// Source-backed definitions are part of the existing formula tree, not standalone UI.
+const defineVariable=(group,label,build)=>define(group,api=>{
+ const title=t(label);return api.definition('combined|'+group,title,()=>[api.equationBlock({title,...build(api),showDescription:false})]);
+});
+const linked=(api,ref,label,key)=>ref(n(api,label),api.ref('combined|'+key));
+defineVariable('dust:soft-cap','SOURCE_COLLAPSE_KNEE',api=>({lines:[api.semantic(ref=>n(api,'SOURCE_COLLAPSE_KNEE')+'=\\max(18,\\min(18+1.5\\times '+n(api,'OR_ROUND')+',1.8\\times '+'\\log_{10}\\left('+linked(api,ref,'CF_REWARD_ENERGY_LOG','reward:effective-energy')+'_{'+n(api,'OR_ROUND')+'}'+'\\right)'+','+linked(api,ref,'MAIN_CAP_VALUE','cap:value')+'))')]}));
+
 define('dust:gain',api=>{
  const title=t('CF_DUST_GAIN');
  return api.definition('combined|dust:gain',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy((value,key)=>ref(value,api.ref(key))),cap:ref(n(api,'MAIN_CAP_VALUE'),api.ref('combined|cap:value')),multiplier:ref(api.tex(api.ref('combined|dust:multiplier').title),api.ref('combined|dust:multiplier')),exponent:'0.12',threshold:12,coefficient:'\\frac{1}{6}'}))
+  api.semantic(ref=>OGFormulaNotation.ceilingRewardLine({lhs:OGFormulaNotation.resourceAmount('dust','OR_COLLAPSE_ACTION'),h:OGFormulaNotation.effectiveRewardEnergy((value,key)=>ref(value,api.ref(key))),cap:linked(api,ref,'SOURCE_COLLAPSE_KNEE','dust:soft-cap'),multiplier:ref(api.tex(api.ref('combined|dust:multiplier').title),api.ref('combined|dust:multiplier')),exponent:'0.12',threshold:12,coefficient:'\\frac{1}{6}'})) ,
  ]})]);
 });
 define('dust',api=>{
@@ -63,33 +72,32 @@ define('term:frequency',api=>{
  return api.definition('combined|term:frequency',title,()=>[api.equationBlock({title,lines:[api.semantic(ref=>revolutionLine(api,ref))]})]);
 });
 OGFormulaModules.registerAlias({key:'combined|term:output-frequency',target:'combined|term:frequency'});
-const multiplierLine=(api,ref,energy)=>{
- const tx=api.tex,scope=energy?'_{'+tx(orbitName(0))+'}':orbitScope(api);
- const ids=energy?['orbit-multiplier','production']:['tier','all','specific'];
- const product=ids.map(id=>ref(tx(titleOf(id)),term(api,id==='conj'?'conjEnergy':id))+(['tier','specific','orbit-multiplier'].includes(id)?scope:'')).join('\\times ');
- return tx(titleOf(energy?'energy-multiplier':'orbit-multiplier'))+(energy?'':scope)+(energy?'='+product:'=('+product+')^{1\\times\\cdots}');
+// OGEngine.function_45 builds one final cMultLog per orbit. The Spark
+// includes energy-exclusive modifiers before all production exponents.
+const multiplierProduct=(api,ref,spark)=>{
+ const tx=api.tex,scope=spark?'_{'+tx(orbitName(0))+'}':orbitScope(api);
+ return ['tier','all','specific',...(spark?['production']:[])].map(id=>ref(tx(titleOf(id)),term(api,id))+(['tier','specific'].includes(id)?scope:'')).join('\\times ');
 };
-define('term:energy-multiplier',api=>{
- const title=titleOf('energy-multiplier');
- return api.definition('combined|term:energy-multiplier',title,()=>[api.equationBlock({title,lines:[api.semantic(ref=>multiplierLine(api,ref,true))]})]);
-});
 define('term:orbit-multiplier',api=>{
  const title=titleOf('orbit-multiplier');
  return api.definition('combined|term:orbit-multiplier',title,()=>[api.equationBlock({title,
-  lines:[api.semantic(ref=>multiplierLine(api,ref,false))],
+  lines:[api.semantic(ref=>api.tex(title)+orbitScope(api)+'=('+multiplierProduct(api,ref,false)+')^{1\\times\\cdots}\\quad('+n(api,'CF_UPPER_ORBITS')+')')],
   sheets:[api.sourceSheet({items:powerEffects(api)})]
  })]);
 });
 define('term:total',api=>{
  const title=t('OR_TOTAL_MULTIPLIER'),tx=api.tex;
  return api.definition('combined|term:total',title,()=>[api.equationBlock({title,lines:[
-  api.semantic(ref=>tx(title)+'_{'+tx(orbitName(0))+'}='+ref(tx(titleOf('energy-multiplier')),term(api,'energy-multiplier'))+'^{1\\times\\cdots}')
- ],sheets:[api.sourceSheet({items:powerEffects(api,{energy:true,reward:true,orbit:false})})]})]);
+  api.semantic(ref=>tx(title)+'_{'+tx(orbitName(0))+'}=('+multiplierProduct(api,ref,true)+')^{1\\times\\cdots}')
+ ],sheets:[api.sourceSheet({items:powerEffects(api,{energy:true,reward:true,orbit:true})})]})]);
 });
+// Old bookmark target; no extra intermediate multiplier or duplicated exponent.
+OGFormulaModules.registerAlias({key:'combined|term:energy-multiplier',target:'combined|term:total'});
 define('energy:rate',api=>{
  const title=t('OR_ENERGY_S'),tx=api.tex;
  return api.definition('combined|energy:rate',title,()=>[api.equationBlock({title:t('OR_ENERGY_S'),mainSingleLine:true,lines:[
-  api.semantic(ref=>OGCombinedFormulas.energyLine({spark:ref(tx(orbitName(0)),api.ref('orbit-chain|0|count')),total:ref(tx(titleOf('total')),term(api,'total'))+'_{'+tx(orbitName(0))+'}',frequency:ref(n(api,'OR_REVOLUTION'),term(api,'frequency'))+'_{'+tx(orbitName(0))+'}',pulse:ref(tx(titleOf('pulse')),api.ref('combined|pulse:combined'))}))
+  api.semantic(ref=>OGCombinedFormulas.energyLine({spark:ref(tx(orbitName(0)),api.ref('orbit-chain|0|count')),total:ref(tx(titleOf('total')),term(api,'total'))+'_{'+tx(orbitName(0))+'}',frequency:ref(n(api,'OR_REVOLUTION'),term(api,'frequency'))+'_{'+tx(orbitName(0))+'}',pulse:ref(tx(titleOf('pulse')),api.ref('combined|pulse:combined'))})),
+  api.semantic(ref=>n(api,'OR_ENERGY_S')+'_{'+ref(n(api,'SN_A5'),api.ref('III|anomaly:5'))+'}=\\max(0,'+n(api,'OR_ENERGY_S')+'-0.1\\times '+n(api,'STAR_ENERGY')+'\\times '+ref(n(api,'SN_TIME_FLOW'),api.ref('combined|clock:flow'))+')')
  ]})]);
 });
 define('energy',api=>api.definition('combined|energy',t('MAIN_ENERGY_FORMULA_TITLE'),()=>['energy:rate'].flatMap(id=>{
