@@ -3056,3 +3056,5 @@ Object.assign(OG_LOCALES.ja, {"FV_ESTIMATE_ASSUMPTIONS": "真空エネルギー0
 Object.assign(OG_LOCALES.ja, {"CW_ROUTE_FINITE_ASSUMPTIONS": "Xで15組を集めてクリア後、単独の真の真空のみ自動完全衰変。潜熱十分、探査・追加加速なし。", "CW_ROUTE_UNPROVED": "局所最適解", "CW_ROUTE_SKIP": "クリア前に購入しない糸"});
 
 Object.assign(OG_LOCALES.ja, {"CW_ROUTE_AUTO_NOTE": "糸の自動接続はゲームのルールに従い、重ね糸は手動購入。"});
+
+Object.assign(OG_LOCALES.ja,{"EV_SCOPE_UNLOCKS":"解放条件","EV_SCOPE_OPERATION":"達成方法","EV_SCOPE_CLUE":"手がかり","EV_SCOPE_PREREQUISITE":"解放条件","EV_SCOPE_FINDS":"天体を{0}個発見","EV_SCOPE_ATTAIN_SINGLE":"中央の円に1秒間入れると発見。","EV_SCOPE_ATTAIN_JOIN":"各点を中央の円に0.6秒ずつ入れ、すべて発見すると達成。","EV_CHART_BELT":"三つ星","EV_STAR_adhara":"アダーラ"});

@@ -1,7 +1,7 @@
 /* Winter event reference. Chart coordinates are the game's RA/Dec, not a live save. */
 (function(){
 'use strict';
-const root=document.getElementById('winterEvents'),D=OGEventsData,L=D.lights,NS='http://www.w3.org/2000/svg';let host=root;
+const root=document.getElementById('winterEvents'),D=OGEventsData,L=D.lights;let host=root;
 const {el,label,btn,row,panel,tabs:tabBar,card}=OGReferencePanel;
 const fmt=n=>n>=1e6?Number(n.toPrecision(4)).toExponential().replace('e+','e'):Number(n.toPrecision(6)).toLocaleString('en-US');
 const read=(key,allowed,fallback)=>{const val=safeStorage.getItem('og-events-'+key);return allowed.includes(val)?val:fallback};
@@ -20,51 +20,56 @@ let season=read('season',['halloween','christmas'],nearestSeason()),halloweenTab
 if(!['board','sky','farm'].includes(halloweenTab))halloweenTab='board';
 let skyPage=read('sky-page',D.pages.map(p=>p.id),'WIN');
 function setSkyPage(id){skyPage=id;remember('sky-page',id)}
-const pageCenter={AUT:0,WIN:90,SPR:180,SUM:270};
-const wrapAngle=a=>((a+180)%360+360)%360-180;
-const onPage=(page,ra,dec)=>page.kind==='strip'?Math.abs(wrapAngle(ra-pageCenter[page.id]))<=57&&Math.abs(dec)<=50:page.id==='N'?90-dec<=50:90+dec<=50;
-const project=(page,ra,dec)=>{const scale=6.5;if(page.kind==='strip')return [390-wrapAngle(ra-pageCenter[page.id])*scale,345-dec*scale];const r=(page.id==='N'?90-dec:90+dec)*scale,a=ra*Math.PI/180;return [390-r*Math.sin(a),345+(page.id==='N'?1:-1)*r*Math.cos(a)]};
-const stars=new Map(D.stars.map(s=>[s[0],s]));
 const txt=(key,fallback)=>{const v=t(key);return v===key||!v?fallback:v};
 function renderSky(){
- const layout=el('div','cw-layout',host),plot=panel(layout),detail=panel(layout);
- const page=D.pages.find(p=>p.id===skyPage);label(plot,'EV_CHART','h3');
+ const layout=el('div','cw-layout ev-scope-layout',host),plot=panel(layout),detail=panel(layout);
+ plot.classList.add('ev-scope-chart-panel');detail.classList.add('ev-scope-detail');
+ const page=D.pages.find(p=>p.id===skyPage),current=D.objects[idx];
  const pages=tabBar(plot);D.pages.forEach(p=>{const b=btn(pages,'EV_PAGE_'+p.id,()=>{setSkyPage(p.id);render()});b.dataset.skyPage=p.id;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(p.id===skyPage))});
- label(plot,'EV_PAGE_RANGE_'+skyPage,'small');
- const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 780 690');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('EV_PAGE_'+skyPage));svg.classList.add('cw-map','ev-chart');plot.append(svg);
- const se=(tag,attrs,p=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);p.append(e);return e};
- const xy=(ra,dec)=>project(page,ra,dec),pos=s=>xy(s[2],s[3]),visible=s=>onPage(page,s[2],s[3]),current=D.objects[idx],active=new Set(current.from);
- if(page.kind==='cap')se('circle',{cx:390,cy:345,r:325,class:'ev-page-boundary',fill:'none'});
- for(const c of D.cons){
-  for(const pair of c[4].split(' ')){const [a,b]=pair.split('-').map(k=>stars.get(k));if(!a||!b||!visible(a)||!visible(b))continue;const [x1,y1]=pos(a),[x2,y2]=pos(b);se('line',{x1,y1,x2,y2,class:'ev-constellation'+(c[0]===current.con?' ev-constellation-active':'')})}
-  if(onPage(page,c[2],c[3])){const [x,y]=xy(c[2],c[3]);se('text',{x,y,class:'ev-constellation-label','text-anchor':'middle'}).textContent=txt('EV_CON_'+c[0],c[1])}
- }
- for(const s of D.stars){if(!visible(s))continue;const [x,y]=pos(s);const color={w:'#e9e6dd',b:'#a4c5ff',r:'#f1a689',y:'#f8df99',o:'#f8ba81'}[s[5]]||'#c7d5ea';se('circle',{cx:x,cy:y,r:Math.max(.7,3.5-s[4]*.55),fill:color,opacity:active.has(s[0])?1:.8,'data-sky-star':s[0]});if(active.has(s[0]))se('text',{x:x+6,y:y-6,class:'ev-star-label'}).textContent=txt('EV_STAR_'+s[0],s[1]||s[0]);}
- for(const s of D.bodies){if(!visible(s))continue;const [x,y]=pos(s);se('circle',{cx:x,cy:y,r:Math.max(2,s[4]*5),class:'ev-sky-body'});se('text',{x:x+6,y:y-6,class:'ev-constellation-label'}).textContent=txt('EV_STAR_'+s[0],s[1]);}
- const santaLayer=se('g',{'data-santa-chart':''});
+ const chart=OGScopeChart.render(plot,{page,data:D,current,name:txt});chart.svg.setAttribute('aria-label',t('EV_PAGE_'+skyPage));
+ const santaStatus=el('div','ev-scope-santa-status',plot);santaStatus.dataset.scopeSantaStatus='';
+ const santaText=el('span','',santaStatus);
+ if(skyPage!=='WIN')btn(santaStatus,'EV_PAGE_WIN',()=>{setSkyPage('WIN');render()},'cw-link');
  const updateSanta=()=>{
-  const x=santaSchedule();santaLayer.replaceChildren();if(!x)return;
-  const route=D.winterBoard.santa.routes[x.route];if(!route||!route.ra.every((ra,i)=>onPage(page,ra,route.dec[i])))return;
-  se('polyline',{points:route.ra.map((ra,i)=>xy(ra,route.dec[i]).join(',')).join(' '),class:'ev-santa-route',fill:'none','data-santa-route':x.route},santaLayer);
-  if(x.active){const [cx,cy]=xy(x.ra,x.dec),m=se('g',{'data-santa-marker':'','transform':'translate('+cx+' '+cy+')'},santaLayer);se('circle',{r:5,class:'ev-santa-marker'},m);se('text',{x:9,y:-8,class:'ev-star-label'},m).textContent=t('EV_SANTA')}
+  const x=santaSchedule();chart.santa(x?D.winterBoard.santa.routes[x.route]:null,x);
+  const time=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  let status=t('EV_SANTA_OFFSEASON');
+  if(x)status=x.active?fill('EV_SANTA_NEAR',t('EV_SANTA_ROUTE_'+(x.route*3+x.near)))+' · '+fill('EV_SANTA_ACTIVE',time(x.end)):t('EV_SANTA')+' · '+t('EV_TIMER_NEXT')+' '+time(x.next);
+  if(santaText.textContent!==status)santaText.textContent=status;
+  santaStatus.dataset.active=String(!!x?.active);
  };
  updateSanta();santaTimer=setInterval(()=>{if(!host.closest('[hidden]'))updateSanta()},1000);
- const points=current.places.map((p,i)=>({i,p,xy:xy(p[0],p[1])})).filter(x=>onPage(page,x.p[0],x.p[1]));
- if(points.length===current.places.length&&points.length>1)se('polyline',{points:(current.join===2?[...points,points[0]]:points).map(p=>p.xy.join(',')).join(' '),class:'ev-target-line',fill:'none'});
- points.forEach(({xy:[x,y],i})=>{const g=se('g',{'data-event-point':i});se('circle',{cx:x,cy:y,r:9,class:'ev-target'},g);se('circle',{cx:x,cy:y,r:2.4,class:'ev-target-core'},g);se('text',{x:x+12,y:y+5,class:'ev-star-label'},g).textContent=current.places.length>1?String(i+1):t('EV_NAME_'+idx)});
- if(page.kind==='strip'){for(let delta=-45;delta<=45;delta+=15){const h=((pageCenter[page.id]+delta)/15+24)%24,[x]=xy(h*15,0);se('text',{x,y:685,class:'ev-constellation-label','text-anchor':'middle'}).textContent=h+'h'}}
- else for(let h=0;h<24;h+=6){const [x,y]=xy(h*15,page.id==='N'?41:-41);se('text',{x,y,class:'ev-constellation-label','text-anchor':'middle'}).textContent=h+'h'}
- el('p','',plot,fill('EV_PAGE_WINTER_HINT',t('EV_PAGE_WIN')));
- label(plot,'EV_HELP','p');label(plot,'EV_SCOPE_HELP','p');
- const grid=el('div','cw-link-grid',detail);D.objects.forEach((o,i)=>{const b=btn(grid,'EV_NAME_'+i,()=>{idx=i;setSkyPage('WIN');render()},'cw-link');b.dataset.winterObject=o.id;b.setAttribute('aria-pressed',String(i===idx))});
- label(detail,'EV_NAME_'+idx,'h3');label(detail,'EV_CAT_'+idx,'small');label(detail,'EV_DESC_'+idx,'p');label(detail,'EV_CLUE_'+idx,'p');
- const ways=[...new Set(current.places.flatMap(p=>p[2].split(' ').filter(Boolean)))];if(current.join>0)ways.push('J');
- const names={p1:'EV_HIGH',Ln:'EV_FILTER',J:'EV_JOIN'};
- row(detail,'EV_NEED',ways.length?ways.map(w=>t(names[w])).join(' + '):t('EV_LOW')+' · '+t('EV_VISIBLE'));
- const required=Math.max(0,...ways.map(w=>D.ways[w]||0));row(detail,'EV_FOUND_REQ',required?String(required):t('EV_1ST'));
- label(detail,'EV_POSITION','h4');current.places.forEach(([ra,dec],i)=>{const p=el('div','cw-data-row',detail);el('span','',p,(i+1)+'.');const h=Math.floor(ra/15),m=Math.floor((ra/15-h)*60),s=Math.round(((ra/15-h)*60-m)*60);el('strong','',p,h+'h '+m+'m '+s+'s · '+(dec>=0?'+':'')+dec.toFixed(4)+'°')});
- if(current.join>0){label(detail,'EV_JOIN_HINT','p');label(detail,current.join===1?'EV_ORDER_SEQ':'EV_ORDER_FREE','p')}else label(detail,'EV_FIND','p');
- label(detail,'EV_CHART_REWARD','p');const tools=panel(layout);label(tools,'EV_SCOPE_TOOLS','h3');for(const [key,w] of [['EV_HIGH','p1'],['EV_FILTER','Ln'],['EV_JOIN','J']])row(tools,key,D.ways[w]);label(tools,'EV_SCOPE_BONUS','p').textContent=fill('EV_SCOPE_BONUS',t('EV_CHART'));
+ const controls=el('div','ev-scope-controls',plot);label(controls,'EV_PAGE_RANGE_'+skyPage,'p');
+ if(skyPage!=='WIN')el('p','',controls,fill('EV_PAGE_WINTER_HINT',t('EV_PAGE_WIN')));
+ label(controls,'EV_HELP','p');label(controls,'EV_SCOPE_UNLOCKS','strong');
+ const unlocks=el('div','ev-scope-unlocks',controls);
+ for(const [key,w] of [['EV_HIGH','p1'],['EV_FILTER','Ln'],['EV_JOIN','J']])row(unlocks,key,fill('EV_SCOPE_FINDS',D.ways[w]));
+ const grid=el('div','cw-link-grid ev-scope-object-grid',detail);
+ D.objects.forEach((o,i)=>{const b=btn(grid,'EV_NAME_'+i,()=>{idx=i;setSkyPage('WIN');render()},'cw-link');b.dataset.winterObject=o.id;b.setAttribute('aria-pressed',String(i===idx))});
+ const heading=el('div','ev-scope-heading',detail);label(heading,'EV_NAME_'+idx,'h3');label(heading,'EV_CAT_'+idx,'small');
+ label(detail,'EV_DESC_'+idx,'p','ev-scope-description');
+ const clue=el('div','ev-scope-clue',detail);label(clue,'EV_SCOPE_CLUE','strong');label(clue,'EV_CLUE_'+idx,'p');
+ const ways=[...new Set(current.places.flatMap(p=>p[2].split(' ').filter(Boolean)))];
+ const facts=el('div','ev-scope-facts',detail);
+ row(facts,'EV_NEED',t(ways.includes('p1')?'EV_HIGH':'EV_LOW')+' · '+t(ways.includes('Ln')?'EV_FILTER':'EV_VISIBLE'));
+ const required=Math.max(0,...ways.map(w=>D.ways[w]||0),current.join>0?D.ways.J:0);
+ row(facts,'EV_SCOPE_PREREQUISITE',required?fill('EV_SCOPE_FINDS',required):t('EV_1ST'));
+ const completion=el('div','ev-scope-completion',detail);label(completion,'EV_SCOPE_OPERATION','strong');
+ if(current.join>0){
+  const order=t(current.join===1?'EV_ORDER_SEQ':'EV_ORDER_FREE').trim().replace(/^[（(]|[）)]$/g,'');
+  el('p','',completion,t('EV_SCOPE_ATTAIN_JOIN')+(lang==='zh'||lang==='ja'?'（'+order+'）':' ('+order+')'));
+ }
+ else label(completion,'EV_SCOPE_ATTAIN_SINGLE','p');
+ const coords=el('div','ev-scope-coordinates',detail);label(coords,'EV_POSITION','h4');
+ current.places.forEach(([ra,dec],i)=>{
+  const r=el('div','cw-data-row',coords);
+  const targetStar=current.join===2?D.stars.find(s=>Math.abs(s[2]-ra)<.06&&Math.abs(s[3]-dec)<.06):null;
+  el('span','',r,targetStar?txt('EV_STAR_'+targetStar[0],targetStar[1]||targetStar[0]):current.join===1?String(i+1)+'.':'');
+  const seconds=Math.round(ra*240)%86400,h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),sec=seconds%60;
+  el('strong','',r,h+'h '+m+'m '+sec+'s · '+(dec>=0?'+':'')+dec.toFixed(4)+'°');
+ });
+ const rewards=panel(layout);rewards.classList.add('ev-scope-rewards');
+ label(rewards,'EV_CHART_REWARD','p');label(rewards,'EV_SCOPE_BONUS','p').textContent=fill('EV_SCOPE_BONUS',t('EV_CHART'));
 }
 function renderLights(){
  const layout=el('div','cw-layout ev-winter-lights',host),left=el('div','ev-hw-column',layout),right=panel(layout),intro=panel(left);

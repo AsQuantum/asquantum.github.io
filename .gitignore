@@ -6,3 +6,6 @@
 # Hashed generated bundles are local by default; force-add only the files referenced by a release index.html.
 /orbital-genesis-calculator/scripts/production-*.js
 /orbital-genesis-calculator/styles/production-*.css
+
+# Build staging and migrated historical caches; dist/ is the release output.
+/orbital-genesis-calculator/build/

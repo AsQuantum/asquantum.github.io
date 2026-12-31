@@ -3056,3 +3056,5 @@ Object.assign(OG_LOCALES.zh, {"FV_ESTIMATE_ASSUMPTIONS": "从0真空能量开始
 Object.assign(OG_LOCALES.zh, {"CW_ROUTE_FINITE_ASSUMPTIONS": "假真空集齐15种组合后通关，仅自动完全衰变真真空单泡。潜热充足，不探测、不额外加速。", "CW_ROUTE_UNPROVED": "局部最优解", "CW_ROUTE_SKIP": "通关前不购买的丝线"});
 
 Object.assign(OG_LOCALES.zh, {"CW_ROUTE_AUTO_NOTE": "自动拉起丝线按游戏规则；叠加丝线手动购买。"});
+
+Object.assign(OG_LOCALES.zh,{"EV_SCOPE_UNLOCKS":"解锁条件","EV_SCOPE_OPERATION":"完成方式","EV_SCOPE_CLUE":"线索","EV_SCOPE_PREREQUISITE":"解锁条件","EV_SCOPE_FINDS":"找到 {0} 个天体","EV_SCOPE_ATTAIN_SINGLE":"在中央圆圈内保持 1 秒即可找到。","EV_SCOPE_ATTAIN_JOIN":"各点分别在中央圆圈内保持 0.6 秒，全部找到后完成。","EV_CHART_BELT":"猎户腰带","EV_STAR_adhara":"弧矢七"});

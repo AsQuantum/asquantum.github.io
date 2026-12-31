@@ -3738,3 +3738,5 @@ Object.assign(OG_LOCALES.ko, {"FV_ESTIMATE_ASSUMPTIONS": "진공 에너지 0에�
 Object.assign(OG_LOCALES.ko, {"CW_ROUTE_FINITE_ASSUMPTIONS": "15개 조합을 모아 X를 완료한 후 단독 참 진공만 자동 완전 붕괴. 잠열 충분, 탐사 및 추가 가속 없음.", "CW_ROUTE_UNPROVED": "국소 최적해", "CW_ROUTE_SKIP": "완료 전에 구매하지 않는 필라멘트"});
 
 Object.assign(OG_LOCALES.ko, {"CW_ROUTE_AUTO_NOTE": "실 자동 연결은 게임 규칙을 따르며 겹실은 수동 구매."});
+
+Object.assign(OG_LOCALES.ko,{"EV_SCOPE_UNLOCKS":"해금 조건","EV_SCOPE_OPERATION":"완료 방법","EV_SCOPE_CLUE":"단서","EV_SCOPE_PREREQUISITE":"해금 조건","EV_SCOPE_FINDS":"천체 {0}개 발견","EV_SCOPE_ATTAIN_SINGLE":"중앙 원에 1초간 유지하면 발견합니다.","EV_SCOPE_ATTAIN_JOIN":"각 점을 중앙 원에 0.6초씩 유지하여 모두 발견하면 완료됩니다.","EV_CHART_BELT":"삼태성","EV_STAR_adhara":"아다라"});

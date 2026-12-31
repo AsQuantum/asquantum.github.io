@@ -48,7 +48,7 @@ await ev("document.querySelector('[data-winter-panel=scope]').click()");
 assert.equal(await ev("document.querySelectorAll('[data-winter-object]').length"),12);
 const selectedPalette=async selector=>ev(`(()=>{const e=document.querySelector('${selector}[aria-pressed=true]');const s=getComputedStyle(e);return {background:s.backgroundColor,border:s.borderColor,color:s.color,active:e.classList.contains('active')}})()`);
 const scopePalette=await selectedPalette('[data-winter-object]');
-assert.equal(scopePalette.active,false);
+assert.equal(scopePalette.active,false);assert.equal(scopePalette.border,'rgb(255, 219, 153)');
 
 assert.equal(await ev("document.querySelectorAll('[data-sky-page]').length"),6);
 for(const page of ['N','AUT','SPR','SUM','S','WIN']){
@@ -76,7 +76,7 @@ await ev("document.querySelector('[data-winter-panel=board]').click()");
 await ev("document.querySelector('[data-event-tab=lights]').click()");
 assert.equal(await ev("document.querySelectorAll('[data-light-string]').length"),10);
 await ev("document.querySelector('[data-light-string=arm]').click()");
-assert.deepEqual(await selectedPalette('[data-light-string]'),scopePalette);
+const boardPalette=await selectedPalette('[data-light-string]');assert.equal(boardPalette.border,'rgb(168, 219, 255)');assert.notEqual(boardPalette.border,scopePalette.border);
 assert(await ev("document.querySelector('#winterEvents').textContent.includes(t('EV_PREVIOUS'))"));
 for(const locale of ['zh','en','ja','ko']){
  await ev("document.querySelector('#language').value='"+locale+"';document.querySelector('#language').dispatchEvent(new Event('change'))");
@@ -86,10 +86,10 @@ for(const locale of ['zh','en','ja','ko']){
 }
 await ev("document.querySelector('[data-event-tab=ornaments]').click()");
 assert.equal(await ev("document.querySelectorAll('[data-ornament-id]').length"),12);
-assert.deepEqual(await selectedPalette('[data-ornament-id]'),scopePalette);
+assert.deepEqual(await selectedPalette('[data-ornament-id]'),boardPalette);
 await ev("document.querySelector('[data-event-tab=santa]').click()");
 assert.equal(await ev("document.querySelectorAll('[data-calendar-day]').length"),23);
-assert.deepEqual(await selectedPalette('[data-calendar-day]'),scopePalette);
+assert.deepEqual(await selectedPalette('[data-calendar-day]'),boardPalette);
 assert(await ev("!!document.querySelector('[data-santa-schedule]')"));
 await ev("document.querySelector('[data-event-tab=lights]').click()");
 await ev("document.querySelector('[data-event-season=halloween]').click()");

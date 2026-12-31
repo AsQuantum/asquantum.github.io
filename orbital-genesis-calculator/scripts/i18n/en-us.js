@@ -3056,3 +3056,5 @@ Object.assign(OG_LOCALES.en, {"FV_ESTIMATE_ASSUMPTIONS": "Start at zero Vacuum E
 Object.assign(OG_LOCALES.en, {"CW_ROUTE_FINITE_ASSUMPTIONS": "Start after X with all 15 pairs; auto-decay single True Vacuum bubbles only. Sufficient heat, no surveys or extra boosts.", "CW_ROUTE_UNPROVED": "Local optimum", "CW_ROUTE_SKIP": "Filaments not bought before completion"});
 
 Object.assign(OG_LOCALES.en, {"CW_ROUTE_AUTO_NOTE": "Auto raise threads follows the game rules; extra strands are bought manually."});
+
+Object.assign(OG_LOCALES.en,{"EV_SCOPE_UNLOCKS":"Unlock conditions","EV_SCOPE_OPERATION":"Completion method","EV_SCOPE_CLUE":"Clue","EV_SCOPE_PREREQUISITE":"Unlock condition","EV_SCOPE_FINDS":"Find {0} objects","EV_SCOPE_ATTAIN_SINGLE":"Keep the target in the centre ring for 1 second.","EV_SCOPE_ATTAIN_JOIN":"Keep each point in the centre ring for 0.6 seconds; find all points.","EV_CHART_BELT":"Orion's Belt","EV_STAR_adhara":"Adhara"});

@@ -39,6 +39,12 @@ OGFormulaModules.register({
 
 OGAchievementEffects.snapshot 是当前固定全成就配置（284 项普通成就；纪念、称号不计入）。OGAchievementEffects.value(kind) 查询奖励，byKind 提供来源；OGOrbitProduction.normalizeAchievement 负责快照验证；OGSimulationSettings.achievement() 为模拟器、后期计算工具统一入口。底层模型接收 achievementEffects，不读取成就页面。当前固定配置包含创世后奖励；它不是首次游玩动态解锁模型。
 
+## 构建与发布
+- `html/`、`scripts/`、`styles/` 是源码；`build/` 是忽略的构建暂存目录，旧历史缓存也归此处。
+- `node tools/build-html.cjs` 生成到 build/，复制当前内容哈希文件到 dist/，最后替换根 index.html 并清理 dist/ 中旧产物。
+- GitHub Pages 继续使用项目根 index.html，引用 dist/；提交 index.html 和 dist/ 的变更（包括旧文件的删除），不提交 build/。
+- `node tools/build-html.cjs --check` 只读验证当前发布文件；`--development` 保留源码直连入口，不清理正式 dist/。
+
 ## 验收
 
 node tools/build-html.cjs

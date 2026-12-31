@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const bundle=require('../tools/production-assets.cjs'),{output}=require('../tools/build-output.cjs');
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'og-build-test-'));
+const file=(...parts)=>path.join(root,...parts);
+const names=dir=>fs.readdirSync(file(dir)).sort();
+const source='<link rel="stylesheet" href="styles/source.css">\n<script defer src="scripts/source.js"></script>';
+try{
+ fs.mkdirSync(file('scripts'));fs.mkdirSync(file('styles'));
+ fs.writeFileSync(file('scripts','source.js'),'let example=1;\r\n');
+ fs.writeFileSync(file('styles','source.css'),'body { color: red; }\r\n');
+ const original=bundle(root,source);
+ fs.writeFileSync(file('scripts','source.js'),'let example=1;\n');
+ fs.writeFileSync(file('styles','source.css'),'body { color: red; }\n');
+ assert.deepEqual(bundle(root,source),original,'line endings cannot change content hashes');
+ assert(!fs.existsSync(file('dist')),'bundler is pure');
+ output(root,original);
+ output(root,original,{check:true});
+ assert.equal(fs.readFileSync(file('index.html'),'utf8'),fs.readFileSync(file('build','index.html'),'utf8'));
+ assert.deepEqual(names('dist'),[...original.assets.keys()].sort());
+ assert.deepEqual(names(path.join('build','dist')),names('dist'));
+ assert.deepEqual(names('scripts'),['source.js']);
+ assert.deepEqual(names('styles'),['source.css']);
+ for(const name of original.assets.keys())assert(original.html.includes('dist/'+name));
+ fs.writeFileSync(file('scripts','source.js'),'let example=2;\n');
+ const next=bundle(root,source);
+ assert.throws(()=>output(root,next,{check:true}),/stale/);
+ assert.equal(fs.readFileSync(file('index.html'),'utf8'),original.html,'check does not change files');
+ output(root,next);output(root,next,{check:true});
+ assert.deepEqual(names('dist'),[...next.assets.keys()].sort(),'no stale publication files');
+ assert.deepEqual(names(path.join('build','dist')),names('dist'),'stage contains only latest output');
+ output(root,{html:source,assets:new Map()},{development:true});
+ assert.deepEqual(names('dist'),[...next.assets.keys()].sort(),'development build preserves release assets');
+ output(root,{html:source,assets:new Map()},{development:true,check:true});
+ output(root,next);output(root,next,{check:true});
+ console.log('PASS staging, deterministic hashes, release replacement, read-only check, development-mode isolation');
+}finally{
+ const parent=fs.realpathSync(os.tmpdir()),actual=fs.realpathSync(root);
+ if(path.dirname(actual)!==parent||!path.basename(actual).startsWith('og-build-test-'))throw Error('Unexpected fixture cleanup path');
+ fs.rmSync(actual,{recursive:true,force:true});
+}
