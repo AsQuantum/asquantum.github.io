@@ -1067,7 +1067,7 @@ OG_LOCALES.en = {
   "OR_ROUND_HELP": "Total completed collapses in this simulation.",
   "OR_ADVANCED": "Advanced model inputs",
   "OR_EARNED_HELP": "Total earned stardust in this supernova cycle; at least current balance + star map cost.",
-  "OR_ROUTE_NOTE": "Historical route replay; purchase thresholds recalculated for discrete orbit production. Not an optimality proof.",
+  "OR_ROUTE_NOTE": "Replay of a route searched with the current game formulas. Not a proof of global optimality.",
   "OR_PLAY": "▶ Play",
   "OR_PAUSE": "Ⅱ Pause",
   "OR_RESTART": "↺ Restart",

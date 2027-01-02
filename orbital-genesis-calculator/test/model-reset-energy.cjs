@@ -11,13 +11,19 @@ const result=SupernovaModel.simulate({startPreset:'full-map',seconds:180,policy:
 const collapse=result.points.filter(p=>p.event==='collapse'),nova=result.points.filter(p=>p.event==='supernova');
 assert.ok(collapse.length);assert.ok(nova.length);assert.ok(nova.every(p=>[10,1000,1e6,1e9].includes(p.energy)));assert.ok(collapse.every(p=>[10,1000,1e6,1e9].includes(p.energy)));
 const replay=SupernovaModel.simulate({fromStart:true,timeFlow:2.53,seconds:3600,routeSampleSeconds:2,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
-assert.ok(replay.events.some(e=>e.kind==='collapseBuy'));assert.ok(replay.points.at(-1).nodes.length<=37); // Historical route is no longer an optimized solution under the source soft cap.
+const stages=replay.events.filter(e=>e.kind==='collapseBuy');
+assert.equal(replay.halt,'complete');assert.equal(replay.points.at(-1).nodes.length,37);
+assert.equal(stages.length,OG_BEST_ROUTE.rounds.length);assert.ok(Math.abs(replay.elapsed-OG_BEST_ROUTE.seconds)<1e-7);
+let routeTime=0;
+for(const [i,e] of stages.entries()){const stage=OG_BEST_ROUTE.rounds[i];routeTime+=stage.time;assert.deepEqual(e.purchased,stage.bought);assert.equal(e.gain,stage.dust);assert.equal(e.peak,stage.energy);assert.ok(Math.abs(e.time-routeTime)<1e-7);}
+assert.deepEqual([...new Set(stages.flatMap(e=>e.purchased))].sort((a,b)=>a-b),OG_STAR_DATA.cost.map((_,i)=>i));
+
 assert.ok(replay.points.filter(p=>p.event==='collapseBuy').every(p=>[10,1000,1e6,1e9].includes(p.energy)));
 console.log('PASS fixed reset energy',collapse.length,nova.length,replay.elapsed);
 
 for(const timeFlow of [1,2.53,20]){
  const r=SupernovaModel.simulate({fromStart:true,timeFlow,seconds:3600*2.53/timeFlow,routeSampleSeconds:2/timeFlow,route:OG_BEST_ROUTE.rounds,policy:'off',gameNova:false,autoElements:false,autoChallenges:false,autoStars:false,autoCollapse:false});
- assert.equal(r.halt,replay.halt);assert.ok(Math.abs(r.elapsed*timeFlow-replay.elapsed*2.53)<1e-8);
+ assert.equal(r.halt,'complete');assert.equal(r.points.at(-1).nodes.length,37);assert.ok(Math.abs(r.elapsed*timeFlow-replay.elapsed*2.53)<1e-8);
  const actual=r.events.filter(e=>e.kind==='collapseBuy'),expected=replay.events.filter(e=>e.kind==='collapseBuy');assert.equal(actual.length,expected.length);for(const [i,e] of actual.entries()){assert.ok(Math.abs(e.time*timeFlow-expected[i].time*2.53)<1e-8);assert.equal(e.gain,expected[i].gain);}
 }
 console.log('PASS current route replay time and 1x/2.53x/20x invariance');

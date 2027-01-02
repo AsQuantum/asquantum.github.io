@@ -249,7 +249,7 @@ function simulate({seconds=300,timeFlow,capStart=50,growth=1.02,achievements=0,a
     for(const e of onPurchaseBoundary?.(requests,time)??[])event(e.kind,e);
    lower={...lower,prePurchaseEnergy:prePurchase};
    const settled=enrich({...lower,time:0},time);
-   if(points.length&&Math.abs(points.at(-1).time-time)<1e-8)points[points.length-1]=settled;else if(!route||!routeSampleSeconds||time-points.at(-1).time>=routeSampleSeconds-1e-8||elapsedTicks===requestedTicks)points.push(settled);
+   if(points.length&&Math.abs(points.at(-1).time-time)<1e-8)points[points.length-1]=settled;else if(!route||!routeSampleSeconds||settled.recommended!==points.at(-1).recommended||time-points.at(-1).time>=routeSampleSeconds-1e-8||elapsedTicks===requestedTicks)points.push(settled);
    // Record the parent boundary from the produced state before a manual
    // reset clears the lower peak. A forecast stop is not a failed command.
    const parentReached=stoppedByParent(settled);

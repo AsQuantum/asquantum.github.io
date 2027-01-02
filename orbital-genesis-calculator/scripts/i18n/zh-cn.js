@@ -1067,7 +1067,7 @@ OG_LOCALES.zh = {
   "OR_ROUND_HELP": "本次完整模拟累计完成的引力坍缩次数。",
   "OR_ADVANCED": "高级模型参数",
   "OR_EARNED_HELP": "本超新星周期累计获得星尘，至少为当前余额与已购买星图成本之和。",
-  "OR_ROUTE_NOTE": "历史路线回放；按离散轨道生产重新计算购星门槛，非最优性证明。",
+  "OR_ROUTE_NOTE": "按当前游戏公式搜索的路线回放，非全局最优性证明。",
   "OR_PLAY": "▶ 播放",
   "OR_PAUSE": "Ⅱ 暂停",
   "OR_RESTART": "↺ 回到起点",
