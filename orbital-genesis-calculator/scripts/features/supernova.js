@@ -56,6 +56,7 @@ function lockLabel(lock){
  if(!lock)return '';
  const words=localeList("SN_UNLOCK_LABELS",4);
  if(lock.kind==='unknown')return words[2];
+ if(lock.kind==='singularity')return t('BH_AUTO_SINGULARITY_UNLOCK');
  if(lock.kind==='challenge'&&lock.remaining!=null)return t("SN_UNLOCK_AFTER_P0_MORE_ANOMALIES",{P0:lock.remaining})+(lock.certain?'':words[3]);
  if(lock.kind==='element')return t('SN_ELEMENT_PREREQUISITE',{NAME:name(els.find(e=>e.symbol===lock.symbol)),SYMBOL:lock.symbol})+(lock.certain?'':words[3]);
  const req=t('SN_A'+lock.index);
@@ -64,7 +65,7 @@ function lockLabel(lock){
 const heavyElementsCompleted=()=>globalThis.ogSimulationMode!=='case'&&!model.isEarlyUniverse({startPreset:$n('simStartPreset').value});
 function paintElements(){
  let count=0;for(const b of $n('snPeriodic').querySelectorAll('.sn-element')){
-  const e=els.find(e=>e.symbol===b.dataset.symbol),l=frame?.levels[e.symbol]||0,c=model.costs[e.cost]?.(l),max=e.max!==null&&l>=e.max,locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[]):null,ready=started&&!!frame&&!locked&&!max&&c!=null&&W.cmp(frame.cores,c)>=0;
+  const e=els.find(e=>e.symbol===b.dataset.symbol),l=frame?.levels[e.symbol]||0,c=model.costs[e.cost]?.(l),max=e.max!==null&&l>=e.max,locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[],frame?.lifeSingularities??frame?.blackhole?.lifeSingularities??frame?.totalSingularities??0):null,ready=started&&!!frame&&!locked&&!max&&c!=null&&W.cmp(frame.cores,c)>=0;
   if(e.category==='late'){
    const completed=heavyElementsCompleted();if(completed)count++;
    for(const cls of ['owned','maxed','sn-superheavy-complete'])b.classList.toggle(cls,completed);
@@ -92,7 +93,7 @@ function detail(){
  if(e.category==='late'){
   const status=t(heavyElementsCompleted()?'MAIN_HEAVY_COMPLETED':'OR_LOCKED_CONTROL');$n('snEvidence').hidden=true;text('snElementLevel',status);text('snEffect',t('LATE_ELEMENT_'+e.symbol));text('snEffectValues','');text('snElementCost',status);$n('snSynthesize').hidden=true;$n('snSynthesize').disabled=true;return;
  }
- const locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[]):null;let c=locked?lockLabel(locked):e.max!==null&&l>=e.max?t('SN_MAX_LEVEL'):e.cost?t('SN_TERM_COST')+': '+fmt(model.costs[e.cost](l))+' '+t('SN_CORES'):t('SN_PRICE_PENDING');
+ const locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[],frame?.lifeSingularities??frame?.blackhole?.lifeSingularities??frame?.totalSingularities??0):null;let c=locked?lockLabel(locked):e.max!==null&&l>=e.max?t('SN_MAX_LEVEL'):e.cost?t('SN_TERM_COST')+': '+fmt(model.costs[e.cost](l))+' '+t('SN_CORES'):t('SN_PRICE_PENDING');
  text('snElementCost',c);const btn=$n('snSynthesize');btn.textContent=t('SN_SYNTHESIZE')+uiSeparator()+name(e);btn.hidden=!!locked||!e.cost||l>=model.maxLevel(e.symbol);btn.disabled=!started||!frame||!!locked||!e.cost||l>=model.maxLevel(e.symbol)||W.cmp(frame.cores,model.costs[e.cost](l))<0;
 }
 
@@ -118,7 +119,7 @@ function paintCap(){
 }
  function paintAutomation(){if(!frame)return;
 $n('snFactoryStars').setAttribute('aria-pressed',String(globalThis.ogFactoryStarState?.()??true));$n('snGameStars').checked=globalThis.ogGameStarState?.()??true;
- for(const [id,gate] of [['snGameStars',45],['snGameNova',45],['snHydrogen',78]]){const input=$n(id),head=input.closest('.og-auto-head'),locked=frame.milestoneRecord<gate,status=head.querySelector('.og-auto-status');status.hidden=false;const wait=!locked&&input.checked&&id==='snGameNova'&&!!frame.autoNovaHoldCode;status.textContent=locked?t('OR_LOCKED_CONTROL'):wait?t('SN_HOLD_'+frame.autoNovaHoldCode):(input.checked?t("OR_RUNNING"):t("OR_STOPPED"));status.classList.toggle('is-waiting',!!wait);status.classList.toggle('is-running',!locked&&input.checked&&!wait);status.classList.toggle('is-stopped',!locked&&!input.checked);status.classList.toggle('is-locked',locked);input.disabled=false;input.dataset.gameUnlocked=String(!locked);$n(id).closest('label').hidden=false;$n(id).closest('.og-auto-box').querySelector('[data-milestone-target="'+gate+'"]').hidden=frame.milestoneRecord>=gate;$n(id).setAttribute('aria-label',t(id==='snGameStars'?'SN_GAME_STARS':id==='snGameNova'?'SN_GAME_NOVA':'SN_AUTO_H'));$n(id).closest('label').classList.toggle('sn-locked',frame.milestoneRecord<gate)}
+ for(const [id,gate] of [['snGameStars',45],['snGameNova',45],['snHydrogen',78]]){const input=$n(id),head=input.closest('.og-auto-head'),locked=frame.milestoneRecord<gate&&!(id==='snGameNova'&&W.cmp(frame.novaCount??0,10)>=0),status=head.querySelector('.og-auto-status');status.hidden=false;const wait=!locked&&input.checked&&id==='snGameNova'&&!!frame.autoNovaHoldCode;status.textContent=locked?t('OR_LOCKED_CONTROL'):wait?t('SN_HOLD_'+frame.autoNovaHoldCode):(input.checked?t("OR_RUNNING"):t("OR_STOPPED"));status.classList.toggle('is-waiting',!!wait);status.classList.toggle('is-running',!locked&&input.checked&&!wait);status.classList.toggle('is-stopped',!locked&&!input.checked);status.classList.toggle('is-locked',locked);input.disabled=false;input.dataset.gameUnlocked=String(!locked);$n(id).closest('label').hidden=false;$n(id).closest('.og-auto-box').querySelector('[data-milestone-target="'+gate+'"]').hidden=!locked;$n(id).setAttribute('aria-label',t(id==='snGameStars'?'SN_GAME_STARS':id==='snGameNova'?'SN_GAME_NOVA':'SN_AUTO_H'));$n(id).closest('label').classList.toggle('sn-locked',locked)}
 
 
  }

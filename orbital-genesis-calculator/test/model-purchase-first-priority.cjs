@@ -40,7 +40,7 @@ let cases=0;
 for(const cores of [1,10,20,100,1000,1e6,1e15])for(const limit of [1,2,8,100]){
  const state={levels:{H:1,C:1,He:0,O:0},cores,completedChallenges:[0,1,2,3,4,5,6,7]},ref=structuredClone(state);
  for(let j=0;j<limit;j++){
-  const candidates=Object.keys(E.costs).map((k,rank)=>({k,rank,level:ref.levels[k]||0,value:E.costs[k](ref.levels[k]||0)})).filter(x=>!E.elementLock(x.k,ref.levels,ref.completedChallenges)&&(E.maxLevel(x.k)===Infinity||W.cmp(x.level,E.maxLevel(x.k))<0)&&W.cmp(x.value,ref.cores)<=0);
+  const candidates=E.elementOrder.map((k,rank)=>({k,rank,level:ref.levels[k]||0,value:E.costs[k](ref.levels[k]||0)})).filter(x=>!E.elementLock(x.k,ref.levels,ref.completedChallenges)&&(E.maxLevel(x.k)===Infinity||W.cmp(x.level,E.maxLevel(x.k))<0)&&W.cmp(x.value,ref.cores)<=0);
   candidates.sort((a,b)=>W.cmp(a.value,b.value)||a.rank-b.rank);
   if(!candidates.length)break;assert(E.synthesize(ref,candidates[0].k));
  }

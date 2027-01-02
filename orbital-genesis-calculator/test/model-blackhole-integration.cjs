@@ -48,7 +48,7 @@ const elementSeed={...atCap,record:274,milestoneRecord:274,completedChallenges:[
 const elementReset=f(run(elementSeed,{seconds:0,manual:{kind:'singularity'},gameNova:false}));
 assert.equal(elementReset.cores,0);
 assert.ok(Object.values(elementReset.levels).every(l=>l===0));
-assert.deepEqual(Object.keys(N.costs).filter(k=>!N.elementLock(k,elementReset.levels,elementReset.completedChallenges)).sort(),['Ag','Au','H','U']);
+assert.deepEqual(Object.keys(N.costs).filter(k=>!N.elementLock(k,elementReset.levels,elementReset.completedChallenges,elementReset.lifeSingularities)).sort(),['Ag','Au','H','U']);
 assert.equal(elementReset.completedChallenges.length,8);
 assert.equal(N.elementLock('He',{H:1},elementReset.completedChallenges),null);
 const capped={...born,energy:Number.MAX_VALUE,peak:Number.MAX_VALUE,blackhole:{...born.blackhole,mass:1,peak:1,energyPeak:B.HORIZON_LOG,singularityGameAge:1}};

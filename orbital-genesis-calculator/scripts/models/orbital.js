@@ -19,9 +19,10 @@ const isRecommended=(reward,target,gameAge)=>W.cmp(reward,0)>0&&(W.cmp(reward,ta
  const touchCharge=doubleStar=>.1*(doubleStar?2:1);
  function touchReward(production,upgrade=false,doubleStar=false){return W.mul(W.max(1,W.mul(W.add(1,production),.005)),upgrade?3:1,doubleStar?10:1)}
 // Initial preferences substitute only while the game gate is locked.
- const automationUnlocked=(kind,record,nodes,index=0)=>{
+ const automationUnlocked=(kind,record,nodes,index=0,novaCount=0)=>{
   const owns=i=>nodes instanceof Set?nodes.has(i):nodes?.includes(i);
-  if(kind==='stars'||kind==='nova')return record>=45;
+  if(kind==='stars')return record>=45;
+  if(kind==='nova')return record>=45||W.cmp(novaCount,10)>=0;
   if(kind==='elements')return record>=78;
   const gate=kind==='orbit'?(index<4?8:9):({well:10,upgrade:11,conjunction:2,collapse:11})[kind];
   return gate!==undefined&&(record>=40||!!owns(gate));

@@ -5,9 +5,10 @@ const els=OG_NOVA_ELEMENTS,name=e=>t(e.nameKey),tx=k=>'\\text{'+t(k)+'}',nf=(e,t
 const scoped=(symbol,key)=>nf(els.find(e=>e.symbol===symbol),t(key));
 const rewardEffect=()=>scoped('Fe','SN_TERM_MULT');
 function unlockCondition(e){
- const {anomalies,prerequisite,known}=OGSupernovaProgression.elementRequirements(e.symbol);
+ const {anomalies,prerequisite,requiresSingularity,known}=OGSupernovaProgression.elementRequirements(e.symbol);
  if(!known)return null;
  const parts=[];
+ if(requiresSingularity)parts.push(tx('BH_TOTAL_SINGULARITIES')+'\\ge 1');
  if(anomalies)parts.push(tx('SN_COMPLETED_ANOMALY_COUNT')+'\\ge '+anomalies);
  if(prerequisite){const parent=els.find(x=>x.symbol===prerequisite);parts.push('\\text{'+name(parent)+' ('+prerequisite+') Lv}\\ge 1');}
  return tx('SN_ELEMENT_UNLOCK_CONDITION')+'='+ (parts.length?parts.join('\\;\\land\\;'):tx('SN_NO_EXTRA_UNLOCK_CONDITION'));

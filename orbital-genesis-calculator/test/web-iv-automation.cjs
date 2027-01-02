@@ -64,6 +64,10 @@ console.log('PASS 32 rendered four-stage combinations');
 
 await ev(initialToggle+".click()");
 assert.equal(await ev("ogLowerAutomation().automation.initial.singularity"),false);
+// Actual rendered switch values must reach the live simulator, not just preferences.
+const offFirst=await ev("(()=>{const o=OGSimulationSettings.nova(),M=SupernovaModel;const base=M.simulate({...o,seconds:0,blackholeEnabled:true,fromStart:true,universeMode:'primordial',startPreset:'primordial',lateProfile:null}).points[0];const seed={...base,energy:Number.MAX_VALUE,peak:Number.MAX_VALUE,prePurchaseEnergy:Number.MAX_VALUE,record:274,milestoneRecord:274,cap:274,completedChallenges:[0,1,2,3,4,5,6],blackhole:{...base.blackhole,born:false,singularityGameAge:10}};const cfg={...o,seconds:.05/o.timeFlow,resume:seed,blackholeEnabled:true,universeMode:'primordial',startPreset:'primordial',lateProfile:null,automation:{...o.automation,blackhole:{...o.automation.blackhole,singularity:true}}};const r=M.simulate(cfg);return {initial:cfg.automation.initial.singularity,game:cfg.automation.blackhole.singularity,first:r.events.some(e=>e.kind==='singularity')};})()");
+assert.deepEqual(offFirst,{initial:false,game:true,first:false});
+
 assert.equal(await ev("ogLowerAutomation().automation.initial.blackholeBuy"),false);
 assert.equal(await ev(initialToggle+".closest('.og-auto-box').querySelector('.og-auto-status').textContent"),await ev("t('SIM_INITIAL_LOCKED')"));
 

@@ -20,7 +20,8 @@ for(const locale of ['zh','en','ja']){
   if(row.req.anomalies)assert(line.includes('\\text{'+row.count+'}\\ge '+row.req.anomalies));
   if(row.req.prerequisite)assert(line.includes('('+row.req.prerequisite+') Lv}\\ge 1'));
   if(row.req.anomalies&&row.req.prerequisite)assert(line.includes('\\land'));
-  if(!row.req.anomalies&&!row.req.prerequisite)assert(line.includes(row.none));
+  if(row.req.requiresSingularity)assert(line.includes('\\ge 1')&&!line.includes(row.none));
+  if(!row.req.anomalies&&!row.req.prerequisite&&!row.req.requiresSingularity)assert(line.includes(row.none));
  }
  // Check the actual rendered trial cards, including the boundary between the formula and recommendation.
  const trials=await ev("Array.from({length:5},(_,i)=>{const key='IV|item:trial:'+i;OGFormulaPrefab.inspectMainFormula(key);const r=document.querySelector('#ogFullFormula [data-search-target]'),h=r.querySelector('h4.og-main-formula-subheading'),eq=[...r.querySelectorAll('.og-named-equation')];return {key,heading:h?.textContent,expected:t('RESET_RECOMMENDED'),description:r.querySelector('p.og-main-formula-subheading')?.textContent||'',shortcuts:r.querySelectorAll('.og-tree-reference-buttons .og-tree-link').length,targets:[...new Set([...r.querySelectorAll('.katex-html [data-formula-target-key]')].map(x=>x.dataset.formulaTargetKey))],before:eq.filter(e=>!!(e.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)).map(e=>e.dataset.tex),after:eq.filter(e=>!!(h.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)).map(e=>e.dataset.tex),labels:[t('SN_TIME_FLOW'),t('BH_F_MBONUS'),t('BH_F_RESEARCH'),t('OR_TOTAL_MULTIPLIER'),t('BH_F_POWER')],trialName:t('BH_TRIAL_'+i),reward:t('SN_ANOMALY_REWARD'),challenge:t('SN_CHALLENGE_PARAMETER'),power:t('BH_F_POWER'),origin:t('BH_F_ORIGIN'),phase:t('BH_F_ACTIVE_FLOW')}})");

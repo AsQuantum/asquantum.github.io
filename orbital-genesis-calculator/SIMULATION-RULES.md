@@ -113,3 +113,18 @@ Initial automation settings are independent of game automation. Before each corr
 旧500ms段首乘区加速器及150周期诊断不再向正式模型提交或展示可用预测，待按新时序重新验证；先使用严格50ms回退，不宣称高阶加速仍等价。此前录像中e120可作为生产后、购买扣款前能量的候选观察，但UI异步刷新可能产生同样读数。
 
 - 2026-12-13: inherited e100 record immediately enables e40/e45/e78 native automation; initial switches cannot override unlocked native switches. IV purchases use inherited highest mass for e1/e2 handoff; physical phase remains inactive until first local singularity. Primordial IV purchase eligibility begins when IV is born.
+
+## 2027-01-02：首次奇点后的自动化恢复
+
+- 原始 OGEngine ElementUnlockedFn（13829）：元素 feature 8 已解锁、异常数量和前置元素等级满足；req=-2 的银 Ag、金 Au、铀 U 必须生涯累计奇点次数 > 0。模型、合成按钮、公式统一条件。function_401（58749）逐次扫描源表 22 元素，最便宜者优先，同价保留源表顺序，每次自动化最多 200 次。
+- 原始 DoSingularityCore（20118）及 function_69（17281）保留超新星累计收益与次数，重置新星核钱包和未继承元素，捕食剩余钱包。不应清空累计收益或强制立即超新星。function_44（14539）正式自动奇点由当前宇宙奇点次数 >=1 或起源自动化权限解锁；首次自动奇点是网站提前接管。正式自动超新星另有累计 10 次或纪录 e45 的解锁条件。
+- 网站专属初期自动异常天体：原版 AnomalyRecommendedFn（66769）仅给推荐，并非自动进入。旧网站在首次奇点清空钱包、尚无下一次超新星时会抢先进入挑战，原版在异常内禁止超新星。现在无元素继承且启用自动超新星时，延后初期自动进入至本奇点周期已有一次超新星；不改变手动挑战和原版重置条件。
+- 从零、2.53 原初宇宙全自动，60s 连续恢复旧：4080s 快照首次奇点（异常未全完，金误解锁导致暗物质162），随后在最后一个异常挑战内，核心及元素零。修改后：首次奇点 4512.628s、首次暗物质3、全部异常已完成；4740s 快照 H3/He3/C2/O2/N2/Li2/Ne1/Na1，第二次奇点后未继承元素归零属正常。无外部手动输入的网页模型实测，非游戏实测。
+- 首次自动奇点：原初四种初期/正式开关组合实测，首次仅受初期控制。浏览器在已有自动奇点预测时关闭初期开关，旧预测清理，实际播放没有首次重置；重载保存和正式/初期独立通过。未复现关闭后仍首次结算的现象。
+- 旧星图四阶段605.929s使用无坍缩历史软上限模型。旧第二阶段 e27.7843、倍率4、收益313；原始 CollapseKnee（15635）在一次生涯坍缩后软上限 e19.5，同能量同倍率收益75。旧购买门槛无法复现。新局部最优九阶段746.581s（网页12:27.024），37/37星点、四语言网页回归通过。未证明全局最优。
+- 专项通过：model-first-singularity-recovery.cjs、model-blackhole-integration.cjs（192组合等）、model-purchase-first-priority.cjs（28元素、560接管组合）、web-iv-automation.cjs、web-first-singularity-switch.cjs、web-source-star-route.cjs、build-html --check。未 push。
+
+### 18:48 用户校准：原初宇宙不是生涯首次游玩
+- 网站的原初宇宙预设假定生涯奇点次数至少1，与本次模拟的奇点次数0独立。银、金、铀的源码 req=-2 条件因此自始满足，不新增本地首次奇点门槛。公式保留真实生涯前置，模拟初期合成依旧可用；本次首次奇点仍由当前宇宙局部次数与初期自动奇点开关决定。撤回上节「首次暗物质3是正确替代162」的推断，其基于不符合网站预设的生涯0假设。
+- 初期自动挑战仍是网站额外功能；本轮只保留在奇点清零但有自动超新星的情况下，延后自动挑战至本周期首个超新星（不改变游戏公式或手动挑战）。专项验证生涯条件与局部计数分离，四开关组合/192原联动组合通过。
+- 纠正前提后全自动从零重跑：第一次局部奇点 4084.5059s，生涯2/局部1；4200s 仍未进入异常且新星核0；4260s 已完成一次超新星，H30/He10/C29/O10/N5/Ag5/Au21/U10，之后才进入第八个异常。4440s 挑战仍正常推进；并未声称该挑战已完成。首次奇点实际网页关掉开关后旧预测清空并播放不重置，再次通过。未推送。

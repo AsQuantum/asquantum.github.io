@@ -111,27 +111,29 @@ function elementEnergy(cores,levels={},record=40,achievementCount=0,challenge=nu
 }
 const effects=levels=>({priceExponent:effectOf(levels,'Al'),dustExponentBonus:effectOf(levels,'Ca'),dustMultiplier:effectOf(levels,'C'),orbitSpeedMultiplier:effectOf(levels,'O'),conjunctionMultiplier:effectOf(levels,'He'),wellBonus:effectOf(levels,'N'),conjunctionChargeMultiplier:effectOf(levels,'S'),conjunctionDurationBonus:effectOf(levels,'Mg'),tierBonus:effectOf(levels,'Na'),overdriveBonus:.04*((levels.Li||0)+(levels.K||0)),overdriveDecay:.85**(levels.Li||0),autoTouchRate:effectOf(levels,'Cu')});
 // Recorded progression: Li requires He Lv1; S requires Si Lv1. Other links provisional. Row gates count completed anomalies.
+const elementOrder=Object.freeze(["H","He","Li","C","N","O","Ne","Na","Mg","Al","Si","S","Cl","Ar","K","Ca","Fe","Ni","Cu","Ag","Au","U"]);
 const elementPrerequisites={He:'H',Li:'He',C:'He',N:'C',O:'C',Ne:'O',Na:'O',Mg:'O',Al:'Mg',Si:'Mg',S:'Si',Cl:'S',Ar:'S',K:'Ar',Ca:'Ar',Fe:'Si',Ni:'Fe',Cu:'Fe'};
 const elementChallenge={Na:2,Mg:2,Al:2,Si:2,S:2,Cl:2,Ar:2,K:4,Ca:4,Fe:4,Ni:4,Cu:4};
-function elementRequirements(k){return {anomalies:elementChallenge[k]??0,prerequisite:elementPrerequisites[k]??null,known:!!costs[k]};}
-function elementLock(k,levels={},completed=[]){
+function elementRequirements(k){return {anomalies:elementChallenge[k]??0,prerequisite:elementPrerequisites[k]??null,requiresSingularity:["Ag","Au","U"].includes(k),known:!!costs[k]};}
+function elementLock(k,levels={},completed=[],lifeSingularities=0){
  const requirements=elementRequirements(k),challenge=requirements.anomalies;if(challenge!==undefined&&new Set(completed).size<challenge)return {kind:'challenge',required:challenge,remaining:challenge-new Set(completed).size,certain:true};
+ if(requirements.requiresSingularity&&W.cmp(lifeSingularities,1)<0)return {kind:"singularity",required:1,certain:true};
  const prior=requirements.prerequisite;if(prior&&W.cmp(levels[prior]||0,1)<0)return {kind:'element',symbol:prior,certain:true};
  if(!requirements.known)return {kind:'unknown',certain:false};
  return null;
 }
 function synthesize(state,k){
  const l=state.levels[k]||0,c=costs[k]?.(l);
- return OGProgression.purchase({allowed:!elementLock(k,state.levels,state.completedChallenges)&&(maxLevel(k)===Infinity||W.cmp(l,maxLevel(k))<0),balance:state.cores,cost:c,compare:W.cmp,subtract:(a,b)=>W.sub(a,W.floor(b)),commit:balance=>{state.cores=balance;state.levels[k]=W.intAdd(l,1)}});
+ return OGProgression.purchase({allowed:!elementLock(k,state.levels,state.completedChallenges,state.lifeSingularities??0)&&(maxLevel(k)===Infinity||W.cmp(l,maxLevel(k))<0),balance:state.cores,cost:c,compare:W.cmp,subtract:(a,b)=>W.sub(a,W.floor(b)),commit:balance=>{state.cores=balance;state.levels[k]=W.intAdd(l,1)}});
 }
 // Cache unchanged candidate prices within a pass; preserve the original
 // order and integral purchase prices; preserve the fractional wallet. Recheck locked prerequisites after each purchase.
 function buyElements(state,limit=200){
  // OGEngine function_401 scans all 22 eligible elements by price, then
  // synthesizes one at a time, at most 200 in a single automatic update.
- const keys=Object.keys(costs),entries=keys.map(k=>({k,l:-1,c:null,locked:true}));
+ const keys=elementOrder,entries=keys.map(k=>({k,l:-1,c:null,locked:true}));
  let bought=0;
- const refresh=e=>{const l=state.levels[e.k]||0;e.l=l;e.locked=(maxLevel(e.k)!==Infinity&&W.cmp(l,maxLevel(e.k))>=0)||!!elementLock(e.k,state.levels,state.completedChallenges);e.c=e.locked?null:costs[e.k](l)};
+ const refresh=e=>{const l=state.levels[e.k]||0;e.l=l;e.locked=(maxLevel(e.k)!==Infinity&&W.cmp(l,maxLevel(e.k))>=0)||!!elementLock(e.k,state.levels,state.completedChallenges,state.lifeSingularities??0);e.c=e.locked?null:costs[e.k](l)};
  for(const e of entries)refresh(e);
  while(bought<Math.min(200,limit)){
   let pick=null;
@@ -165,6 +167,6 @@ function initial({capStart=50,fromStart=false,startPreset=null}={}){return {core
  }
  return options;
  };
- globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,progressTimeFlow,capRawOf,novaEnergyLog,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,novaOptimalBeforeBreach,novaWaitCode,novaOptimalAfterBreach,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementRequirements,elementLock,synthesize,buyElements,initial,lowerOptions});
+ globalThis.OGSupernovaProgression=Object.freeze({milestones,milestoneEffects,gates,unlocks,goals,nodes,retained,challengeReliefStart,challengeReliefPerMinute,challengeReliefMax,challengeGoalExponent,nextGate,capAt,progressTimeFlow,capRawOf,novaEnergyLog,coreFactor,milestoneReached,milestoneProgress,atMovingGate,novaRecommended,novaOptimalBeforeBreach,novaWaitCode,novaOptimalAfterBreach,challengeRecommended,rewardAt,startingDust,coreBoost,elementEnergy,elementEffect,effectOf,elementRatio,costs,effects,maxLevel,elementOrder,elementRequirements,elementLock,synthesize,buyElements,initial,lowerOptions});
 };
 globalThis.OGInstallSupernovaProgression();

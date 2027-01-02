@@ -11,12 +11,12 @@ function paintAutoControl(){
  $('orbFactoryBuy').setAttribute('aria-pressed',String(initialAuto.buy));$('orbFactoryBuyLabel').textContent=words()[8];$('orbFactoryConjunction').setAttribute('aria-pressed',String(initialAuto.conjunction));$('orbFactoryConjunctionLabel').textContent=t("OR_INITIAL_AUTO_SYZYGY")||'Initial auto-syzygy';
 }
 function paintGameAutomation(){const frame=getFrame();
- const root=$('orbGameAuto'),m=frame?.nodes||[],record=frame?.milestoneRecord??0,w=words(),unlocked=(kind,i)=>model.automationUnlocked(kind,record,m,i);
+ const root=$('orbGameAuto'),m=frame?.nodes||[],record=frame?.milestoneRecord??0,w=words(),unlocked=(kind,i)=>model.automationUnlocked(kind,record,m,i,frame?.novaCount??0);
  const read=id=>$(id).type==='checkbox'?$(id).checked:$(id).getAttribute('aria-pressed')==='true';
  const write=(id,value)=>{const e=$(id);if(e.type==='checkbox')e.checked=value;else e.setAttribute('aria-pressed',String(value));safeStorage.setItem('og-'+id,String(value))};
  const inCase=globalThis.ogSimulationMode==='case';
  const bh=frame?.blackhole,singularityUnlocked=globalThis.OGBlackHole.singularityAutoUnlocked(bh),novaBlocked=frame?.challenge!=null||bh?.trial>=0,peakMass=bh?Math.max(bh.mass??0,bh.peak??0):0,initialNovaAvailable=!!frame&&!novaBlocked&&OGWide.cmp(frame.novaReward??0,0)>0;
- const key=JSON.stringify([lang,inCase,frame?.autoNovaHoldCode,!!bh?.born,!!frame?.waitingSingularity,!!frame?.waitingFirstSingularity,!!frame?.waitingHorizon,novaBlocked,initialNovaAvailable,!!frame?.initialSingularityAvailable,!!frame?.firstAutoNovaPending,!!frame?.climbingGenesis,!!frame?.genesis,!!bh?.originAutoSingularity,(bh?.singularities??0)>0,peakMass>=1,peakMass>=2,peakMass>=3,!!bh?.recommended,m,record>=40,record>=45,record>=78,!!frame?.waiting,gameAuto,initialAuto,...['snGameNova','snHydrogen','snAuto','snFactoryElements','snChallenges'].map(read)]);
+ const key=JSON.stringify([lang,inCase,frame?.autoNovaHoldCode,!!bh?.born,!!frame?.waitingSingularity,!!frame?.waitingFirstSingularity,!!frame?.waitingHorizon,novaBlocked,initialNovaAvailable,!!frame?.initialSingularityAvailable,!!frame?.firstAutoNovaPending,!!frame?.climbingGenesis,!!frame?.genesis,!!bh?.originAutoSingularity,(bh?.singularities??0)>0,peakMass>=1,peakMass>=2,peakMass>=3,!!bh?.recommended,m,record>=40,record>=45,(frame?.novaCount??0)>=10,record>=78,!!frame?.waiting,gameAuto,initialAuto,...['snGameNova','snHydrogen','snAuto','snFactoryElements','snChallenges'].map(read)]);
  if(root.dataset.key===key)return;root.dataset.key=key;
 
  const refresh=()=>{prefs.save();paintAutoControl();onChange()};

@@ -480,12 +480,12 @@ function paintAutoControl(){
  $('orbFactoryBuy').setAttribute('aria-pressed',String(initialAuto.buy));$('orbFactoryBuyLabel').textContent=words()[8];$('orbFactoryConjunction').setAttribute('aria-pressed',String(initialAuto.conjunction));$('orbFactoryConjunctionLabel').textContent=t("OR_INITIAL_AUTO_SYZYGY")||'Initial auto-syzygy';
 }
 function paintGameAutomation(){const frame=getFrame();
- const root=$('orbGameAuto'),m=frame?.nodes||[],record=frame?.milestoneRecord??0,w=words(),unlocked=(kind,i)=>model.automationUnlocked(kind,record,m,i);
+ const root=$('orbGameAuto'),m=frame?.nodes||[],record=frame?.milestoneRecord??0,w=words(),unlocked=(kind,i)=>model.automationUnlocked(kind,record,m,i,frame?.novaCount??0);
  const read=id=>$(id).type==='checkbox'?$(id).checked:$(id).getAttribute('aria-pressed')==='true';
  const write=(id,value)=>{const e=$(id);if(e.type==='checkbox')e.checked=value;else e.setAttribute('aria-pressed',String(value));safeStorage.setItem('og-'+id,String(value))};
  const inCase=globalThis.ogSimulationMode==='case';
  const bh=frame?.blackhole,singularityUnlocked=globalThis.OGBlackHole.singularityAutoUnlocked(bh),novaBlocked=frame?.challenge!=null||bh?.trial>=0,peakMass=bh?Math.max(bh.mass??0,bh.peak??0):0,initialNovaAvailable=!!frame&&!novaBlocked&&OGWide.cmp(frame.novaReward??0,0)>0;
- const key=JSON.stringify([lang,inCase,frame?.autoNovaHoldCode,!!bh?.born,!!frame?.waitingSingularity,!!frame?.waitingFirstSingularity,!!frame?.waitingHorizon,novaBlocked,initialNovaAvailable,!!frame?.initialSingularityAvailable,!!frame?.firstAutoNovaPending,!!frame?.climbingGenesis,!!frame?.genesis,!!bh?.originAutoSingularity,(bh?.singularities??0)>0,peakMass>=1,peakMass>=2,peakMass>=3,!!bh?.recommended,m,record>=40,record>=45,record>=78,!!frame?.waiting,gameAuto,initialAuto,...['snGameNova','snHydrogen','snAuto','snFactoryElements','snChallenges'].map(read)]);
+ const key=JSON.stringify([lang,inCase,frame?.autoNovaHoldCode,!!bh?.born,!!frame?.waitingSingularity,!!frame?.waitingFirstSingularity,!!frame?.waitingHorizon,novaBlocked,initialNovaAvailable,!!frame?.initialSingularityAvailable,!!frame?.firstAutoNovaPending,!!frame?.climbingGenesis,!!frame?.genesis,!!bh?.originAutoSingularity,(bh?.singularities??0)>0,peakMass>=1,peakMass>=2,peakMass>=3,!!bh?.recommended,m,record>=40,record>=45,(frame?.novaCount??0)>=10,record>=78,!!frame?.waiting,gameAuto,initialAuto,...['snGameNova','snHydrogen','snAuto','snFactoryElements','snChallenges'].map(read)]);
  if(root.dataset.key===key)return;root.dataset.key=key;
 
  const refresh=()=>{prefs.save();paintAutoControl();onChange()};
@@ -844,9 +844,10 @@ const els=OG_NOVA_ELEMENTS,name=e=>t(e.nameKey),tx=k=>'\\text{'+t(k)+'}',nf=(e,t
 const scoped=(symbol,key)=>nf(els.find(e=>e.symbol===symbol),t(key));
 const rewardEffect=()=>scoped('Fe','SN_TERM_MULT');
 function unlockCondition(e){
- const {anomalies,prerequisite,known}=OGSupernovaProgression.elementRequirements(e.symbol);
+ const {anomalies,prerequisite,requiresSingularity,known}=OGSupernovaProgression.elementRequirements(e.symbol);
  if(!known)return null;
  const parts=[];
+ if(requiresSingularity)parts.push(tx('BH_TOTAL_SINGULARITIES')+'\\ge 1');
  if(anomalies)parts.push(tx('SN_COMPLETED_ANOMALY_COUNT')+'\\ge '+anomalies);
  if(prerequisite){const parent=els.find(x=>x.symbol===prerequisite);parts.push('\\text{'+name(parent)+' ('+prerequisite+') Lv}\\ge 1');}
  return tx('SN_ELEMENT_UNLOCK_CONDITION')+'='+ (parts.length?parts.join('\\;\\land\\;'):tx('SN_NO_EXTRA_UNLOCK_CONDITION'));
@@ -1022,6 +1023,7 @@ function lockLabel(lock){
  if(!lock)return '';
  const words=localeList("SN_UNLOCK_LABELS",4);
  if(lock.kind==='unknown')return words[2];
+ if(lock.kind==='singularity')return t('BH_AUTO_SINGULARITY_UNLOCK');
  if(lock.kind==='challenge'&&lock.remaining!=null)return t("SN_UNLOCK_AFTER_P0_MORE_ANOMALIES",{P0:lock.remaining})+(lock.certain?'':words[3]);
  if(lock.kind==='element')return t('SN_ELEMENT_PREREQUISITE',{NAME:name(els.find(e=>e.symbol===lock.symbol)),SYMBOL:lock.symbol})+(lock.certain?'':words[3]);
  const req=t('SN_A'+lock.index);
@@ -1030,7 +1032,7 @@ function lockLabel(lock){
 const heavyElementsCompleted=()=>globalThis.ogSimulationMode!=='case'&&!model.isEarlyUniverse({startPreset:$n('simStartPreset').value});
 function paintElements(){
  let count=0;for(const b of $n('snPeriodic').querySelectorAll('.sn-element')){
-  const e=els.find(e=>e.symbol===b.dataset.symbol),l=frame?.levels[e.symbol]||0,c=model.costs[e.cost]?.(l),max=e.max!==null&&l>=e.max,locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[]):null,ready=started&&!!frame&&!locked&&!max&&c!=null&&W.cmp(frame.cores,c)>=0;
+  const e=els.find(e=>e.symbol===b.dataset.symbol),l=frame?.levels[e.symbol]||0,c=model.costs[e.cost]?.(l),max=e.max!==null&&l>=e.max,locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[],frame?.lifeSingularities??frame?.blackhole?.lifeSingularities??frame?.totalSingularities??0):null,ready=started&&!!frame&&!locked&&!max&&c!=null&&W.cmp(frame.cores,c)>=0;
   if(e.category==='late'){
    const completed=heavyElementsCompleted();if(completed)count++;
    for(const cls of ['owned','maxed','sn-superheavy-complete'])b.classList.toggle(cls,completed);
@@ -1058,7 +1060,7 @@ function detail(){
  if(e.category==='late'){
   const status=t(heavyElementsCompleted()?'MAIN_HEAVY_COMPLETED':'OR_LOCKED_CONTROL');$n('snEvidence').hidden=true;text('snElementLevel',status);text('snEffect',t('LATE_ELEMENT_'+e.symbol));text('snEffectValues','');text('snElementCost',status);$n('snSynthesize').hidden=true;$n('snSynthesize').disabled=true;return;
  }
- const locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[]):null;let c=locked?lockLabel(locked):e.max!==null&&l>=e.max?t('SN_MAX_LEVEL'):e.cost?t('SN_TERM_COST')+': '+fmt(model.costs[e.cost](l))+' '+t('SN_CORES'):t('SN_PRICE_PENDING');
+ const locked=started?model.elementLock(e.symbol,frame?.levels||{},frame?.completedChallenges||[],frame?.lifeSingularities??frame?.blackhole?.lifeSingularities??frame?.totalSingularities??0):null;let c=locked?lockLabel(locked):e.max!==null&&l>=e.max?t('SN_MAX_LEVEL'):e.cost?t('SN_TERM_COST')+': '+fmt(model.costs[e.cost](l))+' '+t('SN_CORES'):t('SN_PRICE_PENDING');
  text('snElementCost',c);const btn=$n('snSynthesize');btn.textContent=t('SN_SYNTHESIZE')+uiSeparator()+name(e);btn.hidden=!!locked||!e.cost||l>=model.maxLevel(e.symbol);btn.disabled=!started||!frame||!!locked||!e.cost||l>=model.maxLevel(e.symbol)||W.cmp(frame.cores,model.costs[e.cost](l))<0;
 }
 
@@ -1084,7 +1086,7 @@ function paintCap(){
 }
  function paintAutomation(){if(!frame)return;
 $n('snFactoryStars').setAttribute('aria-pressed',String(globalThis.ogFactoryStarState?.()??true));$n('snGameStars').checked=globalThis.ogGameStarState?.()??true;
- for(const [id,gate] of [['snGameStars',45],['snGameNova',45],['snHydrogen',78]]){const input=$n(id),head=input.closest('.og-auto-head'),locked=frame.milestoneRecord<gate,status=head.querySelector('.og-auto-status');status.hidden=false;const wait=!locked&&input.checked&&id==='snGameNova'&&!!frame.autoNovaHoldCode;status.textContent=locked?t('OR_LOCKED_CONTROL'):wait?t('SN_HOLD_'+frame.autoNovaHoldCode):(input.checked?t("OR_RUNNING"):t("OR_STOPPED"));status.classList.toggle('is-waiting',!!wait);status.classList.toggle('is-running',!locked&&input.checked&&!wait);status.classList.toggle('is-stopped',!locked&&!input.checked);status.classList.toggle('is-locked',locked);input.disabled=false;input.dataset.gameUnlocked=String(!locked);$n(id).closest('label').hidden=false;$n(id).closest('.og-auto-box').querySelector('[data-milestone-target="'+gate+'"]').hidden=frame.milestoneRecord>=gate;$n(id).setAttribute('aria-label',t(id==='snGameStars'?'SN_GAME_STARS':id==='snGameNova'?'SN_GAME_NOVA':'SN_AUTO_H'));$n(id).closest('label').classList.toggle('sn-locked',frame.milestoneRecord<gate)}
+ for(const [id,gate] of [['snGameStars',45],['snGameNova',45],['snHydrogen',78]]){const input=$n(id),head=input.closest('.og-auto-head'),locked=frame.milestoneRecord<gate&&!(id==='snGameNova'&&W.cmp(frame.novaCount??0,10)>=0),status=head.querySelector('.og-auto-status');status.hidden=false;const wait=!locked&&input.checked&&id==='snGameNova'&&!!frame.autoNovaHoldCode;status.textContent=locked?t('OR_LOCKED_CONTROL'):wait?t('SN_HOLD_'+frame.autoNovaHoldCode):(input.checked?t("OR_RUNNING"):t("OR_STOPPED"));status.classList.toggle('is-waiting',!!wait);status.classList.toggle('is-running',!locked&&input.checked&&!wait);status.classList.toggle('is-stopped',!locked&&!input.checked);status.classList.toggle('is-locked',locked);input.disabled=false;input.dataset.gameUnlocked=String(!locked);$n(id).closest('label').hidden=false;$n(id).closest('.og-auto-box').querySelector('[data-milestone-target="'+gate+'"]').hidden=!locked;$n(id).setAttribute('aria-label',t(id==='snGameStars'?'SN_GAME_STARS':id==='snGameNova'?'SN_GAME_NOVA':'SN_AUTO_H'));$n(id).closest('label').classList.toggle('sn-locked',locked)}
 
 
  }
